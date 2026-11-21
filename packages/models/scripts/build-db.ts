@@ -15,7 +15,14 @@ import { config } from "../config.ts";
 import { FieldType, type FieldDB as Field, type Model } from "./types.ts";
 
 const schema = config.schema ? '"' + config.schema + '"' : "";
-const dbuser = "postgres";
+// - owner of the schema: the user of the connection string (default: postgres)
+const dbuser = (() => {
+  try {
+    return decodeURIComponent(new URL(config.connectionString).username) || "postgres";
+  } catch {
+    return "postgres";
+  }
+})();
 const sqlFile = true;
 
 const require = createRequire(import.meta.url);
@@ -181,7 +188,7 @@ const sqlCreatePopulateLOV = (
 const sqlSchemaWithData = (): { sql: string; sqlData: string } => {
   let sql = "\nSET TIMEZONE='America/Los_angeles';\n\n";
   if (schema) {
-    sql += `CREATE SCHEMA ${schema} AUTHORIZATION ${dbuser};\n\n`;
+    sql += `CREATE SCHEMA ${schema} AUTHORIZATION "${dbuser}";\n\n`;
   }
   let sqlData = "";
   if (config.wTimestamp) {
