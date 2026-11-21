@@ -26,6 +26,11 @@ export const views: Record<string, ViewInfo> = {
     label: i18n.charts,
     icon: "dashboard",
   },
+  network: {
+    id: "network",
+    label: i18n.network,
+    icon: "network",
+  },
   // scatter: {id:'scatter', label: i18n.bScatter, icon:'certificate'},
   stats: view("stats"),
   activity: {
@@ -47,6 +52,7 @@ export const modelViewsAnalytics = (
   if (!model?.noCharts) {
     vs.push(views.charts);
   }
+  vs.push(views.network);
   if (!model?.noStats) {
     vs.push(views.stats);
   }

@@ -1,0 +1,65 @@
+@import "variables";
+
+.evo-network {
+  .net-svg {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 220px);
+    background-color: var(--evo-bg);
+    border: $border;
+    border-radius: $radius;
+    cursor: grab;
+  }
+  .net-link {
+    stroke-width: 1.5px;
+    stroke: $color-text-secondary;
+    opacity: 0.6;
+    &.collection {
+      stroke-dasharray: 5 4;
+    }
+  }
+  .net-node {
+    cursor: pointer;
+    circle {
+      fill: var(--evo-bg);
+      stroke: $color-text-secondary;
+      stroke-width: 2px;
+    }
+    text {
+      fill: $color-text;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    &:hover circle,
+    &:focus circle {
+      stroke: $color-icon-hover;
+      stroke-width: 3px;
+    }
+    &.current circle {
+      stroke: $color-icon-hover;
+      stroke-width: 4px;
+    }
+  }
+  .net-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-bottom: 8px;
+    color: $color-text-secondary;
+    font-size: $label-font-size;
+    > .lov,
+    > .collection {
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 24px;
+        margin-right: 6px;
+        vertical-align: middle;
+        border-top: 2px solid $color-text-secondary;
+      }
+    }
+    > .collection::before {
+      border-top-style: dashed;
+    }
+  }
+}

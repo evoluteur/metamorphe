@@ -33,7 +33,7 @@ const ViewsNavIcons = ({
     } else {
       iconViews = [views.edit, views.browse];
     }
-  } else if (view === "stats" || view === "charts") {
+  } else if (view === "stats" || view === "charts" || view === "network") {
     const model = getModel(entity);
     iconViews = modelViewsAnalytics(model);
     // } else if (view === "list" || view === "cards") {

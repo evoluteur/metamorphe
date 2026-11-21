@@ -17,6 +17,7 @@ export const i18n_validation = allStrings.i18n_validation;
 export const i18n_charts = allStrings.i18n_charts;
 export const i18n_comments = allStrings.i18n_comments;
 export const i18n_stats = allStrings.i18n_stats;
+export const i18n_network = allStrings.i18n_network;
 export const i18n_activity = allStrings.i18n_activity;
 export const i18n_upload = allStrings.i18n_upload;
 export const i18n_errors = allStrings.i18n_errors;

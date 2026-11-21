@@ -41,6 +41,7 @@ export const i18n_actions: Record<string, string> = {
   overview: "Overview",
   // print: 'Print',
   stats: "Stats",
+  network: "Network",
   activity: "Activity",
   save: "Save",
   ok: "OK",
@@ -169,6 +170,14 @@ export const i18n_charts: Record<string, string> = {
 export const i18n_comments: Record<string, string> = {
   comment: "comment",
   comments: "comments",
+};
+
+export const i18n_network: Record<string, string> = {
+  title: "{0} Network",
+  empty: "No objects to show.",
+  lov: "Field pointing to an object",
+  collection: "Collection",
+  help: "Drag objects to move them, scroll to zoom, click an object to open it.",
 };
 
 export const i18n_stats: Record<string, string> = {
@@ -345,6 +354,7 @@ const allStrings = {
   i18n_validation,
   i18n_charts,
   i18n_comments,
+  i18n_network,
   i18n_stats,
   i18n_activity,
   i18n_upload,
