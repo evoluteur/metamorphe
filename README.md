@@ -48,19 +48,30 @@ If `npm install` crashes with `Cannot read properties of null (reading
 
 ### 2. Create the database
 
-Create a PostgreSQL database (default: `metamorphe`, user `evol`, port 5434),
-then generate the SQL and run it in order:
+Create a PostgreSQL database `metamorphe`, owned by your database user (the
+default connection is `postgres://evol:love@localhost:5434/metamorphe`, set in
+`packages/api/config.ts` and `packages/models/config.ts`):
+
+```bash
+createdb -h localhost -p 5434 -U evol metamorphe
+```
+
+Then generate the SQL and run it in order:
 
 ```bash
 npm run codegen      # SQL in packages/models/dist/sql/
 
 cd packages/models/dist/sql
-psql -d metamorphe -f 001_create_db_{datetime}.sql      # demo tables
-psql -d metamorphe -f 002_seed_data_{datetime}.sql      # demo data
-psql -d metamorphe -f 003_create_models_{datetime}.sql  # tables for the models
-psql -d metamorphe -f 004_seed_models_{datetime}.sql    # the models
-psql -d metamorphe -f 005_create_evol_{datetime}.sql    # users and sessions
+for f in $(ls *.sql | sort); do
+  psql "postgres://evol:love@localhost:5434/metamorphe" -f "$f"
+done
+cd ../../../..
 ```
+
+The scripts are, in order: `001_create_db` (demo tables), `002_seed_data`
+(demo data), `003_create_models` (tables for the models), `004_seed_models`
+(the models), `005_create_evol` (users and sessions). Delete older files in
+`dist/sql/` before re-running the loop.
 
 ### 3. Create your user
 
