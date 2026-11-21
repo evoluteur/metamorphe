@@ -12,13 +12,15 @@ $topbar-height: 50px;
   z-index: 101;
   background-color: $color-almostblack;
   color: $color-almostwhite;
+  // - "@metamorphe / ui" (assets/logos/metamorphe-ui-white.svg), 7:1
   .evo-logo {
     position: absolute;
-    top: 8px;
+    top: 13px;
     left: 14px;
     > img {
-      width: 160px;
-      height: 40px;
+      display: block;
+      width: 164px;
+      height: 24px;
     }
   }
   > .github {
