@@ -2,7 +2,8 @@ export interface Config {
   connectionString: string;
   schema: string;
   wTimestamp: boolean;
-  wWhoIs: boolean;
+    wWhoIs: boolean;
+  wVisibility: boolean;
   wComments: boolean;
   wRating: boolean;
   createdDateColumn: string;
@@ -23,7 +24,10 @@ export const config: Config = {
   // - Timestamp columns updated_at and created_at w/ date of record creation and last update
   wTimestamp: true,
   // - "WhoIs" columns updated_by and created_by w/ userid of creator and last modifier
-  wWhoIs: true,
+    wWhoIs: true,
+  // - "visibility" column: private (owner), managed (owner, editors), or
+  // - public (everyone can see). Needs wWhoIs. Demo data is public.
+  wVisibility: true,
   // - Comments & Ratings (community feature)
   wComments: true,
   wRating: false,

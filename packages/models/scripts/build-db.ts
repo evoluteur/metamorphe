@@ -284,6 +284,12 @@ const sqlModel = (mid: string): [string, string] => {
   if (config.wWhoIs) {
     colDefs.push(" created_by integer", " updated_by integer");
   }
+    // - who can see the record: private (owner), managed, public
+  if (config.wVisibility && config.wWhoIs) {
+    colDefs.push(
+      " visibility text NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'managed', 'public'))",
+    );
+  }
   if (config.wComments) {
     colDefs.push(" nb_comments integer DEFAULT 0");
   }
@@ -317,8 +323,12 @@ const sqlModel = (mid: string): [string, string] => {
   sql += sqlComments;
 
   const allData = data as Record<string, DataRow[]>;
-  if (allData[mid]) {
+    if (allData[mid]) {
     sqlData += sqlInsert(tableNameSchema, m, allData[mid]);
+    // - demo data: everyone can see it
+    if (config.wVisibility && config.wWhoIs) {
+      sqlData += `UPDATE ${tableNameSchema} SET visibility='public';\n`;
+    }
   }
 
   const lovFields = fields.filter(

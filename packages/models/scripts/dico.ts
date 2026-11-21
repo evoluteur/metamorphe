@@ -23,6 +23,9 @@ if (config.wWhoIs) {
     { type: ft.integer, column: "updated_by" },
   );
 }
+if (config.wVisibility && config.wWhoIs) {
+  systemFields.push({ type: ft.text, column: "visibility" });
+}
 if (config.wComments) {
   systemFields.push({ type: ft.integer, column: "nb_comments" });
 }
