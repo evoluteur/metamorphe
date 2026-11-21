@@ -1,7 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter as Router } from "react-router-dom";
-
-import { i18n_msg as i18n } from "i18n/i18n";
 
 import EmptyState from "./EmptyState";
 import type { Model } from "types/model";
@@ -14,26 +12,25 @@ describe("EmptyState tests", () => {
     fields: [],
     fieldsH: {},
   } as Model;
-  it("EmptyState shows message w/ no filters", async () => {
+  it("shows 'nothing yet' w/ no filters", async () => {
     render(
       <Router>
         <EmptyState model={model} />
       </Router>,
     );
-    const component = screen.queryByTestId("emptystate");
-    expect(component).toHaveTextContent(i18n.noResults);
-    const msg = i18n.empty.replaceAll("{0}", model.namePlural);
-    expect(component).toHaveTextContent(msg);
+    expect(screen.getByTestId("emptystate")).toHaveTextContent("No tests yet");
   });
-  it("EmptyState shows message w/ filters", async () => {
+  it("shows 'no match' and clears the filters", async () => {
+    const onClear = vi.fn();
     render(
       <Router>
-        <EmptyState model={model} hasFilters={true} />
+        <EmptyState model={model} hasFilters onClearFilters={onClear} />
       </Router>,
     );
-    const component = screen.queryByTestId("emptystate");
-    expect(component).toHaveTextContent(i18n.noResults);
-    const msg = i18n.noData.replaceAll("{0}", model.namePlural);
-    expect(component).toHaveTextContent(msg);
+    expect(screen.getByTestId("emptystate")).toHaveTextContent(
+      "No tests match",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(onClear).toHaveBeenCalled();
   });
 });

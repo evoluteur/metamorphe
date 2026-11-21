@@ -15,6 +15,7 @@ import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { i18n_msg, i18n_errors } from "i18n/i18n";
 import config from "config";
 import url from "utils/url";
+import { clearFilters, parseFilters } from "utils/filters";
 import { capitalize } from "utils/format";
 import { getModel } from "utils/moMa";
 import { useMany } from "dao/queries";
@@ -177,7 +178,17 @@ const Many = () => {
     }
     if (rows.length === 0) {
       return (
-        <EmptyState model={model} hasFilters={(paginationCount || 0) > 0} />
+        <EmptyState
+          model={model}
+          hasFilters={
+            !!query.search || parseFilters(query, model.fields).length > 0
+          }
+          onClearFilters={() =>
+            navigate(
+              `../${entity}/${view}?` + url.querySearch(clearFilters(query)),
+            )
+          }
+        />
       );
     }
     const viewProps = {

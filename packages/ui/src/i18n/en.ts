@@ -92,7 +92,11 @@ export const i18n_msg: Record<string, string> = {
   noResults: "No results",
   cardsTitle: "{0} Cards", // 0=entities
   empty: "You do not have any {0}.", // 0=entities
+  emptyTitle: "No {0} yet", // 0=entities
+  emptyHint: "Records you add will show up here.",
   noData: "No {0} found.", // 0=entities
+  noMatchTitle: "No {0} match", // 0=entities
+  clearFilters: "Clear filters",
   addTheFirst: "Create the first {0}",
   newCriteria: "Please check  spelling or use different filter criteria.",
   loading: "Loading data...",

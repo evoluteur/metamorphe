@@ -1,14 +1,33 @@
 @import "variables";
 
 .empty-state {
-  > a > span {
-    position: relative;
-    top: -8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 40px 30px;
+  text-align: center;
+  border: 2px dashed $color-border-input;
+  border-radius: $radius;
+  .empty-state-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    opacity: 0.55;
   }
-  .btn {
-    margin-top: 20px;
+  .empty-state-title {
+    margin: 0 0 8px;
+    font-size: 1.4em;
   }
-  .too-much {
-    margin-top: $gap;
+  .empty-state-text {
+    margin: 0;
+    color: $color-text-secondary;
+  }
+  .empty-state-actions {
+    margin-top: 24px;
+    &:empty {
+      display: none;
+    }
   }
 }
