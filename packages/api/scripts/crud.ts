@@ -14,13 +14,21 @@ import { runQuery, promiseQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
+import {
+  insertVisibility,
+  sqlSetVisibility,
+  sqlVisibility,
+  viewerOf,
+  withVisibility,
+  type Viewer,
+} from "./utils/visibility.ts";
 import type { Model, Collection, Field } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;
 
 // #region --------  GET ONE  -------------------------------------------------------
-function SQLgetOne(id: string, m: Model) {
+function SQLgetOne(id: string, m: Model, viewer?: Viewer) {
   if (!parseInt(id, 10)) {
     return null;
   }
@@ -38,9 +46,13 @@ function SQLgetOne(id: string, m: Model) {
   sql +=
     ` FROM ${m.schemaTable} AS t1` +
     sqls.sqlFromLOVs(m.fields, schema) +
-    ` WHERE t1.${m.pKey}=$1 LIMIT 1;`;
-
-  return { sql, sqlParams: [id] };
+    ` WHERE t1.${m.pKey}=$1`;
+  const sqlParams: unknown[] = [id];
+  // - only if the user can see it
+  const sqlVis = sqlVisibility(viewer, sqlParams);
+  if (sqlVis) sql += " AND " + sqlVis;
+  sql += " LIMIT 1;";
+  return { sql, sqlParams };
 }
 
 // - get one record by ID
@@ -52,15 +64,21 @@ export const getOne = async (req: Request, res: Response) => {
     m = getModel(mid);
 
   if (m) {
-    const query = SQLgetOne(id, m);
+    const viewer = viewerOf(req);
+    const query = SQLgetOne(id, m, viewer);
     if (!query) {
       return badRequest(res, `Invalid id: "${id}".`, 400);
     }
     const { sql, sqlParams } = query;
     if (m.collections && !req.query.shallow) {
-      const qCollecs = m.collections.map((collec) =>
-        promiseQuery(SQLCollecOne(collec), [id], false),
-      );
+      const qCollecs = m.collections.map((collec) => {
+        const params: unknown[] = [id];
+        return promiseQuery(
+          SQLCollecOne(collec, viewer, params),
+          params,
+          false,
+        );
+      });
       qCollecs.unshift(promiseQuery(sql, sqlParams, true));
       const data = (await Promise.all(qCollecs)) as (Record<
         string,
@@ -103,6 +121,11 @@ export const insertOne = (req: Request, res: Response) => {
   }
   const pKey = m.pKey || "id",
     q = sqls.namedValues(m, req, "insert");
+  // - new records are private, unless another visibility is given
+  if (withVisibility()) {
+    q.names.push("visibility");
+    q.values.push(insertVisibility(req.body));
+  }
 
   if (q.invalids) {
     returnInvalid(res, q.invalids);
@@ -141,33 +164,47 @@ function returnInvalid(res: Response, invalids: unknown) {
 // #region --------  UPDATE ONE  ---------------------------------------------------
 
 // - update a single record
-export const updateOne = (req: Request, res: Response) => {
+export const updateOne = async (req: Request, res: Response) => {
   logger.logReq("UPDATE ONE", req);
   const m = getModel(req.params.entity as string),
     id = req.params.id as string;
-
   if (!m) {
     return badRequest(res, "Model not found.", 404);
   }
-
+  const viewer = viewerOf(req);
   const q = sqls.namedValues(m, req, "update");
-
+  // - visibility: only changed by the owner (or admins)
+  const sqlSetVis = sqlSetVisibility(req.body, viewer, q.values);
+  if (sqlSetVis) q.names.push(sqlSetVis);
   if (q.invalids) {
     returnInvalid(res, q.invalids);
   } else if (id && q.names.length) {
     q.values.push(id);
-    const sql =
+    let sql =
       `UPDATE ${m.schemaTable} AS t1 SET ${q.names.join(",")}` +
       " WHERE " +
       m.pKey +
       "=$" +
-      q.values.length +
+      q.values.length;
+    // - only if the user can change it
+    const sqlVis = sqlVisibility(viewer, q.values, "t1", true);
+    if (sqlVis) sql += " AND " + sqlVis;
+    sql +=
       " RETURNING " +
       m.pKey +
       " as id, " +
       sqls.select(m.fields, false, null, "U") +
       ";";
-    runQuery(res, sql, q.values, true);
+    try {
+      const data = await promiseQuery(sql, q.values, true);
+      if (!data) {
+        return badRequest(res, "Record not found (or not allowed).", 404);
+      }
+      return res.json(data);
+    } catch (err) {
+      logger.logError(err);
+      return badRequest(res, "Database error: " + (err as Error).message, 500);
+    }
   } else {
     badRequest(res);
   }
@@ -177,32 +214,34 @@ export const updateOne = (req: Request, res: Response) => {
 // #region --------  DELETE ONE / MANY  ----------------------------------------------
 
 // - delete a single record
-export function deleteX(req: Request, res: Response) {
+export async function deleteX(req: Request, res: Response) {
   logger.logReq("DELETE ONE", req);
   const m = getModel(req.params.entity as string),
     id = req.params.id as string;
-
   if (!m) {
     return badRequest(res);
   }
-
   const ids = id.split(",");
-  let sql = "DELETE FROM " + m.schemaTable + " WHERE " + m.pKey;
-  let params: string[];
-
-  if (ids.length === 1) {
-    sql += "=$1 RETURNING " + m.pKey + "::integer AS id;";
-    params = [id];
-  } else {
-    sql +=
-      " IN(" +
-      ids.map((_i, idx) => "$" + (idx + 1)).join(",") +
-      ") RETURNING " +
-      m.pKey +
-      "::integer AS id";
-    params = ids;
+  const params: unknown[] = [...ids];
+  let sql = "DELETE FROM " + m.schemaTable + " AS t1 WHERE t1." + m.pKey;
+  sql +=
+    ids.length === 1
+      ? "=$1"
+      : " IN(" + ids.map((_i, idx) => "$" + (idx + 1)).join(",") + ")";
+  // - only the records the user can change
+  const sqlVis = sqlVisibility(viewerOf(req), params, "t1", true);
+  if (sqlVis) sql += " AND " + sqlVis;
+  sql += " RETURNING t1." + m.pKey + "::integer AS id;";
+  try {
+    const data = await promiseQuery(sql, params, ids.length === 1);
+    if (ids.length === 1 && !data) {
+      return badRequest(res, "Record not found (or not allowed).", 404);
+    }
+    return res.json(data);
+  } catch (err) {
+    logger.logError(err);
+    return badRequest(res, "Database error: " + (err as Error).message, 500);
   }
-  runQuery(res, sql, params, ids.length === 1);
 }
 // #endregion
 
@@ -233,24 +272,40 @@ export function getCollectionsOne(req: Request, res: Response) {
     if (!parentId) {
       return badRequest(res, "Invalid id.", 400);
     }
-    runQuery(res, SQLCollecOne(collec), [parentId], false);
+    const params: unknown[] = [parentId];
+    runQuery(res, SQLCollecOne(collec, viewerOf(req), params), params, false);
   } else {
     badRequest(res);
   }
 }
 
-const SQLCollecOne = (collec: Collection) =>
-  "SELECT t1.id, " +
-  sqls.select(collec.fields as Field[], null, "t1") +
-  ` FROM ${schema}."${collec.table}" AS t1` +
-  sqls.sqlFromLOVs(collec.fields as Field[], schema) +
-  ' WHERE t1."' +
-  collec.column +
-  '"=$1 ORDER BY t1.' +
-  collecOrderBy(collec) +
-  " LIMIT " +
-  defaultPageSize +
-  ";";
+// - the parent id is $1 in params; the records of a linked model are
+// - filtered by visibility (not those of a plain table)
+const SQLCollecOne = (
+  collec: Collection,
+  viewer?: Viewer,
+  params: unknown[] = [],
+) => {
+  const sqlVis =
+    collec.object && getModel(collec.object)
+      ? sqlVisibility(viewer, params)
+      : null;
+  return (
+    "SELECT t1.id, " +
+    sqls.select(collec.fields as Field[], null, "t1") +
+    ` FROM ${schema}."${collec.table}" AS t1` +
+    sqls.sqlFromLOVs(collec.fields as Field[], schema) +
+    ' WHERE t1."' +
+    collec.column +
+    '"=$1' +
+    (sqlVis ? " AND " + sqlVis : "") +
+    " ORDER BY t1." +
+    collecOrderBy(collec) +
+    " LIMIT " +
+    defaultPageSize +
+    ";"
+  );
+};
 
 // #endregion
 

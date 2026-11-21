@@ -45,6 +45,7 @@ export const sysColumns: Record<string, boolean> = {
   [updatedDateCol]: true,
   created_by: true,
   updated_by: true,
+  visibility: true,
   nb_comments: true,
   nb_ratings: true,
   avg_ratings: true,
@@ -223,6 +224,12 @@ export function sqlCreateTable(m: Model, ifNotExists = false): string {
   if (config.wWhoIs) {
     fs.push(" created_by integer");
     fs.push(" updated_by integer");
+  }
+  // - who can see the record (see utils/visibility.ts)
+  if (config.wVisibility && config.wWhoIs) {
+    fs.push(
+      " visibility text NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'managed', 'public'))",
+    );
   }
   // - tracking number of comments.
   if (config.wComments) {

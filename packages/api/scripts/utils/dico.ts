@@ -69,6 +69,13 @@ if (config.wWhoIs) {
     },
   );
 }
+if (config.wVisibility && config.wWhoIs) {
+  systemFields.push({
+    // - who can see the record: private, managed, public
+    type: "text",
+    column: "visibility",
+  });
+}
 if (config.wComments) {
   systemFields.push({
     // - number of comments about the record

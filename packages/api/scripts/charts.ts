@@ -18,6 +18,7 @@ import { sqlFilters } from "./list.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
+import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
 import type { Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
@@ -41,6 +42,7 @@ export function getChart(req: Request, res: Response) {
     m,
     fid,
     req.query as Record<string, string | undefined>,
+    viewerOf(req),
   );
 
   if (errorMessage) {
@@ -53,6 +55,7 @@ function SQLchartField(
   m: Model,
   fid: string,
   query: Record<string, string | undefined> = {},
+  viewer?: Viewer,
 ): {
   sql?: string;
   params?: unknown[];
@@ -76,6 +79,8 @@ function SQLchartField(
   // - filters and search (values are parameterized)
   const params: unknown[] = [];
   const sqlWs = sqlFilters(m, query, params);
+  const sqlVis = sqlVisibility(viewer, params);
+  if (sqlVis) sqlWs.push(sqlVis);
   const sqlWhere = sqlWs.length ? " WHERE " + sqlWs.join(" AND ") : "";
 
   const col = `"${f.column}"`,

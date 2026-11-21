@@ -19,6 +19,7 @@ import { runQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
+import { sqlVisibility, viewerOf } from "./utils/visibility.ts";
 import type { Field, Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
@@ -231,6 +232,9 @@ function SQLgetMany(m: Model, req: Request, isCSV: boolean, wCount: boolean) {
 
   // ---- FILTERING & SEARCHING
   const sqlWs = sqlFilters(m, query, sqlParams);
+  // - only the records the user can see
+  const sqlVis = sqlVisibility(viewerOf(req), sqlParams);
+  if (sqlVis) sqlWs.push(sqlVis);
 
   // ---- RECORD COUNT (added to selection)
   // - number of records matching the filters and search (before pagination)

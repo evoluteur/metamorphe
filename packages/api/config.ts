@@ -18,6 +18,7 @@ export interface Config {
   uploadExtensions?: string[];
   wTimestamp: boolean;
   wWhoIs: boolean;
+  wVisibility?: boolean;
   wComments: boolean;
   wRating: boolean;
   createdDateColumn: string;
@@ -77,6 +78,9 @@ const config: Config = {
   // - created and last updated the record (logged-in user). The tables need
   // - these columns (created by evolutility-models, w/ the same option on).
   wWhoIs: true,
+  // - "visibility" column: private (owner), managed (owner, editors), or
+  // - public (everyone can see). Needs wWhoIs (the owner is "created_by").
+  wVisibility: true,
   // - Comments & Ratings (community feature)
   wComments: false,
   wRating: false,

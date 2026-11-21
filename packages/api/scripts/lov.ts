@@ -13,21 +13,35 @@ import { badRequest } from "./utils/errors.ts";
 import { likeContains } from "./utils/sql-select.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
+import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
 import type { Field } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   lovSize = config.lovSize || 100;
 
-
-const SQLlovOne = (f: Partial<Field>, search?: string) => {
+// - params: the search is $1 (if any); the records of a linked model
+// - (f.object) are filtered by visibility, not the values of a plain list
+const SQLlovOne = (
+  f: Partial<Field>,
+  search?: string,
+  viewer?: Viewer,
+  params: unknown[] = [],
+) => {
   const col = f.lovColumn || "name";
   let sql = `SELECT id, "${col}" as text`;
   if (f.lovIcon) {
     sql += ", icon";
   }
   sql += ` FROM ${schema}."${f.lovTable}"`;
+  const ws: string[] = [];
   if (search) {
-    sql += ` WHERE "${col}" ILIKE $1`;
+    ws.push(`"${col}" ILIKE $1`);
+  }
+  const sqlVis =
+    f.object && getModel(f.object) ? sqlVisibility(viewer, params, "") : null;
+  if (sqlVis) ws.push(sqlVis);
+  if (ws.length) {
+    sql += " WHERE " + ws.join(" AND ");
   }
   sql += ` ORDER BY UPPER("${col}") ASC LIMIT ${lovSize};`;
   return sql;
@@ -51,6 +65,7 @@ export const lovOne = (req: Request, res: Response) => {
     // if field id = entity id, use the entity itself as the lov
     f = {
       id: "entity",
+      object: m.id,
       lovColumn: m.fields[0].column,
       lovTable: m.table,
     };
@@ -59,8 +74,8 @@ export const lovOne = (req: Request, res: Response) => {
     return badRequest(res, `Invalid field "${fid}".`, 400);
   }
 
-  const sql = SQLlovOne(f, search);
-  const params = search ? [likeContains(search)] : [];
+  const params: unknown[] = search ? [likeContains(search)] : [];
+  const sql = SQLlovOne(f, search, viewerOf(req), params);
   runQuery(res, sql, params, false);
 };
 
