@@ -6,7 +6,7 @@ describe("SQLlovOne", () => {
   it("generates basic select with default name column", () => {
     const sql = lovModule.SQLlovOne({ lovTable: "task_category" });
     assert.ok(sql.includes('SELECT id, "name" as text'));
-    assert.ok(sql.includes('FROM "evolutility"."task_category"'));
+    assert.ok(sql.includes('FROM "metamorphe"."task_category"'));
     assert.ok(!sql.includes("ILIKE"));
   });
   it("uses custom lovColumn", () => {

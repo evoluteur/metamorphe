@@ -47,8 +47,8 @@ const config: Config = {
   // - DB connection
   connectionString:
     process.env.DATABASE_URL ||
-    "postgres://evol:love@localhost:5434/evolutility",
-  schema: "evolutility",
+    "postgres://evol:love@localhost:5434/metamorphe",
+  schema: "metamorphe",
 
   // - API discovery
   apiInfo: true,

@@ -22,7 +22,7 @@ const book = (): Model =>
 describe("sqlCreateTable", () => {
   it("creates the table w/ its columns", () => {
     const sql = sqlCreateTable(book(), true);
-    assert.match(sql, /CREATE TABLE IF NOT EXISTS "evolutility"\."book"\(/);
+    assert.match(sql, /CREATE TABLE IF NOT EXISTS "metamorphe"\."book"\(/);
     assert.match(sql, /"title" text not null/);
     assert.match(sql, /"pages" integer/);
   });
@@ -37,7 +37,7 @@ describe("sqlCreateTable", () => {
       list: [{ id: 1, text: "Sci'Fi" }],
     } as Model["fields"][0]);
     const sql = sqlCreateTable(m, true);
-    assert.match(sql, /CREATE TABLE IF NOT EXISTS "evolutility"\."book_genre"/);
+    assert.match(sql, /CREATE TABLE IF NOT EXISTS "metamorphe"\."book_genre"/);
     assert.match(sql, /\(1,'Sci''Fi'\)\nON CONFLICT \(id\) DO NOTHING/);
   });
 
@@ -56,7 +56,7 @@ describe("sqlAddColumn", () => {
     const sql = sqlAddColumn(book(), book().fields[0]);
     assert.equal(
       sql,
-      'ALTER TABLE "evolutility"."book" ADD COLUMN IF NOT EXISTS "title" text;\n',
+      'ALTER TABLE "metamorphe"."book" ADD COLUMN IF NOT EXISTS "title" text;\n',
     );
   });
 });
@@ -81,7 +81,7 @@ describe("diffModels", () => {
     m.fields.push({ id: "isbn", type: "text", label: "ISBN", column: "isbn" });
     const d = diffModels(book(), m);
     assert.deepEqual(d.sql, [
-      'ALTER TABLE "evolutility"."book" ADD COLUMN IF NOT EXISTS "isbn" text;\n',
+      'ALTER TABLE "metamorphe"."book" ADD COLUMN IF NOT EXISTS "isbn" text;\n',
     ]);
   });
 
@@ -127,7 +127,7 @@ describe("diffModels", () => {
 describe("sqlCreateTable (update trigger)", () => {
   it("creates its own trigger function for the updated_at column", () => {
     const sql = sqlCreateTable(book(), true);
-    assert.match(sql, /CREATE OR REPLACE FUNCTION "evolutility"\.evol_updated_at\(\)/);
-    assert.match(sql, /EXECUTE PROCEDURE "evolutility"\.evol_updated_at\(\);/);
+    assert.match(sql, /CREATE OR REPLACE FUNCTION "metamorphe"\.evol_updated_at\(\)/);
+    assert.match(sql, /EXECUTE PROCEDURE "metamorphe"\.evol_updated_at\(\);/);
   });
 });

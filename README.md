@@ -48,18 +48,18 @@ If `npm install` crashes with `Cannot read properties of null (reading
 
 ### 2. Create the database
 
-Create a PostgreSQL database (default: `evolutility`, user `evol`, port 5434),
+Create a PostgreSQL database (default: `metamorphe`, user `evol`, port 5434),
 then generate the SQL and run it in order:
 
 ```bash
 npm run codegen      # SQL in packages/models/dist/sql/
 
 cd packages/models/dist/sql
-psql -d evolutility -f 001_create_db_{datetime}.sql      # demo tables
-psql -d evolutility -f 002_seed_data_{datetime}.sql      # demo data
-psql -d evolutility -f 003_create_models_{datetime}.sql  # tables for the models
-psql -d evolutility -f 004_seed_models_{datetime}.sql    # the models
-psql -d evolutility -f 005_create_evol_{datetime}.sql    # users and sessions
+psql -d metamorphe -f 001_create_db_{datetime}.sql      # demo tables
+psql -d metamorphe -f 002_seed_data_{datetime}.sql      # demo data
+psql -d metamorphe -f 003_create_models_{datetime}.sql  # tables for the models
+psql -d metamorphe -f 004_seed_models_{datetime}.sql    # the models
+psql -d metamorphe -f 005_create_evol_{datetime}.sql    # users and sessions
 ```
 
 ### 3. Create your user

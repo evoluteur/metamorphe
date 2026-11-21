@@ -15,7 +15,7 @@ import type { Model } from "../types.ts";
 // - other modules import this object (openapi.ts, info.ts...).
 export const models: Record<string, Model> = {};
 
-const schema = `"${config.schema || "evolutility"}"`;
+const schema = `"${config.schema || "metamorphe"}"`;
 
 export let modelIds: string[] = [];
 

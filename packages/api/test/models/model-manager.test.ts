@@ -15,7 +15,7 @@ describe("model-manager (hot reload)", () => {
 
   it("has the models that were set", () => {
     assert.ok(getModel("todo"));
-    assert.equal(models.todo.schemaTable, '"evolutility"."task"');
+    assert.equal(models.todo.schemaTable, '"metamorphe"."task"');
   });
 
   it("setModel adds or replaces a model in the same 'models' object", () => {

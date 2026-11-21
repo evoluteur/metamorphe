@@ -56,13 +56,13 @@ export async function initModels(): Promise<number> {
   );
   if (!exists.t) {
     throw new Error(
-      `Table ${T} not found. Run the SQL scripts from evolutility-models ("003_create_models" and "004_seed_models").`,
+      `Table ${T} not found. Run the SQL scripts from packages/models (npm run codegen) ("003_create_models" and "004_seed_models").`,
     );
   }
   const rows = await db.conn.any<Row>(`SELECT id, model FROM ${T}`);
   if (!rows.length) {
     logger.logError(
-      `No models in ${T}. Run the SQL script "004_seed_models" from evolutility-models.`,
+      `No models in ${T}. Run the SQL script "004_seed_models" from packages/models (npm run codegen).`,
     );
   }
   mm.setModels(rows.map((r) => r.model));

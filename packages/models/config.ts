@@ -16,8 +16,8 @@ export const config: Config = {
   // - database w/ the models (for "npm run models:pull")
   connectionString:
     process.env.DATABASE_URL ||
-    "postgres://evol:love@localhost:5434/evolutility",
-  schema: "evolutility",
+    "postgres://evol:love@localhost:5434/metamorphe",
+  schema: "metamorphe",
 
   // - Optional fields
   // - Timestamp columns updated_at and created_at w/ date of record creation and last update

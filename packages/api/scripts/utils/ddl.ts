@@ -10,7 +10,7 @@ import config from "../../config.ts";
 import { fieldTypes as ft } from "./dico.ts";
 import type { Field, Model } from "../types.ts";
 
-export const schema = '"' + (config.schema || "evolutility") + '"';
+export const schema = '"' + (config.schema || "metamorphe") + '"';
 
 const noTZ = " without time zone";
 export const ft_postgreSQL: Record<string, string> = {

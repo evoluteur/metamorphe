@@ -20,7 +20,7 @@ import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import type { Model } from "./types.ts";
 
-const schema = '"' + (config.schema || "evolutility") + '"',
+const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;
 
 // - returns data for a single chart

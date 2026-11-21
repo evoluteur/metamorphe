@@ -132,7 +132,7 @@ async function main() {
 
   const client = new pg.Client({ connectionString: config.connectionString });
   await client.connect();
-  const schema = `"${config.schema || "evolutility"}"`;
+  const schema = `"${config.schema || "metamorphe"}"`;
   const { rows } = await client.query<{
     id: string;
     model: Model;

@@ -21,7 +21,7 @@ import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import type { Field, Model } from "./types.ts";
 
-const schema = '"' + (config.schema || "evolutility") + '"';
+const schema = '"' + (config.schema || "metamorphe") + '"';
 
 // - build the header row for CSV export
 const csvHeaderColumn = config.csvHeader || "label";

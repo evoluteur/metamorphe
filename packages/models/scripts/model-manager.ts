@@ -13,7 +13,7 @@ import { FieldType, type Model, type Field, type Collection } from "./types.ts";
 const models: Record<string, Model> = {
   ...(modelsNS as Record<string, Model>),
 };
-const schema = '"' + (config.schema || "evolutility") + '"';
+const schema = '"' + (config.schema || "metamorphe") + '"';
 let modelIds = Object.keys(models);
 
 function prepModel(m: Model | null | undefined): Model | null {

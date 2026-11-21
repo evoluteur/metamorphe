@@ -41,7 +41,7 @@ try {
   );
 } catch (err) {
   console.error(
-    "Could not save the user (is the table evol_user created? see evolutility-models).",
+    "Could not save the user (is the table evol_user created? see packages/models).",
   );
   console.error((err as Error).message);
   process.exitCode = 1;

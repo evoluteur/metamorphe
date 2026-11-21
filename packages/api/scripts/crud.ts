@@ -16,7 +16,7 @@ import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import type { Model, Collection, Field } from "./types.ts";
 
-const schema = '"' + (config.schema || "evolutility") + '"',
+const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;
 
 // #region --------  GET ONE  -------------------------------------------------------

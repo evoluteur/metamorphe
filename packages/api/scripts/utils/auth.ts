@@ -26,7 +26,7 @@ const scrypt = promisify(crypto.scrypt) as (
   options: crypto.ScryptOptions,
 ) => Promise<Buffer>;
 
-const schema = '"' + (config.schema || "evolutility") + '"';
+const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_USER = `${schema}.evol_user`;
 const T_SESSION = `${schema}.evol_session`;
 

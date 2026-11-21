@@ -40,7 +40,7 @@ try {
     const nbUsers = await countUsers();
     if (nbUsers === null) {
       logger.logError(
-        'Table evol_user not found: login is not possible. Run the SQL script "005_create_evol" from evolutility-models.',
+        'Table evol_user not found: login is not possible. Run the SQL script "005_create_evol" from packages/models (npm run codegen).',
       );
     } else if (nbUsers === 0) {
       logger.logError(

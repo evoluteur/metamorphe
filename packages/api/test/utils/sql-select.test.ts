@@ -50,11 +50,11 @@ describe("sqlQuery", () => {
 });
 
 describe("sqlFromLOVs", () => {
-  const schema = '"evolutility"';
+  const schema = '"metamorphe"';
 
   it("generates LEFT JOIN for a lov field", () => {
     const sql = sqls.sqlFromLOVs([lovField], schema);
-    assert.ok(sql.includes('LEFT JOIN "evolutility"."categories" AS t_1'));
+    assert.ok(sql.includes('LEFT JOIN "metamorphe"."categories" AS t_1'));
     assert.ok(sql.includes('t1."f_cat"=t_1.id'));
   });
   it("returns empty string when no lov fields", () => {
