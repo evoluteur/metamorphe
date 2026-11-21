@@ -109,3 +109,32 @@ $label2-width: 100px;
     }
   }
 }
+
+.stat-list {
+  margin-top: 6px;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 2px 10px;
+    border: $border;
+    border-radius: 14px;
+    font-size: 0.9em;
+  }
+  .lov-icon {
+    height: 16px;
+    margin-right: 5px;
+    vertical-align: -3px;
+  }
+  .stat-list-more {
+    display: inline-block;
+    margin-top: 6px;
+    color: $color-text-secondary;
+    font-size: 0.9em;
+  }
+}

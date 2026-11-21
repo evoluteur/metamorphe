@@ -193,6 +193,7 @@ export const i18n_stats: Record<string, string> = {
   total: "Total",
   nulls: "Nulls",
   cardinality: "List items", // "Cardinality",
+  moreItems: "and {0} more...",
   avg: "Average",
   stddev: "Std. deviation",
   variance: "Variance",

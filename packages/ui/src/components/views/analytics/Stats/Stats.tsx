@@ -12,14 +12,14 @@ import { useParams } from "react-router-dom";
 import { getModel } from "utils/moMa";
 import { i18n_stats, i18n_comments } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
-import { useStats } from "dao/queries";
-import { xItemsCount, numString } from "utils/format";
+import { useLOVs, useStats } from "dao/queries";
+import { xItemsCount, numString, pixPath } from "utils/format";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Spinner from "components/ui/Spinner/Spinner";
 import Alert from "components/ui/Alert/Alert";
 import FieldValue from "components/Field/browse/FieldValue";
 import PercentBar from "./PercentBar";
-import type { Field } from "types/model";
+import type { Field, LovListItem } from "types/model";
 // #endregion
 
 import "./Stats.scss";
@@ -58,8 +58,37 @@ const statValue = (field: Field, stat: string, value: any, pc: number) => {
   return value;
 };
 
-const statsField = (d: any, f: Field, total: number) => {
+// - first values of the list of a lov field
+const LIST_MAX = 20;
+
+const lovValues = (list: LovListItem[], f: Field) => (
+  <div className="stat-list">
+    <ul>
+      {list.slice(0, LIST_MAX).map((item) => (
+        <li key={item.id}>
+          {f.lovIcon && item.icon && (
+            <img className="lov-icon" src={pixPath + item.icon} alt="" />
+          )}
+          {item.text}
+        </li>
+      ))}
+    </ul>
+    {list.length > LIST_MAX && (
+      <span className="stat-list-more">
+        {i18n_stats.moreItems.replace("{0}", String(list.length - LIST_MAX))}
+      </span>
+    )}
+  </div>
+);
+
+const statsField = (
+  d: any,
+  f: Field,
+  total: number,
+  lovs?: Record<string, LovListItem[]>,
+) => {
   const pc = (100 * d.nulls) / total;
+  const list = f.type === ft.lov ? f.list || lovs?.[f.id] : undefined;
   return (
     <div key={f.id} className="f-stats panel">
       {fieldTitle(f)}
@@ -71,13 +100,14 @@ const statsField = (d: any, f: Field, total: number) => {
             {statValue(f, stat, d[stat], pc)}
           </div>
         ))}
-        {f.type === ft.lov && f.list && (
+        {list && (
           <div>
             <label>{i18n_stats.cardinality}</label>
-            {f.list?.length}
+            {list.length}
           </div>
         )}
       </div>
+      {list && list.length > 0 && lovValues(list, f)}
     </div>
   );
 };
@@ -88,6 +118,8 @@ const Stats = () => {
   const model = getModel(entity);
   const title = i18n_stats.statsTitle.replace("{0}", model?.title || "");
   const { data, isLoading, error } = useStats(entity as string);
+  // - lists of values of lov fields (when not in the model already)
+  const { data: lovs } = useLOVs(entity as string, model?._lovNoList);
   // - field selected in the left nav (defaults to the first one)
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -174,7 +206,8 @@ const Stats = () => {
                 </button>
               ))}
             </nav>
-            {curField && statsField(data[curField.id], curField, data.count)}
+            {curField &&
+              statsField(data[curField.id], curField, data.count, lovs)}
           </div>
         )}
       </div>
