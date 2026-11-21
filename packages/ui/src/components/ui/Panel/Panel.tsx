@@ -6,6 +6,7 @@
 // (c) 2026 Olivier Giulieri
 
 import { useState, type ReactNode } from "react";
+import Badge from "components/ui/Badge/Badge";
 import Icon from "components/ui/Icon/Icon";
 import classnames from "classnames";
 
@@ -14,6 +15,8 @@ import "./Panel.scss";
 export interface PanelProps {
   /** Panel title */
   title?: string | null;
+  /** Number shown in a pill beside the title (hidden when 0 or missing) */
+  count?: number | null;
   /** Panel width (% width of parent) */
   width?: number;
   /** Panel can be collapsed */
@@ -30,6 +33,7 @@ export interface PanelProps {
 
 const Panel = ({
   title = null,
+  count = null,
   header = null,
   width = 100,
   collapsible = false,
@@ -62,6 +66,7 @@ const Panel = ({
               />
             )}
             <h2 className="panel-title">{title}</h2>
+            {!!count && <Badge text={count} />}
           </div>
         )}
         {header && <div className="panel-header">{header}</div>}

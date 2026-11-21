@@ -63,6 +63,7 @@ const Browse = ({ entity, model, data }: BrowseProps) => {
               <Panel
                 key={c.id || c.object}
                 title={c.title}
+                count={cData?.length}
                 collapsible
                 header={c.header}
                 footer={c.footer}
