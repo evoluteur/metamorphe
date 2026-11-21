@@ -1,4 +1,4 @@
-import { buildNetwork, worldModels } from "./network";
+import { buildNetwork, buildRecordsNetwork, worldModels } from "./network";
 import type { Model } from "types/model";
 
 const m = (id: string, extra: Partial<Model> = {}) =>
@@ -47,5 +47,27 @@ describe("network", () => {
   it("ignores links to objects outside the world", () => {
     const n = buildNetwork([models[0]]);
     expect(n.links).toHaveLength(0);
+  });
+
+  it("builds record dots linked to their object and related records", () => {
+    const ms = worldModels(models, "music");
+    const r = buildRecordsNetwork(ms, {
+      album: [{ id: 1, artist: { id: 7, name: "Bjork" } }],
+      artist: [{ id: 7 }, { id: 8 }],
+    });
+    expect(r.nodes.map((x) => x.id)).toEqual([
+      "album:1",
+      "artist:7",
+      "artist:8",
+    ]);
+    expect(r.links.filter((l) => l.kind === "member")).toHaveLength(3);
+    expect(r.links.filter((l) => l.kind === "relation")).toEqual([
+      {
+        source: "album:1",
+        target: "artist:7",
+        kind: "relation",
+        label: "Artist",
+      },
+    ]);
   });
 });

@@ -23,23 +23,39 @@ import { drag } from "d3-drag";
 import { i18n_network } from "i18n/i18n";
 import { evoPath, pixPath, capitalize } from "utils/format";
 import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
-import {
-  buildNetwork,
-  worldModels,
-  type NetworkLink,
-  type NetworkNode,
-} from "utils/network";
+import { useWorldRecords } from "dao/queries";
+import { buildNetwork, buildRecordsNetwork, worldModels } from "utils/network";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Alert from "components/ui/Alert/Alert";
 
 import "./Network.scss";
 
-type GNode = NetworkNode & SimulationNodeDatum;
-type GLink = SimulationLinkDatum<GNode> & NetworkLink;
+// - max number of records (dots) per object
+const MAX_RECORDS = 50;
+
+// - node: an object (big, w/ icon) or a record (dot)
+interface GNode extends SimulationNodeDatum {
+  id: string;
+  label: string;
+  kind: "object" | "record";
+  /** object (model id) the node is, or belongs to */
+  entity: string;
+  /** record id (records only) */
+  recordId?: string | number;
+  icon?: string;
+  degree: number;
+  /** color index of the object */
+  color: number;
+}
+interface GLink extends SimulationLinkDatum<GNode> {
+  kind: "lov" | "collection" | "member" | "relation";
+  label?: string;
+}
 
 const WIDTH = 900;
 const HEIGHT = 560;
-const radius = (n: NetworkNode) => 22 + Math.min(n.degree, 8) * 2;
+const radius = (n: GNode) =>
+  n.kind === "record" ? 5 : 22 + Math.min(n.degree, 8) * 2;
 
 const Network = () => {
   const { entity } = useParams<{ entity: string }>();
@@ -54,6 +70,19 @@ const Network = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [world, version],
   );
+  const models = useMemo(
+    () => worldModels(modelsArray, world),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [world, version],
+  );
+  const { records } = useWorldRecords(
+    useMemo(() => models.map((m) => m.id), [models]),
+    MAX_RECORDS,
+  );
+  const recordsNetwork = useMemo(
+    () => buildRecordsNetwork(models, records),
+    [models, records],
+  );
   const title = i18n_network.title.replace("{0}", capitalize(world || ""));
 
   useEffect(() => {
@@ -66,8 +95,38 @@ const Network = () => {
     const root = select(svg);
     root.selectAll("*").remove();
 
-    const nodes: GNode[] = network.nodes.map((n) => ({ ...n }));
-    const links: GLink[] = network.links.map((l) => ({ ...l }));
+    const colorOf = (id: string) =>
+      Math.max(
+        0,
+        network.nodes.findIndex((n) => n.id === id),
+      );
+    const nodes: GNode[] = [
+      ...network.nodes.map<GNode>((n) => ({
+        ...n,
+        kind: "object",
+        entity: n.id,
+        color: colorOf(n.id),
+      })),
+      ...recordsNetwork.nodes.map<GNode>((r) => ({
+        id: r.id,
+        label: r.label,
+        kind: "record",
+        entity: r.entity,
+        recordId: r.recordId,
+        degree: 0,
+        color: colorOf(r.entity),
+      })),
+    ];
+    const links: GLink[] = [
+      ...network.links.map<GLink>((l) => ({ ...l })),
+      ...recordsNetwork.links.map<GLink>((l) => ({ ...l })),
+    ];
+    const open = (d: GNode) =>
+      navigate(
+        d.kind === "record"
+          ? `/${evoPath}/${d.entity}/browse/${d.recordId}`
+          : `/${evoPath}/${d.id}/list`,
+      );
     const g = root.append("g");
 
     const link = g
@@ -76,25 +135,30 @@ const Network = () => {
       .data(links)
       .join("line")
       .attr("class", (d) => "net-link " + d.kind);
-    link.append("title").text((d) => `${d.source} → ${d.target} (${d.label})`);
+    link.append("title").text((d) => d.label || "");
 
     const node = g
       .append("g")
       .selectAll<SVGGElement, GNode>("g")
       .data(nodes)
       .join("g")
-      .attr("class", (d) => "net-node" + (d.id === entity ? " current" : ""))
+      .attr(
+        "class",
+        (d) =>
+          `net-node ${d.kind} c${d.color % 10}` +
+          (d.id === entity ? " current" : ""),
+      )
       .attr("tabindex", 0)
       .attr("role", "link")
       .attr("aria-label", (d) => d.label)
-      .on("click", (_e, d) => navigate(`/${evoPath}/${d.id}/list`))
+      .on("click", (_e, d) => open(d))
       .on("keydown", (e: KeyboardEvent, d) => {
-        if (e.key === "Enter") navigate(`/${evoPath}/${d.id}/list`);
+        if (e.key === "Enter") open(d);
       });
     node.append("title").text((d) => d.label);
     node.append("circle").attr("r", radius);
     node
-      .filter((d) => !!d.icon)
+      .filter((d) => d.kind === "object" && !!d.icon)
       .append("image")
       .attr("href", (d) => pixPath + d.icon)
       .attr("x", -12)
@@ -102,6 +166,7 @@ const Network = () => {
       .attr("width", 24)
       .attr("height", 24);
     node
+      .filter((d) => d.kind === "object")
       .append("text")
       .attr("y", (d) => radius(d) + 14)
       .attr("text-anchor", "middle")
@@ -112,13 +177,23 @@ const Network = () => {
         "link",
         forceLink<GNode, GLink>(links)
           .id((d) => d.id)
-          .distance(120),
+          .distance((d) =>
+            d.kind === "member" ? 45 : d.kind === "relation" ? 70 : 130,
+          )
+          .strength((d) => (d.kind === "member" ? 0.9 : 0.3)),
       )
-      .force("charge", forceManyBody().strength(-380))
+      .force(
+        "charge",
+        forceManyBody<GNode>().strength((d) =>
+          d.kind === "record" ? -25 : -400,
+        ),
+      )
       .force("center", forceCenter(WIDTH / 2, HEIGHT / 2))
       .force(
         "collide",
-        forceCollide<GNode>().radius((d) => radius(d) + 22),
+        forceCollide<GNode>().radius(
+          (d) => radius(d) + (d.kind === "record" ? 2 : 22),
+        ),
       )
       .on("tick", () => {
         link
@@ -155,7 +230,7 @@ const Network = () => {
     return () => {
       sim.stop();
     };
-  }, [network, entity, navigate]);
+  }, [network, recordsNetwork, entity, navigate]);
 
   return (
     <div className="evo-network">
@@ -164,6 +239,9 @@ const Network = () => {
         title={title}
         view="network"
         count={network.nodes.length}
+        text={i18n_network.records
+          .replace("{0}", String(recordsNetwork.nodes.length))
+          .replace("{1}", String(MAX_RECORDS))}
       />
       {network.nodes.length === 0 ? (
         <Alert type="info" message={i18n_network.empty} />

@@ -10,6 +10,7 @@
 import {
   keepPreviousData,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -91,6 +92,26 @@ export const useMany = (entity: string, options?: ManyQueryOptions) =>
     enabled: !!entity,
     placeholderData: keepPreviousData,
   });
+
+// - first records of several entities (Network view)
+export const useWorldRecords = (entities: string[], limit = 50) => {
+  const results = useQueries({
+    queries: entities.map((entity) => ({
+      queryKey: queryKeys.many(entity, { pageSize: limit }),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        getMany(entity, { pageSize: limit }, signal),
+    })),
+  });
+  const records: Record<string, RecordData[]> = {};
+  entities.forEach((entity, i) => {
+    records[entity] = results[i]?.data?.rows || [];
+  });
+  return {
+    records,
+    isLoading: results.some((r) => r.isLoading),
+    error: results.find((r) => r.error)?.error as Error | undefined,
+  };
+};
 
 // - single record (Browse and Edit views)
 export const useOne = (entity: string, id: RecordId) =>
@@ -436,6 +457,7 @@ const queries = {
   useDeleteOne,
   useDeleteCollecRow,
   useRefreshEntity,
+  useWorldRecords,
   useDuplicateCollecRow,
   useSession,
   useLogin,

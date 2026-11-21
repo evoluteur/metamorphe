@@ -14,6 +14,12 @@
     stroke-width: 1.5px;
     stroke: $color-text-secondary;
     opacity: 0.6;
+    &.member {
+      opacity: 0.15;
+    }
+    &.relation {
+      opacity: 0.5;
+    }
     &.collection {
       stroke-dasharray: 5 4;
     }
@@ -34,6 +40,22 @@
     &:focus circle {
       stroke: $color-icon-hover;
       stroke-width: 3px;
+    }
+    // - records: small dots, colored by object
+    &.record {
+      circle {
+        stroke-width: 1px;
+      }
+      &:hover circle,
+      &:focus circle {
+        stroke-width: 2px;
+      }
+    }
+    @for $i from 0 through 9 {
+      &.record.c#{$i} circle {
+        fill: hsl($i * 36 + 200, 65%, 55%);
+        stroke: hsl($i * 36 + 200, 65%, 35%);
+      }
     }
     &.current circle {
       stroke: $color-icon-hover;

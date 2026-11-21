@@ -4,7 +4,7 @@
 // - nodes: the models of the world
 // - links: "lov" fields pointing to another object, and "collection"s
 
-import type { Model } from "types/model";
+import type { Model, RecordData } from "types/model";
 
 export interface NetworkNode {
   id: string;
@@ -80,3 +80,79 @@ export const buildNetwork = (models: Model[]): Network => {
     links,
   };
 };
+
+// #region ---------------- Records ----------------
+
+export interface RecordNode {
+  /** Unique id: "entity:id" */
+  id: string;
+  entity: string;
+  recordId: string | number;
+  label: string;
+}
+
+export interface RecordLink {
+  source: string;
+  target: string;
+  /** "member": record of an object. "relation": lov field or collection */
+  kind: "member" | "relation";
+  label?: string;
+}
+
+export interface RecordsNetwork {
+  nodes: RecordNode[];
+  links: RecordLink[];
+}
+
+const recordTitle = (m: Model, d: RecordData): string => {
+  const v = m.titleFunction
+    ? m.titleFunction({ ...d })
+    : d[m.titleField || m.fields[0]?.id];
+  return String((v && typeof v === "object" ? v.name : v) ?? d.id);
+};
+
+/**
+ * Records (dots) of the objects, linked to their object ("member") and to
+ * the records they point to with lov fields ("relation"). Collections are the
+ * other end of those same lov fields, so they are not added twice.
+ */
+export const buildRecordsNetwork = (
+  models: Model[],
+  records: Record<string, RecordData[]>,
+): RecordsNetwork => {
+  const nodes: RecordNode[] = [];
+  const links: RecordLink[] = [];
+  const ids = new Set<string>();
+  models.forEach((m) => {
+    (records[m.id] || []).forEach((d) => {
+      const id = `${m.id}:${d.id}`;
+      ids.add(id);
+      nodes.push({
+        id,
+        entity: m.id,
+        recordId: d.id as string | number,
+        label: recordTitle(m, d),
+      });
+      links.push({ source: id, target: m.id, kind: "member" });
+    });
+  });
+  models.forEach((m) => {
+    const lovs = m.fields.filter((f) => f.type === "lov" && f.object);
+    (records[m.id] || []).forEach((d) => {
+      lovs.forEach((f) => {
+        const v = d[f.id];
+        const target = `${f.object}:${v && typeof v === "object" ? v.id : v}`;
+        if (v && ids.has(target)) {
+          links.push({
+            source: `${m.id}:${d.id}`,
+            target,
+            kind: "relation",
+            label: f.label,
+          });
+        }
+      });
+    });
+  });
+  return { nodes, links };
+};
+// #endregion
