@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
-import { i18n_nav, i18n_designer, i18n_users } from "i18n/i18n";
+import { i18n_nav, i18n_designer, i18n_import, i18n_users } from "i18n/i18n";
 import { useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
 import {
@@ -68,6 +68,12 @@ const hDesigner = sLink(
   pixPath + "doc/model.svg",
   "e-icon",
 );
+const hImport = sLink(
+  i18n_import.title,
+  "/import",
+  pixPath + "import.svg",
+  "e-icon",
+);
 const hUsers = sLink(
   i18n_users.title,
   "/users",
@@ -87,6 +93,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   const canAdd = useCan("editor");
   const canDesign = useCan("admin");
   const designer = canDesign ? hDesigner : null;
+  const importCsv = canDesign ? hImport : null;
   // - users: admins, when the server has logins
   const session = useSession();
   const users = canDesign && session.authEnabled ? hUsers : null;
@@ -133,15 +140,18 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
 
   let title, links, menus;
   if (!entity) {
-    links = [hDemos, hDocs, designer, users];
+    links = [hDemos, hDocs, designer, importCsv, users];
   } else if (entity === "docs") {
     title = hDocs;
     menus = docMenus.map(menuLinkDoc);
-    links = [hDemos, designer, users];
+    links = [hDemos, designer, importCsv, users];
   } else {
     title = hDemos;
     menus = getDemosMenuByWorld().flatMap(menuGroup);
-    links = entity === "designer" ? [hDocs, users] : [hDocs, designer, users];
+    links =
+      entity === "designer"
+        ? [hDocs, importCsv, users]
+        : [hDocs, designer, importCsv, users];
   }
 
   return (

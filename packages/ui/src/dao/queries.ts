@@ -311,6 +311,54 @@ export const useFetchModelVersion = () => {
     });
 };
 
+// - add many records (CSV import), a few requests at a time; a record that
+//   fails doesn't stop the others
+export interface InsertRecordsResult {
+  inserted: number;
+  errors: { row: number; message: string }[];
+}
+export const useInsertRecords = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      entity,
+      records,
+      onProgress,
+      concurrency = 4,
+    }: {
+      entity: string;
+      records: RecordData[];
+      onProgress?: (done: number) => void;
+      concurrency?: number;
+    }): Promise<InsertRecordsResult> => {
+      const result: InsertRecordsResult = { inserted: 0, errors: [] };
+      let next = 0;
+      let done = 0;
+      const worker = async () => {
+        while (next < records.length) {
+          const row = next++;
+          try {
+            await insertOne(entity, records[row]);
+            result.inserted++;
+          } catch (err) {
+            result.errors.push({
+              row: row + 1,
+              message: err instanceof Error ? err.message : String(err),
+            });
+          }
+          onProgress?.(++done);
+        }
+      };
+      await Promise.all(Array.from({ length: concurrency }, worker));
+      result.errors.sort((a, b) => a.row - b.row);
+      return result;
+    },
+    onSuccess: (_result, { entity }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+    },
+  });
+};
+
 // - check or save a model; once saved, the views use it right away
 export const useSaveModelDef = () => {
   const queryClient = useQueryClient();
@@ -473,6 +521,7 @@ const queries = {
   useModelSchema,
   useFetchModelVersion,
   useSaveModelDef,
+  useInsertRecords,
   useDeleteModelDef,
 };
 

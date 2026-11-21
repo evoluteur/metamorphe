@@ -1,0 +1,106 @@
+@import "variables";
+
+.evo-import {
+  padding: 0 20px 30px;
+  max-width: 1100px;
+  .evo-import-intro,
+  .evo-import-summary {
+    color: $color-text-secondary;
+  }
+  .evo-import-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 10px 0 16px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px dashed $color-border-input;
+    border-radius: $radius;
+    &:hover,
+    &.dragging {
+      border-color: $color-icon-hover;
+    }
+    // - the file input is only used through its label
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    span {
+      color: $color-text-secondary;
+      &:empty {
+        display: none;
+      }
+    }
+  }
+  .evo-import-object {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    padding: 14px 15px;
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: $color-text-secondary;
+    }
+    small {
+      color: $color-text-secondary;
+    }
+  }
+  small.error {
+    color: $color-red;
+  }
+  .evol-pnl {
+    margin-bottom: 16px;
+  }
+  .evo-import-fields {
+    overflow-x: auto;
+    padding: 0 10px 6px;
+    table {
+      margin: 0;
+    }
+    td {
+      vertical-align: middle;
+    }
+    tr.off td {
+      opacity: 0.5;
+    }
+    select {
+      width: auto;
+    }
+    .col-name {
+      white-space: nowrap;
+    }
+    .col-examples {
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: $color-text-secondary;
+    }
+    [aria-invalid="true"] {
+      border-color: $color-red;
+    }
+  }
+  .evo-import-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .evo-import-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: $color-text-secondary;
+  }
+  ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+}

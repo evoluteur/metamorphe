@@ -237,6 +237,45 @@ export const i18n_errors: Record<string, string> = {
 };
 
 // --- Designer (models stored on the server) ---
+export const i18n_import: Record<string, string> = {
+  title: "Import a CSV file",
+  intro:
+    "Creates an object (model and table) from the columns of a CSV file, then adds its rows as records. The first line must have the column names.",
+  chooseFile: "Choose a CSV file",
+  dropHint: "or drop it here",
+  readError: "This file could not be read.",
+  empty: "This file has no data rows.",
+  tooMany: "This file has {0} rows, the limit is {1}.",
+  summary: "{0} rows, {1} columns, separated by {2}",
+  object: "Object",
+  id: "Id",
+  idHelp: "Letters, digits and _ (also the name of the table)",
+  name: "Name",
+  namePlural: "Plural name",
+  world: "World (menu group)",
+  worldHelp: "Optional",
+  fields: "Fields",
+  include: "Import",
+  column: "CSV column",
+  label: "Label",
+  fieldId: "Field id",
+  type: "Type",
+  examples: "Examples",
+  idInvalid: "Not a valid id",
+  idExists: "An object with this id already exists",
+  idDuplicate: "Used by another field",
+  nameMissing: "Name and plural name are required",
+  noFields: "Select at least one field",
+  labelMissing: "A label is required",
+  doImport: "Import {0} records",
+  importing: "Creating the object and adding records... {0} of {1}",
+  done: "{0} of {1} records imported.",
+  failed: "{0} records could not be added (rows {1}).",
+  open: "Open {0}",
+  another: "Import another file",
+  saveError: "The object could not be created.",
+};
+
 export const i18n_designer: Record<string, string> = {
   title: "Designer",
   intro:
@@ -363,6 +402,7 @@ const allStrings = {
   i18n_upload,
   i18n_errors,
   i18n_404,
+  i18n_import,
   i18n_designer,
   i18n_login,
   i18n_prefs,
