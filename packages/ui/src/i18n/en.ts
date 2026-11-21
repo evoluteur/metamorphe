@@ -319,6 +319,16 @@ export const i18n_login: Record<string, string> = {
   logout: "Log out",
   login: "Log in",
   required: "Email and password are required.",
+  userMenu: "Account menu",
+  preferences: "Preferences",
+};
+
+// --- preferences ---
+export const i18n_prefs: Record<string, string> = {
+  title: "Preferences",
+  theme: "Theme",
+  light: "Light",
+  dark: "Dark",
 };
 
 const allStrings = {
@@ -338,6 +348,7 @@ const allStrings = {
   i18n_404,
   i18n_designer,
   i18n_login,
+  i18n_prefs,
   i18n_users,
   i18n_visibility,
 };

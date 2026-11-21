@@ -101,7 +101,8 @@ describe("AuthGate", () => {
     fireEvent.click(screen.getByText("Log in"));
 
     expect(await screen.findByText("The app")).toBeTruthy();
-    expect(screen.getByTestId("user-menu")).toHaveTextContent("Ada");
+    // - avatar: first letter of the name
+    expect(screen.getByTestId("user-menu")).toHaveTextContent("A");
     expect(getModel("book")?.title).toBe("Books");
     // - the session cookie is sent
     expect(calls.every((c) => c.credentials === "include")).toBe(true);
@@ -198,6 +199,7 @@ describe("AuthGate", () => {
     mockServer();
     loggedIn = true;
     renderApp();
+    fireEvent.click(await screen.findByLabelText("Account menu"));
     fireEvent.click(await screen.findByText("Log out"));
     expect(await screen.findByTestId("login")).toBeTruthy();
   });

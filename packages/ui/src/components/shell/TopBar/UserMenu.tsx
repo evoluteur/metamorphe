@@ -1,8 +1,10 @@
 // Evolutility-UI-React :: shell/TopBar/UserMenu.tsx
-// User logged in (w/ "Log out"), or "Log in" for anonymous visitors.
+// User logged in: avatar (first letter of the name) w/ a menu (preferences,
+// log out). "Log in" link for anonymous visitors.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useLogout } from "dao/queries";
 import { useSession } from "utils/session";
@@ -12,6 +14,25 @@ const UserMenu = () => {
   const { authEnabled, user } = useSession();
   const logout = useLogout();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // - close on click outside or Escape
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   if (!authEnabled) {
     return null;
@@ -23,17 +44,50 @@ const UserMenu = () => {
       </Link>
     );
   }
-  const onLogout = () =>
+  const name = user.name || user.email;
+  const onLogout = () => {
+    setOpen(false);
     logout.mutate(undefined, { onSuccess: () => navigate("/") });
+  };
 
   return (
-    <div className="evo-user" data-testid="user-menu">
-      <span title={`${user.email} (${user.role})`}>
-        {user.name || user.email}
-      </span>
-      <button type="button" onClick={onLogout} disabled={logout.isPending}>
-        {i18n.logout}
+    <div className="evo-user" data-testid="user-menu" ref={ref}>
+      <button
+        type="button"
+        className="evo-avatar"
+        aria-label={i18n.userMenu}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={`${user.email} (${user.role})`}
+        onClick={() => setOpen(!open)}
+      >
+        {name.charAt(0).toUpperCase()}
       </button>
+      {open && (
+        <div className="evo-user-menu" role="menu">
+          <div className="evo-user-menu-who">
+            <b>{name}</b>
+            <span>
+              {user.email} ({user.role})
+            </span>
+          </div>
+          <Link
+            to="/preferences"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            {i18n.preferences}
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={onLogout}
+            disabled={logout.isPending}
+          >
+            {i18n.logout}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

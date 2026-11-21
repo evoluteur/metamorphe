@@ -6,7 +6,6 @@ import { getModel } from "utils/moMa";
 import { evoPath } from "utils/format";
 import config from "config";
 import ViewActions from "./ViewActions";
-import GitHubLink from "./GitHubLink";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
 
@@ -45,7 +44,6 @@ const TopBar = () => {
       )}
       <UserMenu />
       <ThemeToggle />
-      <GitHubLink />
     </nav>
   );
 };

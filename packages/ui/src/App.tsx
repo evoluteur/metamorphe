@@ -39,6 +39,7 @@ const baseName = config.baseName || "/";
 const DocRoutes = lazy(() => import("routes/DocRoutes"));
 const DesignerRoutes = lazy(() => import("routes/DesignerRoutes"));
 const Users = lazy(() => import("pages/Users/Users"));
+const Preferences = lazy(() => import("pages/Preferences/Preferences"));
 
 // - login page for anonymous visitors (when the server allows them)
 const LoginRoute = () => {
@@ -59,6 +60,14 @@ const AppRoutes = () => (
       }
     />
     <Route path={`/${evoPath}/*`} element={<DemoRoutes />} />
+    <Route
+      path="/preferences"
+      element={
+        <Suspense fallback={<Spinner />}>
+          <Preferences />
+        </Suspense>
+      }
+    />
     <Route
       path="/users"
       element={

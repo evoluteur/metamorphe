@@ -22,7 +22,16 @@ export const applyTheme = (theme: Theme): void => {
   document.documentElement.setAttribute("data-theme", theme);
 };
 
+const changeEvent = "evol-theme";
+
 export const setTheme = (theme: Theme): void => {
   lcWrite(key, theme);
   applyTheme(theme);
+  window.dispatchEvent(new Event(changeEvent));
+};
+
+// - for useSyncExternalStore: re-render when the theme changes
+export const subscribeTheme = (listener: () => void) => {
+  window.addEventListener(changeEvent, listener);
+  return () => window.removeEventListener(changeEvent, listener);
 };

@@ -30,26 +30,10 @@ $topbar-height: 50px;
       color: #fb7185; // - coral
     }
   }
-  > .github {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    > svg {
-      fill: $color-almostwhite;
-    }
-    &:hover {
-      > svg {
-        fill: $color-blue1;
-      }
-    }
-    @media (max-width: 600px) {
-      display: none;
-    }
-  }
 }
 .theme-toggle {
   position: absolute;
-  right: 54px;
+  right: 62px;
   top: 10px;
   padding: 2px;
   border: 0;
@@ -66,7 +50,7 @@ $topbar-height: 50px;
     }
   }
   @media (max-width: 600px) {
-    right: 10px;
+    right: 56px;
   }
 }
 .icons-always,
@@ -103,37 +87,74 @@ $topbar-height: 50px;
   }
 }
 
-// - user logged in, w/ "Log out" (or "Log in"), left of the theme toggle
+// - user logged in: avatar (first letter of the name) w/ a menu
 .evo-user {
   position: absolute;
-  right: 96px;
-  top: 13px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  right: 14px;
+  top: 9px;
   color: $color-almostwhite !important;
   font-size: 14px;
   white-space: nowrap;
-  > span {
-    max-width: 200px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  > button {
-    border: 1px solid #757575;
-    border-radius: 4px;
-    background: none;
-    color: $color-almostwhite;
-    padding: 1px 8px;
+  .evo-avatar {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background-color: #fb7185; // - coral
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 32px;
+    padding: 0;
     cursor: pointer;
-    &:hover {
-      background-color: #424242;
+    &:hover,
+    &[aria-expanded="true"] {
+      box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.4);
     }
   }
-  @media (max-width: 600px) {
-    right: 46px;
-    > span {
-      display: none;
+  .evo-user-menu {
+    position: absolute;
+    right: 0;
+    top: 40px;
+    min-width: 200px;
+    padding: 6px 0;
+    border: $border;
+    border-radius: $radius;
+    background-color: $bgcolor-main;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    text-align: left;
+    > .evo-user-menu-who {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 14px 10px;
+      margin-bottom: 4px;
+      border-bottom: $border;
+      color: $color-text;
+      > span {
+        color: $color-text-secondary;
+        font-size: 12px;
+      }
+    }
+    > a,
+    > button {
+      display: block;
+      width: 100%;
+      padding: 7px 14px;
+      border: 0;
+      background: none;
+      color: $color-text;
+      font: inherit;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      &:hover {
+        background-color: rgba(128, 128, 128, 0.15);
+      }
     }
   }
+}
+// - "Log in" link (anonymous visitors)
+a.evo-user {
+  right: 62px;
+  top: 13px;
 }

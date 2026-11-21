@@ -1,0 +1,25 @@
+@import "variables";
+
+.evo-prefs {
+  padding: 0 20px 20px;
+  fieldset {
+    border: 0;
+    padding: 0;
+  }
+  legend {
+    margin-bottom: 8px;
+    font-size: $label-font-size;
+    font-weight: 600;
+    color: $color-label;
+  }
+  label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: $text-font-size;
+    cursor: pointer;
+    > input {
+      margin: 0 12px 0 6px;
+      vertical-align: middle;
+    }
+  }
+}
