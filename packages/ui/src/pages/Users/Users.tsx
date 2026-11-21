@@ -131,6 +131,14 @@ const Users = () => {
     <div className="evo-users" data-testid="users">
       <div className="evo-page-header">
         <h1 className="page-title">{i18n.title}</h1>
+        {!form && (
+          <Button
+            type="primary"
+            icon="add"
+            label={i18n.newUser}
+            onClick={() => setForm(emptyForm)}
+          />
+        )}
       </div>
       <p>{i18n.intro}</p>
 
@@ -186,16 +194,7 @@ const Users = () => {
             <Button label={i18n.cancel} onClick={() => setForm(null)} />
           </div>
         </form>
-      ) : (
-        <p>
-          <Button
-            type="primary"
-            icon="add"
-            label={i18n.newUser}
-            onClick={() => setForm(emptyForm)}
-          />
-        </p>
-      )}
+      ) : null}
 
       {isLoading && <Spinner />}
       {error && <Alert message={(error as Error).message} />}
