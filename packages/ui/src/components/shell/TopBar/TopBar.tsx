@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
-import logo from "./logo.svg";
+import "@fontsource/space-grotesk/600.css";
 import { views, modelViewsMany } from "utils/dicoViews";
 import { getModel } from "utils/moMa";
 import { evoPath } from "utils/format";
@@ -23,7 +23,8 @@ const TopBar = () => {
   return (
     <nav className="evo-topbar">
       <Link to="/" className="evo-logo" aria-label="Home">
-        <img src={logo} alt="Metamorphe" />
+        <span className="logo-meta">meta</span>
+        <span className="logo-morphe">morphe</span>
       </Link>
       {model && (
         <div className="topbar-icons">

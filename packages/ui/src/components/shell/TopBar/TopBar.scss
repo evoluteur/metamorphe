@@ -12,15 +12,22 @@ $topbar-height: 50px;
   z-index: 101;
   background-color: $color-almostblack;
   color: $color-almostwhite;
-  // - "@metamorphe / ui" (assets/logos/metamorphe-ui-white.svg), 7:1
+  // - logo: the name in Space Grotesk (SVG versions in assets/logos)
   .evo-logo {
     position: absolute;
-    top: 13px;
-    left: 14px;
-    > img {
-      display: block;
-      width: 164px;
-      height: 24px;
+    top: 0;
+    left: 16px;
+    line-height: $topbar-height;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    > .logo-meta {
+      color: $color-almostwhite;
+    }
+    > .logo-morphe {
+      color: $color-blue1;
     }
   }
   > .github {
