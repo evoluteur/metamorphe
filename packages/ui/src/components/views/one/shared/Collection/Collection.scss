@@ -10,6 +10,14 @@
 .evo-collec th {
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
+  svg {
+    position: relative;
+    top: 2px;
+    width: $icon-size;
+    height: $icon-size;
+    fill: $color-text;
+  }
   &:hover {
     color: $color-icon-hover;
   }
