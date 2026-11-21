@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
+import { onClickNew } from "utils/newRecord";
 import { i18n_nav, i18n_designer, i18n_import, i18n_users } from "i18n/i18n";
 import { useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
@@ -19,33 +20,21 @@ import docSVG from "./svg/book.svg";
 import "./SideBar.scss";
 
 // #region ------- Helpers ---------
-// - links shown only if the role allows them (editor: add, admin: edit model)
-const ShortCuts = ({
-  entity,
-  canAdd,
-  canDesign,
-}: {
-  entity: string;
-  canAdd: boolean;
-  canDesign: boolean;
-}) => (
+// - links shown only if the role allows them (editor: add)
+const ShortCuts = ({ entity, canAdd }: { entity: string; canAdd: boolean }) => (
   <div className="x-icons">
     {canAdd && (
-      <Link to={`/${evoPath}/${entity}/edit/0`} aria-label="Add">
+      <Link
+        to={`/${evoPath}/${entity}/edit/0`}
+        aria-label="Add"
+        onClick={onClickNew(entity)}
+      >
         <Icon name="add2" size="small" theme="none" />
       </Link>
     )}
     <Link to={`/${evoPath}/${entity}/list`} aria-label="List">
       <Icon name="list" size="small" theme="none" />
     </Link>
-    {canDesign && (
-      <Link
-        to={`/${evoPath}/object/edit/${entity}`}
-        aria-label={i18n_designer.editModel}
-      >
-        <Icon name="edit" size="small" theme="none" />
-      </Link>
-    )}
   </div>
 );
 
@@ -105,7 +94,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
         pixPath + menu.icon,
         "e-icon",
       )}
-      <ShortCuts entity={menu.id} canAdd={canAdd} canDesign={canDesign} />
+      <ShortCuts entity={menu.id} canAdd={canAdd} />
     </li>
   );
 

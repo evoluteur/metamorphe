@@ -13,6 +13,7 @@ import { evoPath } from "utils/format";
 
 import SideBar from "components/shell/SideBar/SideBar";
 import TopBar from "components/shell/TopBar/TopBar";
+import NewRecordPanel from "components/shell/NewRecordPanel/NewRecordPanel";
 import Footer from "components/shell/Footer/Footer";
 import ErrorBoundary from "components/ErrorBoundary";
 
@@ -137,6 +138,7 @@ const App = () => {
                 <AppRoutes />
               </ErrorBoundary>
             </div>
+            <NewRecordPanel />
             <Footer />
           </AuthGate>
         </BrowserRouter>

@@ -274,7 +274,8 @@ const One = ({
   return (
     <div className={`evol-one model_${entity}`}>
       {embedded ? (
-        <h2 className="evo-one-embedded-title">{title}</h2>
+        // - new record: the panel title already says it
+        !isNew && <h2 className="evo-one-embedded-title">{title}</h2>
       ) : (
         <ViewHeader
           id={id}

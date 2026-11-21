@@ -14,7 +14,7 @@ const renderAt = (path: string) =>
   );
 
 describe("SideBar by role", () => {
-  it("shows add and Designer links to admins", () => {
+  it("shows add and Designer links to admins (no edit model icon)", () => {
     setSession({
       authEnabled: true,
       user: { id: 1, email: "a@b.c", role: "admin" },
@@ -22,7 +22,8 @@ describe("SideBar by role", () => {
     });
     renderAt("/demos/todo/list");
     expect(screen.getAllByLabelText("Add").length).toBeGreaterThan(0);
-    expect(screen.getAllByLabelText("Edit model").length).toBeGreaterThan(0);
+    // - the model editor is reached from the Designer, not from each model
+    expect(screen.queryAllByLabelText("Edit model")).toHaveLength(0);
     expect(screen.getByTestId("sidebar")).toHaveTextContent("Designer");
     expect(screen.getByTestId("sidebar")).toHaveTextContent("Users");
   });

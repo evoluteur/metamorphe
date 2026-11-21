@@ -15,6 +15,7 @@ import { evoPath, capitalize, toRecordId } from "utils/format";
 import { useDeleteOne } from "dao/queries";
 import { i18n_msg, i18n_actions } from "i18n/i18n";
 import { getModel } from "utils/moMa";
+import { onClickNew } from "utils/newRecord";
 import Button from "components/ui/Button/Button";
 
 interface MenuItem {
@@ -113,7 +114,12 @@ const ViewActions = ({ entity, id }: ViewActionsProps) => {
   if (m && !m.readOnly && canWrite) {
     const label = newEntity(m);
     actionIcons.push(
-      <Link to={`/${evoPath}/${entity}/edit/0`} key="new" aria-label={label}>
+      <Link
+        to={`/${evoPath}/${entity}/edit/0`}
+        key="new"
+        aria-label={label}
+        onClick={onClickNew(entity)}
+      >
         <Icon name="add" tooltip={label} theme="dark" />
       </Link>,
     );
