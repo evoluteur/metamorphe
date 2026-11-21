@@ -6,3 +6,11 @@
     margin: 10px 10px 20px;
   }
 }
+
+.evo-collec th {
+  cursor: pointer;
+  user-select: none;
+  &:hover {
+    color: $color-icon-hover;
+  }
+}

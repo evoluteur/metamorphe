@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import {
   useDeleteCollecRow,
@@ -11,6 +11,7 @@ import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
 import ActionMenu from "components/ui/ActionMenu/ActionMenu";
 import Button from "components/ui/Button/Button";
+import Icon from "components/ui/Icon/Icon";
 import Drawer from "components/ui/Drawer/Drawer";
 import Modal from "components/ui/Modal/Modal";
 import One from "components/views/one/One";
@@ -24,6 +25,39 @@ import type {
 } from "types/model";
 
 import "./Collection.scss";
+
+// - value used to sort a row (lov: name; empty values last)
+const sortValue = (v: unknown): string | number | null => {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "object") {
+    const name = (v as { name?: unknown }).name;
+    return typeof name === "string" ? name.toLowerCase() : null;
+  }
+  if (typeof v === "string") return v.toLowerCase();
+  if (typeof v === "boolean") return v ? 1 : 0;
+  return v as number;
+};
+
+export const sortRows = (
+  rows: RecordData[],
+  fieldId: string,
+  direction: "asc" | "desc",
+): RecordData[] => {
+  const sign = direction === "desc" ? -1 : 1;
+  return [...rows].sort((a, b) => {
+    const va = sortValue(a[fieldId]);
+    const vb = sortValue(b[fieldId]);
+    if (va === vb) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    if (typeof va === "number" && typeof vb === "number") {
+      return (va - vb) * sign;
+    }
+    return (
+      String(va).localeCompare(String(vb), undefined, { numeric: true }) * sign
+    );
+  });
+};
 
 export interface CollectionProps {
   collecModel: CollectionModel;
@@ -54,6 +88,25 @@ const Collection = ({
   const [toDelete, setToDelete] = useState<RecordData | null>(null);
   const [toEdit, setToEdit] = useState<RecordData | null>(null);
   const refresh = useRefreshEntity();
+  // - sort (click on column headers), applied on the client
+  const [sort, setSort] = useState<{ id: string; dir: "asc" | "desc" } | null>(
+    null,
+  );
+  const rows = useMemo(
+    () =>
+      Array.isArray(collecData) && sort
+        ? sortRows(collecData, sort.id, sort.dir)
+        : collecData,
+    [collecData, sort],
+  );
+  const onSort = (id: string) =>
+    setSort((s) =>
+      s?.id === id
+        ? s.dir === "asc"
+          ? { id, dir: "desc" }
+          : null
+        : { id, dir: "asc" },
+    );
 
   const isEmpty = !(
     Array.isArray(collecData) &&
@@ -93,7 +146,22 @@ const Collection = ({
     <thead>
       <tr>
         {fields.map((f) => (
-          <th key={f.id}>{f.labelShort || f.label}</th>
+          <th
+            key={f.id}
+            onClick={() => onSort(f.id)}
+            aria-sort={
+              sort?.id === f.id
+                ? sort.dir === "asc"
+                  ? "ascending"
+                  : "descending"
+                : undefined
+            }
+          >
+            {f.labelShort || f.label}
+            {sort?.id === f.id && (
+              <Icon theme="none" name={sort.dir === "desc" ? "down" : "up"} />
+            )}
+          </th>
         ))}
         {showActions && <th />}
       </tr>
@@ -106,7 +174,7 @@ const Collection = ({
         {tableHeader}
         <TableBody
           fields={fields}
-          data={collecData as RecordData[]}
+          data={rows as RecordData[]}
           iconPath={collecModel?.icon}
           link={link}
           rowActions={
