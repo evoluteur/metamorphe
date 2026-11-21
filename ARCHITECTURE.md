@@ -48,6 +48,8 @@ Workspaces (npm or pnpm), TypeScript everywhere, shared `tsconfig` base.
 - Written in `packages/models`, which generates the SQL to create tables and
   store the models.
 - Changed at runtime by the Designer (UI) or by Claude (MCP metadata tools).
+  The Designer is itself model-driven: models `object` and `field`
+  (`dataSource`) whose records are the models, edited w/ the standard views.
   Saving validates, updates tables (never drops), and hot-reloads: routes,
   OpenAPI spec and MCP tools follow right away.
 

@@ -17,6 +17,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Collection](#collection)
 - [System fields](#system-fields)
 - [Where models live](#where-models-live)
+- [Designer](#designer)
 - [Planned](#planned)
 
 In the tables below, **UI** = used by the UI, **API** = used by the API/database.
@@ -89,6 +90,7 @@ export const todo = {
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
 | `help` | Help text for the object. | X | |
+| `dataSource` | Records come from the stored models, not from a table: `models` (one record per model) or `fields` (one record per field). Used by the [Designer](#designer). | X | X |
 
 ## Field
 
@@ -257,6 +259,22 @@ not declared in models:
    saving validates, updates the tables (never drops), and hot-reloads.
 4. **Back to files** — `npm run models:pull -w @metamorphe/models` writes
    models changed in the database back into the files.
+
+## Designer
+
+The Designer is a model-driven app like the others: two models describe the
+metamodel itself, and the standard views (List, Browse, Edit) edit them.
+
+| Model | Records | Record id |
+|---|---|---|
+| `object` (`dataSource: "models"`) | one per model | the model id (`todo`) |
+| `field` (`dataSource: "fields"`) | one per field of a model | `{model}.{field}` (`todo.title`) |
+
+Both are in `packages/models/models/metamodel/`. No table is generated for
+them: the API builds their records from the stored models, and saving a
+record saves the model (validation, table changes, history, hot reload).
+Changing them needs the **admin** role. The JSON editor (`/designer/{id}`) is
+still there for the properties the forms don't cover (groups, collections…).
 
 ## Planned
 
