@@ -5,6 +5,8 @@
   models stored in the database (table "evol_model"). Re-runnable.
   Only the icons shipped with Metamorphe are renamed.
 */
+SET search_path TO metamorphe;
+
 UPDATE evol_model
 SET model = replace_icons.new_model
 FROM (
@@ -25,3 +27,5 @@ FROM (
 ) replace_icons
 WHERE evol_model.id = replace_icons.id
   AND evol_model.model IS DISTINCT FROM replace_icons.new_model;
+
+RESET search_path;
