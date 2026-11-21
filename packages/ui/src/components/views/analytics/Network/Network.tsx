@@ -6,7 +6,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   forceCenter,
@@ -26,6 +26,8 @@ import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
 import { useWorldRecords } from "dao/queries";
 import { buildNetwork, buildRecordsNetwork, worldModels } from "utils/network";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
+import Drawer from "components/ui/Drawer/Drawer";
+import One from "components/views/one/One";
 import Alert from "components/ui/Alert/Alert";
 
 import "./Network.scss";
@@ -53,7 +55,7 @@ interface GLink extends SimulationLinkDatum<GNode> {
 }
 
 const WIDTH = 900;
-const HEIGHT = 560;
+const HEIGHT = 760;
 const radius = (n: GNode) =>
   n.kind === "record" ? 5 : 22 + Math.min(n.degree, 8) * 2;
 
@@ -61,6 +63,12 @@ const Network = () => {
   const { entity } = useParams<{ entity: string }>();
   const navigate = useNavigate();
   const svgRef = useRef<SVGSVGElement>(null);
+  // - record shown in the side panel (click on a dot)
+  const [selected, setSelected] = useState<{
+    entity: string;
+    id: string;
+    title: string;
+  } | null>(null);
   const version = useModelsVersion();
   const model = getModel(entity);
   const world = model?.world;
@@ -122,11 +130,13 @@ const Network = () => {
       ...recordsNetwork.links.map<GLink>((l) => ({ ...l })),
     ];
     const open = (d: GNode) =>
-      navigate(
-        d.kind === "record"
-          ? `/${evoPath}/${d.entity}/browse/${d.recordId}`
-          : `/${evoPath}/${d.id}/list`,
-      );
+      d.kind === "record"
+        ? setSelected({
+            entity: d.entity,
+            id: String(d.recordId),
+            title: d.label,
+          })
+        : navigate(`/${evoPath}/${d.id}/list`);
     const g = root.append("g");
 
     const link = g
@@ -261,6 +271,21 @@ const Network = () => {
           />
         </>
       )}
+      <Drawer
+        isOpen={!!selected}
+        onClose={() => setSelected(null)}
+        title={capitalize(getModel(selected?.entity)?.name || "")}
+      >
+        {selected && (
+          <One
+            key={selected.entity + selected.id}
+            entity={selected.entity}
+            id={selected.id}
+            view="browse"
+            onCancel={() => setSelected(null)}
+          />
+        )}
+      </Drawer>
     </div>
   );
 };

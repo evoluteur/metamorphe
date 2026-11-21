@@ -23,10 +23,15 @@ export interface BrowseProps {
   entity: string;
   model: Model;
   data: RecordData;
+  /** Record id (default: from the url) */
+  id?: string;
+  /** In a side panel: the first button closes it (instead of going to the list) */
+  onClose?: () => void;
 }
 
-const Browse = ({ entity, model, data }: BrowseProps) => {
-  const { id = 0 } = useParams<{ id: string }>();
+const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
+  const { id: idParam = 0 } = useParams<{ id: string }>();
+  const id = idProp ?? idParam;
   const canWrite = useCan("editor");
 
   const fnFieldReadOnly = (f: FieldDef | undefined) => {
@@ -74,11 +79,19 @@ const Browse = ({ entity, model, data }: BrowseProps) => {
           );
         })}
         <div className="form-buttons noprint">
-          <Button
-            url={`../${entity}/list`}
-            type="default"
-            label={i18n_actions.cancel}
-          />
+          {onClose ? (
+            <Button
+              type="default"
+              label={i18n_actions.close}
+              onClick={onClose}
+            />
+          ) : (
+            <Button
+              url={`../${entity}/list`}
+              type="default"
+              label={i18n_actions.cancel}
+            />
+          )}
           {canWrite && !model.readOnly && (
             <Button
               icon="edit"

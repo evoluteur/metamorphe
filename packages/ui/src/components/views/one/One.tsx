@@ -93,6 +93,8 @@ export interface OneProps {
   /** Record shown in a side panel (default: from the url) */
   entity?: string;
   id?: string;
+  /** View in a side panel (default: edit) */
+  view?: "browse" | "edit";
   /** Called after the record is saved (side panel) */
   onSaved?: () => void;
   /** Called by the Cancel button (side panel) */
@@ -102,6 +104,7 @@ export interface OneProps {
 const One = ({
   entity: entityProp,
   id: idProp,
+  view: viewProp = "edit",
   onSaved,
   onCancel,
 }: OneProps = {}) => {
@@ -120,7 +123,7 @@ const One = ({
   }>();
   const entity = entityProp ?? params.entity;
   const id = idProp ?? params.id;
-  const view = embedded ? "edit" : params.view;
+  const view = embedded ? viewProp : params.view;
   const model = getModel(entity);
   const isNew = id === "0";
   const recordId = id && !isNew ? toRecordId(id) : 0;
@@ -258,7 +261,13 @@ const One = ({
         onCancel={embedded ? onCancel : undefined}
       />
     ) : (
-      <Browse entity={entity as string} model={model} data={viewData || {}} />
+      <Browse
+        entity={entity as string}
+        model={model}
+        data={viewData || {}}
+        id={embedded ? id : undefined}
+        onClose={embedded ? onCancel : undefined}
+      />
     );
   };
 
