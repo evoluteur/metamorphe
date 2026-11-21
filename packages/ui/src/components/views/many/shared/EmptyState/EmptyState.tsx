@@ -12,6 +12,8 @@ export interface EmptyStateProps {
   hasFilters?: boolean;
   /** Removes the search and filters */
   onClearFilters?: () => void;
+  /** Small version (inside a panel, ex: collections): no hint or actions */
+  compact?: boolean;
 }
 
 const fill = (txt: string, model: Model) =>
@@ -21,26 +23,30 @@ const EmptyState = ({
   model,
   hasFilters = false,
   onClearFilters,
+  compact = false,
 }: EmptyStateProps) => {
   const canWrite = useCan("editor");
   const title = fill(hasFilters ? i18n.noMatchTitle : i18n.emptyTitle, model);
   const text = hasFilters ? i18n.newCriteria : i18n.emptyHint;
   return (
-    <div className="empty-state" data-testid="emptystate">
+    <div
+      className={"empty-state" + (compact ? " compact" : "")}
+      data-testid="emptystate"
+    >
       {model.icon && (
         <img className="empty-state-icon" src={pixPath + model.icon} alt="" />
       )}
       <h3 className="empty-state-title">{title}</h3>
-      <p className="empty-state-text">{fill(text, model)}</p>
+      {!compact && <p className="empty-state-text">{fill(text, model)}</p>}
       <div className="empty-state-actions">
-        {hasFilters && onClearFilters && (
+        {!compact && hasFilters && onClearFilters && (
           <Button
             type="primary"
             label={i18n.clearFilters}
             onClick={onClearFilters}
           />
         )}
-        {!hasFilters && canWrite && (
+        {!compact && !hasFilters && canWrite && (
           <Button
             url={"../" + model.id + "/edit/0"}
             icon="add"

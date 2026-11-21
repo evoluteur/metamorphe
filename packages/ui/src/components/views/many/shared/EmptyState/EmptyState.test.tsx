@@ -33,4 +33,15 @@ describe("EmptyState tests", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(onClear).toHaveBeenCalled();
   });
+  it("compact: title only, no hint or button", async () => {
+    render(
+      <Router>
+        <EmptyState model={model} compact />
+      </Router>,
+    );
+    const el = screen.getByTestId("emptystate");
+    expect(el).toHaveTextContent("No tests yet");
+    expect(el).not.toHaveTextContent("Records you add");
+    expect(screen.queryByRole("link")).toBeNull();
+  });
 });

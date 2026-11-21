@@ -17,7 +17,7 @@ import Modal from "components/ui/Modal/Modal";
 import One from "components/views/one/One";
 import TableBody from "components/views/many/shared/TableBody/TableBody";
 import { toRecordId } from "utils/format";
-// import EmptyState from "components/views/many/EmptyState";
+import EmptyState from "components/views/many/shared/EmptyState/EmptyState";
 import type {
   Collection as CollectionModel,
   Field,
@@ -116,10 +116,13 @@ const Collection = ({
   if (isEmpty) {
     return (
       <div className="evo-collec">
-        <div className="empty-collec">No data yet.</div>
+        {childModel ? (
+          <EmptyState model={childModel} compact />
+        ) : (
+          <div className="empty-collec">No data yet.</div>
+        )}
       </div>
     );
-    // return <EmptyState model={collecModel} isNested={true} />;
   }
   const link = `/${evoPath}/${childEntity}/browse/`;
   const fields = collecModel.fields as Field[];
