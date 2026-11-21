@@ -20,6 +20,7 @@ import {
 import { select } from "d3-selection";
 import { zoom } from "d3-zoom";
 import { drag } from "d3-drag";
+import config from "config";
 import { i18n_network } from "i18n/i18n";
 import { evoPath, pixPath, capitalize } from "utils/format";
 import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
@@ -33,7 +34,7 @@ import Alert from "components/ui/Alert/Alert";
 import "./Network.scss";
 
 // - max number of records (dots) per object
-const MAX_RECORDS = 50;
+const MAX_RECORDS = config.networkMaxRecords;
 
 // - node: an object (big, w/ icon) or a record (dot)
 interface GNode extends SimulationNodeDatum {

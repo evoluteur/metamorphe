@@ -16,6 +16,10 @@ interface Config {
   // - Pagination
   pageSize: number;
 
+  // - Network view: max number of records (dots) shown for each object
+  //   (the server's maxPageSize must be at least as big)
+  networkMaxRecords: number;
+
   // - Language
   locale: string;
 
@@ -54,6 +58,9 @@ const config: Config = {
 
   // - Pagination
   pageSize: 50,
+
+  // - Network view: max number of records (dots) shown for each object
+  networkMaxRecords: 100,
 
   // - Language
   locale: "en",
