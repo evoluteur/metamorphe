@@ -292,6 +292,18 @@ export const i18n_users: Record<string, string> = {
   admin: "admin",
 };
 
+// --- visibility of records ---
+export const i18n_visibility: Record<string, string> = {
+  label: "Visibility",
+  private: "Private",
+  managed: "Managed",
+  public: "Public",
+  privateHelp: "Only you (and admins) can see it.",
+  managedHelp: "You, editors and admins can see and change it.",
+  publicHelp: "Everyone can see it. You, editors and admins can change it.",
+  onlyOwner: "Only the owner (or an admin) can change who can see it.",
+};
+
 // --- login ---
 export const i18n_login: Record<string, string> = {
   title: "Login",
@@ -323,6 +335,7 @@ const allStrings = {
   i18n_designer,
   i18n_login,
   i18n_users,
+  i18n_visibility,
 };
 
 export default allStrings;

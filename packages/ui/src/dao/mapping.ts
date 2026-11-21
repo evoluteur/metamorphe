@@ -120,6 +120,10 @@ export const recordToRest = (
         payload[f.id] = value;
     }
   });
+  // - visibility (system field, not in the model)
+  if (["private", "managed", "public"].includes(data.visibility as string)) {
+    payload.visibility = data.visibility;
+  }
   return payload;
 };
 //#endregion

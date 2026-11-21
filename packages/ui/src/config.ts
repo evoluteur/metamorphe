@@ -27,6 +27,8 @@ interface Config {
   withTimestamp: boolean;
   // - "WhoIs" columns updated_by and created_by w/ userid of creator and last modifier
   withWhoIs: boolean;
+  // - "visibility" of records: private, managed, public (w/ withWhoIs)
+  withVisibility: boolean;
   // - Track last viewed record names in localstorage
   withActivity: boolean;
   // max number of activity records tracked
@@ -65,6 +67,9 @@ const config: Config = {
   // - "WhoIs": show who created and last updated records (the server fills
   //   the columns created_by and updated_by w/ the logged-in user)
   withWhoIs: true,
+  // - Visibility of records: private (owner), managed (owner, editors), or
+  //   public (everyone can see). The server must have wVisibility on.
+  withVisibility: true,
   // - Track last viewed record names in localstorage
   withActivity: false,
   // max number of activity records tracked

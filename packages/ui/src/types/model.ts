@@ -23,6 +23,9 @@ export type FieldType =
   | "json";
 
 // - Value of a field of type "lov"
+// - who can see a record
+export type Visibility = "private" | "managed" | "public";
+
 export interface LovValue {
   id: string | number;
   name?: string;

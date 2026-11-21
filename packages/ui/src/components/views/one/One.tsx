@@ -15,21 +15,28 @@ import config from "config";
 import { capitalize, toRecordId } from "utils/format";
 import { getModel } from "utils/moMa";
 import { logActivity } from "utils/activity";
+import { useSession } from "utils/session";
 import { diffData } from "utils/validation";
 import Edit from "./Edit/Edit";
 import Browse from "./Browse/Browse";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Timestamps from "./shared/Timestamps/Timestamps";
+import Visibility from "./shared/Visibility/Visibility";
 import Alert from "components/ui/Alert/Alert";
 import Spinner from "components/ui/Spinner/Spinner";
-import type { LovValue, Model, RecordData } from "types/model";
+import type {
+  LovValue,
+  Model,
+  RecordData,
+  Visibility as VisibilityValue,
+} from "types/model";
 import type { LovsResult } from "types/api";
 
 import "./One.scss";
 // #endregion
 
 // #region ---------------- Helpers ----------------
-const { withActivity } = config;
+const { withActivity, withVisibility } = config;
 
 const getDefaultData = (model: Model | null | undefined): RecordData => {
   const defaultData: RecordData = {};
@@ -41,6 +48,10 @@ const getDefaultData = (model: Model | null | undefined): RecordData => {
       defaultData[f.id] = "";
     }
   });
+  // - new records are private (only the owner and admins see them)
+  if (withVisibility && model && !model.dataSource) {
+    defaultData.visibility = "private";
+  }
   return defaultData;
 };
 
@@ -110,6 +121,14 @@ const One = () => {
     setEdited({ source: data, data: newData });
 
   const viewData = view === "edit" ? userData : data;
+  // - only the owner (or admins) can change who can see the record
+  const session = useSession();
+  const canChangeVisibility =
+    isNew ||
+    session.role === "admin" ||
+    (!!data?.created_by && data.created_by === session.user?.id);
+  const showVisibility =
+    withVisibility && !isLoading && !error && !!viewData?.visibility;
   const title =
     (error || isLoading) && !isNew
       ? capitalize(model?.name)
@@ -165,7 +184,11 @@ const One = () => {
     if (!model) {
       return;
     }
-    const delta = diffData(model, data, userData);
+    let delta = diffData(model, data, userData);
+    // - visibility: a system field, not in the model
+    if (withVisibility && userData?.visibility !== data?.visibility) {
+      delta = { ...(delta || {}), visibility: userData?.visibility };
+    }
     if (!delta) {
       toast.info(i18n_msg.noUpdate);
       return;
@@ -231,6 +254,14 @@ const One = () => {
           updated={data.updated_at}
           createdBy={data.created_by_txt}
           updatedBy={data.updated_by_txt}
+        />
+      )}
+      {showVisibility && (
+        <Visibility
+          value={viewData?.visibility as VisibilityValue}
+          editable={view === "edit"}
+          canChange={canChangeVisibility}
+          onChange={(v) => onFieldChange("visibility", v)}
         />
       )}
       {body()}
