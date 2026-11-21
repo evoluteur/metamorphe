@@ -8,6 +8,10 @@
   margin: -20px 0 14px;
   padding: 6px 0;
   background-color: $bgcolor-main;
+  // - background reaches the right edge of the window, even when the list
+  // - is wider than the page (no gap next to the table's sticky headers)
+  box-shadow: 50vmax 0 0 50vmax $bgcolor-main;
+  clip-path: inset(0 -100vmax 0 0);
   .form-control {
     width: auto;
     display: inline-block;
