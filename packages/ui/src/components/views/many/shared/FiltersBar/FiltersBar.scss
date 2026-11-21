@@ -141,8 +141,10 @@
       font-weight: normal;
       cursor: pointer;
       white-space: nowrap;
+      // - checkboxes are scaled up (1.5), so they need more room
       > input {
-        margin-right: 5px;
+        margin: 0 12px 0 6px;
+        vertical-align: middle;
       }
     }
   }
