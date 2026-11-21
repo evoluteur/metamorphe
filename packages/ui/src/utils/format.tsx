@@ -33,6 +33,10 @@ export const pixPath = baseName + "pix/";
 
 export const evoPath = "demos";
 
+// - record id from the url: a number, or a text (Designer objects and fields)
+export const toRecordId = (id: string): number | string =>
+  /^\d+$/.test(id) ? parseInt(id, 10) : id;
+
 dayjs.locale(locale || navigator.language);
 
 const _locale = locale || undefined;

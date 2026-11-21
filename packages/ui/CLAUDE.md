@@ -78,6 +78,10 @@ of a model. Mutations already do this.
 
 ## API contract gotchas
 
+- **Record ids are numbers or text** (`RecordId` in `types/api.ts`): the
+  Designer models `object` and `field` use text ids (`todo`, `todo.title`).
+  Parse ids from the url w/ `toRecordId` (`utils/format.tsx`), not `parseInt`.
+
 - **`updateOne` uses PATCH.** The API accepts PUT at the same endpoint, but the
   server must list PATCH in `Access-Control-Allow-Methods` (in the server's
   `app.ts`) or browsers block it cross-origin — the failure looks like a generic

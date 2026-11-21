@@ -12,7 +12,7 @@ import { toast } from "react-toastify";
 import { i18n_actions, i18n_msg, i18n_errors } from "i18n/i18n";
 import { useOne, useLOVs, useSaveOne } from "dao/queries";
 import config from "config";
-import { capitalize } from "utils/format";
+import { capitalize, toRecordId } from "utils/format";
 import { getModel } from "utils/moMa";
 import { logActivity } from "utils/activity";
 import { diffData } from "utils/validation";
@@ -93,7 +93,7 @@ const One = () => {
   }>();
   const model = getModel(entity);
   const isNew = id === "0";
-  const recordId = id && !isNew ? parseInt(id, 10) : 0;
+  const recordId = id && !isNew ? toRecordId(id) : 0;
 
   // - lists of values missing from the model (for dropdowns)
   const lovsQuery = useLOVs(entity as string, model?._lovNoList);

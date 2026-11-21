@@ -50,6 +50,7 @@ import type {
   LovsResult,
   ManyQueryOptions,
   ManyResult,
+  RecordId,
   StatsData,
 } from "types/api";
 
@@ -100,7 +101,7 @@ export const getManyCSVUrl = (
 // - get a single record by id (w/ its sub-collections)
 export async function getOne(
   entity: string,
-  id: number,
+  id: RecordId,
   signal?: AbortSignal,
 ): Promise<RecordData> {
   const model = modelOrThrow(entity);
@@ -126,7 +127,7 @@ export async function getOne(
 export async function getCollec(
   entity: string,
   collecId: string,
-  id: number,
+  id: RecordId,
   signal?: AbortSignal,
 ): Promise<RecordData[]> {
   const model = modelOrThrow(entity);
@@ -155,7 +156,7 @@ export async function insertOne(
 //   otherwise browsers block the request (PUT hits the same end-point)
 export async function updateOne(
   entity: string,
-  id: number,
+  id: RecordId,
   data: RecordData,
 ): Promise<RecordData> {
   const model = modelOrThrow(entity);
@@ -168,17 +169,17 @@ export async function updateOne(
 // - delete a record
 export async function deleteOne(
   entity: string,
-  id: number,
-): Promise<{ id: number }> {
+  id: RecordId,
+): Promise<{ id: RecordId }> {
   modelOrThrow(entity);
-  return apiDelete<{ id: number }>(`${entity}/${id}`);
+  return apiDelete<{ id: RecordId }>(`${entity}/${id}`);
 }
 
 // - upload a file (image or document) for a record
 // - the response contains the file name
 export async function uploadOne(
   entity: string,
-  id: number,
+  id: RecordId,
   field: string,
   file: File,
 ): Promise<{ filename?: string }> {

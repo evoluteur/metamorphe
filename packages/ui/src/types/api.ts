@@ -51,6 +51,9 @@ export interface LovOption {
 
 export type OneResult = RecordData;
 
+// - id of a record: a number, or a text (e.g. Designer objects and fields)
+export type RecordId = number | string;
+
 // - Model as stored on the server (JSON in table "evol_model"):
 //   UI and DB props together, "titleFunction" as a template ("{firstname} {lastname}").
 export type ModelDef = Omit<ModelInput, "titleFunction"> & {

@@ -40,11 +40,17 @@ import {
   updateOne,
 } from "./dao";
 import { restToModel } from "./mapping";
-import { setModel, setModels, setModelsError, removeModel } from "utils/moMa";
+import {
+  getModel,
+  setModel,
+  setModels,
+  setModelsError,
+  removeModel,
+} from "utils/moMa";
 import { setSession } from "utils/session";
 import { staleTime } from "./queryClient";
 import type { RecordData } from "types/model";
-import type { ManyQueryOptions, ModelDef } from "types/api";
+import type { ManyQueryOptions, ModelDef, RecordId } from "types/api";
 
 //#region  ----- Query keys ----------------------------
 
@@ -54,8 +60,8 @@ export const queryKeys = {
   entity: (entity: string) => ["evol", entity] as const,
   many: (entity: string, options?: ManyQueryOptions) =>
     ["evol", entity, "many", options || {}] as const,
-  one: (entity: string, id: number) => ["evol", entity, "one", id] as const,
-  collec: (entity: string, collecId: string, id: number) =>
+  one: (entity: string, id: RecordId) => ["evol", entity, "one", id] as const,
+  collec: (entity: string, collecId: string, id: RecordId) =>
     ["evol", entity, "collec", collecId, id] as const,
   lovs: (entity: string) => ["evol", entity, "lovs"] as const,
   lovSearch: (entity: string, search: string) =>
@@ -87,7 +93,7 @@ export const useMany = (entity: string, options?: ManyQueryOptions) =>
   });
 
 // - single record (Browse and Edit views)
-export const useOne = (entity: string, id: number) =>
+export const useOne = (entity: string, id: RecordId) =>
   useQuery({
     queryKey: queryKeys.one(entity, id),
     queryFn: ({ signal }) => getOne(entity, id, signal),
@@ -95,7 +101,7 @@ export const useOne = (entity: string, id: number) =>
   });
 
 // - one sub-collection of a record
-export const useCollec = (entity: string, collecId: string, id: number) =>
+export const useCollec = (entity: string, collecId: string, id: RecordId) =>
   useQuery({
     queryKey: queryKeys.collec(entity, collecId, id),
     queryFn: ({ signal }) => getCollec(entity, collecId, id, signal),
@@ -327,14 +333,33 @@ export const useDeleteModelDef = () => {
 
 //#region  ----- Mutations ----------------------------
 
+// - Designer objects and fields are the models: once one is saved, reload
+//   the models so that every view uses them right away
+const reloadModelsIfDesigner = async (
+  queryClient: ReturnType<typeof useQueryClient>,
+  entity: string,
+) => {
+  if (!getModel(entity)?.dataSource) {
+    return;
+  }
+  try {
+    setModels(((await getModelDefs()) || []).map(restToModel));
+  } catch (err) {
+    console.error("Could not reload the models.", err);
+  }
+  queryClient.invalidateQueries({ queryKey: ["evol"] });
+  queryClient.invalidateQueries({ queryKey: ["evol-meta"] });
+};
+
 // - insert or update a record (then re-fetch the queries of the model)
 export const useSaveOne = (entity: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: number | null; data: RecordData }) =>
+    mutationFn: ({ id, data }: { id: RecordId | null; data: RecordData }) =>
       id ? updateOne(entity, id, data) : insertOne(entity, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+      reloadModelsIfDesigner(queryClient, entity);
     },
   });
 };
@@ -343,10 +368,11 @@ export const useSaveOne = (entity: string) => {
 export const useDeleteOne = (entity: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => deleteOne(entity, id),
+    mutationFn: (id: RecordId) => deleteOne(entity, id),
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: queryKeys.one(entity, id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+      reloadModelsIfDesigner(queryClient, entity);
     },
   });
 };

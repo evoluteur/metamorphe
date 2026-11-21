@@ -127,6 +127,8 @@ export interface Model {
   noCharts?: boolean;
   noStats?: boolean;
   noActivity?: boolean;
+  // - records come from the stored models, not from a table (Designer)
+  dataSource?: "models" | "fields";
 
   // - computed at startup by utils/moMaPrep
   fieldsH: Record<string, Field>;

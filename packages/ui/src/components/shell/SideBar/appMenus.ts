@@ -30,10 +30,13 @@ export interface DemoMenuItem {
 }
 
 // - computed on each call: models can change (loaded from the server, edited)
+// - not the Designer models (objects, fields): the Designer link opens them
 export const getDemosMenu = (): DemoMenuItem[] =>
-  modelsArray.map(({ id, title: text, icon, defaultViewMany = "list" }) => ({
-    id,
-    text,
-    icon,
-    defaultViewMany,
-  }));
+  modelsArray
+    .filter((m) => !m.dataSource)
+    .map(({ id, title: text, icon, defaultViewMany = "list" }) => ({
+      id,
+      text,
+      icon,
+      defaultViewMany,
+    }));

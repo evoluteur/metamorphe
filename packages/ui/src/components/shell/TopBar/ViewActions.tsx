@@ -11,7 +11,7 @@ import Modal from "components/ui/Modal/Modal";
 import { useCan } from "utils/session";
 import { toast } from "react-toastify";
 import Icon from "components/ui/Icon/Icon";
-import { evoPath, capitalize } from "utils/format";
+import { evoPath, capitalize, toRecordId } from "utils/format";
 import { useDeleteOne } from "dao/queries";
 import { i18n_msg, i18n_actions } from "i18n/i18n";
 import { getModel } from "utils/moMa";
@@ -75,7 +75,7 @@ const ViewActions = ({ entity, id }: ViewActionsProps) => {
 
   const onDelete = () => {
     if (id && m) {
-      deleteOne.mutate(parseInt(id, 10), {
+      deleteOne.mutate(toRecordId(id), {
         onSuccess: () => {
           toast.success(
             i18n_actions.deleted.replace("{0}", capitalize(m.name)),

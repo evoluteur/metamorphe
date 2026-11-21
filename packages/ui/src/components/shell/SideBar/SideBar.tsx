@@ -38,7 +38,10 @@ const ShortCuts = ({
       <Icon name="list" size="small" theme="none" />
     </Link>
     {canDesign && (
-      <Link to={`/designer/${entity}`} aria-label={i18n_designer.editModel}>
+      <Link
+        to={`/${evoPath}/object/edit/${entity}`}
+        aria-label={i18n_designer.editModel}
+      >
         <Icon name="edit" size="small" theme="none" />
       </Link>
     )}
@@ -60,7 +63,7 @@ const hDemos = sLink("Demos", `/${evoPath}`, demoSVG);
 const hDocs = sLink("Documentation", "/docs", docSVG);
 const hDesigner = sLink(
   i18n_designer.title,
-  "/designer",
+  `/${evoPath}/object/list`,
   pixPath + "doc/model.png",
   "e-icon",
 );
