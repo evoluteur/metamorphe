@@ -13,7 +13,12 @@ export { contact } from "./organizer/contact-data.js";
 export { comics } from "./organizer/comics-data.js";
 export { winecellar } from "./organizer/winecellar-data.js";
 export { winetasting } from "./organizer/winetasting-data.js";
+export { movie } from "./organizer/movie-data.js";
 export { restaurant } from "./organizer/restaurant-data.js";
+
+// - Cooking
+export { recipe } from "./cooking/recipe-data.js";
+export { ingredient } from "./cooking/ingredient-data.js";
 
 // - Music
 export { album } from "./music/album-data.js";

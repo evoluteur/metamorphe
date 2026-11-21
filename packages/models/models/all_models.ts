@@ -14,6 +14,11 @@ export { comics } from "./organizer/comics.ts";
 export { restaurant } from "./organizer/restaurant.ts";
 export { winecellar } from "./organizer/winecellar.ts";
 export { winetasting } from "./organizer/winetasting.ts";
+export { movie } from "./organizer/movie.ts";
+
+// - Cooking
+export { recipe } from "./cooking/recipe.ts";
+export { ingredient } from "./cooking/ingredient.ts";
 
 // - Music
 export { album } from "./music/album.ts";

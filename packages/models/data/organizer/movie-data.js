@@ -1,0 +1,390 @@
+export const movie = [
+  {
+    title: "I Am Legend",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0480249/",
+  },
+  {
+    title: "WALL·E",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0910970/",
+  },
+  {
+    title: "The Chronicles of Riddick",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0296572/",
+  },
+  {
+    title: "The Power",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt10369484/",
+  },
+  {
+    title: "The Boys",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1190634/",
+  },
+  {
+    title: "Underworld",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0320691/",
+  },
+  {
+    title: "The Man from Earth",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0756683/",
+  },
+  {
+    title: "Limitless",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1219289/",
+  },
+  {
+    title: "Cloud Atlas",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1371111/",
+  },
+  {
+    title: "Valerian and the City of a Thousand Planets",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt2239822/",
+  },
+  {
+    title: "Wonder Woman",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0451279/",
+  },
+  {
+    title: "The Butterfly Effect",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0289879/",
+  },
+  {
+    title: "Sense8",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt2431438/",
+  },
+  {
+    title: "Serenity",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0379786/",
+  },
+  {
+    title: "Arcane",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt11126994/",
+  },
+  {
+    title: "The Giver",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0435651/",
+  },
+  {
+    title: "Alita: Battle Angel",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0437086/",
+  },
+  {
+    title: "WarGames",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0086567/",
+  },
+  {
+    title: "Alien",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0078748/",
+  },
+  {
+    title: "Jupiter Ascending",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1617661/",
+  },
+  {
+    title: "Avalon",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0267287/",
+  },
+  {
+    title: "Ready Player One",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1677720/",
+  },
+  {
+    title: "eXistenZ",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0120907/",
+  },
+  {
+    title: "The Mandalorian",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt8111088/",
+  },
+  {
+    title: "True Blood",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0844441/",
+  },
+  {
+    title: "Game of Thrones",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0944947/",
+  },
+  {
+    title: "Heroes",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0813715/",
+  },
+  {
+    title: "Don't Look Up",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt11286314/",
+  },
+  {
+    title: "Foundation",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0804484/",
+  },
+  {
+    title: "Matrix",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0133093/",
+  },
+  {
+    title: "Dark City",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0118929/",
+  },
+  {
+    title: "Gattaca",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0119177/",
+  },
+  {
+    title: "Altered Carbon",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt2261227/",
+  },
+  {
+    title: "Blade Runner",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0083658/",
+  },
+  {
+    title: "V for Vendetta",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0434409/",
+  },
+  {
+    title: "The Fifth Element",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0119116/",
+  },
+  {
+    title: "Star Wars",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1185834/",
+  },
+  {
+    title: "Avatar",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0499549/",
+  },
+  {
+    title: "Dune",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0087182//",
+  },
+  {
+    title: "K-PAX",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0272152/",
+  },
+  {
+    title: "Inception",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1375666/",
+  },
+  {
+    title: "Fallout",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt12637874/",
+  },
+  {
+    title: "3 Body Problem",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt13016388/",
+  },
+  {
+    title: "Stargate",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0111282/",
+  },
+  {
+    title: "Ender's Game",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1731141/",
+  },
+  {
+    title: "Guardians of the Galaxy",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt2015381/",
+  },
+  {
+    title: "X-Men",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0120903/",
+  },
+  {
+    title: "John Carter",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0401729/",
+  },
+  {
+    title: "Abigail",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt7025388/",
+  },
+  {
+    title: "Umbrella Academy",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1312171/",
+  },
+  {
+    title: "TRON",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0084827//",
+  },
+  {
+    title: "Ghost in the Shell",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0113568/",
+  },
+  {
+    title: "Akira",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0094625/",
+  },
+  {
+    title: "Doctor Strange",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt1211837/",
+  },
+  {
+    title: "Iron Man",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0371746/",
+  },
+  {
+    title: "The Island",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0399201/",
+  },
+  {
+    title: "Déjà Vu",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0453467/",
+  },
+  {
+    title: "Minority Report",
+    language: 1,
+    imdb: "https://www.imdb.com/title/tt0181689/",
+  },
+  {
+    title: "Amélie",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0211915/",
+  },
+  {
+    title: "Ridicule",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0117477/",
+  },
+  {
+    title: "La belle verte",
+    title_us: "Beautiful Green",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0115650/",
+  },
+  {
+    title: "Gazon maudit",
+    title_us: "French Twist",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0113149/",
+  },
+  {
+    title: "Le dîner de cons",
+    title_us: "The Dinner Game",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0119038/",
+  },
+  {
+    title: "Intouchables",
+    title_us: "The Intouchables",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt1675434/",
+  },
+  {
+    title: "La vie est un long fleuve tranquille",
+    title_us: "Life Is a Long Quiet River",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0096386/",
+  },
+  {
+    title: "La guerre du feu",
+    title_us: "Quest for Fire",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0082484/",
+  },
+  {
+    title: "La cité des enfants perdus",
+    title_us: "The city of lost children",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0112682/",
+  },
+  {
+    title: "Nikita",
+    title_us: "Nikita",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0100263/",
+  },
+  {
+    title: "Angel-A",
+    title_us: "Angel-A",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0473753/",
+  },
+  {
+    title: "Le Grand Blond avec une chaussure noire",
+    title_us: "The Tall Blond Man with One Black Shoe",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0068655/",
+  },
+  {
+    title: "La Planète Sauvage",
+    title_us: "Fantastic Planet",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0070544/",
+  },
+  {
+    title: "La Révolution",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt13044528/",
+  },
+  {
+    title: "Le Père Noël est une ordure",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt2433628/",
+  },
+  {
+    title: "Le Grand Bleu",
+    title_us: "The Big Blue",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0095250/",
+  },
+  {
+    title: "Cyrano de Bergerac",
+    title_us: "Cyrano",
+    language: 2,
+    imdb: "https://www.imdb.com/title/tt0099334/",
+  },
+];
