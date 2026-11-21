@@ -12,15 +12,15 @@ describe("Visibility", () => {
     render(
       <Visibility value="private" editable canChange onChange={onChange} />,
     );
-    fireEvent.change(screen.getByLabelText("Visibility"), {
-      target: { value: "public" },
-    });
+    expect(screen.getByRole("radio", { name: "Private" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "Public" }));
     expect(onChange).toHaveBeenCalledWith("public");
   });
 
   it("is read-only for others", () => {
     render(<Visibility value="public" editable canChange={false} />);
-    expect(screen.getByLabelText("Visibility")).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Private" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Public" })).toBeChecked();
     expect(screen.getByTestId("visibility")).toHaveTextContent(
       "Only the owner",
     );
