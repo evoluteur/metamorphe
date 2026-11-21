@@ -16,6 +16,90 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 | `packages/core` | shared logic *(planned)* | |
 | `packages/mcp` | MCP server *(planned)* | |
 
+## Setup
+
+Needs **Node.js 22.18+** and **PostgreSQL**.
+
+### 1. Install
+
+```bash
+git clone <this repo> metamorphe
+cd metamorphe
+npm install
+```
+
+If `npm install` crashes with `Cannot read properties of null (reading
+'edgesOut')` (an npm bug), run `npm install --legacy-peer-deps` and then
+`npm install`.
+
+### 2. Create the database
+
+Create a PostgreSQL database (default: `evolutility`, user `evol`, port 5434),
+then generate the SQL and run it in order:
+
+```bash
+npm run codegen      # SQL in packages/models/dist/db/sql/
+
+cd packages/models/dist/db/sql
+psql -d evolutility -f 001_create_db_{datetime}.sql      # demo tables
+psql -d evolutility -f 002_seed_data_{datetime}.sql      # demo data
+psql -d evolutility -f 003_create_models_{datetime}.sql  # tables for the models
+psql -d evolutility -f 004_seed_models_{datetime}.sql    # the models
+psql -d evolutility -f 005_create_evol_{datetime}.sql    # users and sessions
+```
+
+### 3. Create your user
+
+```bash
+npm run user:add -- you@example.com admin
+# or with your name and password
+npm run user:add -- you@example.com admin --name="Your Name" --password=a-long-password
+```
+
+The password is shown once. Roles: `viewer` (read), `editor` (+ edit
+records), `admin` (+ edit models).
+
+### 4. Start
+
+In two terminals:
+
+```bash
+npm run start:api    # REST API  → http://localhost:2000/api/v1/
+                     # API docs  → http://localhost:2000/api-docs.html
+npm run start:ui     # UI        → http://localhost:5173
+```
+
+## Configuration
+
+| File | Main settings |
+|---|---|
+| `packages/api/config.ts` | `connectionString` (or env `DATABASE_URL`), `schema`, `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth`, `apiDesigner`, page sizes, `uploadPath`, `rateLimit` |
+| `packages/models/config.ts` | `connectionString` and `schema` used to generate the SQL and pull models; system columns (`wTimestamp`, `wWhoIs`, `wComments`, `wRating`) |
+| `packages/ui/src/config.ts` | `apiPath` (the API's url), `pageSize`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs` |
+
+Keep the system-column options (`wTimestamp`, `wWhoIs`, …) the same in `api`
+and `models`: they decide which columns the tables have and every query reads.
+
+Each package's README has the full list of options.
+
+## Scripts
+
+From the root:
+
+| Script | What it does |
+|---|---|
+| `npm install` | installs all packages (npm workspaces) |
+| `npm run codegen` | generates the database SQL (`packages/models`) |
+| `npm run user:add -- <email> <role>` | creates or updates a user |
+| `npm run start:api` | starts the REST API (watch mode) |
+| `npm run start:ui` | starts the UI (Vite dev server) |
+| `npm run typecheck` | typechecks all packages |
+| `npm test` | runs the api and ui tests |
+| `npm run lint` | lints the ui |
+
+A script of one package: `npm run <script> -w @metamorphe/<package>`
+(e.g. `npm run build -w @metamorphe/ui`).
+
 ## Screenshots
 
 From the Evolutility projects this is based on.
@@ -69,18 +153,3 @@ From the Evolutility projects this is based on.
 ### Models ([evolutility-models](https://github.com/evoluteur/evolutility-models))
 
 No screenshots: models are code (see [METAMODEL.md](METAMODEL.md)).
-
-## Commands (from the root)
-
-```bash
-npm install          # all packages (see note below if it crashes)
-npm run codegen      # generate the DB SQL (packages/models)
-npm run start:api    # http://localhost:2000/api/v1/
-npm run start:ui     # http://localhost:5173
-npm run typecheck    # all packages
-npm test             # api + ui tests
-npm run lint         # ui
-```
-
-If `npm install` crashes with `Cannot read properties of null (reading
-'edgesOut')`, run `npm install --legacy-peer-deps` and then `npm install`.
