@@ -43,7 +43,20 @@ describe("SQLgetMany", () => {
     const q = listModule.SQLgetMany(m, req({ search: "hello" }), false, true);
     assert.ok(q.where.length > 0);
     assert.ok(q.select.includes("count(*) OVER()::integer AS _full_count"));
-    assert.ok(!q.select.includes("(SELECT count(*)"));
+    // - a window count, not a sub-select per row
+    assert.ok(!/\(SELECT count\(\*\)[^)]*\) AS _full_count/.test(q.select));
+  });
+  it("counts the records of the first collection (list view only)", () => {
+    const artist = getModel("artist")!;
+    const c = artist.collections![0];
+    const q = listModule.SQLgetMany(artist, req(), false, true);
+    assert.ok(q.select.includes("AS _collec_count"));
+    assert.ok(q.select.includes(`c1."${c.column}"=t1.${artist.pKey}`));
+    const csv = listModule.SQLgetMany(artist, req(), true, false);
+    assert.ok(!csv.select.includes("_collec_count"));
+    // - models w/o collections have no count
+    const q2 = listModule.SQLgetMany({ ...m, collections: undefined }, req(), false, true);
+    assert.ok(!q2.select.includes("_collec_count"));
   });
   it("omits count when wCount is false", () => {
     const q = listModule.SQLgetMany(m, req(), false, false);

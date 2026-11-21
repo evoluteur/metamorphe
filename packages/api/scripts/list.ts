@@ -236,6 +236,21 @@ function SQLgetMany(m: Model, req: Request, isCSV: boolean, wCount: boolean) {
   const sqlVis = sqlVisibility(viewerOf(req), sqlParams);
   if (sqlVis) sqlWs.push(sqlVis);
 
+  // ---- NUMBER OF RECORDS IN THE FIRST COLLECTION (for the list view)
+  // - only the child records the user can see
+  const collec = !isCSV ? m.collections?.[0] : undefined;
+  if (collec?.table && collec.column) {
+    const sqlVisC =
+      collec.object && getModel(collec.object)
+        ? sqlVisibility(viewerOf(req), sqlParams, "c1")
+        : null;
+    sqlSel +=
+      `, (SELECT count(*)::integer FROM ${schema}."${collec.table}" AS c1` +
+      ` WHERE c1."${collec.column}"=t1.${pKey}` +
+      (sqlVisC ? " AND " + sqlVisC : "") +
+      ") AS _collec_count";
+  }
+
   // ---- RECORD COUNT (added to selection)
   // - number of records matching the filters and search (before pagination)
   if (wCount) {
