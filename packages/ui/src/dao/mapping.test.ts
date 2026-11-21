@@ -5,6 +5,7 @@ import {
   restToRecord,
   restToRecords,
   restToStats,
+  templateToFunction,
 } from "./mapping";
 import { prepModel } from "utils/moMaPrep";
 import type { Model, ModelInput } from "types/model";
@@ -146,6 +147,18 @@ describe("restToModel", () => {
     });
     expect(m.fields.map((f) => f.id)).toEqual(["a"]);
     expect((m as unknown as Record<string, unknown>)._version).toBeUndefined();
+  });
+
+  it("formats date fields in title templates", () => {
+    const f = templateToFunction("{wine.name} {drink_date}", [
+      { id: "drink_date", type: "date" },
+    ]);
+    expect(
+      f({
+        wine: { id: 1, name: "Vine" },
+        drink_date: "2021-05-05T07:00:00.000Z",
+      }),
+    ).toBe("Vine 05/05/2021");
   });
 
   it("turns titleFunction templates into functions", async () => {

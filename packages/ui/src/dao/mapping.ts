@@ -12,7 +12,7 @@
 */
 
 import { fieldTypes as ft, fieldIsText } from "utils/dico";
-import { decimalString } from "utils/format";
+import { dateString, decimalString } from "utils/format";
 import type {
   ChartDatum,
   Field,
@@ -198,17 +198,26 @@ const pathValue = (data: RecordData, path: string): unknown =>
     );
 
 // - "{firstname} {lastname}" => (d) => d.firstname + " " + d.lastname
-export const templateToFunction =
-  (template: string) =>
-  (data: RecordData): string =>
+// Date fields are shown formatted (not as ISO strings).
+export const templateToFunction = (
+  template: string,
+  fields: Pick<Field, "id" | "type">[] = [],
+) => {
+  const dateTypes: Record<string, string> = {};
+  fields.forEach((f) => {
+    if (f.type === "date") dateTypes[f.id] = f.type;
+  });
+  return (data: RecordData): string =>
     template.replace(/\{([\w.]+)\}/g, (_, path: string) => {
       const v = pathValue(data, path);
       if (v === null || v === undefined) return "";
       if (typeof v === "object") {
         return String((v as { name?: unknown }).name ?? "");
       }
+      if (dateTypes[path] === "date") return dateString(v);
       return String(v);
     });
+};
 
 // - convert a model from the API (full model) into a UI model
 export const restToModel = (def: ModelDef): ModelInput => {
@@ -217,7 +226,7 @@ export const restToModel = (def: ModelDef): ModelInput => {
   delete m._updatedAt;
   m.fields = (def.fields || []).filter((f) => !f.onlyDB);
   if (typeof def.titleFunction === "string" && def.titleFunction) {
-    m.titleFunction = templateToFunction(def.titleFunction);
+    m.titleFunction = templateToFunction(def.titleFunction, def.fields);
   } else {
     delete m.titleFunction;
   }
