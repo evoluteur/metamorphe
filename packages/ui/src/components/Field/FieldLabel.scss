@@ -2,10 +2,10 @@
 
 .evol-field-label {
   > label {
+    margin-bottom: 4px;
     color: $color-label;
-    &::after {
-      content: ":";
-    }
+    font-size: 13px;
+    font-weight: 500;
     svg {
       cursor: pointer;
       margin: 0 5px;
@@ -27,7 +27,7 @@
 }
 
 .field-required {
-  margin-left: 3px;
+  margin-left: 2px;
   font-weight: bold;
   color: $color-red;
 }

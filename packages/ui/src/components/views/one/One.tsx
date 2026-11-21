@@ -248,22 +248,24 @@ const One = () => {
         comments={data?.nb_comments}
         view={view}
       />
-      {!isNew && !isLoading && !error && data && (
-        <Timestamps
-          created={data.created_at}
-          updated={data.updated_at}
-          createdBy={data.created_by_txt}
-          updatedBy={data.updated_by_txt}
-        />
-      )}
-      {showVisibility && (
-        <Visibility
-          value={viewData?.visibility as VisibilityValue}
-          editable={view === "edit"}
-          canChange={canChangeVisibility}
-          onChange={(v) => onFieldChange("visibility", v)}
-        />
-      )}
+      <div className="evo-one-meta">
+        {!isNew && !isLoading && !error && data && (
+          <Timestamps
+            created={data.created_at}
+            updated={data.updated_at}
+            createdBy={data.created_by_txt}
+            updatedBy={data.updated_by_txt}
+          />
+        )}
+        {showVisibility && (
+          <Visibility
+            value={viewData?.visibility as VisibilityValue}
+            editable={view === "edit"}
+            canChange={canChangeVisibility}
+            onChange={(v) => onFieldChange("visibility", v)}
+          />
+        )}
+      </div>
       {body()}
     </div>
   );

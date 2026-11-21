@@ -46,3 +46,19 @@
     }
   }
 }
+
+// - "Created ..." on the left, visibility on the right
+.evo-one-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: -24px 0 24px;
+  > .evo-visibility {
+    margin: 0 0 0 auto;
+  }
+  > .timestamps {
+    margin: 0;
+  }
+}
