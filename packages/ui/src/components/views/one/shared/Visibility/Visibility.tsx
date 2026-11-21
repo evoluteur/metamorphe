@@ -61,7 +61,6 @@ export interface VisibilityProps {
 const Visibility = memo(
   ({ value, editable, canChange, onChange }: VisibilityProps) => {
     const v = value || "private";
-    const help = canChange ? i18n[v + "Help"] : i18n.onlyOwner;
     if (editable) {
       return (
         <div className="evo-visibility" data-testid="visibility">
@@ -70,7 +69,7 @@ const Visibility = memo(
             className="evo-visibility-toggle"
             role="radiogroup"
             aria-label={i18n.label}
-            title={help}
+            title={canChange ? undefined : i18n.onlyOwner}
           >
             {visibilities.map((x) => (
               <button
@@ -79,7 +78,7 @@ const Visibility = memo(
                 role="radio"
                 aria-checked={x === v}
                 aria-label={i18n[x]}
-                title={i18n[x]}
+                title={canChange ? i18n[x + "Help"] : i18n.onlyOwner}
                 disabled={!canChange}
                 className={classnames(x, { active: x === v })}
                 onClick={() => x !== v && onChange?.(x)}
@@ -89,7 +88,6 @@ const Visibility = memo(
               </button>
             ))}
           </div>
-          <span className="evo-visibility-help">{help}</span>
         </div>
       );
     }

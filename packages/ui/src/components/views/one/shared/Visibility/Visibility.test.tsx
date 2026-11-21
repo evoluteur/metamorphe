@@ -7,6 +7,14 @@ describe("Visibility", () => {
     expect(screen.getByTestId("visibility")).toHaveTextContent("Managed");
   });
 
+  it("explains each choice in a tooltip", () => {
+    render(<Visibility value="private" editable canChange />);
+    expect(screen.getByRole("radio", { name: "Managed" })).toHaveAttribute(
+      "title",
+      expect.stringContaining("editors"),
+    );
+  });
+
   it("lets the owner change it in Edit", () => {
     const onChange = vi.fn();
     render(
@@ -21,8 +29,9 @@ describe("Visibility", () => {
     render(<Visibility value="public" editable canChange={false} />);
     expect(screen.getByRole("radio", { name: "Private" })).toBeDisabled();
     expect(screen.getByRole("radio", { name: "Public" })).toBeChecked();
-    expect(screen.getByTestId("visibility")).toHaveTextContent(
-      "Only the owner",
+    expect(screen.getByRole("radio", { name: "Public" })).toHaveAttribute(
+      "title",
+      expect.stringContaining("Only the owner"),
     );
   });
 });
