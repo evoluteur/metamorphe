@@ -4,7 +4,7 @@ Model-driven apps: **models** generate the REST API, the MCP server, the UI
 and a chat with Claude. The next generation of
 [Evolutility](https://github.com/evoluteur).
 
-See [ARCHITECTURE.md](ARCHITECTURE.md).
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 
 ## Packages
 
