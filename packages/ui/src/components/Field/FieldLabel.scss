@@ -1,0 +1,33 @@
+@import "variables";
+
+.evol-field-label {
+  > label {
+    color: $color-label;
+    &::after {
+      content: ":";
+    }
+    svg {
+      cursor: pointer;
+      margin: 0 5px;
+      height: 14px;
+      width: 14px;
+      margin-right: 0;
+      fill: $color-help-icon;
+      transition: fill $ease-time ease $delay-time;
+    }
+    &:hover {
+      svg {
+        fill: $color-icon-hover;
+      }
+    }
+  }
+  .crud-icon > svg {
+    fill: $color-label;
+  }
+}
+
+.field-required {
+  margin-left: 3px;
+  font-weight: bold;
+  color: $color-red;
+}

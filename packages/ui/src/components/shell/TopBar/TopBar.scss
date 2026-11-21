@@ -1,0 +1,130 @@
+@import "variables";
+
+$topbar-height: 50px;
+
+.evo-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: $topbar-height;
+  width: 100%;
+  display: block;
+  z-index: 101;
+  background-color: $color-almostblack;
+  color: $color-almostwhite;
+  .evo-logo {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    > img {
+      width: 160px;
+      height: 40px;
+    }
+  }
+  > .github {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    > svg {
+      fill: $color-almostwhite;
+    }
+    &:hover {
+      > svg {
+        fill: $color-blue1;
+      }
+    }
+    @media (max-width: 600px) {
+      display: none;
+    }
+  }
+}
+.theme-toggle {
+  position: absolute;
+  right: 54px;
+  top: 10px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  > svg {
+    fill: $color-almostwhite;
+  }
+  &:hover,
+  &:focus-visible {
+    > svg {
+      fill: $color-blue1;
+    }
+  }
+  @media (max-width: 600px) {
+    right: 10px;
+  }
+}
+.icons-always,
+.icons-context {
+  height: $topbar-height;
+  > a {
+    display: inline-block;
+    &:focus {
+      > .crud-icon > div {
+        display: none;
+      }
+    }
+  }
+}
+.topbar-icons {
+  position: absolute;
+  top: 2px;
+  left: 190px;
+  z-index: 110;
+  > .icons-context {
+    position: absolute;
+    top: 0;
+    left: 260px;
+    min-width: 160px;
+  }
+  .crud-icon > div {
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  .topbar-icons {
+    display: none;
+  }
+}
+
+// - user logged in, w/ "Log out" (or "Log in"), left of the theme toggle
+.evo-user {
+  position: absolute;
+  right: 96px;
+  top: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $color-almostwhite !important;
+  font-size: 14px;
+  white-space: nowrap;
+  > span {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  > button {
+    border: 1px solid #757575;
+    border-radius: 4px;
+    background: none;
+    color: $color-almostwhite;
+    padding: 1px 8px;
+    cursor: pointer;
+    &:hover {
+      background-color: #424242;
+    }
+  }
+  @media (max-width: 600px) {
+    right: 46px;
+    > span {
+      display: none;
+    }
+  }
+}

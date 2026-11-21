@@ -1,0 +1,46 @@
+{
+  "name": "@metamorphe/models",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Models for Evolutility",
+  "license": "MIT",
+  "homepage": "https://github.com/evoluteur/evolutility-models",
+  "author": "Olivier Giulieri (https://evoluteur.github.io/)",
+  "copyright": "(c) 2026 Olivier Giulieri",
+  "scripts": {
+    "codegen:db": "tsx scripts/build-db.ts && tsx scripts/build-db-models.ts && tsx scripts/build-db-evol.ts",
+    "codegen:db:models": "tsx scripts/build-db-models.ts",
+    "codegen:db:evol": "tsx scripts/build-db-evol.ts",
+    "models:pull": "tsx scripts/models-pull.ts",
+    "codegen": "npm run codegen:db",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "model",
+    "CRUD",
+    "low-code",
+    "platform",
+    "framework",
+    "openapi",
+    "swagger",
+    "MDA",
+    "ORM",
+    "metadata",
+    "metamodel",
+    "codegen",
+    "generator",
+    "typescript",
+    "evolutility"
+  ],
+  "dependencies": {
+    "prettier": "^3.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/pg": "^8.20.0",
+    "pg": "^8.21.0",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  },
+  "private": true
+}

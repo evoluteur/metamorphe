@@ -1,0 +1,80 @@
+// copied and modified from bootstrap-sass v3.4.1
+
+@import "variables";
+
+.alert {
+  position: relative;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid $color-border-hover;
+  border-left-width: 12px;
+  border-radius: $radius;
+  > .alert-title {
+    position: relative;
+    margin: 0 0 20px;
+    font-size: 22px;
+    > svg {
+      position: relative;
+      top: 4px;
+      margin-right: 7px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+  a:not(.btn) {
+    text-decoration: underline;
+  }
+  > div,
+  > ul {
+    margin-bottom: 0;
+    &:first-letter {
+      text-transform: uppercase;
+    }
+  }
+}
+
+// the following are shared b/w Alert and Badge components
+.alert-success {
+  color: var(--evo-success-text);
+  background-color: var(--evo-success-bg);
+  border-color: var(--evo-success-border);
+  a:not(.btn) {
+    color: var(--evo-success-text);
+  }
+  > .alert-title > svg {
+    fill: var(--evo-success-text);
+  }
+}
+.alert-info {
+  color: var(--evo-info-text);
+  background-color: var(--evo-info-bg);
+  border-color: var(--evo-info-border);
+  a:not(.btn) {
+    color: var(--evo-info-text);
+  }
+  > .alert-title > svg {
+    fill: var(--evo-info-text);
+  }
+}
+.alert-warning {
+  color: var(--evo-warning-text);
+  background-color: var(--evo-warning-bg);
+  border-color: var(--evo-warning-border);
+  a:not(.btn) {
+    color: var(--evo-warning-text);
+  }
+  > .alert-title > svg {
+    fill: var(--evo-warning-text);
+  }
+}
+.alert-danger {
+  color: var(--evo-danger-text);
+  background-color: var(--evo-danger-bg);
+  border-color: var(--evo-danger-border);
+  a:not(.btn) {
+    color: var(--evo-danger-text);
+  }
+  > .alert-title > svg {
+    fill: var(--evo-danger-text);
+  }
+}

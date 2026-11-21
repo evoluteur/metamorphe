@@ -1,0 +1,99 @@
+# Metamorphe — Architecture
+
+> Status: **planning**. Nothing here is built yet.
+
+Metamorphe is the next generation of [Evolutility](https://github.com/evoluteur):
+one monorepo where **models** (metadata) generate every interface — a REST API,
+an MCP server, a React UI, and a chat with Claude.
+
+*Métamorphe* (French): a shapeshifter. The same models take many forms.
+
+Whiteboard: https://claude.ai/artifact/MXBXj2cCH1Gvu6M9Fb8wVE
+
+## Overview
+
+```
+                 models (in DB)
+                       │
+                     core            shared CRUD / query / chart / stats logic
+                       │
+          ┌────────────┴────────────┐
+        api (REST)                 mcp  ◄── tool calls ── Claude API ◄── api ◄── Chat (in UI)
+          │                         ▲
+       React UI              Claude desktop, Claude Code, other MCP clients
+```
+
+- **One source of truth:** the models. REST endpoints, MCP tools, the OpenAPI
+  spec and the UI views are all generated from them at runtime.
+- **One logic layer:** `core`. REST and MCP both call it, so they never drift.
+
+## Packages
+
+```
+metamorphe/
+  packages/
+    models/   model definitions, validation, codegen (SQL, seed data)   ← evolutility-models
+    core/     shared CRUD, query, lov, chart, stats logic + types
+    api/      REST API (Express), auth, users, roles                     ← evolutility-server-node
+    mcp/      MCP server: data tools + metadata tools
+    ui/       React app: List, Cards, Edit, Charts, Stats, Designer, Chat ← evolutility-ui-react
+```
+
+Workspaces (npm or pnpm), TypeScript everywhere, shared `tsconfig` base.
+
+## Models
+
+- Stored in the database (`evol_model`, history in `evol_model_history`).
+- Written in `packages/models`, which generates the SQL to create tables and
+  store the models.
+- Changed at runtime by the Designer (UI) or by Claude (MCP metadata tools).
+  Saving validates, updates tables (never drops), and hot-reloads: routes,
+  OpenAPI spec and MCP tools follow right away.
+
+## MCP server
+
+A second interface to the same models, next to REST.
+
+**Data tools** — generated per model:
+`{entity}_list`, `{entity}_get`, `{entity}_create`, `{entity}_update`,
+`{entity}_delete`, `{entity}_lov`, `{entity}_chart`, `{entity}_stats`.
+
+**Metadata tools:**
+`models_list`, `model_describe`, `model_create`, `model_update`
+— this is how a new application is created from chat.
+
+**Rules:**
+- Writes go through a *propose* step (suggest the change, user confirms)
+  so Claude never creates, updates or deletes without approval.
+- Same users, roles and permissions as the REST API.
+- Tools call `core`, never SQL directly.
+
+## Chat (in the UI)
+
+Ask for any data, create applications, make graphs of any object.
+
+1. The UI sends the message to `api`. The Claude API key stays there.
+2. `api` calls the Claude API with the MCP tools.
+3. Claude calls the tools it needs (e.g. "restaurants by cuisine" → `restaurant_chart`).
+4. Tools return **structured data**, not images. The UI renders charts with its
+   existing Charts components and links to the matching List / Edit / Charts view.
+5. Proposed writes show as a confirmation card in the chat.
+
+The same MCP server also works from Claude desktop, Claude Code, or any MCP client.
+
+## Carried over from Evolutility
+
+- REST response shapes (lov fields as `x`, `x_txt`, `x_icon`; `collections`
+  nested in `getOne`; `_full_count` for pagination). The UI translates them in
+  one place (`dao/mapping.ts`).
+- Values always parameterized in SQL; identifiers come only from models.
+- `f.id` is the API name, `f.column` the DB column.
+- CORS `Access-Control-Allow-Methods` kept in sync with the routes.
+
+## Open questions
+
+- npm scope: `@metamorphe/*` (`@metamorphe/api`, `@metamorphe/ui`, …) (the bare `metamorphe` name is taken on npm).
+- Monorepo tool: plain workspaces vs Turborepo / Nx.
+- MCP transport: stdio (local) and/or HTTP (remote, for the in-app chat).
+- Chat history: stored in DB per user, or not at all.
+- Migration path from the three Evolutility repos (git history kept or not).

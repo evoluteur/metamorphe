@@ -1,0 +1,10 @@
+@import "variables";
+
+.timestamps {
+  margin: -24px 0 24px;
+  color: $color-text-secondary;
+  font-size: $label-font-size;
+  > time {
+    cursor: default;
+  }
+}

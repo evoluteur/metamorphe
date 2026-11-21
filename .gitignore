@@ -1,0 +1,13 @@
+node_modules
+dist
+build
+coverage
+*.tsbuildinfo
+*.log
+*-gitignore
+*-nogit
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea
+.env

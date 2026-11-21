@@ -1,0 +1,26 @@
+@import "variables";
+
+.evol-activity {
+  > section > div {
+    display: flex;
+    > a {
+      min-width: 120px;
+      width: 220px;
+      white-space: nowrap;
+      overflow-x: hidden;
+      text-overflow: ellipsis;
+    }
+    > div {
+      display: inline-block;
+      margin-left: 20px;
+      color: $color-text-secondary;
+      &.visits {
+        color: $color-text-secondary;
+        min-width: 70px;
+      }
+    }
+  }
+  button {
+    margin: 10px 20px;
+  }
+}

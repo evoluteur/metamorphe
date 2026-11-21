@@ -1,0 +1,110 @@
+$color-almostwhite: #fcfcfc;
+$color-almostblack: #0d0d0d;
+
+// Themed colors: values are CSS custom properties defined in "theme.scss"
+// (light by default, dark with <html data-theme="dark">).
+$bgcolor-main: var(--evo-bg-main);
+$bgcolor-background: var(--evo-bg);
+$bgcolor-header: var(--evo-bg-header);
+$bgcolor-badge: var(--evo-bg-badge);
+$bgcolor-hover: var(--evo-bg-hover);
+$bgcolor-input: var(--evo-bg-input);
+$bgcolor-code: var(--evo-bg-code);
+
+$color-text: var(--evo-text);
+$color-text-secondary: var(--evo-text-secondary);
+$color-label: var(--evo-label);
+$color-border: var(--evo-border);
+$color-border-hover: var(--evo-border-hover);
+$color-border-input: var(--evo-border-input);
+$color-disabled: var(--evo-disabled);
+
+$bgcolor-panel-header: $bgcolor-header;
+$bgcolor-panel-footer: $bgcolor-header;
+
+$color-btn-primary: #337ab7;
+$color-btn-primary-border: #2e6da4;
+$color-icon-active: $color-border;
+
+$color-blue1: #259dcb;
+$color-red: #b94a48;
+
+$border: solid 1px $color-border;
+$gap: 10px;
+
+$text-font-size: 16px;
+$label-font-size: 14px;
+
+$color-text-footer: var(--evo-text-footer);
+
+// golden ratio
+$golden-ratio-big: 62%;
+$golden-ratio-small: 38%;
+
+// top nav bar including toolbar
+$color-nav: #bbdefb; //#23527c;//#FFE0B2;
+$color-nav-hover: white; //#337ab7; //#E0F7FA;
+$color-nav-active: #e0f7fa;
+$color-icon-hover: var(--evo-icon-hover);
+$color-icon: var(--evo-icon);
+$color-help-icon: silver;
+
+$color-link: var(--evo-link);
+$color-link-hover: var(--evo-link-hover);
+
+$color-svg-hover: $color-blue1;
+
+$ease-time: 0.2s;
+$delay-time: 0.2s;
+$delay-time2: 0.6s;
+
+$field-h-spacing: 16px;
+
+$radius: 12px;
+$media-small: 600px;
+
+$icon-size: 16px;
+
+@mixin flex-holder() {
+  display: flex;
+  flex-wrap: wrap;
+  // width: 100%;
+}
+@mixin flex-item() {
+  box-sizing: border-box;
+  flex-grow: 1;
+}
+@mixin ellipsis() {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@mixin link-focus {
+  display: inline-block;
+  outline: none;
+  &:focus {
+    svg {
+      fill: $color-svg-hover;
+    }
+  }
+}
+
+@mixin icons-actions {
+  svg {
+    fill: $color-icon;
+    cursor: pointer;
+    &:hover {
+      fill: $color-icon-hover;
+    }
+    &.active {
+      fill: $color-text;
+      cursor: default;
+    }
+  }
+  &.sort {
+    position: absolute;
+    top: 30px;
+    right: 5px;
+  }
+}

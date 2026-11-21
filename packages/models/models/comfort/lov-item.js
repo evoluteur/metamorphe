@@ -1,0 +1,82 @@
+/*
+	Evolutility Model for Model : Object > Nested Collection
+	https://github.com/evoluteur/evolutility-models
+	(c) 2023 Olivier Giulieri
+*/
+
+export const lovItem = {
+  id: "loveItem",
+  oid: 51,
+  world: "designer",
+  title: "List of Values",
+  icon: "/designer/lov.png",
+  schema: "evolutility",
+  name: "List of Values",
+  namePlural: "Lists",
+  titleField: "name",
+  table: "evol_lov_item",
+  position: 40,
+  fields: [
+    {
+      id: "name",
+      column: "name",
+      label: "Name",
+      type: "text",
+      maxLength: 200,
+      inMany: true,
+      width: 62,
+      //"required": true,
+      inSearch: true,
+    },
+    {
+      id: "parent",
+      column: "parent_id",
+      label: "Parent",
+      help: "If the list of values is hierarchic, this field contains the parent record ID.",
+      type: "boolean",
+      inMany: true,
+      width: 50,
+    },
+    {
+      id: "weight",
+      column: "weight",
+      label: "Weight",
+      type: "integer",
+      inMany: true,
+      width: 62,
+      //"required": true,
+    },
+    {
+      id: "icon",
+      column: "icon",
+      label: "Icon",
+      type: "text",
+      maxLength: 200,
+      inMany: true,
+      width: 62,
+      //"required": true,
+      inSearch: true,
+    },
+    // {
+    //   id: "world",
+    //   type: "lov",
+    //   label: "World",
+    //   width: 20,
+    //   table: "evol_world",
+    //   inMany: true,
+    //   column: "world_id",
+    //   lovTable: "evol_world",
+    //   object: "world",
+    // },
+    {
+      id: "description",
+      label: "Description",
+      type: "textmultiline",
+      column: "description",
+      maxLength: 250,
+      width: 100,
+      height: 3,
+      inSearch: true,
+    },
+  ],
+};
