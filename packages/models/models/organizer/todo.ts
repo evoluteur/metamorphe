@@ -13,7 +13,7 @@ export const todo = {
   label: "To-Do List",
   name: "task",
   namePlural: "tasks",
-  icon: "todo.png",
+  icon: "todo.svg",
   titleField: "title",
   table: "task",
   noStats: true,

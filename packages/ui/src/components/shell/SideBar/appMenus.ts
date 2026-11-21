@@ -7,18 +7,18 @@ export interface DocMenuItem {
 }
 
 export const docMenus: DocMenuItem[] = [
-  { id: "install", text: "Installation", icon: "doc/cog.png" },
-  { id: "config", text: "Configuration", icon: "doc/wrench.png" },
-  { id: "views", text: "Views", icon: "doc/object.png" },
+  { id: "install", text: "Installation", icon: "doc/cog.svg" },
+  { id: "config", text: "Configuration", icon: "doc/wrench.svg" },
+  { id: "views", text: "Views", icon: "doc/object.svg" },
   {
     id: "metamodel",
     text: "Metamodel",
-    icon: "doc/tag_pink.png",
+    icon: "doc/tag_pink.svg",
   },
   {
     id: "models",
     text: "Sample Models",
-    icon: "doc/model.png",
+    icon: "doc/model.svg",
   },
 ];
 

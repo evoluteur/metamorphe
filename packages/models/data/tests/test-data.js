@@ -18,7 +18,7 @@ export const test = [
     email: "abc@abc.com",
     url: "http://abc.com",
     document: "",
-    image: "bug.png",
+    image: "bug.svg",
     json: [{ a: 123, b: "abc" }, { a: 5 }],
   },
   {

@@ -83,7 +83,7 @@ export const newModelTemplate: ModelDef = {
   title: "Books",
   name: "book",
   namePlural: "books",
-  icon: "todo.png",
+  icon: "todo.svg",
   active: true,
   titleField: "title",
   fields: [

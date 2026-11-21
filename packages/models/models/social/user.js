@@ -5,7 +5,7 @@ export const user = {
   active: true,
   position: 20,
   label: "User",
-  icon: "user.png",
+  icon: "user.svg",
   table: "user",
   name: "user",
   namePlural: "users",
@@ -245,7 +245,7 @@ export const user = {
     {
       id: "experiment",
       label: "Experiments",
-      // icon: "user.png",
+      // icon: "user.svg",
       table: "experiment",
       column: "user_id",
       orderBy: "name",

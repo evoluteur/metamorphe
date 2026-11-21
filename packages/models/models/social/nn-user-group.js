@@ -10,7 +10,7 @@ export const nnUserGroup = {
   active: true,
   position: 20,
   world: "social",
-  // icon: "cd.png",
+  // icon: "cd.svg",
   title: "n-n relationship",
   table: "nn_user_group",
   name: "relationship",

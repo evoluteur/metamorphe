@@ -65,13 +65,13 @@ const hDocs = sLink("Documentation", "/docs", docSVG);
 const hDesigner = sLink(
   i18n_designer.title,
   `/${evoPath}/object/list`,
-  pixPath + "doc/model.png",
+  pixPath + "doc/model.svg",
   "e-icon",
 );
 const hUsers = sLink(
   i18n_users.title,
   "/users",
-  pixPath + "user.png",
+  pixPath + "user.svg",
   "e-icon",
 );
 //#endregion

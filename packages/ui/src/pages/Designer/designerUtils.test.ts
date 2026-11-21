@@ -64,7 +64,7 @@ describe("sortProps", () => {
     // - order of the keys as Postgres (jsonb) returns them
     const fromDB = {
       id: "todo",
-      icon: "todo.png",
+      icon: "todo.svg",
       name: "task",
       pKey: "id",
       table: "task",

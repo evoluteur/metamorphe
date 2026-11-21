@@ -10,7 +10,7 @@ export const contact = {
   active: true,
   position: 10,
   label: "Address book",
-  icon: "contact.png",
+  icon: "contact.svg",
   table: "contact",
   name: "contact",
   namePlural: "contacts",

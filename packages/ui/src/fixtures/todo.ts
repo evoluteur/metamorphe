@@ -11,7 +11,7 @@ const model: ModelInput = {
   world: "demos",
   name: "task",
   namePlural: "tasks",
-  icon: "todo.png",
+  icon: "todo.svg",
   active: true,
   position: 1,
   titleField: "title",

@@ -14,7 +14,7 @@ export const winecellar = {
   name: "wine",
   namePlural: "wines",
   label: "Wine cellar",
-  icon: "wine-bottle.png",
+  icon: "wine-bottle.svg",
   titleField: "name",
   defaultViewMany: "cards",
   groups: [
@@ -485,27 +485,27 @@ export const winecellar = {
         {
           id: 1,
           text: "Red",
-          icon: "wine/winered.png",
+          icon: "wine/winered.svg",
         },
         {
           id: 2,
           text: "White",
-          icon: "wine/winewhite.png",
+          icon: "wine/winewhite.svg",
         },
         {
           id: 3,
           text: "Sweet",
-          icon: "wine/winesweet.png",
+          icon: "wine/winesweet.svg",
         },
         {
           id: 4,
           text: "Sparkling",
-          icon: "wine/winespark.png",
+          icon: "wine/winespark.svg",
         },
         {
           id: 5,
           text: "Rose",
-          icon: "wine/winerose.png",
+          icon: "wine/winerose.svg",
         },
       ],
       lovTable: "wine_type",

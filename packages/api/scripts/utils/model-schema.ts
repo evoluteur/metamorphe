@@ -212,7 +212,7 @@ export const modelSchema = {
     label: str('Same as "title".'),
     name: str('Object name, singular (e.g. "contact").'),
     namePlural: str('Object name, plural (e.g. "contacts").'),
-    icon: str('Icon file name (e.g. "todo.png").'),
+    icon: str('Icon file name (e.g. "todo.svg").'),
     world: str('Application the object belongs to (e.g. "organizer").'),
     active: bool(
       "Only active models are listed in menus and the API discovery.",

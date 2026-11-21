@@ -12,7 +12,7 @@ export const album = {
   active: true,
   position: 20,
   world: "music",
-  icon: "cd.png",
+  icon: "cd.svg",
   title: "Albums",
   table: "music_album",
   name: "album",
@@ -98,7 +98,7 @@ export const album = {
     {
       id: "music_track",
       label: "Tracks",
-      icon: "music.png",
+      icon: "music.svg",
       table: "music_track",
       column: "album_id",
       orderBy: "name",

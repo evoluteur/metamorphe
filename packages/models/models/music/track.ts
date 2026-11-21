@@ -12,7 +12,7 @@ export const track = {
   active: true,
   position: 30,
   world: "music",
-  icon: "music.png",
+  icon: "music.svg",
   title: "Tracks",
   table: "music_track",
   name: "track",

@@ -298,7 +298,7 @@ The following example is the model for a simple graphic novels inventory app.
     title: "Graphic Novels",
     name: "graphic novel serie",
     namePlural: "graphic novel series",
-    icon: "comics.png",
+    icon: "comics.svg",
     titleField: "title",
     fields:[
       {

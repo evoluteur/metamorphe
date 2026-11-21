@@ -13,7 +13,7 @@ export const comics = {
   label: "Graphic novels",
   name: "serie",
   namePlural: "series",
-  icon: "comics.png",
+  icon: "comics.svg",
   titleField: "title",
   table: "comics",
   defaultViewMany: "cards",

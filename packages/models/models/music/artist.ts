@@ -12,7 +12,7 @@ export const artist = {
   active: true,
   position: 10,
   world: "music",
-  icon: "star.png",
+  icon: "star.svg",
   title: "Artists",
   table: "music_artist",
   name: "artist",
@@ -82,7 +82,7 @@ export const artist = {
     {
       id: "music_album",
       label: "Albums",
-      icon: "cd.png",
+      icon: "cd.svg",
       table: "music_album",
       object: "album",
       column: "artist_id",

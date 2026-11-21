@@ -18,7 +18,7 @@ const sortById = (a: PropMeta, b: PropMeta) => a.id.localeCompare(b.id);
 
 export const objectMeta: ObjectMeta = {
   id: 1,
-  icon: "/doc/object.png",
+  icon: "/doc/object.svg",
   name: "object",
   namePlural: "objects",
   title: "Object",

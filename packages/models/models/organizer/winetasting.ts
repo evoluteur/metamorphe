@@ -15,7 +15,7 @@ export const winetasting = {
   name: "wine tasting",
   namePlural: "wine tastings",
   label: "Wine tasting",
-  icon: "wine-glass.png",
+  icon: "wine-glass.svg",
   titleField: "drink_date",
   titleFunction: (d: any) => (d ? d.wine_txt + " " + d.drink_date : ""),
   noStats: true,

@@ -5,7 +5,7 @@ export const usergroup = {
   active: true,
   position: 20,
   label: "User group",
-  icon: "user.png",
+  icon: "user.svg",
   table: "usergroup",
   name: "user",
   namePlural: "user groups",
@@ -46,7 +46,7 @@ export const usergroup = {
     {
       id: "users",
       label: "Users",
-      // icon: "user.png",
+      // icon: "user.svg",
       table: "user",
       column: "user_id",
       orderBy: "llogin",

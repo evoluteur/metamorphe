@@ -18,7 +18,7 @@ export const field = {
   label: "Fields",
   name: "field",
   namePlural: "fields",
-  icon: "doc/tag_pink.png",
+  icon: "doc/tag_pink.svg",
   titleField: "label",
   noCharts: true,
   noStats: true,

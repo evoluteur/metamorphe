@@ -13,7 +13,7 @@ export const restaurant = {
   table: "restaurant",
   titleField: "name",
   label: "Restaurants",
-  icon: "resto.png",
+  icon: "resto.svg",
   name: "restaurant",
   namePlural: "restaurants",
   noStats: true,

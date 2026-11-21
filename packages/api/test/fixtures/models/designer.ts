@@ -12,7 +12,7 @@ export const object = {
   "position": 900,
   "name": "object",
   "namePlural": "objects",
-  "icon": "doc/model.png",
+  "icon": "doc/model.svg",
   "titleField": "label",
   "noCharts": true,
   "noStats": true,
@@ -133,7 +133,7 @@ export const object = {
       "type": "text",
       "maxLength": 100,
       "width": 50,
-      "help": "Icon file in \"pix/\", e.g. \"todo.png\".",
+      "help": "Icon file in \"pix/\", e.g. \"todo.svg\".",
       "column": "icon"
     },
     {
@@ -268,7 +268,7 @@ export const object = {
       "id": "object_fields",
       "object": "field",
       "column": "model",
-      "icon": "doc/tag_pink.png",
+      "icon": "doc/tag_pink.svg",
       "fields": [
         "label",
         "fid",
@@ -292,7 +292,7 @@ export const field = {
   "position": 910,
   "name": "field",
   "namePlural": "fields",
-  "icon": "doc/tag_pink.png",
+  "icon": "doc/tag_pink.svg",
   "titleField": "label",
   "noCharts": true,
   "noStats": true,
