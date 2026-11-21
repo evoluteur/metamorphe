@@ -376,6 +376,51 @@ export const useDeleteOne = (entity: string) => {
     },
   });
 };
+
+// - delete a row of a sub-collection (refreshes the parent record too)
+export const useDeleteCollecRow = (parentEntity: string, entity: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: RecordId) => deleteOne(entity, id),
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: queryKeys.one(entity, id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.entity(parentEntity),
+      });
+    },
+  });
+};
+
+// - refresh the data of an entity (all its views)
+export const useRefreshEntity = () => {
+  const queryClient = useQueryClient();
+  return (entity: string) =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+};
+
+// - duplicate a row of a sub-collection (same parent), the title gets " (copy)"
+export const useDuplicateCollecRow = (parentEntity: string, entity: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: RecordId) => {
+      const record = await getOne(entity, id);
+      // - only a text title (not a date or a lov used as title)
+      const m = getModel(entity);
+      const tf = m?.titleField && m.fieldsH?.[m.titleField];
+      if (tf && tf.type === "text" && typeof record[tf.id] === "string") {
+        record[tf.id] = (record[tf.id] as string) + " (copy)";
+      }
+      return insertOne(entity, record);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.entity(parentEntity),
+      });
+    },
+  });
+};
 //#endregion
 
 const queries = {
@@ -389,6 +434,9 @@ const queries = {
   useStats,
   useSaveOne,
   useDeleteOne,
+  useDeleteCollecRow,
+  useRefreshEntity,
+  useDuplicateCollecRow,
   useSession,
   useLogin,
   useLogout,

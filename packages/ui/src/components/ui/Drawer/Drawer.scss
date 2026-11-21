@@ -1,0 +1,73 @@
+@import "variables";
+
+.evo-drawer {
+  // - floating on the right, w/ a margin around it
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  bottom: 10px;
+  left: auto;
+  width: 560px;
+  max-width: calc(100vw - 20px);
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: $color-text;
+  background-color: var(--evo-bg);
+  border: $border;
+  border-radius: $radius;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  animation: evo-drawer-in 0.2s ease-out;
+  &::backdrop {
+    background-color: rgba(0, 0, 0, 0.25);
+  }
+  .evo-drawer-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .evo-drawer-header {
+    position: relative;
+    flex: none;
+    min-height: 40px;
+    padding: 10px 50px 10px 20px;
+    border-bottom: $border;
+    background-color: $bgcolor-panel-header;
+  }
+  .evo-drawer-title {
+    font-weight: 600;
+  }
+  .evo-drawer-close {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: $color-icon;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    &:hover {
+      color: $color-icon-hover;
+    }
+  }
+  .evo-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+}
+
+@keyframes evo-drawer-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

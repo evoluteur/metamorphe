@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { fieldIsNumber, fieldTypes as ft } from "utils/dico";
 import { pixPath } from "utils/format";
@@ -15,9 +16,17 @@ export interface TableBodyProps {
   link: string;
   /** Path to images (image value added at the end of it) */
   iconPath?: string;
+  /** Actions of a row (extra cell on the right) */
+  rowActions?: (d: RecordData) => ReactNode;
 }
 
-const TableBody = ({ fields, data, iconPath, link }: TableBodyProps) => {
+const TableBody = ({
+  fields,
+  data,
+  iconPath,
+  link,
+  rowActions,
+}: TableBodyProps) => {
   const icon = iconPath && (
     <img className="e-icon" src={pixPath + iconPath} alt="" />
   );
@@ -89,7 +98,10 @@ const TableBody = ({ fields, data, iconPath, link }: TableBodyProps) => {
   return (
     <tbody data-testid="tbody">
       {data?.map((d) => (
-        <tr key={d.id}>{fields.map((f, idx) => tableCell(d, f, idx))}</tr>
+        <tr key={d.id}>
+          {fields.map((f, idx) => tableCell(d, f, idx))}
+          {rowActions && <td className="td-actions">{rowActions(d)}</td>}
+        </tr>
       ))}
     </tbody>
   );

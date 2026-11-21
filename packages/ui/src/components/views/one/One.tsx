@@ -89,7 +89,23 @@ const addModelLOVs = (model: Model, lovs: LovsResult): void => {
 
 // #endregion
 
-const One = () => {
+export interface OneProps {
+  /** Record shown in a side panel (default: from the url) */
+  entity?: string;
+  id?: string;
+  /** Called after the record is saved (side panel) */
+  onSaved?: () => void;
+  /** Called by the Cancel button (side panel) */
+  onCancel?: () => void;
+}
+
+const One = ({
+  entity: entityProp,
+  id: idProp,
+  onSaved,
+  onCancel,
+}: OneProps = {}) => {
+  const embedded = !!entityProp;
   // - record being edited, kept w/ the record it was initialized from,
   //   so that it is reset as soon as the data changes (load, save, new record)
   const [edited, setEdited] = useState<{
@@ -97,11 +113,14 @@ const One = () => {
     data: RecordData;
   } | null>(null);
   const navigate = useNavigate();
-  const { entity, view, id } = useParams<{
+  const params = useParams<{
     entity: string;
     view: string;
     id: string;
   }>();
+  const entity = entityProp ?? params.entity;
+  const id = idProp ?? params.id;
+  const view = embedded ? "edit" : params.view;
   const model = getModel(entity);
   const isNew = id === "0";
   const recordId = id && !isNew ? toRecordId(id) : 0;
@@ -135,11 +154,11 @@ const One = () => {
       : recordTitle(model, viewData, isNew);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!embedded) window.scrollTo(0, 0);
   }, [id]);
 
   useEffect(() => {
-    document.title = title || "";
+    if (!embedded) document.title = title || "";
   }, [title]);
 
   // - add the lists of values to the model (once loaded)
@@ -151,7 +170,7 @@ const One = () => {
 
   // - track the last viewed records
   useEffect(() => {
-    if (withActivity && !isNew && data && model?.titleField) {
+    if (withActivity && !embedded && !isNew && data && model?.titleField) {
       logActivity(
         entity as string,
         id as string,
@@ -205,7 +224,9 @@ const One = () => {
               ? i18n_actions.updated.replace("{0}", capitalize(model.name))
               : i18n_actions.added.replace("{0}", model.name),
           );
-          if (!recordId) {
+          if (embedded) {
+            onSaved?.();
+          } else if (!recordId) {
             navigate(`../${entity}/edit/${savedData?.id}`);
           }
         },
@@ -233,6 +254,8 @@ const One = () => {
         data={viewData || {}}
         onFieldChange={onFieldChange}
         onSave={onSave}
+        id={embedded ? id : undefined}
+        onCancel={embedded ? onCancel : undefined}
       />
     ) : (
       <Browse entity={entity as string} model={model} data={viewData || {}} />
@@ -241,13 +264,17 @@ const One = () => {
 
   return (
     <div className={`evol-one model_${entity}`}>
-      <ViewHeader
-        id={id}
-        entity={entity as string}
-        title={title}
-        comments={data?.nb_comments}
-        view={view}
-      />
+      {embedded ? (
+        <h2 className="evo-one-embedded-title">{title}</h2>
+      ) : (
+        <ViewHeader
+          id={id}
+          entity={entity as string}
+          title={title}
+          comments={data?.nb_comments}
+          view={view}
+        />
+      )}
       <div className="evo-one-meta">
         {!isNew && !isLoading && !error && data && (
           <Timestamps

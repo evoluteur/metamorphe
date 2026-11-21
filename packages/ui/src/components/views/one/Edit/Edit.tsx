@@ -34,11 +34,24 @@ export interface EditProps {
   data: RecordData;
   onFieldChange: (fid: string, value: unknown) => void;
   onSave: (data: RecordData) => void;
+  /** Record id (default: from the url) */
+  id?: string;
+  /** Edit in a side panel: Cancel closes it (instead of leaving the page) */
+  onCancel?: () => void;
 }
 
-const Edit = ({ entity, model, data, onFieldChange, onSave }: EditProps) => {
+const Edit = ({
+  entity,
+  model,
+  data,
+  onFieldChange,
+  onSave,
+  id: idProp,
+  onCancel,
+}: EditProps) => {
   const [invalids, setInvalids] = useState<Record<string, string> | null>(null);
-  const { id = 0 } = useParams<{ id: string }>();
+  const { id: idParam = 0 } = useParams<{ id: string }>();
+  const id = idProp ?? idParam;
   const isNew = id === 0 || id === "0";
 
   const clickSave = useCallback(() => {
@@ -109,7 +122,11 @@ const Edit = ({ entity, model, data, onFieldChange, onSave }: EditProps) => {
 
   const panelActionButtons = (
     <div className="form-buttons noprint">
-      <Button type="default" label={i18n_actions.cancel} url={linkCancel} />
+      {onCancel ? (
+        <Button type="default" label={i18n_actions.cancel} onClick={onCancel} />
+      ) : (
+        <Button type="default" label={i18n_actions.cancel} url={linkCancel} />
+      )}
       <Button
         type="primary"
         onClick={clickSave}
@@ -151,7 +168,12 @@ const Edit = ({ entity, model, data, onFieldChange, onSave }: EditProps) => {
                 header={c.header}
                 footer={c.footer}
               >
-                <Collection collecModel={c} collecData={cData} />
+                <Collection
+                  collecModel={c}
+                  collecData={cData}
+                  parentEntity={model.id}
+                  withActions={!onCancel}
+                />
               </Panel>
             );
           })}
