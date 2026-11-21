@@ -9,7 +9,7 @@ describe("footer widget tests", () => {
     render(<Footer />);
     const footer = screen.getByTestId("footer");
     expect(footer).toHaveTextContent("Olivier Giulieri");
-    expect(footer).toHaveTextContent("Evolutility-UI-React");
+    expect(footer).toHaveTextContent("Metamorphe");
     expect(footer).toHaveTextContent(version);
   });
 });

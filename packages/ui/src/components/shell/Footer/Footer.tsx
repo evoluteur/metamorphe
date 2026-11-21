@@ -14,12 +14,11 @@ const Footer = memo(() => {
           className="copyright"
           target="ui"
           rel="noopener noreferrer"
-          href="https://github.com/evoluteur/evolutility-ui-react"
+          href="https://github.com/evoluteur/metamorphe"
         >
-          Evolutility-UI-React
+          Metamorphe
         </a>{" "}
         v{version}
-        &nbsp; is made in California with <div className="heart">♥</div>
       </div>
       <div>
         &copy; {currentYear}{" "}
