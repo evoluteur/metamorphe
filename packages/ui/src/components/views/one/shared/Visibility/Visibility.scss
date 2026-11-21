@@ -2,9 +2,11 @@
 
 .evo-visibility {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
   margin: -14px 0 20px;
+  text-align: right;
   font-size: $label-font-size;
   color: $color-text-secondary;
 
