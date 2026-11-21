@@ -1,0 +1,267 @@
+# Metamorphe — Metamodel
+
+The metamodel is the model of models: the language used to describe an
+application. One model describes one **object** (e.g. a to-do task) with its
+**fields**, **groups** and **collections**. The same model drives the database,
+the REST API, the MCP tools and every UI view (List, Cards, Edit, Browse,
+Charts, Stats).
+
+Based on [evolutility-models](https://github.com/evoluteur/evolutility-models).
+Source of truth for the types: `packages/models/scripts/types.ts`.
+
+- [Example](#example)
+- [Object](#object)
+- [Field](#field)
+- [Field types](#field-types)
+- [Field group](#field-group)
+- [Collection](#collection)
+- [System fields](#system-fields)
+- [Where models live](#where-models-live)
+- [Planned](#planned)
+
+In the tables below, **UI** = used by the UI, **API** = used by the API/database.
+
+## Example
+
+```ts
+export const todo = {
+  id: "todo",
+  world: "organizer",
+  label: "To-Do List",
+  name: "task",
+  namePlural: "tasks",
+  icon: "todo.png",
+  titleField: "title",
+  table: "task",
+  fields: [
+    {
+      id: "title",
+      label: "Title",
+      type: "text",
+      required: true,
+      maxLength: 255,
+      inMany: true,
+      inSearch: true,
+      width: 100,
+    },
+    {
+      id: "duedate",
+      column: "due_date",
+      label: "Due Date",
+      type: "date",
+      inMany: true,
+      width: 38,
+    },
+    {
+      id: "category",
+      column: "category_id",
+      label: "Category",
+      type: "lov",
+      list: [
+        { id: 1, text: "Home" },
+        { id: 2, text: "Work" },
+      ],
+      inMany: true,
+    },
+  ],
+} satisfies Model;
+```
+
+## Object
+
+| Property | Meaning | UI | API |
+|---|---|:-:|:-:|
+| `id` | Unique key of the object, used in API paths (`/api/v1/{id}`) and MCP tool names. | X | X |
+| `world` | Application the object belongs to (e.g. `organizer`, `music`). | X | X |
+| `label` / `title` | Application name shown to users (e.g. "Address book"). | X | X |
+| `name` / `namePlural` | Record name, singular and plural (e.g. "contact", "contacts"). | X | |
+| `icon` | Icon file (e.g. `cube.png`). | X | |
+| `active` | The object is enabled. | X | X |
+| `position` | Order in menus. | X | |
+| `fields` | Array of [fields](#field). | X | X |
+| `groups` | Array of [groups](#field-group). Default: one group with all fields. | X | |
+| `collections` | Array of [collections](#collection) (nested lists, master-details). | X | X |
+| `titleField` | Id of the field used as the record title. | X | X |
+| `titleFunction` | Record title computed from the data. Stored as a template: `"{firstname} {lastname}"`. | X | X |
+| `table` | Main database table. Default: the object `id`. | | X |
+| `pKey` | Primary key column (single serial column). Default: `id`. In the data the key is always `id`. | | X |
+| `defaultViewMany` | Default view for many records: `list`, `cards`, `charts`. | X | |
+| `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
+| `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
+| `help` | Help text for the object. | X | |
+
+## Field
+
+For the API, a field is a column in a table. For the UI, it is an input in
+Edit view and a column in List view.
+
+> **`id` is the API name, `column` is the database column.** They often differ
+> (`duedate` / `due_date`). Never use one for the other.
+
+### Identity and data
+
+| Property | Meaning | UI | API |
+|---|---|:-:|:-:|
+| `id` | Unique key of the field (API and UI name). | X | X |
+| `type` | One of the [field types](#field-types). | X | X |
+| `column` | Database column. Default: the field `id`. | | X |
+| `label` | Field label (required fields get an asterisk). | X | |
+| `defaultValue` | Value for new records. | X | X |
+| `onlyDB` / `onlyUI` | Field exists only in the database / only in the UI. | X | X |
+| `pii` | Personally identifiable information. | | X |
+
+### Validation
+
+| Property | Meaning | UI | API |
+|---|---|:-:|:-:|
+| `required` | Must have a value to save. | X | X |
+| `readOnly` | Value can't be changed. | X | X |
+| `unique` | Value must be unique. | X | X |
+| `min` / `max` | Value range (numbers). | X | X |
+| `minLength` / `maxLength` | Length range (text). | X | X |
+| `regExp` | Regular expression the value must match. | X | X |
+
+### Lists, search, charts
+
+| Property | Meaning | UI | API |
+|---|---|:-:|:-:|
+| `inMany` | Shown in List, Cards and Charts views (and returned in lists). | X | X |
+| `inSearch` | Used in text search. | | X |
+| `noFilters` | Excluded from filters. | X | X |
+| `noCharts` | Excluded from charts (charts use lov, boolean and number fields). | X | X |
+| `noStats` | Excluded from stats. | X | X |
+| `chartType` | Default chart: `Bars`, `Pie` or `Table`. | X | |
+
+### Lists of values (`lov`, `list`)
+
+| Property | Meaning | UI | API |
+|---|---|:-:|:-:|
+| `list` | Inline values: `[{ id, text, icon? }]`. | X | X |
+| `object` | Id of the model to link to (the values are its records). | X | X |
+| `lovTable` | Table holding the values. | | X |
+| `lovColumn` | Column with the value label. | | X |
+| `lovKey` | Key column in `lovTable`. Default: `id`. | | X |
+| `lovIcon` | Values have icons. | X | X |
+| `deleteTrigger` | Deleting a value deletes the records using it (database creation only). | | X |
+| `dependantField` | Field whose list depends on this one (two lov fields). | X | X |
+
+The API returns a lov field as three flat columns (`category`,
+`category_txt`, `category_icon`); the UI turns them into `{ id, name, icon }`.
+
+### Display
+
+| Property | Meaning | UI | API |
+|---|---|:-:|:-:|
+| `labelShort` | Shorter label for List and Cards. | X | |
+| `labelEdit` | Label in Edit view. | X | |
+| `labelCharts` / `labelCards` | Label in Charts / Cards. | X | |
+| `labelTrue` / `labelFalse` | Labels for boolean values. | X | |
+| `width` | Width in Browse and Edit, in % of the group. Default: 100. | X | |
+| `height` | Number of lines (`textmultiline`). | X | |
+| `format` | Display format (e.g. `"0000"`). | X | |
+| `placeholder` | Placeholder text in Edit. | X | |
+| `help` | Help text. | X | |
+| `hideIfEmpty` | Hidden in Browse when empty. | X | |
+| `css` | Extra CSS class. | X | |
+
+## Field types
+
+| Type | Value |
+|---|---|
+| `text` | single line of text |
+| `textmultiline` | multiple lines of text |
+| `html` | rich text |
+| `email`, `url` | text, validated and shown as a link |
+| `integer`, `decimal`, `money` | numbers |
+| `boolean` | yes / no |
+| `date`, `datetime`, `time` | dates and times |
+| `lov` | one value from a list (list of values) |
+| `list` | several values from a list (multi-select) |
+| `image`, `document` | uploaded file |
+| `color` | color |
+| `json` | JSON document |
+| `formula` | computed value |
+| `hidden` | stored, not shown |
+
+Chartable types: `lov`, `boolean`, `integer`, `decimal`, `money`.
+
+## Field group
+
+Groups lay out fields in Browse and Edit. Optional, UI only.
+
+| Property | Meaning |
+|---|---|
+| `id` | Key of the group (optional). |
+| `type` | `panel` (only type implemented). |
+| `label` | Group title. |
+| `fields` | Array of field ids. |
+| `width` | Width in % of the page. |
+| `header` / `footer` | Text above / below the fields. |
+| `help` | Help text. |
+
+## Collection
+
+Collections are nested lists of related records (master-details), shown in
+Browse and Edit. Read-only.
+
+```ts
+collections: [
+  {
+    id: "music_album",
+    label: "Albums",
+    object: "album",
+    column: "artist_id",
+    orderBy: "title",
+    fields: ["title", "cover", "length"],
+  },
+],
+```
+
+| Property | Meaning | UI | API |
+|---|---|:-:|:-:|
+| `id` | Key of the collection. | X | X |
+| `label` / `title` | Collection title. | X | |
+| `object` | Id of the model of the records. With it, `table` can be omitted. | X | X |
+| `table` | Table of the records. | | X |
+| `column` | Column in that table holding the parent record id. | | X |
+| `orderBy` / `order` | Sort column / `asc` or `desc`. | | X |
+| `fields` | Fields shown: field ids of the linked model, or field objects. | X | X |
+| `icon` | Icon. | X | |
+| `hideIfEmpty` | Hidden in Edit when empty (always hidden in Browse). | X | |
+| `header` / `footer` / `help` | Text around the collection. | X | |
+
+`getOne` returns collections under `collections`; the UI flattens them to
+`record[collectionId]`.
+
+## System fields
+
+Added to every table by configuration (`config.ts` in `api` and `models`),
+not declared in models:
+
+| Option | Columns |
+|---|---|
+| `wTimestamp` | `created_at`, `updated_at` |
+| `wWhoIs` | `created_by`, `updated_by` (user ids) |
+| `wComments` | `nb_comments` |
+| `wRating` | `nb_ratings`, `avg_ratings` |
+
+## Where models live
+
+1. **Files** — `packages/models/models/{world}/{id}.ts`, listed in `all_models.ts`.
+2. **Database** — `npm run codegen` generates SQL that stores each model as
+   one JSON document in `evol_model` (versions in `evol_model_history`).
+   Stored models are full (UI + API properties), JSON only (no functions), with
+   defaults made explicit (`table`, `pKey`, `column`, lov tables).
+3. **Runtime** — the API loads them at startup and serves them at
+   `meta/models`. The Designer (UI) and, later, Claude (MCP) edit them there:
+   saving validates, updates the tables (never drops), and hot-reloads.
+4. **Back to files** — `npm run models:pull -w @metamorphe/models` writes
+   models changed in the database back into the files.
+
+## Planned
+
+Not built yet — see `ARCHITECTURE.md`.
+
+- **Visibility** — a system field on every record: `private`, `managed` or
+  `public`, with access rules by owner and role.
+- **Comments** — comments on records of any model, in a shared table.
