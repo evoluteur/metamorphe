@@ -1,8 +1,15 @@
 # Metamorphe
 
-Model-driven apps: **models** generate the REST API, the MCP server, the UI
-and a chat with Claude. The next generation of
-[Evolutility](https://github.com/evoluteur).
+Describe your application once, in **models**, and it takes every form you need:
+a database, a REST API, an MCP server, a web UI, and a chat with Claude.
+The next generation of [Evolutility](#about-evolutility).
+
+> [!NOTE]
+> **The name:** from the Greek *meta* (beyond) and *morphē* (form). In French, a
+> *métamorphe* is a **shapeshifter**, a being that can take any form.
+> Yes, there is an "e" at the end — like me, it's French. To be truly French it
+> would be *métamorphe*, with an "é", but accents, package names, URLs and QWERTY
+> keyboards don't get along.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 
@@ -99,6 +106,20 @@ From the root:
 
 A script of one package: `npm run <script> -w @metamorphe/<package>`
 (e.g. `npm run build -w @metamorphe/ui`).
+
+## About Evolutility
+
+Metamorphe is the latest step of Evolutility, a metadata-driven CRUD framework
+started in 2008: the same idea — describe the application, don't code it —
+rebuilt for each generation of web tools.
+
+| Project | Stack | |
+|---|---|---|
+| [Evolutility-ASP.net](https://github.com/evoluteur/evolutility-asp.net) | ASP.net, SQL Server / MySQL, metadata in XML | Hosted at [SourceForge](https://sourceforge.net/projects/evolutility/) since 2008. Not maintained. |
+| [evolutility-ui-jquery](https://github.com/evoluteur/evolutility-ui-jquery) | jQuery, Backbone, Bootstrap | Earlier web UI. |
+| [evolutility-models](https://github.com/evoluteur/evolutility-models) | TypeScript models, SQL codegen | → `packages/models` |
+| [evolutility-server-node](https://github.com/evoluteur/evolutility-server-node) | Node.js, Express, PostgreSQL | → `packages/api` |
+| [evolutility-ui-react](https://github.com/evoluteur/evolutility-ui-react) | React, TypeScript | → `packages/ui` |
 
 ## Screenshots
 
