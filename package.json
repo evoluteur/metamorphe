@@ -2,7 +2,7 @@
   "name": "metamorphe",
   "version": "0.1.0",
   "private": true,
-  "description": "Model-driven apps: models generate the REST API, MCP server, UI and chat.",
+  "description": "AI-assisted Personal Information Manager: models generate the database, REST API, MCP server, UI and chat.",
   "author": "Olivier Giulieri (https://evoluteur.github.io/)",
   "license": "AGPL-3.0",
   "type": "module",

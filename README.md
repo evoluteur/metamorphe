@@ -1,8 +1,15 @@
 # Metamorphe
 
-Describe your application once, in **models**, and it takes every form you need:
-a database, a REST API, an MCP server, a web UI, and a chat with Claude.
-The next generation of [Evolutility](#about-evolutility).
+**Your AI-assisted Personal Information Manager.**
+
+Keep track of everything in your life (contacts, to-dos, restaurants, wines,
+books, anything) and ask Claude about it: "which wines should I drink this
+year?", "chart my to-dos by category". Need a new kind of list? Describe it in
+the chat, and Metamorphe builds the app: its database, forms, lists and charts.
+
+Under the hood, every app is a **model**. Describe it once and it takes every
+form you need: a database, a REST API, an MCP server, a web UI, and a chat with
+Claude. The next generation of [Evolutility](#about-evolutility).
 
 > [!NOTE]
 > **The name:** from the Greek *meta* (beyond) and *morphē* (form). In French, a

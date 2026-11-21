@@ -2,9 +2,10 @@
 
 > Status: **planning**. Nothing here is built yet.
 
-Metamorphe is the next generation of [Evolutility](https://github.com/evoluteur):
-one monorepo where **models** (metadata) generate every interface — a REST API,
-an MCP server, a React UI, and a chat with Claude.
+Metamorphe is an **AI-assisted Personal Information Manager**, and the next
+generation of [Evolutility](https://github.com/evoluteur): one monorepo where
+**models** (metadata) generate every interface — a REST API, an MCP server, a
+React UI, and a chat with Claude.
 
 *Métamorphe* (French): a shapeshifter. The same models take many forms.
 
