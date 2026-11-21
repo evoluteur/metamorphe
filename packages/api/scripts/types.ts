@@ -138,6 +138,9 @@ export interface ModelBase {
   titleField?: string;
   noCharts?: boolean;
   noStats?: boolean;
+  // - records come from the stored models, not from a table (Designer):
+  // - "models" (one record per model), "fields" (one record per field)
+  dataSource?: "models" | "fields";
 }
 
 export interface Model extends ModelBase {

@@ -194,7 +194,8 @@ export function validateModel(
     }
     if (!f.label) bad(`${pf}.label`, f.label, "required");
     str(`${pf}.label`, f.label);
-    if (!f.onlyUI && f.type !== "formula") {
+    // - no table for the Designer models (dataSource): no columns, text ids in lists
+    if (!f.onlyUI && f.type !== "formula" && !m.dataSource) {
       ident(`${pf}.column`, f.column, true);
       if (f.column) {
         if (f.column === m.pKey) {
@@ -219,7 +220,7 @@ export function validateModel(
         } else {
           (f.list as { id: unknown; text: unknown; icon?: unknown }[]).forEach(
             (item, i) => {
-              if (!item || !Number.isInteger(Number(item.id))) {
+              if (!item || (!m.dataSource && !Number.isInteger(Number(item.id)))) {
                 bad(`${pf}.list[${i}].id`, item?.id, "must be an integer");
               }
               if (typeof item?.text !== "string") {

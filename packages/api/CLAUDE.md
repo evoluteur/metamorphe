@@ -43,6 +43,7 @@ scripts/
   info.ts    API discovery + version
   openapi.ts OpenAPI 3.1 spec generated from the models
   designer.ts models stored in DB (enabled by config.apiDesigner)
+  meta-records.ts records of the Designer models "object" and "field" (dataSource): made from the stored models
   auth-api.ts auth/login, auth/logout, auth/me
   types.ts   metamodel types (Model, Field, Collection); models are in the DB
   utils/
@@ -85,6 +86,8 @@ Never use one where the other belongs.
 - **Route order matters** in `routes.ts`: `:entity/stats` is declared before
   `:entity/:id`, otherwise "stats" is parsed as an id. Same for `lov`,
   `chart`, `collec`, `upload`.
+  The Designer routes (`meta.ifMeta(...)`) come before all the generic
+  `:entity` routes: they answer for models w/ a `dataSource`, others go on.
 - **Adding an HTTP verb means updating CORS.** `app.ts` sets
   `Access-Control-Allow-Methods` by hand. A verb missing from that list is
   blocked by the browser preflight while curl still works — this exact bug hid

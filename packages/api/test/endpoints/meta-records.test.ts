@@ -1,0 +1,125 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import config from "../../config.ts";
+import "../fixtures/models/index.ts";
+import { getModel } from "../../scripts/utils/model-manager.ts";
+import { requiredRole } from "../../scripts/utils/auth.ts";
+import {
+  applyPatch,
+  fieldRecords,
+  newModel,
+  queryRecords,
+  splitFieldRecordId,
+  toObjectRecord,
+  userModels,
+  type StoredModel,
+} from "../../scripts/meta-records.ts";
+import { todo } from "../fixtures/models/todo.ts";
+
+// - Designer objects and fields: records made from the stored models.
+// - No database: the functions work on lists of models.
+
+const objectMeta = getModel("object")!;
+const fieldMeta = getModel("field")!;
+const stored = [
+  { ...structuredClone(todo), _version: 3 },
+  structuredClone(getModel("object")),
+] as unknown as StoredModel[];
+
+describe("designer records", () => {
+  it("lists the user models only (not the Designer models)", () => {
+    assert.deepEqual(
+      userModels(stored).map((m) => m.id),
+      ["todo"],
+    );
+  });
+
+  it("makes an object record from a model", () => {
+    const r = toObjectRecord(stored[0], objectMeta, stored);
+    assert.equal(r.id, "todo");
+    assert.equal(r.label, todo.label || todo.title);
+    assert.equal(r.nbFields, todo.fields.length);
+    assert.equal(r.version, 3);
+    assert.equal(r.json, "/designer/todo");
+    // - lov fields have their "_txt" column, like the tables
+    assert.ok("defaultViewMany_txt" in r);
+  });
+
+  it("makes field records w/ ids {model}.{field}", () => {
+    const rs = fieldRecords(stored[0], fieldMeta, stored);
+    assert.equal(rs.length, todo.fields.length);
+    assert.equal(rs[0].id, "todo." + todo.fields[0].id);
+    assert.equal(rs[0].fid, todo.fields[0].id);
+    assert.equal(rs[0].model, "todo");
+    assert.equal(rs[0].model_txt, todo.label || todo.title);
+    assert.equal(rs[0].type_txt, todo.fields[0].type);
+    assert.equal(rs[0].position, 1);
+  });
+
+  it("splits field record ids", () => {
+    assert.deepEqual(splitFieldRecordId("todo.title"), ["todo", "title"]);
+    assert.equal(splitFieldRecordId("todo"), null);
+    assert.equal(splitFieldRecordId(".x"), null);
+  });
+});
+
+describe("designer changes", () => {
+  it("writes the values, removes empty ones and defaults", () => {
+    const f: Record<string, unknown> = { id: "x", label: "X", required: true, help: "h" };
+    applyPatch(
+      f,
+      { label: "Y", required: false, help: "", maxLength: "20", other: "no" },
+      ["label", "required", "help", "maxLength"],
+    );
+    assert.deepEqual(f, { id: "x", label: "Y", maxLength: 20 });
+  });
+
+  it('keeps "active: false"', () => {
+    const m: Record<string, unknown> = { id: "x", active: true };
+    applyPatch(m, { active: false }, ["active"]);
+    assert.equal(m.active, false);
+  });
+
+  it("creates a model w/ a first field", () => {
+    const m = newModel({ id: "book", label: "Books", name: "book", namePlural: "books" });
+    assert.equal(m.id, "book");
+    assert.equal(m.label, "Books");
+    assert.equal(m.titleField, "name");
+    assert.equal(m.fields.length, 1);
+    assert.equal(m.fields[0].id, "name");
+  });
+});
+
+describe("designer queries", () => {
+  const rows = [
+    { id: "a", label: "Wines", world: "organizer", nbFields: 12 },
+    { id: "b", label: "Albums", world: "music", nbFields: 5 },
+    { id: "c", label: "Contacts", world: "organizer", nbFields: 20 },
+  ];
+
+  it("filters, searches, sorts and pages like the list end-point", () => {
+    const ids = (q: Record<string, string>) =>
+      queryRecords(rows, objectMeta, q).map((r) => r.id);
+    assert.deepEqual(ids({ world: "eq.organizer", order: "label" }), ["c", "a"]);
+    assert.deepEqual(ids({ search: "alb" }), ["b"]);
+    assert.deepEqual(ids({ order: "nbFields.desc" }), ["c", "a", "b"]);
+    assert.deepEqual(ids({ order: "label", pageSize: "2", page: "1" }), ["a"]);
+  });
+
+  it("gives the number of matching records in _full_count", () => {
+    const r = queryRecords(rows, objectMeta, { world: "eq.organizer", pageSize: "1" });
+    assert.equal(r.length, 1);
+    assert.equal(r[0]._full_count, 2);
+  });
+});
+
+describe("designer access", () => {
+  const p = config.apiPath;
+  it("needs the admin role to change objects and fields", () => {
+    assert.equal(requiredRole("GET", p + "object"), "viewer");
+    assert.equal(requiredRole("PATCH", p + "object/todo"), "admin");
+    assert.equal(requiredRole("POST", p + "field"), "admin");
+    assert.equal(requiredRole("DELETE", p + "field/todo.title"), "admin");
+    assert.equal(requiredRole("POST", p + "todo"), "editor");
+  });
+});

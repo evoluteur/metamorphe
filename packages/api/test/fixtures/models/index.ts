@@ -10,6 +10,7 @@ import { artist } from "./artist.ts";
 import { track } from "./track.ts";
 import { todo } from "./todo.ts";
 import { test } from "./test.ts";
+import { object, field } from "./designer.ts";
 
 export const testModels = {
   album,
@@ -17,6 +18,8 @@ export const testModels = {
   track,
   todo,
   test,
+  object,
+  field,
 } as unknown as Record<string, Model>;
 
 setModels(testModels);

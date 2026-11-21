@@ -128,6 +128,10 @@ export async function saveModel(
     throw new ModelError("The model must be a JSON object.");
   }
   const model = normalizeModel(input as Model, mm.models);
+  // - the Designer models (objects, fields) are part of the app
+  if ((input as Model).dataSource || mm.models[model.id]?.dataSource) {
+    throw new ModelError(`Model "${model.id}" is part of the Designer and can't be changed.`, 403);
+  }
   if (opts.id && model.id !== opts.id) {
     throw new ModelError(
       `The id of a model can't be changed ("${opts.id}" to "${model.id}").`,
@@ -216,6 +220,9 @@ export async function saveModel(
 
 // - delete a model (its table and data are kept, its history too)
 export async function deleteModel(id: string) {
+  if (mm.models[id]?.dataSource) {
+    throw new ModelError(`Model "${id}" is part of the Designer and can't be deleted.`, 403);
+  }
   const usedBy = Object.values(mm.models)
     .filter((m) => m.id !== id)
     .filter(

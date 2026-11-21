@@ -17,6 +17,7 @@ import { getChart } from "./charts.ts";
 import { getAPIs, getVersion } from "./info.ts";
 import { getOpenAPISpec } from "./openapi.ts";
 import designer from "./designer.ts";
+import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
 import { authenticate, authorize } from "./utils/auth.ts";
@@ -84,6 +85,18 @@ if (config.apiDesigner) {
   router.put(apiPath + "meta/models/:id", designer.updateModel);
   router.delete(apiPath + "meta/models/:id", designer.deleteModel);
 }
+// #endregion
+
+// #region ===== Designer objects and fields (records = the models) ======
+// - for the models w/ a "dataSource", other models go on to the routes below
+router.get(apiPath + ":entity/lov/:field", meta.ifMeta(meta.lov));
+router.get(apiPath + ":entity/collec/:collec", meta.ifMeta(meta.getCollection));
+router.get(apiPath + ":entity", meta.ifMeta(meta.getMany));
+router.get(apiPath + ":entity/:id", meta.ifMeta(meta.getOne));
+router.post(apiPath + ":entity", meta.ifMeta(meta.insertOne));
+router.patch(apiPath + ":entity/:id", meta.ifMeta(meta.updateOne));
+router.put(apiPath + ":entity/:id", meta.ifMeta(meta.updateOne));
+router.delete(apiPath + ":entity/:id", meta.ifMeta(meta.deleteOne));
 // #endregion
 
 // #region ===== GET STATS ====================================

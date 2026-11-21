@@ -240,6 +240,12 @@ export const modelSchema = {
     readOnly: bool("Records can't be changed."),
     noCharts: bool("No charts for this model."),
     noStats: bool("No stats for this model."),
+    dataSource: {
+      type: "string",
+      enum: ["models", "fields"],
+      description:
+        "Records come from the stored models, not from a table (Designer objects and fields).",
+    },
     noActivity: bool("Don't track activity for this model."),
     help: str("Help on the model."),
     searchFields: {

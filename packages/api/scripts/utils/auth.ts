@@ -18,6 +18,7 @@ import { promisify } from "util";
 import type { NextFunction, Request, Response } from "express";
 import config from "../../config.ts";
 import { db } from "./query.ts";
+import { getModel } from "./model-manager.ts";
 
 const scrypt = promisify(crypto.scrypt) as (
   password: string,
@@ -219,6 +220,8 @@ export function requiredRole(method: string, path: string): Role | null {
   const read = method === "GET" || method === "HEAD";
   if (p.startsWith("db/")) return "admin";
   if (p.startsWith("meta/") && !read) return "admin";
+  // - Designer objects and fields: changing them changes the models
+  if (!read && getModel(p.split("/")[0])?.dataSource) return "admin";
   return read ? "viewer" : "editor";
 }
 
