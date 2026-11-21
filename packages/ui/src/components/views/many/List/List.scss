@@ -52,3 +52,9 @@
     }
   }
 }
+
+// - visibility badge in a row (the badge has margins for the Browse view)
+.evol-many-list .evo-visibility {
+  align-items: flex-start;
+  margin: 0;
+}

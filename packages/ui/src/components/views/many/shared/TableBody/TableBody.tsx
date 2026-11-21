@@ -7,6 +7,13 @@ import type { Field, RecordData } from "types/model";
 
 import "./TableBody.scss";
 
+export interface ExtraColumn {
+  id: string;
+  /** Cell content of a row */
+  render: (d: RecordData) => ReactNode;
+  className?: string;
+}
+
 export interface TableBodyProps {
   /** Array of field definitions */
   fields: Field[];
@@ -16,6 +23,8 @@ export interface TableBodyProps {
   link: string;
   /** Path to images (image value added at the end of it) */
   iconPath?: string;
+  /** Extra cells after the fields (ex: visibility, count of collection records) */
+  extraColumns?: ExtraColumn[];
   /** Actions of a row (extra cell on the right) */
   rowActions?: (d: RecordData) => ReactNode;
 }
@@ -25,6 +34,7 @@ const TableBody = ({
   data,
   iconPath,
   link,
+  extraColumns,
   rowActions,
 }: TableBodyProps) => {
   const icon = iconPath && (
@@ -100,6 +110,11 @@ const TableBody = ({
       {data?.map((d) => (
         <tr key={d.id}>
           {fields.map((f, idx) => tableCell(d, f, idx))}
+          {extraColumns?.map((c) => (
+            <td key={c.id} className={c.className}>
+              {c.render(d)}
+            </td>
+          ))}
           {rowActions && <td className="td-actions">{rowActions(d)}</td>}
         </tr>
       ))}

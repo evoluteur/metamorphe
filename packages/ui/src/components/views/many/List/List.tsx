@@ -9,16 +9,31 @@
 import { useMemo, type MouseEvent } from "react";
 import Icon from "components/ui/Icon/Icon";
 import Alert from "components/ui/Alert/Alert";
-import TableBody from "../shared/TableBody/TableBody";
-import type { Field, Model, RecordData } from "types/model";
+import config from "config";
+import { i18n_visibility } from "i18n/i18n";
+import TableBody, { type ExtraColumn } from "../shared/TableBody/TableBody";
+import Visibility from "components/views/one/shared/Visibility/Visibility";
+import type {
+  Field,
+  Model,
+  RecordData,
+  Visibility as VisibilityValue,
+} from "types/model";
 
 import "./List.scss";
+
+interface ExtraHeader {
+  id: string;
+  label: string;
+  className?: string;
+}
 
 const tableHeader = (
   fields: Field[],
   onClickSort: (evt: MouseEvent<HTMLElement>) => void,
   sortFieldId: string | undefined,
   sortDirection: string | undefined,
+  extraHeaders: ExtraHeader[] = [],
 ) => (
   <thead>
     <tr>
@@ -31,6 +46,11 @@ const tableHeader = (
               name={sortDirection === "desc" ? "down" : "up"}
             />
           )}
+        </th>
+      ))}
+      {extraHeaders.map((h) => (
+        <th key={h.id} className={h.className}>
+          {h.label}
         </th>
       ))}
     </tr>
@@ -60,6 +80,32 @@ const List = ({
     [entity],
   );
   const listData = Array.isArray(data) ? data : undefined;
+  // - extra columns: visibility of records, count of records in the first collection
+  const collec = model?.collections?.[0];
+  const { headers, columns } = useMemo(() => {
+    const headers: ExtraHeader[] = [];
+    const columns: ExtraColumn[] = [];
+    if (config.withVisibility && listData?.some((d) => d.visibility)) {
+      headers.push({ id: "visibility", label: i18n_visibility.label });
+      columns.push({
+        id: "visibility",
+        render: (d) => <Visibility value={d.visibility as VisibilityValue} />,
+      });
+    }
+    if (collec && listData?.some((d) => d._collec_count !== undefined)) {
+      headers.push({
+        id: "collec",
+        label: collec.title,
+        className: "align-right",
+      });
+      columns.push({
+        id: "collec",
+        className: "align-right",
+        render: (d) => d._collec_count,
+      });
+    }
+    return { headers, columns };
+  }, [listData, collec]);
   if (!fields.length) {
     body = (
       <Alert
@@ -71,12 +117,13 @@ const List = ({
     const link = `../${entity}/${model?.defaultViewOne || "browse"}/`;
     body = (
       <table className="table table-hover sortable">
-        {tableHeader(fields, onClickSort, sortField, sortDirection)}
+        {tableHeader(fields, onClickSort, sortField, sortDirection, headers)}
         <TableBody
           fields={fields}
           data={listData}
           iconPath={model?.icon}
           link={link}
+          extraColumns={columns}
         />
       </table>
     );
