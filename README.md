@@ -16,6 +16,60 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 | `packages/core` | shared logic *(planned)* | |
 | `packages/mcp` | MCP server *(planned)* | |
 
+## Screenshots
+
+From the Evolutility projects this is based on.
+
+### UI ([evolutility-ui-react](https://github.com/evoluteur/evolutility-ui-react))
+
+**Browse** — one record, read only
+
+![Browse](packages/ui/public/pix/screenshots/one-browse.png)
+
+**Edit** — one record, generated form
+
+![Edit](packages/ui/public/pix/screenshots/one-edit.png)
+
+**List** — many records
+
+![List](packages/ui/public/pix/screenshots/many-list.png)
+
+**Cards** — many records
+
+![Cards](packages/ui/public/pix/screenshots/many-cards.png)
+
+**Charts**
+
+![Charts](packages/ui/public/pix/screenshots/analytics-charts.png)
+
+**Stats**
+
+![Stats](packages/ui/public/pix/screenshots/analytics-stats.png)
+
+**Overview**
+
+![Overview](packages/ui/public/pix/screenshots/comfort-overview.png)
+
+**Activity**
+
+![Activity](packages/ui/public/pix/screenshots/comfort-activity.png)
+
+### API ([evolutility-server-node](https://github.com/evoluteur/evolutility-server-node))
+
+**Server start**
+
+![API start](packages/api/screenshot.png)
+
+**API docs** (OpenAPI / Swagger, generated from the models)
+
+![API docs](packages/api/screenshot-swagger.png)
+
+![API docs - try it](packages/api/screenshot-swagger-try.png)
+
+### Models ([evolutility-models](https://github.com/evoluteur/evolutility-models))
+
+No screenshots: models are code (see [METAMODEL.md](METAMODEL.md)).
+
 ## Commands (from the root)
 
 ```bash
