@@ -7,6 +7,15 @@
   color: $color-text-footer;
   text-align: center;
   font-size: 0.8em;
+  // - one line (wraps on narrow screens)
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+  > div + div::before {
+    content: "·";
+    margin-right: 8px;
+  }
   > div > a {
     color: $color-text;
   }
