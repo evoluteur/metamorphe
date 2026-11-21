@@ -205,6 +205,8 @@ $$;
 `;
   }
   for (const mid in models) {
+    // - no table for models whose records are the models (Designer)
+    if (models[mid].dataSource) continue;
     const sqls = sqlModel(mid);
     sql += sqls[0];
     sqlData += sqls[1];

@@ -24,6 +24,10 @@ export { track } from "./music/track.ts";
 // - Tests
 export { test } from "./tests/test.ts";
 
+// - Designer: objects and fields (records = the stored models)
+export { object } from "./metamodel/object.ts";
+export { field } from "./metamodel/field.ts";
+
 // // - Collaboration features
 // export { user } from "./social/user.ts";
 // export { comment } from "./social/comment.ts";
