@@ -91,6 +91,8 @@ const Network = () => {
     () => buildRecordsNetwork(models, records),
     [models, records],
   );
+  // - some object has more records than shown
+  const truncated = Object.values(records).some((r) => r.length >= MAX_RECORDS);
   const title = i18n_network.title.replace("{0}", capitalize(world || ""));
 
   useEffect(() => {
@@ -249,7 +251,7 @@ const Network = () => {
         title={title}
         view="network"
         count={network.nodes.length}
-        text={i18n_network.records
+        text={(truncated ? i18n_network.recordsMax : i18n_network.records)
           .replace("{0}", String(recordsNetwork.nodes.length))
           .replace("{1}", String(MAX_RECORDS))}
       />

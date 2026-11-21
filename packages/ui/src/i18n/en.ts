@@ -177,7 +177,8 @@ export const i18n_network: Record<string, string> = {
   empty: "No objects to show.",
   lov: "Field pointing to an object",
   collection: "Collection",
-  records: "{0} records (max {1} per object)",
+  records: "{0} records",
+  recordsMax: "{0} records (max {1} per object)",
   help: "Dots are records. Drag to move, scroll to zoom, click to open.",
 };
 
