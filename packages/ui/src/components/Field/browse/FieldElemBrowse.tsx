@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { fieldTypes as ft } from "utils/dico";
-import { image, pixPath, jsonString } from "utils/format";
+import { evoPath, image, pixPath, jsonString } from "utils/format";
 import FieldValue from "./FieldValue";
 import config from "config";
 import type { Field, LovValue } from "types/model";
@@ -72,7 +72,7 @@ const FieldElemBrowse = memo(
       const lovValue = value as LovValue | undefined;
       if (f.object) {
         fw = (
-          <Link to={`/${f.object}/browse/${lovValue?.id}`}>
+          <Link to={`/${evoPath}/${f.object}/browse/${lovValue?.id}`}>
             <FieldValue fieldDef={f} value={value} />
           </Link>
         );
