@@ -193,10 +193,11 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
             type="button"
             className="evo-filters-add"
             onClick={addFilter}
+            aria-label={i18n.addFilter}
+            title={i18n.addFilter}
             aria-expanded={!!editing && !editing.fieldId}
           >
             <Icon name="filter" theme="none" />
-            {i18n.addFilter}
           </button>
         )}
 

@@ -54,7 +54,7 @@ describe("FiltersBar tests", () => {
 
   it("opens the filter form", () => {
     renderBar();
-    fireEvent.click(screen.getByText(i18n.addFilter));
+    fireEvent.click(screen.getByRole("button", { name: i18n.addFilter }));
     expect(screen.getByTestId("filterform")).toBeInTheDocument();
     expect(screen.getByText(i18n.apply)).toBeDisabled();
   });

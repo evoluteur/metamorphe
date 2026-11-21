@@ -104,12 +104,14 @@
     text-decoration: underline;
   }
 }
-.evo-filters-add > svg {
-  height: $icon-size;
-  width: $icon-size;
-  fill: currentColor;
-  vertical-align: middle;
-  margin-right: 4px;
+.evo-filters-add {
+  line-height: 0;
+  > svg {
+    height: 28px;
+    width: 28px;
+    fill: currentColor;
+    vertical-align: middle;
+  }
 }
 .evo-filters-clear {
   color: $color-text-secondary;
