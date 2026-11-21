@@ -12,6 +12,7 @@ import Alert from "components/ui/Alert/Alert";
 import config from "config";
 import { i18n_visibility } from "i18n/i18n";
 import TableBody, { type ExtraColumn } from "../shared/TableBody/TableBody";
+import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
 import type {
   Field,
@@ -34,6 +35,7 @@ const tableHeader = (
   sortFieldId: string | undefined,
   sortDirection: string | undefined,
   extraHeaders: ExtraHeader[] = [],
+  withActions = false,
 ) => (
   <thead>
     <tr>
@@ -53,6 +55,7 @@ const tableHeader = (
           {h.label}
         </th>
       ))}
+      {withActions && <th />}
     </tr>
   </thead>
 );
@@ -80,6 +83,8 @@ const List = ({
     [entity],
   );
   const listData = Array.isArray(data) ? data : undefined;
+  // - menu of rows: edit (side panel), duplicate, delete
+  const rowMenu = useRowActions(entity);
   // - extra columns: visibility of records, count of records in the first collection
   const collec = model?.collections?.[0];
   const { headers, columns } = useMemo(() => {
@@ -117,13 +122,21 @@ const List = ({
     const link = `../${entity}/${model?.defaultViewOne || "browse"}/`;
     body = (
       <table className="table table-hover sortable">
-        {tableHeader(fields, onClickSort, sortField, sortDirection, headers)}
+        {tableHeader(
+          fields,
+          onClickSort,
+          sortField,
+          sortDirection,
+          headers,
+          rowMenu.show,
+        )}
         <TableBody
           fields={fields}
           data={listData}
           iconPath={model?.icon}
           link={link}
           extraColumns={columns}
+          rowActions={rowMenu.show ? rowMenu.menu : undefined}
         />
       </table>
     );
@@ -131,6 +144,7 @@ const List = ({
   return (
     <div data-entity={entity} className="evol-many-list">
       {body}
+      {rowMenu.dialogs}
     </div>
   );
 };

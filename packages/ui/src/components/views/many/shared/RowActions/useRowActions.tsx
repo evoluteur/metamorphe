@@ -1,0 +1,122 @@
+// Menu of a row (edit in a side panel, duplicate, delete) for the rows of
+// the List view and of the collections of the Edit view.
+import { useState, type ReactNode } from "react";
+import { toast } from "react-toastify";
+import {
+  useDeleteCollecRow,
+  useDuplicateCollecRow,
+  useRefreshEntity,
+} from "dao/queries";
+import { i18n_actions, i18n_msg } from "i18n/i18n";
+import { capitalize, toRecordId } from "utils/format";
+import { getModel } from "utils/moMa";
+import { useCan } from "utils/session";
+import ActionMenu from "components/ui/ActionMenu/ActionMenu";
+import Button from "components/ui/Button/Button";
+import Drawer from "components/ui/Drawer/Drawer";
+import Modal from "components/ui/Modal/Modal";
+import One from "components/views/one/One";
+import type { RecordData } from "types/model";
+
+/**
+ * @param entity objects of the rows
+ * @param parentEntity object the rows belong to when they are in a collection
+ *   (refreshed too), default: same as entity
+ * @param enabled false: no menu
+ */
+export const useRowActions = (
+  entity: string,
+  parentEntity?: string,
+  enabled = true,
+) => {
+  const model = getModel(entity);
+  const parent = parentEntity || entity;
+  const canWrite = useCan("editor");
+  const show = enabled && canWrite && !!model && !model.readOnly;
+  const deleteRow = useDeleteCollecRow(parent, entity);
+  const duplicateRow = useDuplicateCollecRow(parent, entity);
+  const refresh = useRefreshEntity();
+  const [toDelete, setToDelete] = useState<RecordData | null>(null);
+  const [toEdit, setToEdit] = useState<RecordData | null>(null);
+  const name = capitalize(model?.name || "");
+
+  const onDuplicate = (d: RecordData) =>
+    duplicateRow.mutate(toRecordId(String(d.id)), {
+      onSuccess: () =>
+        toast.success(i18n_actions.duplicated.replace("{0}", name)),
+      onError: (err) => toast.error(err.message),
+    });
+
+  const onDelete = () => {
+    const d = toDelete;
+    setToDelete(null);
+    if (!d) return;
+    deleteRow.mutate(toRecordId(String(d.id)), {
+      onSuccess: () => toast.success(i18n_actions.deleted.replace("{0}", name)),
+      onError: (err) => toast.error(err.message),
+    });
+  };
+
+  /** Menu for a row (cell content) */
+  const menu = (d: RecordData): ReactNode => (
+    <ActionMenu
+      label={i18n_actions.moreActions}
+      items={[
+        {
+          id: "edit",
+          label: i18n_actions.edit,
+          onClick: () => setToEdit(d),
+        },
+        {
+          id: "duplicate",
+          label: i18n_actions.duplicate,
+          onClick: () => onDuplicate(d),
+        },
+        {
+          id: "delete",
+          label: i18n_actions.delete1,
+          danger: true,
+          onClick: () => setToDelete(d),
+        },
+      ]}
+    />
+  );
+
+  /** Side panel (edit) and confirmation (delete): to render once, anywhere */
+  const dialogs = show ? (
+    <>
+      <Drawer isOpen={!!toEdit} onClose={() => setToEdit(null)} title={name}>
+        {toEdit && (
+          <One
+            entity={entity}
+            id={String(toEdit.id)}
+            onCancel={() => setToEdit(null)}
+            onSaved={() => {
+              setToEdit(null);
+              refresh(parent);
+            }}
+          />
+        )}
+      </Drawer>
+      <Modal
+        isOpen={!!toDelete}
+        onClose={() => setToDelete(null)}
+        title={i18n_msg.delete.replace("{0}", model?.name || "")}
+        width={360}
+        footer={
+          <>
+            <Button
+              label={i18n_actions.cancel}
+              onClick={() => setToDelete(null)}
+            />
+            <Button type="primary" label={i18n_actions.ok} onClick={onDelete} />
+          </>
+        }
+      >
+        {i18n_msg.deleteConfirmation.replace("{0}", model?.name || "")}
+      </Modal>
+    </>
+  ) : null;
+
+  return { show, menu, dialogs };
+};
