@@ -80,6 +80,9 @@ Optional: SQL views of the models (`evol_world`, `evol_object`, `evol_field`,
 psql "postgres://evol:love@localhost:5434/metamorphe" -f packages/models/sql/006_evol_metamodel_views.sql
 ```
 
+Existing database (created before the `visibility` column)? Add it with
+`packages/models/sql/007_add_visibility.sql` (existing rows become public).
+
 ### 3. Create your user
 
 ```bash

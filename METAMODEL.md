@@ -18,6 +18,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [System fields](#system-fields)
 - [Where models live](#where-models-live)
 - [Designer](#designer)
+- [Visibility](#visibility)
 - [Planned](#planned)
 
 In the tables below, **UI** = used by the UI, **API** = used by the API/database.
@@ -276,10 +277,23 @@ record saves the model (validation, table changes, history, hot reload).
 Changing them needs the **admin** role. The JSON editor (`/designer/{id}`) is
 still there for the properties the forms don't cover (groups, collections…).
 
+## Visibility
+
+Every record has a `visibility` (system field, needs `wWhoIs`). The owner is
+the user in `created_by`.
+
+| Value | Who sees it | Who changes it |
+|---|---|---|
+| `private` (default for new records) | owner, admins | owner, admins |
+| `managed` | owner, editors, admins | owner, editors, admins |
+| `public` | everyone | owner, editors, admins |
+
+Only the owner or an admin changes the visibility itself. Lists, charts,
+stats, lists of values and collections all follow these rules. Seed data is
+`public`. Config flags: `wVisibility` (api, models) and `withVisibility` (ui).
+
 ## Planned
 
 Not built yet — see `ARCHITECTURE.md`.
 
-- **Visibility** — a system field on every record: `private`, `managed` or
-  `public`, with access rules by owner and role.
 - **Comments** — comments on records of any model, in a shared table.
