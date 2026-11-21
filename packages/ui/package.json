@@ -1,6 +1,7 @@
 {
   "name": "@metamorphe/ui",
   "version": "1.0.0",
+  "type": "module",
   "description": "Evolutility Low-Code Toolkit",
   "homepage": ".",
   "copyright": "(c) 2026 Olivier Giulieri",
