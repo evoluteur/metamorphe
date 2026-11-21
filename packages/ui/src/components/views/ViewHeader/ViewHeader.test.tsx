@@ -33,4 +33,13 @@ describe("ViewHeader tests", () => {
 
     expect(vh).toHaveTextContent("text-test");
   });
+
+  it("ViewHeader does not show a count of 0", async () => {
+    render(
+      <Router>
+        <ViewHeader entity="x" id="" view="list" title="title-test" count={0} />
+      </Router>,
+    );
+    expect(screen.getByRole("heading")).toHaveTextContent(/^title-test$/);
+  });
 });
