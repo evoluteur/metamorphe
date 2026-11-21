@@ -51,7 +51,7 @@ COMMENT ON TABLE ${S} IS 'Login sessions (id is a hash of the token in the cooki
 const createEvolSQL = (): void => {
   const d = new Date();
   const fId = d.toISOString().replace(/:/g, "");
-  const dir = "dist/db/sql/";
+  const dir = "dist/sql/";
   makeDirectoryPath(dir);
   const file = `${dir}005_create_evol_${fId}.sql`;
   fs.writeFileSync(

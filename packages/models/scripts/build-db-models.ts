@@ -85,7 +85,7 @@ const createModelsSQL = (): void => {
   const models = Object.values(all).map((m) => storedModel(m, all));
   const d = new Date();
   const fId = d.toISOString().replace(/:/g, "");
-  const dir = "dist/db/sql/";
+  const dir = "dist/sql/";
   makeDirectoryPath(dir);
   fs.writeFileSync(
     `${dir}003_create_models_${fId}.sql`,

@@ -447,15 +447,15 @@ You will need to setup the REST backend [Evolutility-Server-Node](https://github
 # Install dependencies
 npm install
 
-# Generate the SQL scripts in "dist/db/sql/"
+# Generate the SQL scripts in "dist/sql/"
 npm run codegen:db
 
 # Create the demo tables w/ sample data, and store the models
-psql -d evolutility -f dist/db/sql/001_create_db_{datetime}.sql
-psql -d evolutility -f dist/db/sql/002_seed_data_{datetime}.sql
-psql -d evolutility -f dist/db/sql/003_create_models_{datetime}.sql
-psql -d evolutility -f dist/db/sql/004_seed_models_{datetime}.sql
-psql -d evolutility -f dist/db/sql/005_create_evol_{datetime}.sql
+psql -d evolutility -f dist/sql/001_create_db_{datetime}.sql
+psql -d evolutility -f dist/sql/002_seed_data_{datetime}.sql
+psql -d evolutility -f dist/sql/003_create_models_{datetime}.sql
+psql -d evolutility -f dist/sql/004_seed_models_{datetime}.sql
+psql -d evolutility -f dist/sql/005_create_evol_{datetime}.sql
 ```
 
 4. In the server's ./config.ts file, set the "connectionString" and the "schema" to access your database.

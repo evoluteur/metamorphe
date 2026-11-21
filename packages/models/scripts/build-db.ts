@@ -338,13 +338,13 @@ const logToFile = (sql: string, isData: boolean): void => {
   Generated on ${d.toLocaleString().replace(", ", " at ")}.
   Powered by evolutility-models v${version} - ${homepage}
 */\n`;
-    fs.writeFileSync("dist/db/sql/" + fileName, header + sql);
+    fs.writeFileSync("dist/sql/" + fileName, header + sql);
   }
 };
 
 const createSchema = (): void => {
   const { sql, sqlData } = sqlSchemaWithData();
-  makeDirectoryPath("dist/db/sql");
+  makeDirectoryPath("dist/sql");
   logToFile(sql, false);
   logToFile(sqlData, true);
 };

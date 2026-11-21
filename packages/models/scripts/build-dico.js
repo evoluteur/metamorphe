@@ -155,6 +155,5 @@ modelIDs.forEach((mid, idx) => {
   }
 });
 makeDirectory("dist");
-makeDirectory("dist/db");
-makeDirectory("dist/db/sql");
-writeFile("dist/db/sql/evol-db-dico-data.sql", sql, true);
+makeDirectory("dist/sql");
+writeFile("dist/sql/evol-db-dico-data.sql", sql, true);

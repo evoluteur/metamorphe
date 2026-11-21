@@ -246,7 +246,7 @@ npm run codegen:db
 
 ```
 
-The SQL scripts for creating the database and populating it are generated in the "/dist/db/sql/" directory
+The SQL scripts for creating the database and populating it are generated in the "/dist/sql/" directory
 
 - `001_create_db_{datetime}.sql` to create the database
 - `002_seed_data_{datetime}.sql` to populate the database with seed data

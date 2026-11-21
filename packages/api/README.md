@@ -53,12 +53,12 @@ After installing Evolutility-Server-Node, follow these steps:
 npm install
 npm run codegen:db
 
-# Run the scripts (in "dist/db/sql/") in order
-psql -d evolutility -f dist/db/sql/001_create_db_{datetime}.sql   # demo tables
-psql -d evolutility -f dist/db/sql/002_seed_data_{datetime}.sql   # demo data
-psql -d evolutility -f dist/db/sql/003_create_models_{datetime}.sql   # tables for models
-psql -d evolutility -f dist/db/sql/004_seed_models_{datetime}.sql   # models
-psql -d evolutility -f dist/db/sql/005_create_evol_{datetime}.sql   # users and sessions
+# Run the scripts (in "dist/sql/") in order
+psql -d evolutility -f dist/sql/001_create_db_{datetime}.sql   # demo tables
+psql -d evolutility -f dist/sql/002_seed_data_{datetime}.sql   # demo data
+psql -d evolutility -f dist/sql/003_create_models_{datetime}.sql   # tables for models
+psql -d evolutility -f dist/sql/004_seed_models_{datetime}.sql   # models
+psql -d evolutility -f dist/sql/005_create_evol_{datetime}.sql   # users and sessions
 ```
 
 3. In the file [config.ts](https://github.com/evoluteur/evolutility-server-node/blob/main/config.ts) set the PostgreSQL connection string and the schema name to access your database.
