@@ -73,6 +73,13 @@ The scripts are, in order: `001_create_db` (demo tables), `002_seed_data`
 (the models), `005_create_evol` (users and sessions). Delete older files in
 `dist/sql/` before re-running the loop.
 
+Optional: SQL views of the models (`evol_world`, `evol_object`, `evol_field`,
+`evol_field_group`, `evol_collection`), for queries and reports:
+
+```bash
+psql "postgres://evol:love@localhost:5434/metamorphe" -f packages/models/sql/006_evol_metamodel_views.sql
+```
+
 ### 3. Create your user
 
 ```bash
