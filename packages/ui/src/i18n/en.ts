@@ -11,6 +11,8 @@ export const i18n_nav: Record<string, string> = {
   // fetchingModels: "Fetching models...",
   loading: "Fetching data...",
   skip: "Skip navigation",
+  // - menu group of the models w/o a world
+  otherApps: "Other",
 };
 
 // --- toolbar & buttons for actions ---

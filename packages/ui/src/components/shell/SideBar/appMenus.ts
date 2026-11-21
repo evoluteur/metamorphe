@@ -27,6 +27,12 @@ export interface DemoMenuItem {
   text: string | undefined;
   icon: string | undefined;
   defaultViewMany: string;
+  world: string;
+}
+
+export interface DemoMenuGroup {
+  world: string; // - "" for the models w/o a world
+  items: DemoMenuItem[];
 }
 
 // - computed on each call: models can change (loaded from the server, edited)
@@ -34,9 +40,25 @@ export interface DemoMenuItem {
 export const getDemosMenu = (): DemoMenuItem[] =>
   modelsArray
     .filter((m) => !m.dataSource)
-    .map(({ id, title: text, icon, defaultViewMany = "list" }) => ({
+    .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
       id,
       text,
       icon,
       defaultViewMany,
+      world: world || "",
     }));
+
+// - menu grouped by app (world), the apps in the order of their first model
+// - (models are sorted by position), the models w/o a world last
+export const getDemosMenuByWorld = (): DemoMenuGroup[] => {
+  const groups: DemoMenuGroup[] = [];
+  getDemosMenu().forEach((item) => {
+    let g = groups.find((x) => x.world === item.world);
+    if (!g) {
+      g = { world: item.world, items: [] };
+      groups.push(g);
+    }
+    g.items.push(item);
+  });
+  return [...groups.filter((g) => g.world), ...groups.filter((g) => !g.world)];
+};

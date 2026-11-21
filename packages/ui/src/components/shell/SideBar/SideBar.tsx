@@ -5,12 +5,13 @@ import { i18n_nav, i18n_designer, i18n_users } from "i18n/i18n";
 import { useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
 import {
-  getDemosMenu,
+  getDemosMenuByWorld,
   docMenus,
+  type DemoMenuGroup,
   type DemoMenuItem,
   type DocMenuItem,
 } from "./appMenus";
-import { evoPath, pixPath } from "utils/format";
+import { evoPath, pixPath, capitalize } from "utils/format";
 
 import demoSVG from "./svg/eye.svg";
 import docSVG from "./svg/book.svg";
@@ -101,6 +102,26 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     </li>
   );
 
+  // - one group per app (world), w/ its name as header (if several apps)
+  const menuGroup = (
+    group: DemoMenuGroup,
+    idx: number,
+    groups: DemoMenuGroup[],
+  ) => [
+    groups.length > 1 && (
+      <li
+        className={classnames("menu-world", { first: idx === 0 })}
+        key={"world-" + group.world}
+        aria-hidden="true"
+      >
+        <span>
+          {group.world ? capitalize(group.world) : i18n_nav.otherApps}
+        </span>
+      </li>
+    ),
+    ...group.items.map(menuLinkDemo),
+  ];
+
   const menuLinkDoc = (menu: DocMenuItem) => (
     <li className={classnames({ active: menu.id === view })} key={menu.id}>
       <Link to={`/docs/${menu.id}`}>
@@ -119,7 +140,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     links = [hDemos, designer, users];
   } else {
     title = hDemos;
-    menus = getDemosMenu().map(menuLinkDemo);
+    menus = getDemosMenuByWorld().flatMap(menuGroup);
     links = entity === "designer" ? [hDocs, users] : [hDocs, designer, users];
   }
 

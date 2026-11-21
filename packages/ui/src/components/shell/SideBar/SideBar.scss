@@ -81,6 +81,26 @@ $topbar-height: 50px;
       }
     }
   }
+  // - header of a group of models (app/world)
+  > ul > li.menu-world {
+    height: auto;
+    margin: 14px 10px 4px 14px;
+    padding: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    border-radius: 0;
+    @include ellipsis();
+    &.first {
+      margin-top: 2px;
+    }
+    &:hover {
+      background-color: transparent;
+    }
+  }
+
   .x-icons {
     position: absolute;
     top: 6px;
@@ -178,6 +198,17 @@ $topbar-height: 50px;
     }
     > ul > li {
       > a > span {
+        display: none;
+      }
+    }
+    // - collapsed: the app names become separator lines
+    > ul > li.menu-world {
+      margin: 8px 12px 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.6);
+      &.first {
+        display: none;
+      }
+      > span {
         display: none;
       }
     }
