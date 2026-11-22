@@ -7,9 +7,11 @@ import { requiredRole } from "../../scripts/utils/auth.ts";
 import {
   applyPatch,
   fieldRecords,
+  modelOfBody,
   newModel,
   queryRecords,
   splitFieldRecordId,
+  toJsonRecord,
   toObjectRecord,
   userModels,
   type StoredModel,
@@ -60,6 +62,30 @@ describe("designer records", () => {
     assert.deepEqual(splitFieldRecordId("todo.title"), ["todo", "title"]);
     assert.equal(splitFieldRecordId("todo"), null);
     assert.equal(splitFieldRecordId(".x"), null);
+  });
+});
+
+describe("designer json records", () => {
+  it("makes a record w/ the whole model in one JSON field", () => {
+    const r = toJsonRecord(stored[0], objectMeta, stored);
+    assert.equal(r.id, "todo");
+    assert.equal(r.nbFields, todo.fields.length);
+    assert.equal(r.version, 3);
+    const m = r.model as Record<string, unknown>;
+    assert.equal(m.id, "todo");
+    // - no internal properties in the JSON
+    assert.ok(!("_version" in m));
+  });
+
+  it("reads the model of a payload (JSON text or object)", () => {
+    assert.equal(modelOfBody({ model: '{"id":"x","fields":[]}' }).id, "x");
+    assert.equal(modelOfBody({ model: { id: "y", fields: [] } }).id, "y");
+  });
+
+  it("refuses a payload that is not a JSON object", () => {
+    assert.throws(() => modelOfBody({ model: "{oops" }), /not valid/);
+    assert.throws(() => modelOfBody({ model: "[1]" }), /JSON object/);
+    assert.throws(() => modelOfBody({}), /JSON object/);
   });
 });
 

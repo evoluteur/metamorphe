@@ -182,8 +182,9 @@ export interface ModelBase {
   noCharts?: boolean;
   noStats?: boolean;
   // - records come from the stored models, not from a table:
-  // - "models" (one record per model), "fields" (one record per field)
-  dataSource?: "models" | "fields";
+  // - "models" (one record per model), "fields" (one record per field),
+  // - "json" (one record per model w/ the whole model in a JSON field)
+  dataSource?: "models" | "fields" | "json";
 }
 
 export interface ModelUI extends ModelBase {

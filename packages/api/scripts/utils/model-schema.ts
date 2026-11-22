@@ -242,7 +242,7 @@ export const modelSchema = {
     noStats: bool("No stats for this model."),
     dataSource: {
       type: "string",
-      enum: ["models", "fields"],
+      enum: ["models", "fields", "json"],
       description:
         "Records come from the stored models, not from a table (Designer objects and fields).",
     },

@@ -36,6 +36,7 @@ export { test } from "./tests/test.ts";
 // - Designer: objects and fields (records = the stored models)
 export { object } from "./metamodel/object.ts";
 export { field } from "./metamodel/field.ts";
+export { evol_model } from "./metamodel/evol-model.ts";
 
 // // - Collaboration features
 // export { user } from "./social/user.ts";

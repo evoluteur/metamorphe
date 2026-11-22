@@ -119,6 +119,34 @@ export function toObjectRecord(m: StoredModel, meta: Model, all: StoredModel[]):
   return withLovText(rec, meta, all);
 }
 
+// - record of a "json" model: the whole model in one JSON field
+export function toJsonRecord(m: StoredModel, meta: Model, all: StoredModel[]): Rec {
+  const rec: Rec = {
+    id: m.id,
+    label: m.label || m.title || null,
+    nbFields: m.fields?.length || 0,
+    version: m._version ?? null,
+    model: stripMeta(m),
+  };
+  return withLovText(rec, meta, all);
+}
+
+// - the model of the payload of a "json" record (an object or JSON text)
+export function modelOfBody(body: Rec): Model {
+  let m = body.model;
+  if (typeof m === "string") {
+    try {
+      m = JSON.parse(m);
+    } catch {
+      throw new ModelError("The JSON of the model is not valid.");
+    }
+  }
+  if (!m || typeof m !== "object" || Array.isArray(m)) {
+    throw new ModelError("The model must be a JSON object.");
+  }
+  return m as Model;
+}
+
 export const fieldRecordId = (modelId: string, fieldId: string) =>
   `${modelId}.${fieldId}`;
 
@@ -305,6 +333,7 @@ const stripMeta = (m: StoredModel): Model => {
 async function allRecords(meta: Model): Promise<Rec[]> {
   const all = await loadModels();
   const ms = userModels(all);
+  if (meta.dataSource === "json") return ms.map((m) => toJsonRecord(m, meta, all));
   return meta.dataSource === "models"
     ? ms.map((m) => toObjectRecord(m, meta, all))
     : ms.flatMap((m) => fieldRecords(m, meta, all));
@@ -319,7 +348,7 @@ export const getMany = async (req: Request, res: Response, meta: Model) => {
   try {
     const query = { ...(req.query as Record<string, string | undefined>) };
     if (!query.order) {
-      query.order = meta.dataSource === "models" ? "label" : "model,position";
+      query.order = meta.dataSource === "fields" ? "model,position" : "label";
     }
     return res.json(queryRecords(await allRecords(meta), meta, query));
   } catch (err) {
@@ -334,6 +363,11 @@ export const getOne = async (req: Request, res: Response, meta: Model) => {
   try {
     const all = await loadModels();
     const ms = userModels(all);
+    if (meta.dataSource === "json") {
+      const m = ms.find((x) => x.id === id);
+      if (!m) return badRequest(res, `Object not found: "${id}".`, 404);
+      return res.json(toJsonRecord(m, meta, all));
+    }
     if (meta.dataSource === "models") {
       const m = ms.find((x) => x.id === id);
       if (!m) return badRequest(res, `Object not found: "${id}".`, 404);
@@ -425,6 +459,10 @@ export const insertOne = async (req: Request, res: Response, meta: Model) => {
   logger.logReq("INSERT ONE (designer)", req);
   const body = (req.body || {}) as Rec;
   try {
+    if (meta.dataSource === "json") {
+      return await saveAndAnswer(res, meta, modelOfBody(body), { create: true }, (m, all) =>
+        toJsonRecord(m, meta, all), 201);
+    }
     if (meta.dataSource === "models") {
       if (!body.id) throw new ModelError("The object id is required.");
       return await saveAndAnswer(res, meta, newModel(body), { create: true }, (m, all) =>
@@ -454,6 +492,15 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
   const id = req.params.id as string;
   const body = (req.body || {}) as Rec;
   try {
+    if (meta.dataSource === "json") {
+      const stored = await findModel(id);
+      const m = modelOfBody(body);
+      if (m.id !== id) {
+        throw new ModelError(`The id of an object can't be changed ("${id}").`);
+      }
+      return await saveAndAnswer(res, meta, m, { version: stored._version }, (sm, all) =>
+        toJsonRecord(sm, meta, all));
+    }
     if (meta.dataSource === "models") {
       if (body.id && body.id !== id) {
         throw new ModelError(`The id of an object can't be changed ("${id}").`);
@@ -499,7 +546,7 @@ export const deleteOne = async (req: Request, res: Response, meta: Model) => {
   logger.logReq("DELETE ONE (designer)", req);
   const id = req.params.id as string;
   try {
-    if (meta.dataSource === "models") {
+    if (meta.dataSource === "models" || meta.dataSource === "json") {
       await findModel(id);
       return res.json(await store.deleteModel(id));
     }
