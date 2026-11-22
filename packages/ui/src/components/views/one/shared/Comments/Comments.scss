@@ -68,6 +68,19 @@
     box-sizing: border-box;
     resize: vertical;
   }
+  // - new comment: one line, grows to 3 lines on focus (or once it has text)
+  > textarea.evo-comment-new {
+    height: 2.4em;
+    min-height: 0;
+    resize: none;
+    overflow: hidden;
+    transition: height 0.25s ease;
+    &:focus,
+    &.has-text {
+      height: 5.6em;
+      overflow: auto;
+    }
+  }
 }
 
 .evo-comment-head > .evo-comment-edited {

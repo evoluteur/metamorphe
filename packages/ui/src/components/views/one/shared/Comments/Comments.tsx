@@ -189,12 +189,14 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
         {canComment ? (
           <form className="evo-comments-form" onSubmit={onSubmit}>
             <textarea
-              className="form-control"
+              className={
+                "form-control evo-comment-new" + (text ? " has-text" : "")
+              }
               value={text}
               onChange={(evt) => setText(evt.target.value)}
               placeholder={i18n.placeholder}
               aria-label={i18n.placeholder}
-              rows={3}
+              rows={1}
               maxLength={2000}
             />
             <button
