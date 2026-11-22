@@ -6,6 +6,7 @@
 // (c) 2026 Olivier Giulieri
 
 import { i18n_massUpdate as i18n } from "i18n/i18n";
+import Icon from "components/ui/Icon/Icon";
 import { massOps, opHasValue, valueKind, type MassOp } from "utils/massUpdate";
 import type { Field, LovListItem } from "types/model";
 
@@ -140,15 +141,13 @@ const ChangeRow = ({
         </label>
       )}
       {onRemove && (
-        <button
-          type="button"
+        <Icon
+          name="delete"
+          size="small"
           className="evo-mass-remove"
-          aria-label={i18n.removeField}
-          title={i18n.removeField}
+          tooltip={i18n.removeField}
           onClick={onRemove}
-        >
-          ×
-        </button>
+        />
       )}
     </div>
   );

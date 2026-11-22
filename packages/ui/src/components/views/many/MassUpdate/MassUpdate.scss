@@ -37,15 +37,9 @@
         min-width: 180px;
       }
     }
+    // - delete icon, level w/ the inputs
     .evo-mass-remove {
       align-self: flex-end;
-      border: 0;
-      background: none;
-      font-size: 22px;
-      line-height: 1;
-      padding: 6px 8px;
-      cursor: pointer;
-      color: $color-text-secondary;
     }
     .evo-mass-foot {
       display: flex;
