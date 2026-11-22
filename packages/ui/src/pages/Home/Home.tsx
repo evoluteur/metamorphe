@@ -8,7 +8,6 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import pkg from "../../../package.json";
 import ModelLinks from "components/views/comfort/ModelLinks";
-import Gallery from "./Gallery";
 
 import "./Home.scss";
 
@@ -47,8 +46,6 @@ const Home = () => {
           (model structure) to define UI models. With it you can easily build
           modern CRUD UIs for REST APIs without writing any code.
         </div>
-
-        <Gallery />
 
         <div>With Evolutility, you get React UIs like these examples:</div>
         <div className="home-demos">
