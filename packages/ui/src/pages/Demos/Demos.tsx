@@ -5,13 +5,13 @@ import "./Demos.scss";
 
 const Demos = () => {
   useEffect(() => {
-    document.title = "Evolutility Demos";
+    document.title = "My Apps";
     window.scrollTo(0, 0);
   });
 
   return (
     <div className="evo-demos">
-      <h1>Evolutility Demos</h1>
+      <h1>My Apps</h1>
 
       <p>These are a few sample apps built with Evolutility.</p>
 
