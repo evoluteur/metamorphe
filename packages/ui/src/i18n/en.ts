@@ -13,6 +13,19 @@ export const i18n_nav: Record<string, string> = {
   skip: "Skip navigation",
   // - menu group of the models w/o a world
   otherApps: "Other",
+  // - menu (⋮) of the sections (worlds) of the menu
+  sectionMenu: "Section menu",
+  addSection: "Add Section",
+  rename: "Rename",
+  delete: "Delete",
+  sectionName: "Section name",
+  newSection: "New section",
+  renameSection: "Rename section",
+  deleteSection: "Delete section",
+  deleteSectionMsg:
+    'Delete the section "{0}"? Its apps ({1}) are not deleted, they go to "Other".',
+  sectionExists: 'The section "{0}" already exists.',
+  sectionSaved: "Section saved.",
 };
 
 // --- toolbar & buttons for actions ---

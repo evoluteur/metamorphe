@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
+import ActionMenu from "components/ui/ActionMenu/ActionMenu";
 import { onClickNew } from "utils/newRecord";
 import { i18n_nav, i18n_designer, i18n_import, i18n_users } from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
@@ -15,6 +16,8 @@ import {
   // type DocMenuItem,
 } from "./appMenus";
 import { evoPath, pixPath, capitalize } from "utils/format";
+import { readEmptySections, writeEmptySections } from "./navSections";
+import SectionDialog, { type SectionAction } from "./SectionDialog";
 
 import demoSVG from "./svg/eye.svg";
 // import docSVG from "./svg/book.svg";
@@ -90,6 +93,20 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     );
   const canAdd = useCan("editor");
   const canDesign = useCan("admin");
+  // - sections (worlds) w/o apps yet ("Add Section"), kept in the browser
+  const [emptySections, setEmptySections] = useState(readEmptySections);
+  const changeEmptySections = (fn: (list: string[]) => string[]) =>
+    setEmptySections((list) => {
+      const next = fn(list);
+      writeEmptySections(next);
+      return next;
+    });
+  // - dialog of the menu (⋮) of a section
+  const [sectionDialog, setSectionDialog] = useState<{
+    action: SectionAction;
+    world: string;
+    nbApps: number;
+  } | null>(null);
   const designer = canDesign ? hDesigner : null;
   // - users: admins, when the server has logins
   const session = useSession();
@@ -112,13 +129,21 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     </li>
   );
 
+  const openSection = (action: SectionAction, group: DemoMenuGroup) =>
+    setSectionDialog({
+      action,
+      world: group.world,
+      nbApps: group.items.length,
+    });
+
   // - one group per app (world), w/ its name as header (if several apps)
   const menuGroup = (
     group: DemoMenuGroup,
     idx: number,
     groups: DemoMenuGroup[],
   ) => [
-    groups.length > 1 && (
+    // - admins always see the headers (for the menu of the sections)
+    (groups.length > 1 || canDesign) && (
       <li
         className={classnames("menu-world", { first: idx === 0 })}
         key={"world-" + group.world}
@@ -133,6 +158,34 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
           </span>
           <Icon name="chevron-down" theme="none" className="world-chevron" />
         </button>
+        {canDesign && (
+          <ActionMenu
+            label={i18n_nav.sectionMenu}
+            items={[
+              {
+                id: "add",
+                label: i18n_nav.addSection,
+                onClick: () => openSection("add", group),
+              },
+              {
+                id: "rename",
+                label: i18n_nav.rename,
+                onClick: () => openSection("rename", group),
+              },
+              // - "Other" (apps w/o a section) can't be deleted
+              ...(group.world
+                ? [
+                    {
+                      id: "delete",
+                      label: i18n_nav.delete,
+                      danger: true,
+                      onClick: () => openSection("delete", group),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        )}
       </li>
     ),
     ...group.items.map((m) =>
@@ -151,6 +204,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   // );
 
   let title, links, menus;
+  let allWorlds: string[] = [];
   if (!entity) {
     links = [hDemos, designer, users];
     // - documentation (hidden for now)
@@ -176,7 +230,17 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     links = [hDemos, users];
   } else {
     title = hDemos;
-    menus = getDemosMenuByWorld().flatMap(menuGroup);
+    // - w/ the empty sections (admins), before the apps w/o a section
+    const groups = getDemosMenuByWorld();
+    if (canDesign) {
+      const empty = emptySections
+        .filter((w) => !groups.some((g) => g.world === w))
+        .map((world) => ({ world, items: [] }));
+      const iOther = groups.findIndex((g) => !g.world);
+      groups.splice(iOther < 0 ? groups.length : iOther, 0, ...empty);
+    }
+    allWorlds = groups.map((g) => g.world);
+    menus = groups.flatMap(menuGroup);
     links = [designer, users];
     // - documentation (hidden for now)
     // links =
@@ -202,6 +266,14 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
       )}
       <div className="sections-links">{links}</div>
       <div id="afterNav" />
+      {sectionDialog && (
+        <SectionDialog
+          {...sectionDialog}
+          worlds={allWorlds}
+          onEmptySections={changeEmptySections}
+          onClose={() => setSectionDialog(null)}
+        />
+      )}
     </nav>
   );
 };

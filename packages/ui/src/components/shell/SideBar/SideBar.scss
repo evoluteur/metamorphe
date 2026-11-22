@@ -94,9 +94,11 @@ $topbar-height: 50px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.75;
     border-radius: 0;
-    @include ellipsis();
+    // - not clipped: the menu (⋮) of the section opens below
+    display: flex;
+    align-items: center;
+    overflow: visible;
     &.first {
       margin-top: 2px;
     }
@@ -104,7 +106,9 @@ $topbar-height: 50px;
     > button {
       display: flex;
       align-items: center;
-      width: 100%;
+      flex: 1;
+      min-width: 0;
+      opacity: 0.75;
       padding: 0;
       border: none;
       background: transparent;
@@ -130,6 +134,31 @@ $topbar-height: 50px;
     }
     &:hover {
       background-color: transparent;
+    }
+    // - menu (⋮) of the section: Add Section, Rename, Delete (admins)
+    > .evo-action-menu {
+      margin-left: 2px;
+      .evo-action-menu-btn {
+        padding: 0;
+        opacity: 0.75;
+        > svg {
+          width: 16px;
+          height: 16px;
+          fill: $color-almostwhite;
+        }
+        &:hover,
+        &:focus-visible,
+        &[aria-expanded="true"] {
+          opacity: 1;
+          background-color: $bgcolor-menu-hover;
+        }
+      }
+      .evo-action-menu-list {
+        font-size: 13px;
+        font-weight: normal;
+        letter-spacing: normal;
+        text-transform: none;
+      }
     }
   }
 
@@ -240,7 +269,8 @@ $topbar-height: 50px;
       &.first {
         display: none;
       }
-      > button {
+      > button,
+      > .evo-action-menu {
         display: none;
       }
     }

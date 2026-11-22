@@ -50,6 +50,7 @@ import {
 import { restToModel } from "./mapping";
 import {
   getModel,
+  modelsArray,
   setModel,
   setModels,
   setModelsError,
@@ -411,6 +412,36 @@ export const useDeleteModelDef = () => {
       removeModel(id);
       queryClient.removeQueries({ queryKey: queryKeys.modelDef(id) });
       queryClient.removeQueries({ queryKey: queryKeys.entity(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.modelDefs() });
+    },
+  });
+};
+
+// - move the models of a section (world) of the menu to another one: renames
+//   the section, or (w/o "to") deletes it (the models go to "Other")
+export const useMoveWorld = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ from, to }: { from: string; to?: string }) => {
+      const ids = modelsArray
+        .filter((m) => !m.dataSource && (m.world || "") === from)
+        .map((m) => m.id);
+      // - one after the other (each save changes the stored model)
+      for (const id of ids) {
+        const def = await getModelDef(id);
+        const changed: ModelDef = { ...def };
+        if (to) {
+          changed.world = to;
+        } else {
+          delete changed.world;
+        }
+        const result = await saveModelDef(changed);
+        setModel(restToModel(result.model));
+        queryClient.setQueryData(queryKeys.modelDef(id), result.model);
+      }
+      return ids;
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.modelDefs() });
     },
   });

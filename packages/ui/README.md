@@ -430,6 +430,14 @@ The Designer edits the models stored on the server, directly in the app. It is a
 
 Editing models requires the option "apiDesigner" in the server configuration, and the admin role.
 
+### Sections of the menu
+
+The side bar groups the apps by section (the "world" of their model). For admins, each section has a menu (⋮) next to its caret:
+
+- **Add Section**: a new, empty section (kept in the browser until an app is put in it, with the "world" of its model).
+- **Rename**: changes the "world" of all the models of the section.
+- **Delete**: removes the section; its apps are not deleted, they go to "Other" (models without a "world").
+
 <a name="Login"></a>
 ## Login
 
