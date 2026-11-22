@@ -444,6 +444,19 @@ The request returns `{ "count": 12 }`, the number of records changed. With `"dry
 
 Fields of type json, list, image, and read-only fields can't be changed.
 
+#### Comments
+
+Any record can have comments, stored in the table `evol_comment` (model `comment`). Whoever can see a record can read and add comments on it. Adding needs a logged-in user. Authors can edit their own comments (they are then flagged with `edited_at`), authors and admins can delete them.
+
+```
+GET    /{model.id}/{id}/comments
+POST   /{model.id}/{id}/comments        { "body": "..." }
+PATCH  /{model.id}/{id}/comments/{cid} { "body": "..." }
+DELETE /{model.id}/{id}/comments/{cid}
+```
+
+Comments are returned oldest first as `{ id, body, created_at, edited_at, created_by, author, can_edit, can_delete }`. Max length is 2000 characters.
+
 #### Deletion
 
 Simply use the DELETE verb with the id of the record to remove.
