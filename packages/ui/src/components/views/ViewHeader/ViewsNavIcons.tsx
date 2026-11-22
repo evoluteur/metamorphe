@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
@@ -32,7 +32,10 @@ const ViewsNavIcons = ({
   const isAdmin = useCan("admin");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showJson, setShowJson] = useState(false);
+  const navigate = useNavigate();
   let iconViews: ViewInfo[] = [];
+  // - menu (⋮) next to the views toggle
+  const viewsMenu: ActionMenuItem[] = [];
   if (view === "overview" || view === "activity") {
     return null;
   }
@@ -101,12 +104,24 @@ const ViewsNavIcons = ({
   } else if (view === "stats" || view === "charts" || view === "network") {
     const model = getModel(entity);
     iconViews = modelViewsAnalytics(model);
-    // } else if (view === "list" || view === "cards") {
   } else {
+    // - List and Cards in the toggle, other views in the menu
+    const model = getModel(entity);
     iconViews = [views.list, views.cards];
-    // - mass update: admins, on models stored in tables
-    if (isAdmin && !getModel(entity)?.dataSource) {
-      iconViews.push(views.massupdate);
+    // - mass update: admins, on models stored in tables (keeps the filters)
+    if (isAdmin && !model?.dataSource) {
+      viewsMenu.push({
+        id: views.massupdate.id,
+        label: views.massupdate.label,
+        onClick: () => navigate(`../${entity}/${views.massupdate.id}${params}`),
+      });
+    }
+    if (!model?.noStats) {
+      viewsMenu.push({
+        id: views.stats.id,
+        label: views.stats.label,
+        onClick: () => navigate(`../${entity}/${views.stats.id}`),
+      });
     }
   }
 
@@ -124,6 +139,17 @@ const ViewsNavIcons = ({
       <Icon name={ico.icon || ico.id} tooltip={ico.label} theme="light" />
     </Link>
   );
+
+  if (viewsMenu.length) {
+    return (
+      <div className="title-icons record-actions">
+        <div className="view-toggle" role="group">
+          {iconViews.map(iconLink)}
+        </div>
+        <ActionMenu label={i18n_actions.moreActions} items={viewsMenu} />
+      </div>
+    );
+  }
 
   return (
     <div

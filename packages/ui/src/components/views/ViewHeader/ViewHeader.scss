@@ -48,7 +48,7 @@
     right: 0;
     display: inline-block;
     background-color: $bgcolor-background;
-    > a {
+    a {
       display: inline-block;
       border-radius: 50%;
       > .crud-icon {
@@ -88,7 +88,7 @@
   }
 
   // - views toggle (segmented control)
-  .title-icons.view-toggle {
+  .view-toggle {
     display: inline-flex;
     gap: 2px;
     padding: 3px;

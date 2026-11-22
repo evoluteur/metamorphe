@@ -142,6 +142,8 @@ Code: [/src/components/views/many/Cards/Cards.tsx](https://github.com/evoluteur/
 
 Route: "/{entity}/cards"
 
+In List and Cards, the top right has a toggle for List and Cards, and a menu (⋮) for Mass update (admins) and Stats.
+
 <a name="MassUpdate"></a>
 ### Mass update
 Changes one or several fields of many records at once. Pick a field, then a transformation (uppercase, trim, find and replace, add a number, shift a date...) or a new value, and add more fields if needed. The filters bar works like the one in the List and selects the records to update. The number of matching records is shown, the first 10 are previewed with their old and new values, and the update asks for confirmation. Only for admins, on models stored in tables.
