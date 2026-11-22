@@ -82,7 +82,7 @@ For any object, a single model defines UI elements across views in a simple decl
 Evolutility-UI-React provides different types of view:
 
 * Views for One - a single record: [Browse](#Browse), [Edit](#Edit).
-* Views for Many - a collection of records: [List](#List), [Cards](#Cards), [Charts](#Charts), [Stats](#Stats).
+* Views for Many - a collection of records: [List](#List), [Cards](#Cards), [Charts](#Charts), [Stats](#Stats), [Mass update](#MassUpdate).
 
 Evolutility calls the REST API of [Evolutility-Server-Node](https://github.com/evoluteur/evolutility-server-node) with [TanStack Query](https://tanstack.com/query).
 
@@ -120,7 +120,7 @@ Route: "/{entity}/edit/{id}"
 <a name="ViewsMany"></a>
 ## Views for Many objects
 
-[List](#List) - [Cards](#Cards) - [Charts](#Charts) - [Stats](#Stats)
+[List](#List) - [Cards](#Cards) - [Charts](#Charts) - [Stats](#Stats) - [Mass update](#MassUpdate)
 
 <a name="List"></a>
 ### List
@@ -141,6 +141,14 @@ Shows records side by side as cards.
 Code: [/src/components/views/many/Cards/Cards.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/many/Cards/Cards.tsx)
 
 Route: "/{entity}/cards"
+
+<a name="MassUpdate"></a>
+### Mass update
+Changes one field of many records at once. Pick a field, then a transformation (uppercase, trim, find and replace, add a number, shift a date...) or a new value. The filters bar works like the one in the List and selects the records to update. The number of matching records is shown and the update asks for confirmation. Only for editors, on models stored in tables.
+
+Code: [/src/components/views/many/MassUpdate/MassUpdate.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/many/MassUpdate/MassUpdate.tsx)
+
+Route: "/{entity}/massupdate"
 
 <a name="Charts"></a>
 ### Charts

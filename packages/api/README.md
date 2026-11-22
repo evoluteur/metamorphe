@@ -421,6 +421,29 @@ PUT /todo/5
 
 Note: The request returns the updated record, saving a round-trip.
 
+#### Mass update
+
+Changes one field of all the records matching the filters and search (same query string as the list). Needs the editor role. Visibility rules apply: users only change the records they can see.
+
+```
+POST /{model.id}/massupdate?{filters} { field, op, value, value2, dryRun }
+
+POST /todo/massupdate?category=eq.2
+{ "field": "title", "op": "upper" }
+```
+
+The request returns `{ "count": 12 }`, the number of records changed. With `"dryRun": true` nothing is changed and `count` is the number of records which would be.
+
+| Field type | Operations (`op`) |
+|---|---|
+| any | `set` (`value`), `clear` (not for required fields) |
+| text | `upper`, `lower`, `capitalize`, `trim`, `prefix` and `suffix` (`value`), `replace` (`value` is replaced by `value2`) |
+| integer, decimal, money | `add` and `multiply` (`value`), `round` (`value` = number of decimals) |
+| boolean | `set` (`value` true or false), `toggle` |
+| date | `shiftDays` (`value` = number of days, can be negative) |
+
+Fields of type json, list, image, and read-only fields can't be changed.
+
 #### Deletion
 
 Simply use the DELETE verb with the id of the record to remove.
