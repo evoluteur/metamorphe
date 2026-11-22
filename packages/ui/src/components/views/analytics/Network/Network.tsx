@@ -40,7 +40,7 @@ const MAX_RECORDS = config.networkMaxRecords;
 interface GNode extends SimulationNodeDatum {
   id: string;
   label: string;
-  kind: "object" | "record";
+  kind: "world" | "object" | "record";
   /** object (model id) the node is, or belongs to */
   entity: string;
   /** record id (records only) */
@@ -51,14 +51,19 @@ interface GNode extends SimulationNodeDatum {
   color: number;
 }
 interface GLink extends SimulationLinkDatum<GNode> {
-  kind: "lov" | "collection" | "member" | "relation";
+  kind: "lov" | "collection" | "member" | "relation" | "world";
   label?: string;
 }
 
 const WIDTH = 900;
 const HEIGHT = 760;
+const WORLD_ID = "__world__";
 const radius = (n: GNode) =>
-  n.kind === "record" ? 5 : 22 + Math.min(n.degree, 8) * 2;
+  n.kind === "record"
+    ? 5
+    : n.kind === "world"
+      ? 38
+      : 22 + Math.min(n.degree, 8) * 2;
 
 const Network = () => {
   const { entity } = useParams<{ entity: string }>();
@@ -111,7 +116,19 @@ const Network = () => {
         0,
         network.nodes.findIndex((n) => n.id === id),
       );
+    // - central node for the world, linked to all its objects
+    const worldNode: GNode = {
+      id: WORLD_ID,
+      label: capitalize(world || i18n_network.world),
+      kind: "world",
+      entity: WORLD_ID,
+      degree: 0,
+      color: 0,
+      fx: WIDTH / 2,
+      fy: HEIGHT / 2,
+    };
     const nodes: GNode[] = [
+      worldNode,
       ...network.nodes.map<GNode>((n) => ({
         ...n,
         kind: "object",
@@ -129,17 +146,24 @@ const Network = () => {
       })),
     ];
     const links: GLink[] = [
+      ...network.nodes.map<GLink>((n) => ({
+        source: WORLD_ID,
+        target: n.id,
+        kind: "world",
+      })),
       ...network.links.map<GLink>((l) => ({ ...l })),
       ...recordsNetwork.links.map<GLink>((l) => ({ ...l })),
     ];
     const open = (d: GNode) =>
-      d.kind === "record"
-        ? setSelected({
-            entity: d.entity,
-            id: String(d.recordId),
-            title: d.label,
-          })
-        : navigate(`/${evoPath}/${d.id}/list`);
+      d.kind === "world"
+        ? undefined
+        : d.kind === "record"
+          ? setSelected({
+              entity: d.entity,
+              id: String(d.recordId),
+              title: d.label,
+            })
+          : navigate(`/${evoPath}/${d.id}/list`);
     const g = root.append("g");
 
     const link = g
@@ -162,7 +186,7 @@ const Network = () => {
           (d.id === entity ? " current" : ""),
       )
       .attr("tabindex", 0)
-      .attr("role", "link")
+      .attr("role", (d) => (d.kind === "world" ? "img" : "link"))
       .attr("aria-label", (d) => d.label)
       .on("click", (_e, d) => open(d))
       .on("keydown", (e: KeyboardEvent, d) => {
@@ -179,7 +203,7 @@ const Network = () => {
       .attr("width", 24)
       .attr("height", 24);
     node
-      .filter((d) => d.kind === "object")
+      .filter((d) => d.kind !== "record")
       .append("text")
       .attr("y", (d) => radius(d) + 14)
       .attr("text-anchor", "middle")
@@ -191,9 +215,17 @@ const Network = () => {
         forceLink<GNode, GLink>(links)
           .id((d) => d.id)
           .distance((d) =>
-            d.kind === "member" ? 45 : d.kind === "relation" ? 70 : 130,
+            d.kind === "member"
+              ? 45
+              : d.kind === "relation"
+                ? 70
+                : d.kind === "world"
+                  ? 190
+                  : 130,
           )
-          .strength((d) => (d.kind === "member" ? 0.9 : 0.3)),
+          .strength((d) =>
+            d.kind === "member" ? 0.9 : d.kind === "world" ? 0.15 : 0.3,
+          ),
       )
       .force(
         "charge",
@@ -243,7 +275,7 @@ const Network = () => {
     return () => {
       sim.stop();
     };
-  }, [network, recordsNetwork, entity, navigate]);
+  }, [network, recordsNetwork, entity, navigate, world]);
 
   return (
     <div className="evo-network">

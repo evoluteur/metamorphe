@@ -191,6 +191,7 @@ export const i18n_comments: Record<string, string> = {
 export const i18n_network: Record<string, string> = {
   title: "{0} Network",
   empty: "No objects to show.",
+  world: "World",
   lov: "Field pointing to an object",
   collection: "Collection",
   records: "{0} records",

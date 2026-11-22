@@ -20,6 +20,10 @@
     &.relation {
       opacity: 0.5;
     }
+    &.world {
+      stroke-width: 2px;
+      opacity: 0.35;
+    }
     &.collection {
       stroke-dasharray: 5 4;
     }
@@ -55,6 +59,21 @@
       &.record.c#{$i} circle {
         fill: hsl($i * 36 + 200, 65%, 55%);
         stroke: hsl($i * 36 + 200, 65%, 35%);
+      }
+    }
+    // - central node (the world)
+    &.world {
+      cursor: default;
+      circle {
+        fill: $color-icon-hover;
+        stroke: $color-icon-hover;
+      }
+      &:hover circle,
+      &:focus circle {
+        stroke-width: 2px;
+      }
+      text {
+        font-weight: 600;
       }
     }
     &.current circle {
