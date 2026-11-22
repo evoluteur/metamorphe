@@ -18,6 +18,7 @@ import {
   massOps,
   toRequest,
   updatableFields,
+  valueKind,
   type ChangeState,
   type MassOp,
 } from "utils/massUpdate";
@@ -196,24 +197,24 @@ const MassUpdate = () => {
     `${n} ${n === 1 ? model.name : model.namePlural}`;
 
   // - text describing the changes, for the confirmation
-  const summary = () =>
-    changes
-      .map((c) => {
-        const shown =
-          c.field.type === "lov"
-            ? getList(c.field).find((li) => String(li.id) === c.state.value)
-                ?.text || c.state.value
-            : c.state.value;
-        return [
-          c.field.labelShort || c.field.label,
-          i18n[c.op].toLowerCase(),
-          c.request?.value !== undefined ? shown : "",
-          c.op === "replace" ? `→ ${c.state.value2}` : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
-      })
-      .join("; ");
+  const summary = (): string[] =>
+    changes.map((c) => {
+      const shown =
+        c.field.type === "lov"
+          ? getList(c.field).find((li) => String(li.id) === c.state.value)
+              ?.text || c.state.value
+          : c.state.value;
+      // - text values in quotes, ex: Last name: add before "a_"
+      const q = (v: string) =>
+        valueKind(c.field, c.op) === "text" ? `"${v}"` : v;
+      return `${c.field.labelShort || c.field.label}: ${[
+        i18n[c.op].toLowerCase(),
+        c.request?.value !== undefined ? q(shown) : "",
+        c.op === "replace" ? `→ ${q(c.state.value2)}` : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}`;
+    });
 
   const apply = () => {
     if (!complete) return;
@@ -412,9 +413,13 @@ const MassUpdate = () => {
           </>
         }
       >
-        {i18n.confirm
-          .replace("{0}", records(count || 0))
-          .replace("{1}", summary())}
+        <p>{i18n.confirm.replace("{0}", records(count || 0))}</p>
+        <ul className="evo-mass-summary">
+          {summary().map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>{i18n.confirmWarn}</p>
       </Modal>
     </div>
   );
