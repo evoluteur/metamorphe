@@ -8,6 +8,7 @@ import ActionMenu, {
   type ActionMenuItem,
 } from "components/ui/ActionMenu/ActionMenu";
 import DeleteRecordModal from "./DeleteRecordModal";
+import JsonRecordModal from "./JsonRecordModal";
 import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
 
 export interface ViewsNavIconsProps {
@@ -30,6 +31,7 @@ const ViewsNavIcons = ({
   const canWrite = useCan("editor");
   const isAdmin = useCan("admin");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showJson, setShowJson] = useState(false);
   let iconViews: ViewInfo[] = [];
   if (view === "overview" || view === "activity") {
     return null;
@@ -40,7 +42,13 @@ const ViewsNavIcons = ({
       return null;
     }
     // - icon of the other view (Edit or Browse) and menu (Delete)
-    const menu: ActionMenuItem[] = [];
+    const menu: ActionMenuItem[] = [
+      {
+        id: "json",
+        label: i18n_actions.json,
+        onClick: () => setShowJson(true),
+      },
+    ];
     if (!getModel(entity)?.readOnly) {
       menu.push({
         id: "delete",
@@ -73,6 +81,13 @@ const ViewsNavIcons = ({
         )}
         {menu.length > 0 && (
           <ActionMenu label={i18n_actions.moreActions} items={menu} />
+        )}
+        {showJson && (
+          <JsonRecordModal
+            entity={entity}
+            id={id}
+            onClose={() => setShowJson(false)}
+          />
         )}
         {confirmDelete && (
           <DeleteRecordModal

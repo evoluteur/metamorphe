@@ -21,11 +21,9 @@ const Home = () => {
     <div className="evo-home">
       <section className="co-splash">
         <h1 className="siteTitle text-center">
-          <span className="evol">Evol</span>
-          <span className="utility">utility</span>
-          <span className="rest">-UI-</span>
+          <span className="utility">Metamorphe</span>
           <span className="ns">
-            <span className="rest">React</span>{" "}
+            {" "}
             <span className="version">v{pkg.version}</span>
           </span>
         </h1>
