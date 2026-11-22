@@ -26,6 +26,9 @@ export { artist } from "./music/artist.ts";
 export { track } from "./music/track.ts";
 // export { playlist } from "./music/playlist.ts";
 
+// - Comments on records of any object
+export { comment } from "./social/comment.ts";
+
 // - Tests
 export { test } from "./tests/test.ts";
 

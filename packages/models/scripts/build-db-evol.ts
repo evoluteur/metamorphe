@@ -1,6 +1,7 @@
 /*!
  *  SQL script to create Evolutility's own tables for users and logins:
  *  - 005_create_evol: tables "evol_user" and "evol_session"
+ *    (+ the index of the comments, whose table comes from the model "comment")
  *
  *  No user is created: create the first one w/ evolutility-server-node
  *  ("npm run user:add -- you@example.com admin").
@@ -18,6 +19,7 @@ const { version } = pkg;
 const schemaDot = config.schema ? `"${config.schema}".` : "";
 const U = `${schemaDot}evol_user`;
 const S = `${schemaDot}evol_session`;
+const C = `${schemaDot}evol_comment`;
 const noTZ = " without time zone";
 const now = "timezone('utc', now())";
 
@@ -46,6 +48,14 @@ CREATE TABLE IF NOT EXISTS ${S} (
 CREATE INDEX IF NOT EXISTS evol_session_user ON ${S} (user_id);
 CREATE INDEX IF NOT EXISTS evol_session_expires ON ${S} (expires_at);
 COMMENT ON TABLE ${S} IS 'Login sessions (id is a hash of the token in the cookie)';
+
+-- - comments (the table "evol_comment" comes from the model "comment")
+DO $$
+BEGIN
+  IF to_regclass('${C}') IS NOT NULL THEN
+    CREATE INDEX IF NOT EXISTS evol_comment_record ON ${C} (entity, record_id);
+  END IF;
+END $$;
 `;
 
 const createEvolSQL = (): void => {
