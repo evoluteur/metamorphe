@@ -134,7 +134,7 @@ describe("Comments", () => {
   it("adds a comment", async () => {
     renderComments();
     await screen.findByText("First!");
-    const button = screen.getByRole("button", { name: "Comment" });
+    const button = screen.getByRole("button", { name: "Post Comment" });
     expect(button).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Add a comment..."), {
       target: { value: "  Nice one  " },

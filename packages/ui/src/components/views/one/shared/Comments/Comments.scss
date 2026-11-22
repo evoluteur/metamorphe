@@ -68,6 +68,10 @@
     box-sizing: border-box;
     resize: vertical;
   }
+  // - the button of a new comment is on the left
+  &.evo-comments-form-new {
+    align-items: flex-start;
+  }
   // - new comment: one line, grows to 3 lines on focus (or once it has text)
   > textarea.evo-comment-new {
     height: 2.4em;

@@ -187,7 +187,10 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
           </ul>
         )}
         {canComment ? (
-          <form className="evo-comments-form" onSubmit={onSubmit}>
+          <form
+            className="evo-comments-form evo-comments-form-new"
+            onSubmit={onSubmit}
+          >
             <textarea
               className={
                 "form-control evo-comment-new" + (text ? " has-text" : "")
