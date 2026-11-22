@@ -23,7 +23,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Visibility](#visibility)
 - [Soft delete](#soft-delete)
 - [Personal information (pii)](#personal-information-pii)
-- [Planned](#planned)
+- [Records of any object](#records-of-any-object)
 
 In the tables below, **UI** = used by the UI, **API** = used by the API/database.
 
@@ -281,8 +281,10 @@ not declared in models:
 |---|---|
 | `wTimestamp` | `created_at`, `updated_at` |
 | `wWhoIs` | `created_by`, `updated_by` (user ids) |
+| `wVisibility` | `visibility` (see [Visibility](#visibility)) |
 | `wComments` | `nb_comments` |
 | `wRating` | `nb_ratings`, `avg_ratings` |
+| `softDelete` (on the object) | `deleted_at` (see [Soft delete](#soft-delete)) |
 
 ## Where models live
 
@@ -373,8 +375,17 @@ lists, CSV, collections, lists of values):
 - For a `lov` field, the label is anonymized (not the id). A lov of an object
   whose label field is `pii` is anonymized too.
 
-## Planned
+## Records of any object
 
-Not built yet — see `ARCHITECTURE.md`.
+Shared tables hold data about the records of any object, w/ the object
+(`entity`) and the record id (`record_id`). Each has its model, so they can be
+listed and searched like any app:
 
-- **Comments** — comments on records of any model, in a shared table.
+| Model | Table | What |
+|---|---|---|
+| `comment` | `evol_comment` | comments on a record |
+| `favorite` | `evol_favorite` | favorites of each user (w/ the record title) |
+| `tag` | `evol_tag` | tags of a record (lists filtered w/ `?_tag=name`) |
+
+When a record is deleted, its comments, favorites and tags are deleted too
+(kept w/ [soft delete](#soft-delete)).

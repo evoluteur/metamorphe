@@ -177,6 +177,7 @@ The models are written in [Evolutility-Models](https://github.com/evoluteur/evol
 | max, min     | Maximum/Minimum value allowed (only applies to numeric fields).      |
 | maxLength, minLength | Maximum/Minimum length allowed (only applies to text fields).|
 | unique       | Values must be unique (not implemented yet).   |
+| pii          | Personally identifiable information: the value is anonymized before it is sent (ex: `J*** D***`, `j***@g***.com`, other types `null`), and the field is not used in search, filters, charts and stats. A value sent back still anonymized is not saved. |
 | noCharts     | Exclude field from charts.      |
 | noStats      | Exclude field from Stats.       |
 | deleteTrigger | Deleting records in the lovTable will trigger a cascade delete (this property is only used while creating the database). |
