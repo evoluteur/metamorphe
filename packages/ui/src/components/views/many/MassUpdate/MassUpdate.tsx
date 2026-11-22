@@ -130,27 +130,15 @@ const MassUpdate = () => {
           ? "number"
           : "text";
     return (
-      <>
-        <input
-          className="form-control"
-          type={type}
-          step={kind === "number" ? "any" : undefined}
-          aria-label={i18n.value}
-          placeholder={i18n.value}
-          value={value}
-          onChange={(evt) => setValue(evt.target.value)}
-        />
-        {op === "replace" && (
-          <input
-            className="form-control"
-            type="text"
-            aria-label={i18n.replaceWith}
-            placeholder={i18n.replaceWith}
-            value={value2}
-            onChange={(evt) => setValue2(evt.target.value)}
-          />
-        )}
-      </>
+      <input
+        className="form-control"
+        type={type}
+        step={kind === "number" ? "any" : undefined}
+        aria-label={i18n.value}
+        placeholder={i18n.value}
+        value={value}
+        onChange={(evt) => setValue(evt.target.value)}
+      />
     );
   };
 
@@ -266,6 +254,18 @@ const MassUpdate = () => {
               <span>{i18n.value}</span>
               {valueInput()}
             </div>
+          )}
+          {op === "replace" && (
+            <label>
+              {i18n.replaceWith}
+              <input
+                className="form-control"
+                type="text"
+                placeholder={i18n.replaceWith}
+                value={value2}
+                onChange={(evt) => setValue2(evt.target.value)}
+              />
+            </label>
           )}
           <div className="evo-mass-go">
             <span className="evo-mass-count">
