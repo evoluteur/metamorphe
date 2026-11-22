@@ -212,6 +212,16 @@ export const i18n_favorites: Record<string, string> = {
   remove: "Remove from favorites",
 };
 
+// --- tags of records ---
+export const i18n_tags: Record<string, string> = {
+  title: "Tags",
+  tag: "Tag",
+  add: "Add tag",
+  placeholder: "+ tag",
+  remove: "Remove tag {0}",
+  show: "Records tagged {0}",
+};
+
 export const i18n_network: Record<string, string> = {
   title: "{0} Network",
   empty: "No objects to show.",
@@ -483,6 +493,7 @@ const allStrings = {
   i18n_charts,
   i18n_comments,
   i18n_favorites,
+  i18n_tags,
   i18n_network,
   i18n_stats,
   i18n_activity,

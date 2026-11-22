@@ -1,8 +1,8 @@
 /*!
  *  SQL script to create Evolutility's own tables for users and logins:
  *  - 005_create_evol: tables "evol_user" and "evol_session"
- *    (+ the indexes of the comments and favorites, whose tables come from
- *    the models "comment" and "favorite")
+ *    (+ the indexes of the comments, favorites and tags, whose tables come
+ *    from the models "comment", "favorite" and "tag")
  *
  *  No user is created: create the first one w/ evolutility-server-node
  *  ("npm run user:add -- you@example.com admin").
@@ -22,6 +22,7 @@ const U = `${schemaDot}evol_user`;
 const S = `${schemaDot}evol_session`;
 const C = `${schemaDot}evol_comment`;
 const F = `${schemaDot}evol_favorite`;
+const TG = `${schemaDot}evol_tag`;
 const noTZ = " without time zone";
 const now = "timezone('utc', now())";
 
@@ -65,6 +66,15 @@ DO $$
 BEGIN
   IF to_regclass('${F}') IS NOT NULL THEN
     CREATE UNIQUE INDEX IF NOT EXISTS evol_favorite_user_record ON ${F} (created_by, entity, record_id);
+  END IF;
+END $$;
+
+-- - tags (the table "evol_tag" comes from the model "tag"): once per record
+DO $$
+BEGIN
+  IF to_regclass('${TG}') IS NOT NULL THEN
+    CREATE UNIQUE INDEX IF NOT EXISTS evol_tag_record_name ON ${TG} (entity, record_id, lower(name));
+    CREATE INDEX IF NOT EXISTS evol_tag_name ON ${TG} (entity, lower(name));
   END IF;
 END $$;
 `;

@@ -22,6 +22,7 @@ import Browse from "./Browse/Browse";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Timestamps from "./shared/Timestamps/Timestamps";
 import Visibility from "./shared/Visibility/Visibility";
+import Tags from "./shared/Tags/Tags";
 import Alert from "components/ui/Alert/Alert";
 import Spinner from "components/ui/Spinner/Spinner";
 import type {
@@ -299,6 +300,9 @@ const One = ({
             createdBy={data.created_by_txt}
             updatedBy={data.updated_by_txt}
           />
+        )}
+        {!isNew && !isLoading && !error && data && !model?.dataSource && (
+          <Tags entity={entity as string} id={recordId} />
         )}
         {showVisibility && (
           <Visibility

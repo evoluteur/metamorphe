@@ -475,6 +475,25 @@ DELETE /{model.id}/{id}/favorite
 
 They answer `{ "favorite": true }` or `{ "favorite": false }`. Favorites are private: the list of the model (`GET /favorite`) gives the favorites of the user (all of them for admins). The favorites of deleted records are deleted too.
 
+#### Tags
+
+Records of any model can have tags, stored in the table `evol_tag` (model `tag`: `entity`, `record_id`, `name`). Whoever can see a record can read its tags, whoever can change it (editors) can add or remove them. Tags are not case sensitive (once per record), 50 characters max.
+
+```
+GET    /{model.id}/tags                  tags of the model w/ their number of records
+GET    /{model.id}/{id}/tags
+POST   /{model.id}/{id}/tags             { "name": "urgent" }
+DELETE /{model.id}/{id}/tags/{name}
+```
+
+The tags of a record are returned as a sorted list of names (`["home", "urgent"]`), also after adding or removing one. `GET /{model.id}/tags` returns `[{ "name": "urgent", "count": 3 }]`.
+
+Lists (and charts, mass update) are filtered by tag with `_tag`:
+
+```
+GET /todo?_tag=urgent
+```
+
 #### Deletion
 
 Simply use the DELETE verb with the id of the record to remove.

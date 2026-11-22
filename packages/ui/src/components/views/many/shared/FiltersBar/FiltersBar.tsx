@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { i18n_filters as i18n, i18n_actions } from "i18n/i18n";
+import { i18n_filters as i18n, i18n_actions, i18n_tags } from "i18n/i18n";
 import url from "utils/url";
 import { fieldTypes as ft } from "utils/dico";
 import {
@@ -123,7 +123,9 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
       )
     : [];
 
-  const hasCriteria = !!filters.length || !!urlSearch;
+  // - records w/ a tag ("_tag", set by a click on a tag of a record)
+  const tag = query._tag ? String(query._tag) : "";
+  const hasCriteria = !!filters.length || !!urlSearch || !!tag;
 
   return (
     <div className="evo-filters-bar" data-testid="filtersbar" ref={barRef}>
@@ -187,6 +189,23 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
             </span>
           );
         })}
+
+        {tag && (
+          <span className="evo-filter-chip evo-filter-tag">
+            <span className="evo-filter-chip-txt">
+              <b>{i18n_tags.tag}</b> {tag}
+            </span>
+            <button
+              type="button"
+              className="evo-filters-x"
+              aria-label={i18n.removeFilter.replace("{0}", i18n_tags.tag)}
+              title={i18n.remove}
+              onClick={() => go(removeFilter(query, "_tag"))}
+            >
+              ×
+            </button>
+          </span>
+        )}
 
         {filters.length < fields.length && (
           <button

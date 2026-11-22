@@ -1,0 +1,54 @@
+@import "variables";
+
+// - tags of a record (below the title)
+.evo-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  .evo-tag {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid $color-border-input;
+    border-radius: 12px;
+    background-color: rgba(128, 128, 128, 0.08);
+    line-height: 20px;
+    .evo-tag-txt {
+      padding: 0 8px;
+      color: $color-text;
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+    .evo-tag-x {
+      margin: 0 4px 0 -4px;
+      padding: 0 3px;
+      border: 0;
+      background: none;
+      color: $color-text-secondary;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      &:hover {
+        color: $color-red;
+      }
+    }
+  }
+  .evo-tag-add > input {
+    width: 80px;
+    padding: 0 8px;
+    border: 1px dashed $color-border-input;
+    border-radius: 12px;
+    background: transparent;
+    color: $color-text;
+    font-size: 12px;
+    line-height: 20px;
+    &:focus {
+      width: 140px;
+      border-style: solid;
+      outline: none;
+    }
+  }
+}

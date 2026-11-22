@@ -22,6 +22,7 @@ import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
 import comments from "./comments.ts";
 import favorites from "./favorites.ts";
+import tags from "./tags.ts";
 import { massUpdate } from "./mass-update.ts";
 import { authenticate, authorize } from "./utils/auth.ts";
 import dbStructure from "./utils/db-structure.ts";
@@ -90,6 +91,11 @@ if (config.apiDesigner) {
 }
 // #endregion
 
+// #region ===== TAGS of an object ====================================
+// - before the ":entity/:id" routes ("tags" is not an id)
+router.get(apiPath + ":entity/tags", tags.getEntityTags);
+// #endregion
+
 // #region ===== Designer objects and fields (records = the models) ======
 // - for the models w/ a "dataSource", other models go on to the routes below
 router.get(apiPath + ":entity/lov/:field", meta.ifMeta(meta.lov));
@@ -155,6 +161,13 @@ router.delete(apiPath + ":entity/:id/comments/:cid", comments.deleteComment);
 router.get(apiPath + ":entity/:id/favorite", favorites.getFavorite);
 router.post(apiPath + ":entity/:id/favorite", favorites.addFavorite);
 router.delete(apiPath + ":entity/:id/favorite", favorites.removeFavorite);
+// #endregion
+
+// #region ===== TAGS of a record ====================================
+// - read: whoever sees the record, add/remove: editors
+router.get(apiPath + ":entity/:id/tags", tags.getTags);
+router.post(apiPath + ":entity/:id/tags", tags.addTag);
+router.delete(apiPath + ":entity/:id/tags/:name", tags.removeTag);
 // #endregion
 
 export default router;

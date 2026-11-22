@@ -126,3 +126,9 @@ export interface RecordComment {
   /** The user can delete it (author or admin) */
   can_delete: boolean;
 }
+
+// - Tag of an object w/ its number of records (answer of "{entity}/tags")
+export interface EntityTag {
+  name: string;
+  count: number;
+}

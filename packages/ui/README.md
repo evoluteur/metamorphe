@@ -106,6 +106,8 @@ Route: "/{entity}/browse/{id}"
 
 In Browse and Edit, the star next to the title adds the record to the favorites of the user (or removes it). The favorites are listed in the app "Favorites" (model `favorite`).
 
+Below the title, the tags of the record: a click on a tag shows the records with it (List view, "/{entity}/list?_tag={tag}"). Editors add tags (with suggestions from the tags of the object) and remove them. All the tags are listed in the app "Tags" (model `tag`).
+
 <a name="Edit"></a>
 ### Edit
 This view shows all fields for edition to create or update records.

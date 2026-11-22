@@ -22,6 +22,7 @@ import config from "../config.ts";
 import { sqlVisibility, viewerOf } from "./utils/visibility.ts";
 import { anonymizeRecords } from "./utils/pii.ts";
 import { sqlNotDeleted } from "./utils/soft-delete.ts";
+import { sqlTagFilter } from "./tags.ts";
 import type { Field, Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
@@ -125,6 +126,10 @@ export function sqlFilters(
   // - not the deleted records (soft delete)
   const sqlDel = sqlNotDeleted(m);
   if (sqlDel) sqlWs.push(sqlDel);
+  // - records w/ a tag ("_tag=name")
+  if (query._tag && !m.dataSource) {
+    sqlWs.push(sqlTagFilter(m, String(query._tag), sqlParams));
+  }
   for (const n in query) {
     const qVal = query[n];
     if (qVal && qVal !== "") {

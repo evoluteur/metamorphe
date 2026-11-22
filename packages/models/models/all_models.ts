@@ -31,6 +31,8 @@ export { track } from "./music/track.ts";
 export { comment } from "./social/comment.ts";
 // - Favorites (per user) on records of any object
 export { favorite } from "./social/favorite.ts";
+// - Tags on records of any object
+export { tag } from "./social/tag.ts";
 
 // - Tests
 export { test } from "./tests/test.ts";

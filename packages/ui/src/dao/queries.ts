@@ -21,6 +21,10 @@ import {
   getComments,
   getFavorite,
   setFavorite,
+  getTags,
+  getEntityTags,
+  addTag,
+  removeTag,
   deleteOne,
   deleteModelDef,
   getChart,
@@ -84,6 +88,8 @@ export const queryKeys = {
     ["evol", entity, "comments", id] as const,
   favorite: (entity: string, id: RecordId) =>
     ["evol", entity, "favorite", id] as const,
+  tags: (entity: string, id: RecordId) => ["evol", entity, "tags", id] as const,
+  entityTags: (entity: string) => ["evol", entity, "tags-all"] as const,
   // - models stored on the server (Designer)
   modelDefs: () => ["evol-meta", "models"] as const,
   modelDef: (id: string) => ["evol-meta", "models", id] as const,
@@ -149,6 +155,24 @@ export const useFavorite = (entity: string, id: RecordId, enabled = true) =>
     queryKey: queryKeys.favorite(entity, id),
     queryFn: ({ signal }) => getFavorite(entity, id, signal),
     enabled: enabled && !!entity && !!id,
+    retry: false,
+  });
+
+// - tags of a record
+export const useTags = (entity: string, id: RecordId, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.tags(entity, id),
+    queryFn: ({ signal }) => getTags(entity, id, signal),
+    enabled: enabled && !!entity && !!id,
+    retry: false,
+  });
+
+// - tags of an object (suggestions when tagging)
+export const useEntityTags = (entity: string, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.entityTags(entity),
+    queryFn: ({ signal }) => getEntityTags(entity, signal),
+    enabled: enabled && !!entity,
     retry: false,
   });
 
@@ -563,6 +587,24 @@ export const useSetFavorite = (entity: string, id: RecordId) => {
       queryClient.setQueryData(queryKeys.favorite(entity, id), favorite);
       // - the list of favorites (model "favorite")
       queryClient.invalidateQueries({ queryKey: queryKeys.entity("favorite") });
+    },
+  });
+};
+
+// - add a tag to a record, or remove it
+export const useSetTag = (entity: string, id: RecordId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ name, add }: { name: string; add: boolean }) =>
+      add ? addTag(entity, id, name) : removeTag(entity, id, name),
+    onSuccess: (tags) => {
+      queryClient.setQueryData(queryKeys.tags(entity, id), tags);
+      // - suggestions, lists filtered by tag, and the list of tags (model "tag")
+      queryClient.invalidateQueries({ queryKey: queryKeys.entityTags(entity) });
+      queryClient.invalidateQueries({
+        queryKey: ["evol", entity, "many"],
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity("tag") });
     },
   });
 };

@@ -59,3 +59,12 @@ describe("FiltersBar tests", () => {
     expect(screen.getByText(i18n.apply)).toBeDisabled();
   });
 });
+
+describe("FiltersBar: tag", () => {
+  it("shows the tag of the records (from a click on a tag)", () => {
+    renderBar({ _tag: "urgent" });
+    expect(screen.getByText("urgent")).toBeInTheDocument();
+    expect(screen.getByLabelText("Remove filter on Tag")).toBeInTheDocument();
+    expect(screen.getByText(i18n.clearAll)).toBeInTheDocument();
+  });
+});

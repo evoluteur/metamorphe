@@ -46,6 +46,7 @@ import type {
   ModelDef,
   ModelVersion,
   RecordComment,
+  EntityTag,
   SaveModelResult,
   LovOption,
   LovsResult,
@@ -307,6 +308,54 @@ export async function setFavorite(
     ? await apiPost<{ favorite: boolean }>(url, {})
     : await apiDelete<{ favorite: boolean }>(url);
   return !!res?.favorite;
+}
+//#endregion
+
+//#region  ----- Tags ----------------------------
+
+// - tags of a record (sorted names)
+export async function getTags(
+  entity: string,
+  id: RecordId,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  modelOrThrow(entity);
+  return (await apiGet<string[]>(`${entity}/${id}/tags`, { signal })) || [];
+}
+
+// - tags of an object w/ their number of records (for suggestions)
+export async function getEntityTags(
+  entity: string,
+  signal?: AbortSignal,
+): Promise<EntityTag[]> {
+  modelOrThrow(entity);
+  return (await apiGet<EntityTag[]>(`${entity}/tags`, { signal })) || [];
+}
+
+// - add a tag to a record: returns its tags
+export async function addTag(
+  entity: string,
+  id: RecordId,
+  name: string,
+): Promise<string[]> {
+  modelOrThrow(entity);
+  return (
+    (await apiPost<string[]>(`${entity}/${id}/tags`, { body: { name } })) || []
+  );
+}
+
+// - remove a tag from a record: returns its tags
+export async function removeTag(
+  entity: string,
+  id: RecordId,
+  name: string,
+): Promise<string[]> {
+  modelOrThrow(entity);
+  return (
+    (await apiDelete<string[]>(
+      `${entity}/${id}/tags/${encodeURIComponent(name)}`,
+    )) || []
+  );
 }
 //#endregion
 
