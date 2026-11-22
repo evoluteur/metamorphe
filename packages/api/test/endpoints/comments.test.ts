@@ -10,6 +10,7 @@ import {
   sqlDeleteRecordComments,
   sqlGetComments,
   sqlRecordVisible,
+  sqlUpdateComment,
 } from "../../scripts/comments.ts";
 
 const m = getModel("todo")!;
@@ -28,6 +29,18 @@ describe("comments SQL", () => {
     assert.ok(!q.sql.includes("DROP"));
     assert.match(q.sql, /VALUES\(\$1, \$2, \$3, \$4\) RETURNING id/);
     assert.deepEqual(q.params, ["todo", 3, "x'; DROP TABLE todo; --", 7]);
+  });
+
+  it("lets only the author edit a comment, and flags it as edited", () => {
+    const q = sqlUpdateComment("todo", 3, 5, "new text", 2);
+    assert.match(q.sql, /SET body=\$1, edited_at=timezone\('utc', now\(\)\)/);
+    assert.match(q.sql, /AND created_by=\$5 RETURNING id, edited_at/);
+    assert.deepEqual(q.params, ["new text", 5, "todo", 3, 2]);
+    assert.ok(!sqlUpdateComment("todo", 3, 5, "x'; DROP TABLE t;--", 2).sql.includes("DROP"));
+  });
+
+  it("gets the edit date of the comments", () => {
+    assert.match(sqlGetComments("todo", 3).sql, /c\.edited_at/);
   });
 
   it("lets admins delete any comment, others only their own", () => {

@@ -17,6 +17,7 @@ import {
 import {
   addComment,
   deleteComment,
+  updateComment,
   getComments,
   deleteOne,
   deleteModelDef,
@@ -484,6 +485,19 @@ export const useAddComment = (entity: string, id: RecordId) => {
   });
 };
 
+// - edit a comment of a record (its author)
+export const useUpdateComment = (entity: string, id: RecordId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ commentId, body }: { commentId: number; body: string }) =>
+      updateComment(entity, id, commentId, body),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.comments(entity, id),
+      }),
+  });
+};
+
 // - delete a comment of a record
 export const useDeleteComment = (entity: string, id: RecordId) => {
   const queryClient = useQueryClient();
@@ -556,6 +570,7 @@ const queries = {
   useMassUpdate,
   useComments,
   useAddComment,
+  useUpdateComment,
   useDeleteComment,
   useDeleteCollecRow,
   useRefreshEntity,

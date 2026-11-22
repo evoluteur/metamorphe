@@ -145,6 +145,7 @@ router.get(apiPath + ":entity/chart/:field", getChart);
 // - after the routes w/ a fixed 2nd segment (lov, collec, chart, upload)
 router.get(apiPath + ":entity/:id/comments", comments.getComments);
 router.post(apiPath + ":entity/:id/comments", comments.addComment);
+router.patch(apiPath + ":entity/:id/comments/:cid", comments.updateComment);
 router.delete(apiPath + ":entity/:id/comments/:cid", comments.deleteComment);
 // #endregion
 

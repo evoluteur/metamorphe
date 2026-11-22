@@ -116,9 +116,13 @@ export interface RecordComment {
   id: number;
   body: string;
   created_at: string | null;
+  /** Set when the author edited the comment */
+  edited_at?: string | null;
   created_by: number | null;
   /** Name (or email) of the author */
   author: string | null;
+  /** The user can edit it (author only) */
+  can_edit?: boolean;
   /** The user can delete it (author or admin) */
   can_delete: boolean;
 }

@@ -231,6 +231,19 @@ export async function addComment(
   });
 }
 
+export async function updateComment(
+  entity: string,
+  id: RecordId,
+  commentId: number,
+  body: string,
+): Promise<{ id: number }> {
+  modelOrThrow(entity);
+  return apiPatch<{ id: number }>(`${entity}/${id}/comments/${commentId}`, {
+    body: { body },
+  });
+}
+
+// - delete a comment (its author or an admin)
 export async function deleteComment(
   entity: string,
   id: RecordId,

@@ -41,7 +41,8 @@
   > strong {
     color: $color-text;
   }
-  > .crud-icon {
+  // - the first icon (edit or delete) pushes the icons to the right
+  > .crud-icon:first-of-type {
     margin-left: auto;
   }
 }
@@ -62,4 +63,13 @@
     box-sizing: border-box;
     resize: vertical;
   }
+}
+
+.evo-comment-head > .evo-comment-edited {
+  font-style: italic;
+}
+
+.evo-comments-btns {
+  display: flex;
+  gap: 8px;
 }

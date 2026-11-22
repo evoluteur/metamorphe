@@ -57,5 +57,13 @@ export const comment = {
       width: 38,
       inMany: true,
     },
+    {
+      id: "edited_at",
+      type: FieldType.datetime,
+      label: "Edited",
+      column: "edited_at",
+      readOnly: true,
+      width: 38,
+    },
   ],
 } satisfies Model;

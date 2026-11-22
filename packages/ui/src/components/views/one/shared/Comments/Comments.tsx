@@ -9,7 +9,12 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
-import { useAddComment, useComments, useDeleteComment } from "dao/queries";
+import {
+  useAddComment,
+  useComments,
+  useDeleteComment,
+  useUpdateComment,
+} from "dao/queries";
 import { i18n_actions, i18n_comments as i18n } from "i18n/i18n";
 import { datetimeString, relativeTimeString, toRecordId } from "utils/format";
 import { useSession } from "utils/session";
@@ -34,10 +39,15 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
   const id = toRecordId(String(idProp));
   const { data: comments = [], isLoading, error } = useComments(entity, id);
   const addComment = useAddComment(entity, id);
+  const updateComment = useUpdateComment(entity, id);
   const deleteComment = useDeleteComment(entity, id);
   const { authEnabled, user } = useSession();
   const [text, setText] = useState("");
   const [toDelete, setToDelete] = useState<RecordComment | null>(null);
+  // - comment being edited (id) and its new text
+  const [editing, setEditing] = useState<{ id: number; text: string } | null>(
+    null,
+  );
   const canComment = !authEnabled || !!user;
 
   const onSubmit = (evt: FormEvent) => {
@@ -48,6 +58,22 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
       onSuccess: () => setText(""),
       onError: (err) => toast.error(err.message),
     });
+  };
+
+  const onSaveEdit = (evt: FormEvent) => {
+    evt.preventDefault();
+    const body = editing?.text.trim();
+    if (!editing || !body) return;
+    updateComment.mutate(
+      { commentId: editing.id, body },
+      {
+        onSuccess: () => {
+          setEditing(null);
+          toast.success(i18n.edited1);
+        },
+        onError: (err) => toast.error(err.message),
+      },
+    );
   };
 
   const onDelete = () => {
@@ -92,6 +118,26 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
                       {relativeTimeString(c.created_at)}
                     </time>
                   )}
+                  {c.edited_at && (
+                    <span
+                      className="evo-comment-edited"
+                      title={i18n.editedAt.replace(
+                        "{0}",
+                        datetimeString(c.edited_at),
+                      )}
+                    >
+                      ({i18n.edited})
+                    </span>
+                  )}
+                  {c.can_edit && editing?.id !== c.id && (
+                    <Icon
+                      name="edit"
+                      size="tiny"
+                      className="evo-comment-edit"
+                      tooltip={i18n.edit1}
+                      onClick={() => setEditing({ id: c.id, text: c.body })}
+                    />
+                  )}
                   {c.can_delete && (
                     <Icon
                       name="delete"
@@ -101,7 +147,41 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
                     />
                   )}
                 </div>
-                <p className="evo-comment-body">{c.body}</p>
+                {editing?.id === c.id ? (
+                  <form className="evo-comments-form" onSubmit={onSaveEdit}>
+                    <textarea
+                      className="form-control"
+                      value={editing.text}
+                      onChange={(evt) =>
+                        setEditing({ id: c.id, text: evt.target.value })
+                      }
+                      aria-label={i18n.edit1}
+                      rows={3}
+                      maxLength={2000}
+                      autoFocus
+                    />
+                    <div className="evo-comments-btns">
+                      <button
+                        type="button"
+                        className="btn btn-default"
+                        onClick={() => setEditing(null)}
+                      >
+                        {i18n_actions.cancel}
+                      </button>
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={
+                          !editing.text.trim() || updateComment.isPending
+                        }
+                      >
+                        {i18n.save}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="evo-comment-body">{c.body}</p>
+                )}
               </li>
             ))}
           </ul>

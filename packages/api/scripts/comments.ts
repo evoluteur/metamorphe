@@ -4,6 +4,7 @@
  *
  *   GET    /:entity/:id/comments        comments of the record
  *   POST   /:entity/:id/comments        add a comment { body }
+ *   PATCH  /:entity/:id/comments/:cid   edit a comment { body } (author only)
  *   DELETE /:entity/:id/comments/:cid   delete a comment (author or admin)
  *
  * Whoever can see a record can read and write comments on it (visibility is
@@ -44,7 +45,7 @@ export function sqlGetComments(entity: string, id: string | number) {
   const withAuthors = config.auth?.enabled !== false;
   return {
     sql:
-      `SELECT c.id, c.body, c.created_at, c.created_by, ` +
+      `SELECT c.id, c.body, c.created_at, c.edited_at, c.created_by, ` +
       (withAuthors ? `coalesce(u.name, u.email)` : `null`) +
       ` AS author FROM ${T_COMMENT} c` +
       (withAuthors ? ` LEFT JOIN ${T_USER} u ON u.id = c.created_by` : "") +
@@ -62,6 +63,23 @@ export function sqlAddComment(
   return {
     sql: `INSERT INTO ${T_COMMENT}(entity, record_id, body, created_by) VALUES($1, $2, $3, $4) RETURNING id;`,
     params: [entity, id, body, userId],
+  };
+}
+
+// - authors can edit their comments (and only them): sets "edited_at"
+export function sqlUpdateComment(
+  entity: string,
+  id: string | number,
+  commentId: string | number,
+  body: string,
+  userId: number | null,
+) {
+  return {
+    sql:
+      `UPDATE ${T_COMMENT} SET body=$1, edited_at=timezone('utc', now())` +
+      ` WHERE id=$2 AND entity=$3 AND record_id=$4 AND created_by=$5` +
+      ` RETURNING id, edited_at;`,
+    params: [body, commentId, entity, id, userId],
   };
 }
 
@@ -145,6 +163,9 @@ const fail = (res: Response, err: unknown) => {
   return badRequest(res, "Database error: " + (err as Error).message, 500);
 };
 
+const canEdit = (req: Request, createdBy: number | null) =>
+  !!req.user && req.user.id === createdBy;
+
 const canDelete = (req: Request, createdBy: number | null) =>
   req.role === "admin" || (!!req.user && req.user.id === createdBy);
 // #endregion
@@ -162,7 +183,11 @@ export async function getComments(req: Request, res: Response) {
       q.params,
     );
     return res.json(
-      rows.map((r) => ({ ...r, can_delete: canDelete(req, r.created_by) })),
+      rows.map((r) => ({
+        ...r,
+        can_delete: canDelete(req, r.created_by),
+        can_edit: canEdit(req, r.created_by),
+      })),
     );
   } catch (err) {
     return fail(res, err);
@@ -185,6 +210,33 @@ export async function addComment(req: Request, res: Response) {
     const { id } = await db.conn.one<{ id: number }>(q.sql, q.params);
     res.status(201);
     return res.json({ id });
+  } catch (err) {
+    return fail(res, err);
+  }
+}
+
+export async function updateComment(req: Request, res: Response) {
+  logger.logReq("UPDATE COMMENT", req);
+  const cid = req.params.cid as string;
+  if (!idOk(cid)) {
+    return badRequest(res, `Invalid id: "${cid}".`, 400);
+  }
+  if (!req.user) {
+    return badRequest(res, "Login required.", 401);
+  }
+  const check = checkCommentBody(req.body?.body);
+  if (check.error) {
+    return badRequest(res, check.error, 400);
+  }
+  try {
+    const rec = await findRecord(req, res);
+    if (!rec) return;
+    const q = sqlUpdateComment(rec.entity, rec.id, cid, check.body!, req.user.id);
+    const data = await db.conn.oneOrNone<{ id: number }>(q.sql, q.params);
+    if (!data) {
+      return badRequest(res, "Comment not found (or not yours).", 404);
+    }
+    return res.json(data);
   } catch (err) {
     return fail(res, err);
   }
@@ -224,4 +276,10 @@ export function deleteRecordComments(
 }
 // #endregion
 
-export default { getComments, addComment, deleteComment, deleteRecordComments };
+export default {
+  getComments,
+  addComment,
+  updateComment,
+  deleteComment,
+  deleteRecordComments,
+};

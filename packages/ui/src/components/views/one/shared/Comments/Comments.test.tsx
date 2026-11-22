@@ -35,6 +35,14 @@ const mockServer = () => {
           },
         ];
         data = { id: 9 };
+      } else if (options.method === "PATCH") {
+        const cid = Number(url.split("/").pop());
+        comments = comments.map((c) =>
+          c.id === cid
+            ? { ...c, body: body.body, edited_at: "2026-11-21T11:00:00" }
+            : c,
+        );
+        data = { id: cid };
       } else if (options.method === "DELETE") {
         comments = comments.filter((c) => !url.endsWith("/" + c.id));
         data = { id: 1 };
@@ -78,6 +86,7 @@ describe("Comments", () => {
         created_at: "2026-11-21T09:00:00",
         created_by: 1,
         can_delete: true,
+        can_edit: true,
       },
     ];
     mockServer();
@@ -95,6 +104,25 @@ describe("Comments", () => {
     expect(calls[0].url).toMatch(/todo\/5\/comments$/);
     expect(screen.getAllByTestId("comment")).toHaveLength(2);
     expect(screen.getByText("2 comments")).toBeInTheDocument();
+  });
+
+  it("edits a comment (author only) and flags it as edited", async () => {
+    renderComments();
+    await screen.findByText("Second one");
+    // - only the comment of the author has an edit icon
+    expect(
+      screen.getAllByRole("button", { name: /Edit comment/ }),
+    ).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: /Edit comment/ }));
+    fireEvent.change(screen.getByLabelText("Edit comment"), {
+      target: { value: "Second, fixed" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("(edited)")).toBeInTheDocument();
+    expect(screen.getByText("Second, fixed")).toBeInTheDocument();
+    const patch = calls.find((c) => c.method === "PATCH")!;
+    expect(patch.url).toMatch(/todo\/5\/comments\/2$/);
+    expect(patch.body).toEqual({ body: "Second, fixed" });
   });
 
   it("shows an empty state", async () => {
@@ -127,7 +155,9 @@ describe("Comments", () => {
     expect(
       within(screen.getAllByTestId("comment")[0]).queryByRole("button"),
     ).toBeNull();
-    fireEvent.click(within(mine).getByRole("button"));
+    fireEvent.click(
+      within(mine).getByRole("button", { name: /Delete comment/ }),
+    );
     fireEvent.click(await screen.findByRole("button", { name: "OK" }));
     await waitFor(() =>
       expect(screen.queryByText("Second one")).not.toBeInTheDocument(),
