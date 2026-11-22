@@ -221,6 +221,8 @@ export function requiredRole(method: string, path: string): Role | null {
   // - comments: any logged-in user can add one (and delete their own)
   if (/^[^/]+\/\d+\/comments(\/\d+)?$/.test(p)) return "viewer";
   if (p.startsWith("db/")) return "admin";
+  // - mass update changes many records at once
+  if (/^[^/]+\/massupdate$/.test(p)) return "admin";
   if (p.startsWith("meta/") && !read) return "admin";
   // - Designer objects and fields: changing them changes the models
   if (!read && getModel(p.split("/")[0])?.dataSource) return "admin";

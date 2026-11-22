@@ -22,6 +22,7 @@ const ViewsNavIcons = ({
   params = "",
 }: ViewsNavIconsProps) => {
   const canWrite = useCan("editor");
+  const isAdmin = useCan("admin");
   let iconViews: ViewInfo[] = [];
   if (view === "overview" || view === "activity") {
     return null;
@@ -39,8 +40,8 @@ const ViewsNavIcons = ({
     // } else if (view === "list" || view === "cards") {
   } else {
     iconViews = [views.list, views.cards];
-    // - mass update: editors, on models stored in tables
-    if (canWrite && !getModel(entity)?.dataSource) {
+    // - mass update: admins, on models stored in tables
+    if (isAdmin && !getModel(entity)?.dataSource) {
       iconViews.push(views.massupdate);
     }
   }

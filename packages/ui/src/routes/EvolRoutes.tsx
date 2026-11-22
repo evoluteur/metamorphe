@@ -46,11 +46,11 @@ const OneRoute = () => {
   return <One />;
 };
 
-// - views which need the editor role (others go back to the list)
-const RequireEditor = ({ children }: { children: ReactNode }) => {
-  const canWrite = useCan("editor");
+// - views which need the admin role (others go back to the list)
+const RequireAdmin = ({ children }: { children: ReactNode }) => {
+  const isAdmin = useCan("admin");
   const { entity } = useParams();
-  return canWrite ? children : <Navigate to={`../${entity}/list`} replace />;
+  return isAdmin ? children : <Navigate to={`../${entity}/list`} replace />;
 };
 
 const EvolRoutes = () => (
@@ -70,7 +70,7 @@ const EvolRoutes = () => (
     <Route path="/:entity/:view" element={<Many />} />
     <Route
       path="/:entity/massupdate"
-      element={<RequireEditor>{later(<MassUpdate />)}</RequireEditor>}
+      element={<RequireAdmin>{later(<MassUpdate />)}</RequireAdmin>}
     />
     <Route path="/:entity/charts" element={later(<Charts />)} />
     <Route path="/:entity/network" element={later(<Network />)} />

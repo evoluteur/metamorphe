@@ -423,7 +423,7 @@ Note: The request returns the updated record, saving a round-trip.
 
 #### Mass update
 
-Changes one or several fields of all the records matching the filters and search (same query string as the list). Needs the editor role. Visibility rules apply: users only change the records they can see.
+Changes one or several fields of all the records matching the filters and search (same query string as the list). Needs the admin role.
 
 ```
 POST /{model.id}/massupdate?{filters} { changes: [{ field, op, value, value2 }], dryRun, preview }
@@ -690,7 +690,7 @@ Users have a role:
 |--------|---------------------------------------------------------------------|
 | viewer | Read records, models, charts, and stats.                            |
 | editor | Viewer, plus create, update, delete, and upload records.            |
-| admin  | Editor, plus edit models (Designer) and query the database structure. |
+| admin  | Editor, plus mass update, edit models (Designer) and query the database structure. |
 
 Users and sessions are stored in the tables "evol_user" and "evol_session" (created by the SQL script `005_create_evol` from [Evolutility-Models](https://github.com/evoluteur/evolutility-models)). Passwords are stored as scrypt hashes.
 

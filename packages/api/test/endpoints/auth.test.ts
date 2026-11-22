@@ -69,6 +69,10 @@ describe("roles", () => {
     assert.equal(requiredRole("GET", p + "db/tables"), "admin");
   });
 
+  it("restricts mass update to admins", () => {
+    assert.equal(requiredRole("POST", p + "todo/massupdate"), "admin");
+  });
+
   it("lets viewers comment (and delete their own comments)", () => {
     assert.equal(requiredRole("GET", p + "todo/1/comments"), "viewer");
     assert.equal(requiredRole("POST", p + "todo/1/comments"), "viewer");
