@@ -135,6 +135,37 @@ $topbar-height: 50px;
         font-size: 12px;
       }
     }
+    > .evo-theme-switch {
+      display: flex;
+      gap: 4px;
+      margin: 0 14px 6px;
+      padding: 3px;
+      border: $border;
+      border-radius: 18px;
+      > button {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        padding: 4px 0;
+        border: 0;
+        border-radius: 15px;
+        background: none;
+        line-height: 0;
+        cursor: pointer;
+        > svg {
+          fill: $color-text-secondary;
+        }
+        &:hover > svg {
+          fill: $color-text;
+        }
+        &[aria-pressed="true"] {
+          background-color: rgba(128, 128, 128, 0.25);
+          > svg {
+            fill: $color-text;
+          }
+        }
+      }
+    }
     > a,
     > button {
       display: block;

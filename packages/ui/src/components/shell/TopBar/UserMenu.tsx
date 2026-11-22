@@ -1,6 +1,6 @@
 // Evolutility-UI-React :: shell/TopBar/UserMenu.tsx
-// User logged in: avatar (first letter of the name) w/ a menu (preferences,
-// log out). "Log in" link for anonymous visitors.
+// User logged in: avatar (first letter of the name) w/ a menu (light / dark
+// theme, log out). "Log in" link for anonymous visitors.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
@@ -9,6 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useLogout } from "dao/queries";
 import { useSession } from "utils/session";
 import { i18n_login as i18n } from "i18n/i18n";
+import ThemeSwitch from "./ThemeSwitch";
 
 const UserMenu = () => {
   const { authEnabled, user } = useSession();
@@ -71,13 +72,7 @@ const UserMenu = () => {
               {user.email} ({user.role})
             </span>
           </div>
-          <Link
-            to="/preferences"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-          >
-            {i18n.preferences}
-          </Link>
+          <ThemeSwitch />
           <button
             type="button"
             role="menuitem"
