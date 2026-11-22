@@ -35,3 +35,19 @@
     }
   }
 }
+
+.evol-mass-update .evo-mass-preview {
+  margin-top: 24px;
+  > h2 {
+    margin: 0 0 8px;
+    font-size: $label-font-size;
+    font-weight: normal;
+    color: $color-label;
+  }
+  .evo-mass-same {
+    color: $color-text-secondary;
+  }
+  .evo-mass-new {
+    font-weight: bold;
+  }
+}

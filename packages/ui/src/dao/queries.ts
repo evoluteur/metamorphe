@@ -26,6 +26,7 @@ import {
   getLOVs,
   getMany,
   massUpdate,
+  massUpdatePreview,
   getObjectSearch,
   getOne,
   getStats,
@@ -473,6 +474,24 @@ export const useMassUpdate = (entity: string, query: ManyQueryOptions) => {
   });
 };
 
+// - first records which would be changed by a mass update (when req is set)
+export const useMassUpdatePreview = (
+  entity: string,
+  query: ManyQueryOptions,
+  req: MassUpdateRequest | null,
+) =>
+  useQuery({
+    queryKey: [...queryKeys.entity(entity), "massupdate", query, req],
+    queryFn: async ({ signal }) => {
+      // - short delay so typing a value doesn't send a request per key
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      signal.throwIfAborted();
+      return massUpdatePreview(entity, query, req as MassUpdateRequest, signal);
+    },
+    enabled: !!entity && !!req,
+    placeholderData: keepPreviousData,
+  });
+
 // - add a comment to a record
 export const useAddComment = (entity: string, id: RecordId) => {
   const queryClient = useQueryClient();
@@ -568,6 +587,7 @@ const queries = {
   useSaveOne,
   useDeleteOne,
   useMassUpdate,
+  useMassUpdatePreview,
   useComments,
   useAddComment,
   useUpdateComment,

@@ -11,7 +11,7 @@ import { useLocation, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { i18n_actions, i18n_errors, i18n_massUpdate as i18n } from "i18n/i18n";
 import url from "utils/url";
-import { capitalize } from "utils/format";
+import { capitalize, dateString } from "utils/format";
 import { getModel } from "utils/moMa";
 import {
   massOps,
@@ -21,7 +21,13 @@ import {
   valueKind,
   type MassOp,
 } from "utils/massUpdate";
-import { useLOVs, useMany, useMassUpdate } from "dao/queries";
+import {
+  useLOVs,
+  useMany,
+  useMassUpdate,
+  useMassUpdatePreview,
+} from "dao/queries";
+import type { MassUpdateRequest } from "dao/dao";
 import Alert from "components/ui/Alert/Alert";
 import Modal from "components/ui/Modal/Modal";
 import Spinner from "components/ui/Spinner/Spinner";
@@ -71,18 +77,32 @@ const MassUpdate = () => {
 
   const mutation = useMassUpdate(entity, query);
 
+  // - what to do (null until the form is complete)
+  const kind = field && op ? valueKind(field, op) : "text";
+  const needValue = !!op && opHasValue(op);
+  const request: MassUpdateRequest | null =
+    field &&
+    op &&
+    (!opValueRequired(op) || value !== "") &&
+    (kind !== "lov" || value !== "")
+      ? {
+          field: field.id,
+          op,
+          value: needValue
+            ? kind === "bool"
+              ? value || "true"
+              : value
+            : undefined,
+          value2: op === "replace" ? value2 : undefined,
+        }
+      : null;
+  const preview = useMassUpdatePreview(entity, query, request);
+
   if (!model) {
     return <InvalidRoute entity={entity} />;
   }
 
-  const kind = field && op ? valueKind(field, op) : "text";
-  const needValue = !!op && opHasValue(op);
-  const valid =
-    !!field &&
-    !!op &&
-    count !== 0 &&
-    (!opValueRequired(op) || value !== "") &&
-    (kind !== "lov" || value !== "");
+  const valid = !!request && count !== 0;
 
   const reset = (fid: string) => {
     setFieldId(fid);
@@ -142,6 +162,22 @@ const MassUpdate = () => {
     );
   };
 
+  // - label of the title column
+  const titleLabel =
+    model.fieldsH?.[model.titleField || ""]?.label || i18n.title;
+
+  // - value of a record as shown in the preview (w/ the type of the field)
+  const showValue = (v: unknown, asField = false): string => {
+    if (v === null || v === undefined || v === "") return "-";
+    if (!asField || !field) return String(v);
+    if (field.type === "boolean") return v ? i18n.yes : i18n.no;
+    if (field.type === "date") return dateString(v);
+    if (field.type === "lov") {
+      return list.find((li) => String(li.id) === String(v))?.text || String(v);
+    }
+    return String(v);
+  };
+
   const records = (n: number) =>
     `${n} ${n === 1 ? model.name : model.namePlural}`;
 
@@ -163,29 +199,17 @@ const MassUpdate = () => {
   };
 
   const apply = () => {
-    if (!field || !op) return;
-    mutation.mutate(
-      {
-        field: field.id,
-        op,
-        value: needValue
-          ? kind === "bool"
-            ? value || "true"
-            : value
-          : undefined,
-        value2: op === "replace" ? value2 : undefined,
+    if (!request) return;
+    mutation.mutate(request, {
+      onSuccess: (res) => {
+        setConfirm(false);
+        toast.success(i18n.done.replace("{0}", records(res.count)));
       },
-      {
-        onSuccess: (res) => {
-          setConfirm(false);
-          toast.success(i18n.done.replace("{0}", records(res.count)));
-        },
-        onError: (err) => {
-          setConfirm(false);
-          toast.error(err.message || i18n.failed);
-        },
+      onError: (err) => {
+        setConfirm(false);
+        toast.error(err.message || i18n.failed);
       },
-    );
+    });
   };
 
   const title = `${i18n_actions.massUpdate} - ${capitalize(model.namePlural || "")}`;
@@ -286,6 +310,37 @@ const MassUpdate = () => {
             </button>
           </div>
         </form>
+      )}
+      {request && preview.data && preview.data.length > 0 && (
+        <div className="evo-mass-preview" data-testid="massupdate-preview">
+          <h2>{i18n.preview.replace("{0}", records(preview.data.length))}</h2>
+          <table className="table table-hover">
+            <thead>
+              <tr>
+                <th>{titleLabel}</th>
+                <th>{i18n.current}</th>
+                <th>{i18n.proposed}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {preview.data.map((r) => (
+                <tr key={r.id}>
+                  <td>{showValue(r.title)}</td>
+                  <td>{showValue(r.current, true)}</td>
+                  <td
+                    className={
+                      showValue(r.current, true) === showValue(r.proposed, true)
+                        ? "evo-mass-same"
+                        : "evo-mass-new"
+                    }
+                  >
+                    {showValue(r.proposed, true)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <Modal
         isOpen={confirm}

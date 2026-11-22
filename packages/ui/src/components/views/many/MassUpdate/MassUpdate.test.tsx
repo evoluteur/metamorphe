@@ -17,8 +17,21 @@ beforeEach(() => {
         method: options.method,
         body: options.body ? JSON.parse(options.body as string) : undefined,
       });
-      const data =
-        options.method === "POST" ? { count: 3 } : [{ id: 1, _full_count: 3 }];
+      const posted = options.body ? JSON.parse(options.body as string) : {};
+      const data = posted.preview
+        ? {
+            rows: [
+              {
+                id: 1,
+                title: "Buy milk",
+                current: "Buy milk",
+                proposed: "BUY MILK",
+              },
+            ],
+          }
+        : options.method === "POST"
+          ? { count: 3 }
+          : [{ id: 1, _full_count: 3 }];
       return Promise.resolve({
         ok: true,
         status: 200,
@@ -66,6 +79,24 @@ describe("MassUpdate view", () => {
     expect(post.url).toContain("todo/massupdate");
     expect(post.url).toContain("priority=in.1");
     expect(post.body).toMatchObject({ field: "title", op: "upper" });
+  });
+
+  it("previews the first records w/ current and new values", async () => {
+    renderView();
+    await screen.findByText("3 tasks matching the filters");
+    fireEvent.change(screen.getByLabelText(i18n.operation), {
+      target: { value: "upper" },
+    });
+    const table = await screen.findByTestId("massupdate-preview");
+    expect(table.textContent).toContain(i18n.current);
+    expect(table.textContent).toContain(i18n.proposed);
+    expect(table.textContent).toContain("BUY MILK");
+    const post = calls.find((c) => (c.body as { preview?: boolean })?.preview);
+    expect(post?.body).toMatchObject({
+      field: "title",
+      op: "upper",
+      preview: true,
+    });
   });
 
   it("needs a value to set one", async () => {

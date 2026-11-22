@@ -1,9 +1,10 @@
 /*!
  * metamorphe api :: mass-update.ts
  * Change one field of many records at once: POST /:entity/massupdate?<filters>
- * body = { field, op, value?, value2?, dryRun? }
+ * body = { field, op, value?, value2?, dryRun?, preview? }
  * The records are selected with the same filters and search as the list
- * (query string) and the visibility rules apply. dryRun only counts them.
+ * (query string) and the visibility rules apply. dryRun only counts them,
+ * preview returns the first records w/ their current and new values.
  *
  * (c) 2026 Olivier Giulieri
  */
@@ -11,7 +12,7 @@
 import type { Request, Response } from "express";
 import dico, { fieldTypes as ft } from "./utils/dico.ts";
 import { getModel } from "./utils/model-manager.ts";
-import { promiseQuery } from "./utils/query.ts";
+import { db, promiseQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
@@ -25,7 +26,11 @@ export interface MassUpdateBody {
   value?: unknown;
   value2?: unknown;
   dryRun?: boolean;
+  preview?: boolean;
 }
+
+// - number of records in a preview
+export const previewSize = 10;
 
 // - operations available for a field (also used by the UI)
 const textOps = ["upper", "lower", "capitalize", "trim", "prefix", "suffix", "replace"];
@@ -151,6 +156,17 @@ export function sqlMassUpdate(
   if (sqlVis) where.push(sqlVis);
   const sqlWhere = where.length ? " WHERE " + where.join(" AND ") : "";
 
+  if (body.preview) {
+    const titleF = m.titleField ? m.fieldsH?.[m.titleField] : undefined;
+    const titleCol = titleF ? `t1."${titleF.column}"` : `t1.${m.pKey}`;
+    return {
+      sql:
+        `SELECT t1.${m.pKey} AS id, ${titleCol} AS title, ${col} AS current, ` +
+        `${setExpr} AS proposed FROM ${m.schemaTable} AS t1${sqlWhere} ` +
+        `ORDER BY t1.${m.pKey} LIMIT ${previewSize}`,
+      params,
+    };
+  }
   if (body.dryRun) {
     return {
       sql: `SELECT count(*)::integer AS count FROM ${m.schemaTable} AS t1${sqlWhere}`,
@@ -187,6 +203,10 @@ export const massUpdate = async (req: Request, res: Response) => {
     return badRequest(res, q.error);
   }
   try {
+    if ((req.body || {}).preview) {
+      const rows = await db.conn.manyOrNone(q.sql, q.params);
+      return res.json({ rows });
+    }
     const data = (await promiseQuery(q.sql, q.params, true)) as {
       count: number;
     };

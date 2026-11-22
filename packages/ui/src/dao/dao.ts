@@ -185,6 +185,14 @@ export interface MassUpdateRequest {
   value2?: string;
 }
 
+// - paging and sorting do not apply to a mass update
+const filtersOf = (query: ManyQueryOptions) =>
+  Object.fromEntries(
+    Object.entries(query).filter(
+      ([k]) => !["order", "page", "pageSize"].includes(k),
+    ),
+  );
+
 // - change one field of all the records matching the filters (in the query)
 export async function massUpdate(
   entity: string,
@@ -192,16 +200,34 @@ export async function massUpdate(
   req: MassUpdateRequest,
 ): Promise<{ count: number }> {
   modelOrThrow(entity);
-  // - paging and sorting do not apply
-  const filters = Object.fromEntries(
-    Object.entries(query).filter(
-      ([k]) => !["order", "page", "pageSize"].includes(k),
-    ),
-  );
   return apiPost<{ count: number }>(`${entity}/massupdate`, {
-    params: filters,
+    params: filtersOf(query),
     body: req,
   });
+}
+
+export interface MassUpdatePreviewRow {
+  id: number;
+  /** Value of the title field */
+  title: unknown;
+  /** Value of the field to change, now and after the update */
+  current: unknown;
+  proposed: unknown;
+}
+
+// - first records which would be changed, w/ current and new values
+export async function massUpdatePreview(
+  entity: string,
+  query: ManyQueryOptions,
+  req: MassUpdateRequest,
+  signal?: AbortSignal,
+): Promise<MassUpdatePreviewRow[]> {
+  modelOrThrow(entity);
+  const res = await apiPost<{ rows: MassUpdatePreviewRow[] }>(
+    `${entity}/massupdate`,
+    { params: filtersOf(query), body: { ...req, preview: true }, signal },
+  );
+  return res?.rows || [];
 }
 //#endregion
 
@@ -444,6 +470,7 @@ export const deleteModelDef = (id: string) =>
 
 const dao = {
   massUpdate,
+  massUpdatePreview,
   getMany,
   getManyCSVUrl,
   getOne,

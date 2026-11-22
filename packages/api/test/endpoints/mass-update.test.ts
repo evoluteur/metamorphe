@@ -29,6 +29,15 @@ describe("mass update SQL", () => {
     assert.deepEqual(q.params, ["2", "%abc%"]);
   });
 
+  it("previews the first records w/ current and proposed values", () => {
+    const q = ok(
+      sqlMassUpdate(m, { field: "title", op: "upper", preview: true }, { category: "eq.2" }),
+    );
+    assert.match(q.sql, /^SELECT t1\.id AS id, t1\."title" AS title, t1\."title" AS current, UPPER\(t1\."title"\) AS proposed FROM/);
+    assert.match(q.sql, /WHERE t1\."category_id"=\$1 ORDER BY t1\.id LIMIT 10$/);
+    assert.deepEqual(q.params, ["2"]);
+  });
+
   it("counts only with dryRun", () => {
     const q = ok(sqlMassUpdate(m, { field: "title", op: "lower", dryRun: true }, {}));
     assert.match(q.sql, /^SELECT count\(\*\)::integer AS count FROM .* AS t1$/);
