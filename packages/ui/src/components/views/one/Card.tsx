@@ -11,7 +11,8 @@ import { Link } from "react-router-dom";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
 import { pixPath } from "utils/format";
-import { i18n_actions } from "i18n/i18n";
+import config from "config";
+import { i18n_actions, i18n_comments } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import FieldValue from "components/Field/browse/FieldValue";
 import type { Field, RecordData } from "types/model";
@@ -48,6 +49,22 @@ const Card = memo(({ entity, data, fields, onDelete }: CardProps) => {
                   )}
                   {fv || `( ${d.id} )`}
                 </Link>
+                {config.withComments && Number(d._comment_count) > 0 && (
+                  <Link
+                    to={linkBrowse + d.id}
+                    className="card-comments"
+                    title={`${d._comment_count} ${Number(d._comment_count) === 1 ? i18n_comments.comment : i18n_comments.comments}`}
+                  >
+                    <Icon
+                      name={
+                        Number(d._comment_count) === 1 ? "comment" : "comments"
+                      }
+                      size="small"
+                      theme="none"
+                    />
+                    {d._comment_count}
+                  </Link>
+                )}
               </h2>
               <div className="card-actions noprint">
                 {canWrite && (

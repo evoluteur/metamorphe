@@ -89,3 +89,14 @@
   margin-top: 5px;
   text-align: center;
 }
+
+.evol-many-cards .card-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  font-size: $label-font-size;
+  font-weight: normal;
+  color: $color-text-secondary;
+  text-decoration: none;
+}
