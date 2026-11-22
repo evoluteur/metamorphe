@@ -61,7 +61,7 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
   };
 
   return (
-    <Panel title={i18n.title} count={comments.length} className="evo-comments">
+    <Panel className="evo-comments">
       <div className="evo-comments-body">
         {error && <Alert message={error.message} />}
         {!isLoading && !error && comments.length === 0 && (
