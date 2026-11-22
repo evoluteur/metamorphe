@@ -80,3 +80,36 @@ export const valueKind = (f: Field, op: MassOp): ValueKind => {
   if (numTypes.includes(f.type as string)) return "number";
   return "text";
 };
+
+// - a change being edited in the Mass update form (one field)
+export interface ChangeState {
+  key: number;
+  /** Field id ("" = first field not used by another change) */
+  fieldId: string;
+  /** Operation ("" = first operation of the field) */
+  opId: MassOp | "";
+  value: string;
+  value2: string;
+}
+
+// - what to send to the API, null while the change is incomplete
+export const toRequest = (
+  field: Field,
+  op: MassOp,
+  value: string,
+  value2: string,
+): { field: string; op: MassOp; value?: string; value2?: string } | null => {
+  const kind = valueKind(field, op);
+  if (opValueRequired(op) && value === "") return null;
+  if (kind === "lov" && value === "") return null;
+  return {
+    field: field.id,
+    op,
+    value: opHasValue(op)
+      ? kind === "bool"
+        ? value || "true"
+        : value
+      : undefined,
+    value2: op === "replace" ? value2 : undefined,
+  };
+};

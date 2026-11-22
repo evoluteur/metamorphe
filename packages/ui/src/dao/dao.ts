@@ -178,6 +178,7 @@ export async function deleteOne(
 
 //#region  ----- Mass update ----------------------------
 
+// - one change of a mass update (one field)
 export interface MassUpdateRequest {
   field: string;
   op: string;
@@ -197,12 +198,12 @@ const filtersOf = (query: ManyQueryOptions) =>
 export async function massUpdate(
   entity: string,
   query: ManyQueryOptions,
-  req: MassUpdateRequest,
+  changes: MassUpdateRequest[],
 ): Promise<{ count: number }> {
   modelOrThrow(entity);
   return apiPost<{ count: number }>(`${entity}/massupdate`, {
     params: filtersOf(query),
-    body: req,
+    body: { changes },
   });
 }
 
@@ -210,22 +211,21 @@ export interface MassUpdatePreviewRow {
   id: number;
   /** Value of the title field */
   title: unknown;
-  /** Value of the field to change, now and after the update */
-  current: unknown;
-  proposed: unknown;
+  /** For each change: value of the field now and after the update */
+  values: { current: unknown; proposed: unknown }[];
 }
 
 // - first records which would be changed, w/ current and new values
 export async function massUpdatePreview(
   entity: string,
   query: ManyQueryOptions,
-  req: MassUpdateRequest,
+  changes: MassUpdateRequest[],
   signal?: AbortSignal,
 ): Promise<MassUpdatePreviewRow[]> {
   modelOrThrow(entity);
   const res = await apiPost<{ rows: MassUpdatePreviewRow[] }>(
     `${entity}/massupdate`,
-    { params: filtersOf(query), body: { ...req, preview: true }, signal },
+    { params: filtersOf(query), body: { changes, preview: true }, signal },
   );
   return res?.rows || [];
 }

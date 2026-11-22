@@ -7,6 +7,11 @@ import { i18n_massUpdate as i18n } from "i18n/i18n";
 
 const calls: { url: string; method?: string; body?: unknown }[] = [];
 
+const isPreview = (c: { body?: unknown }) =>
+  !!(c.body as { preview?: boolean })?.preview;
+const isUpdate = (c: { method?: string; body?: unknown }) =>
+  c.method === "POST" && !isPreview(c);
+
 beforeEach(() => {
   calls.length = 0;
   vi.stubGlobal(
@@ -24,8 +29,10 @@ beforeEach(() => {
               {
                 id: 1,
                 title: "Buy milk",
-                current: "Buy milk",
-                proposed: "BUY MILK",
+                values: (posted.changes as unknown[]).map(() => ({
+                  current: "Buy milk",
+                  proposed: "BUY MILK",
+                })),
               },
             ],
           }
@@ -72,13 +79,13 @@ describe("MassUpdate view", () => {
     const btn = screen.getByRole("button", { name: /Update 3 tasks/ });
     fireEvent.click(btn);
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
-    await waitFor(() =>
-      expect(calls.some((c) => c.method === "POST")).toBe(true),
-    );
-    const post = calls.find((c) => c.method === "POST")!;
+    await waitFor(() => expect(calls.some(isUpdate)).toBe(true));
+    const post = calls.find(isUpdate)!;
     expect(post.url).toContain("todo/massupdate");
     expect(post.url).toContain("priority=in.1");
-    expect(post.body).toMatchObject({ field: "title", op: "upper" });
+    expect(post.body).toMatchObject({
+      changes: [{ field: "title", op: "upper" }],
+    });
   });
 
   it("previews the first records w/ current and new values", async () => {
@@ -91,10 +98,13 @@ describe("MassUpdate view", () => {
     expect(table.textContent).toContain(i18n.change);
     expect(table.textContent).toContain("1 will change");
     expect(table.textContent).toContain("BUY MILK");
-    const post = calls.find((c) => (c.body as { preview?: boolean })?.preview);
+    const post = calls.find(
+      (c) =>
+        isPreview(c) &&
+        (c.body as { changes: { op: string }[] }).changes[0].op === "upper",
+    );
     expect(post?.body).toMatchObject({
-      field: "title",
-      op: "upper",
+      changes: [{ field: "title", op: "upper" }],
       preview: true,
     });
   });
@@ -108,6 +118,49 @@ describe("MassUpdate view", () => {
       target: { value: "upper" },
     });
     await waitFor(() => expect(table.textContent).toContain("→"));
+  });
+
+  it("changes several fields, each field only once", async () => {
+    renderView();
+    await screen.findByText("3 of 3 tasks (100%) match the filters");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Change another field/ }),
+    );
+    expect(screen.getAllByTestId("massupdate-change")).toHaveLength(2);
+    // - the second change can't pick the field of the first one
+    const [first, second] = screen.getAllByLabelText(
+      i18n.field,
+    ) as HTMLSelectElement[];
+    expect(first.value).toBe("title");
+    expect(second.value).not.toBe("title");
+    expect(Array.from(second.options).map((o) => o.value)).not.toContain(
+      "title",
+    );
+    // - both changes are sent
+    const ops = screen.getAllByLabelText(i18n.operation);
+    fireEvent.change(ops[0], { target: { value: "upper" } });
+    fireEvent.change(ops[1], { target: { value: "clear" } });
+    fireEvent.click(screen.getByRole("button", { name: /Update 3 tasks/ }));
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    await waitFor(() => expect(calls.some(isUpdate)).toBe(true));
+    const sent = (
+      calls.find(isUpdate)!.body as { changes: { field: string; op: string }[] }
+    ).changes;
+    expect(sent.map((c) => c.op)).toEqual(["upper", "clear"]);
+    expect(sent[0].field).toBe("title");
+    expect(sent[1].field).toBe(second.value);
+  });
+
+  it("removes a change", async () => {
+    renderView();
+    await screen.findByText("3 of 3 tasks (100%) match the filters");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Change another field/ }),
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: i18n.removeField })[0],
+    );
+    expect(screen.getAllByTestId("massupdate-change")).toHaveLength(1);
   });
 
   it("needs a value to set one", async () => {

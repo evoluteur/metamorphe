@@ -467,28 +467,34 @@ export const useDeleteOne = (entity: string) => {
 export const useMassUpdate = (entity: string, query: ManyQueryOptions) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (req: MassUpdateRequest) => massUpdate(entity, query, req),
+    mutationFn: (changes: MassUpdateRequest[]) =>
+      massUpdate(entity, query, changes),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
     },
   });
 };
 
-// - first records which would be changed by a mass update (when req is set)
+// - first records which would be changed by a mass update (when changes is set)
 export const useMassUpdatePreview = (
   entity: string,
   query: ManyQueryOptions,
-  req: MassUpdateRequest | null,
+  changes: MassUpdateRequest[] | null,
 ) =>
   useQuery({
-    queryKey: [...queryKeys.entity(entity), "massupdate", query, req],
+    queryKey: [...queryKeys.entity(entity), "massupdate", query, changes],
     queryFn: async ({ signal }) => {
       // - short delay so typing a value doesn't send a request per key
       await new Promise((resolve) => setTimeout(resolve, 300));
       signal.throwIfAborted();
-      return massUpdatePreview(entity, query, req as MassUpdateRequest, signal);
+      return massUpdatePreview(
+        entity,
+        query,
+        changes as MassUpdateRequest[],
+        signal,
+      );
     },
-    enabled: !!entity && !!req,
+    enabled: !!entity && !!changes?.length,
     placeholderData: keepPreviousData,
   });
 

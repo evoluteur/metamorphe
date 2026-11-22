@@ -3,13 +3,23 @@
 .evol-mass-update {
   .evo-mass-form {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    flex-direction: column;
     gap: 14px;
     padding: 16px;
     border: $border;
     border-radius: $radius;
     background-color: $bgcolor-header;
+    .evo-mass-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .evo-mass-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 14px;
+    }
     label,
     .evo-mass-value {
       display: flex;
@@ -26,6 +36,22 @@
         width: auto;
         min-width: 180px;
       }
+    }
+    .evo-mass-remove {
+      align-self: flex-end;
+      border: 0;
+      background: none;
+      font-size: 22px;
+      line-height: 1;
+      padding: 6px 8px;
+      cursor: pointer;
+      color: $color-text-secondary;
+    }
+    .evo-mass-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 14px;
     }
     .evo-mass-go {
       display: flex;
@@ -50,8 +76,12 @@
       height: 18px;
       vertical-align: text-bottom;
     }
-    > * + * {
+    > div > * + * {
       margin-left: 8px;
+    }
+    .evo-mass-field {
+      font-weight: normal;
+      color: $color-label;
     }
   }
   .evo-mass-same,

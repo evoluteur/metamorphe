@@ -405,6 +405,8 @@ export const i18n_prefs: Record<string, string> = {
 // --- mass update view ---
 export const i18n_massUpdate: Record<string, string> = {
   field: "Field to change",
+  addField: "Change another field",
+  removeField: "Remove this change",
   operation: "Change",
   value: "Value",
   replaceWith: "Replace with",

@@ -33,7 +33,7 @@ describe("mass update SQL", () => {
     const q = ok(
       sqlMassUpdate(m, { field: "title", op: "upper", preview: true }, { category: "eq.2" }),
     );
-    assert.match(q.sql, /^SELECT t1\.id AS id, t1\."title" AS title, t1\."title" AS current, UPPER\(t1\."title"\) AS proposed FROM/);
+    assert.match(q.sql, /^SELECT t1\.id AS id, t1\."title" AS title, t1\."title" AS c0, UPPER\(t1\."title"\) AS p0 FROM/);
     assert.match(q.sql, /WHERE t1\."category_id"=\$1 ORDER BY t1\.id LIMIT 10$/);
     assert.deepEqual(q.params, ["2"]);
   });
@@ -42,9 +42,60 @@ describe("mass update SQL", () => {
     const q = ok(
       sqlMassUpdate(m, { field: "title", op: "set", preview: true }, { category: "eq.2" }),
     );
-    assert.match(q.sql, /t1\."title" AS current, NULL AS proposed FROM/);
+    assert.match(q.sql, /t1\."title" AS c0, NULL AS p0 FROM/);
     assert.deepEqual(q.params, ["2"]);
     assert.ok("error" in sqlMassUpdate(m, { field: "nope", preview: true }, {}));
+  });
+
+  it("changes several fields at once", () => {
+    const q = ok(
+      sqlMassUpdate(
+        m,
+        {
+          changes: [
+            { field: "title", op: "upper" },
+            { field: "duedate", op: "shiftDays", value: "7" },
+            { field: "complete", op: "set", value: "true" },
+          ],
+        },
+        { category: "eq.2" },
+        undefined,
+        5,
+      ),
+    );
+    assert.match(
+      q.sql,
+      /SET "title"=UPPER\(t1\."title"\), "duedate"=\(t1\."duedate" \+ \$1::integer \* INTERVAL '1 day'\)::date, "complete"=\$2::boolean, updated_by=\$4 WHERE t1\."category_id"=\$3/,
+    );
+    assert.deepEqual(q.params, [7, true, "2", 5]);
+  });
+
+  it("previews several fields, w/o new value for the incomplete ones", () => {
+    const q = ok(
+      sqlMassUpdate(
+        m,
+        {
+          preview: true,
+          changes: [
+            { field: "title", op: "lower" },
+            { field: "duedate", op: "shiftDays" },
+          ],
+        },
+        {},
+      ),
+    );
+    assert.equal(q.n, 2);
+    assert.match(q.sql, /LOWER\(t1\."title"\) AS p0, t1\."duedate" AS c1, NULL AS p1 FROM/);
+  });
+
+  it("refuses the same field twice and no change", () => {
+    const twice = sqlMassUpdate(
+      m,
+      { changes: [{ field: "title", op: "upper" }, { field: "title", op: "lower" }] },
+      {},
+    );
+    assert.ok("error" in twice);
+    assert.ok("error" in sqlMassUpdate(m, { changes: [] }, {}));
   });
 
   it("counts only with dryRun", () => {

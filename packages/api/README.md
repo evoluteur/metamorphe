@@ -423,16 +423,21 @@ Note: The request returns the updated record, saving a round-trip.
 
 #### Mass update
 
-Changes one field of all the records matching the filters and search (same query string as the list). Needs the editor role. Visibility rules apply: users only change the records they can see.
+Changes one or several fields of all the records matching the filters and search (same query string as the list). Needs the editor role. Visibility rules apply: users only change the records they can see.
 
 ```
-POST /{model.id}/massupdate?{filters} { field, op, value, value2, dryRun }
+POST /{model.id}/massupdate?{filters} { changes: [{ field, op, value, value2 }], dryRun, preview }
 
 POST /todo/massupdate?category=eq.2
-{ "field": "title", "op": "upper" }
+{ "changes": [
+    { "field": "title", "op": "upper" },
+    { "field": "duedate", "op": "shiftDays", "value": 7 }
+] }
 ```
 
-The request returns `{ "count": 12 }`, the number of records changed. With `"dryRun": true` nothing is changed and `count` is the number of records which would be.
+A field can only be changed once per request. A single change can also be sent as `{ "field": "title", "op": "upper" }`.
+
+The request returns `{ "count": 12 }`, the number of records changed. With `"dryRun": true` nothing is changed and `count` is the number of records which would be. With `"preview": true` nothing is changed and the first 10 records are returned with the current and new value of each change: `{ "rows": [{ "id", "title", "values": [{ "current", "proposed" }] }] }` (`proposed` is null for a change which is not complete yet).
 
 | Field type | Operations (`op`) |
 |---|---|

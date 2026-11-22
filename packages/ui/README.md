@@ -144,7 +144,7 @@ Route: "/{entity}/cards"
 
 <a name="MassUpdate"></a>
 ### Mass update
-Changes one field of many records at once. Pick a field, then a transformation (uppercase, trim, find and replace, add a number, shift a date...) or a new value. The filters bar works like the one in the List and selects the records to update. The number of matching records is shown and the update asks for confirmation. Only for editors, on models stored in tables.
+Changes one or several fields of many records at once. Pick a field, then a transformation (uppercase, trim, find and replace, add a number, shift a date...) or a new value, and add more fields if needed. The filters bar works like the one in the List and selects the records to update. The number of matching records is shown, the first 10 are previewed with their old and new values, and the update asks for confirmation. Only for editors, on models stored in tables.
 
 Code: [/src/components/views/many/MassUpdate/MassUpdate.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/many/MassUpdate/MassUpdate.tsx)
 
