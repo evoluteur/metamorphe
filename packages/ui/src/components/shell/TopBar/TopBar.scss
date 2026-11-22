@@ -52,6 +52,12 @@ $topbar-height: 50px;
   @media (max-width: 600px) {
     right: 56px;
   }
+  &.theme-toggle-alone {
+    right: 14px;
+    @media (max-width: 600px) {
+      right: 14px;
+    }
+  }
 }
 .icons-always,
 .icons-context {

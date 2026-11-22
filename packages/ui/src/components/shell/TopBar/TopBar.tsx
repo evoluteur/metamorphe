@@ -5,6 +5,7 @@ import { views, modelViewsMany } from "utils/dicoViews";
 import { getModel } from "utils/moMa";
 import { evoPath } from "utils/format";
 import config from "config";
+import { useSession } from "utils/session";
 import ViewActions from "./ViewActions";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
@@ -15,6 +16,7 @@ const ovw = views.overview;
 const withOverview = config.entityRoot === "overview";
 const TopBar = () => {
   const loc = useLocation();
+  const { authEnabled, user } = useSession();
   const path = loc.pathname.split("/");
   const [entity, view, id] = path.splice(2); // no access to useParams here
   const model = path[1] === evoPath ? getModel(entity) : null;
@@ -43,7 +45,8 @@ const TopBar = () => {
         </div>
       )}
       <UserMenu />
-      <ThemeToggle />
+      {/* - logged in: the theme is in the user menu */}
+      {!user && <ThemeToggle alone={!authEnabled} />}
     </nav>
   );
 };
