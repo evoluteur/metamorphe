@@ -44,10 +44,25 @@
     font-weight: normal;
     color: $color-label;
   }
-  .evo-mass-same {
+  .evo-mass-change {
+    .lov-icon {
+      height: 18px;
+      vertical-align: text-bottom;
+    }
+    > * + * {
+      margin-left: 8px;
+    }
+  }
+  .evo-mass-same,
+  .evo-mass-delta,
+  .evo-mass-arrow {
     color: $color-text-secondary;
   }
+  .evo-mass-old {
+    color: $color-text-secondary;
+    text-decoration: line-through;
+  }
   .evo-mass-new {
-    font-weight: bold;
+    color: var(--evo-success-text);
   }
 }

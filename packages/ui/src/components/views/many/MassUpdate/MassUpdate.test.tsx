@@ -88,8 +88,8 @@ describe("MassUpdate view", () => {
       target: { value: "upper" },
     });
     const table = await screen.findByTestId("massupdate-preview");
-    expect(table.textContent).toContain(i18n.current);
-    expect(table.textContent).toContain(i18n.proposed);
+    expect(table.textContent).toContain(i18n.change);
+    expect(table.textContent).toContain("1 will change");
     expect(table.textContent).toContain("BUY MILK");
     const post = calls.find((c) => (c.body as { preview?: boolean })?.preview);
     expect(post?.body).toMatchObject({

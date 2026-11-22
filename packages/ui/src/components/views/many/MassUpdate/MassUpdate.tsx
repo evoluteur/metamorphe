@@ -6,12 +6,12 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { i18n_actions, i18n_errors, i18n_massUpdate as i18n } from "i18n/i18n";
 import url from "utils/url";
-import { capitalize, dateString } from "utils/format";
+import { capitalize, dateString, pixPath } from "utils/format";
 import { getModel } from "utils/moMa";
 import {
   massOps,
@@ -178,6 +178,42 @@ const MassUpdate = () => {
     return String(v);
   };
 
+  // - value w/ the icon of its list item (lov fields)
+  const renderValue = (v: unknown): ReactNode => {
+    const text = showValue(v, true);
+    const icon =
+      field?.type === "lov" && field.lovIcon
+        ? list.find((li) => String(li.id) === String(v))?.icon
+        : null;
+    return icon ? (
+      <>
+        <img src={pixPath + icon} className="lov-icon" alt="" />
+        {text}
+      </>
+    ) : (
+      text
+    );
+  };
+
+  // - difference between two numbers, ex: (+2)
+  const delta = (from: unknown, to: unknown): ReactNode => {
+    if (!field || !["integer", "decimal", "money"].includes(field.type)) {
+      return null;
+    }
+    const d = Number(to) - Number(from);
+    return Number.isFinite(d) && d !== 0 ? (
+      <span className="evo-mass-delta">
+        ({d > 0 ? "+" : ""}
+        {Math.round(d * 1e6) / 1e6})
+      </span>
+    ) : null;
+  };
+
+  // - records of the preview which will change
+  const changing = (preview.data || []).filter(
+    (r) => showValue(r.current, true) !== showValue(r.proposed, true),
+  ).length;
+
   const records = (n: number) =>
     `${n} ${n === 1 ? model.name : model.namePlural}`;
 
@@ -313,31 +349,46 @@ const MassUpdate = () => {
       )}
       {request && preview.data && preview.data.length > 0 && (
         <div className="evo-mass-preview" data-testid="massupdate-preview">
-          <h2>{i18n.preview.replace("{0}", records(preview.data.length))}</h2>
+          <h2>
+            {i18n.preview.replace("{0}", records(preview.data.length))}
+            {" - "}
+            {i18n.willChange.replace("{0}", String(changing))}
+          </h2>
           <table className="table table-hover">
             <thead>
               <tr>
                 <th>{titleLabel}</th>
-                <th>{i18n.current}</th>
-                <th>{i18n.proposed}</th>
+                <th>{i18n.change}</th>
               </tr>
             </thead>
             <tbody>
-              {preview.data.map((r) => (
-                <tr key={r.id}>
-                  <td>{showValue(r.title)}</td>
-                  <td>{showValue(r.current, true)}</td>
-                  <td
-                    className={
-                      showValue(r.current, true) === showValue(r.proposed, true)
-                        ? "evo-mass-same"
-                        : "evo-mass-new"
-                    }
-                  >
-                    {showValue(r.proposed, true)}
-                  </td>
-                </tr>
-              ))}
+              {preview.data.map((r) => {
+                const same =
+                  showValue(r.current, true) === showValue(r.proposed, true);
+                return (
+                  <tr key={r.id}>
+                    <td>{showValue(r.title)}</td>
+                    <td className="evo-mass-change">
+                      {same ? (
+                        <span className="evo-mass-same">
+                          {renderValue(r.current)} ({i18n.unchanged})
+                        </span>
+                      ) : (
+                        <>
+                          <span className="evo-mass-old">
+                            {renderValue(r.current)}
+                          </span>
+                          <span className="evo-mass-arrow">→</span>
+                          <strong className="evo-mass-new">
+                            {renderValue(r.proposed)}
+                          </strong>
+                          {delta(r.current, r.proposed)}
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
