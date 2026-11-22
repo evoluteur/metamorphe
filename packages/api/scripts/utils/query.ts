@@ -83,6 +83,9 @@ export function runQuery(
       const results = (data || []) as Record<string, unknown>[];
       const nbRecords = results ? results.length : 0;
       if (format === "csv") {
+        if (fnPrep) {
+          fnPrep(results);
+        }
         if (nbRecords) {
           if (header) {
             const keys = Object.keys(results[0]);

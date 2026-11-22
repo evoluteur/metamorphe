@@ -40,6 +40,7 @@ export const field = {
         "inSearch",
         "unique",
         "isArray",
+        "pii",
         "position",
       ],
     },
@@ -145,6 +146,13 @@ export const field = {
       type: FieldType.boolean,
       width: 50,
       help: "A list of values (for types text, integer, decimal, date, email, url).",
+    },
+    {
+      id: "pii",
+      label: "Personal info (PII)",
+      type: FieldType.boolean,
+      width: 50,
+      help: "Personally identifiable information: anonymized when sent to the UI (ex: J*** D***).",
     },
     {
       id: "position",

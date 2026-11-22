@@ -6,6 +6,7 @@
  */
 
 import { fieldIsArray, fieldIsNumber, fieldTypes as ft } from "./dico.ts";
+import { isAnonymized } from "./pii.ts";
 import config from "../../config.ts";
 import type { Field, Model, Collection } from "../types.ts";
 import type { Request } from "express";
@@ -184,6 +185,10 @@ function namedValues(m: Model, req: Request, action: string) {
   m.fields.forEach(function (f) {
     if (f.column != "id" && f.type != "formula" && !f.readOnly) {
       let fv: unknown = (req.body as Record<string, unknown>)[f.id];
+      // - personal information sent back as received (anonymized): unchanged
+      if (f.pii && isAnonymized(f, fv)) {
+        return;
+      }
       if (fv !== null && fv !== undefined && fieldIsArray(f)) {
         // - many values: a list (empty items are dropped, empty list is null)
         if (!Array.isArray(fv)) {

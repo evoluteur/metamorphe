@@ -75,6 +75,9 @@ const field = {
     maxLength: num("Maximum length allowed (text fields)."),
     regExp: str("Regular expression used to validate the value."),
     unique: bool("The value must be unique."),
+    pii: bool(
+      "Personally identifiable information: the value is anonymized before it is sent (ex: \"J*** D***\"), and the field is not used in search, filters, charts and stats.",
+    ),
     isArray: bool(
       "Many values of the field type (a list, stored as a Postgres array). For types text, integer, decimal, date, email, url.",
     ),

@@ -233,6 +233,9 @@ export function validateModel(
         }
       }
     }
+    if (f.pii !== undefined && typeof f.pii !== "boolean") {
+      bad(`${pf}.pii`, f.pii, "must be true or false");
+    }
     if (f.isArray !== undefined && typeof f.isArray !== "boolean") {
       bad(`${pf}.isArray`, f.isArray, "must be true or false");
     } else if (f.isArray && !arrayTypes.includes(f.type as string)) {

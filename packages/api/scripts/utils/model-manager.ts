@@ -33,6 +33,11 @@ export function prepModel(m: Model): Model | null {
         if (f.type === "lov") {
           f.t2 = `t_${idx}`;
         }
+        // - personal information: not in charts and stats (values are anonymized)
+        if (f.pii) {
+          f.noCharts = true;
+          f.noStats = true;
+        }
         if (f.id !== `${m.table}_id`) {
           // TODO: should not need the if
           m.fieldsH![f.id] = f;
@@ -51,6 +56,8 @@ export function prepModel(m: Model): Model | null {
             .map((f) => f.id);
         }
       }
+      // - no search on personal information (it would tell the values)
+      m.searchFields = m.searchFields.filter((id) => !m.fieldsH![id]?.pii);
       m._prepared = true;
     }
     return m;

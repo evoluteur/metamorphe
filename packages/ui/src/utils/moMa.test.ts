@@ -64,3 +64,24 @@ describe("moMa", () => {
     expect(modelsError).toBeNull();
   });
 });
+
+describe("moMa: personal information (pii)", () => {
+  it("is not in search, filters, charts and stats", () => {
+    setModel({
+      ...book,
+      id: "person",
+      fields: [
+        { id: "name", type: "text", label: "Name", inSearch: true, pii: true },
+        { id: "city", type: "text", label: "City", inSearch: true },
+      ],
+    });
+    const { name, city } = getModel("person")!.fieldsH;
+    expect(name).toMatchObject({
+      inSearch: false,
+      noFilters: true,
+      noCharts: true,
+      noStats: true,
+    });
+    expect(city.noFilters).toBeUndefined();
+  });
+});

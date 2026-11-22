@@ -14,6 +14,7 @@ import {
 } from "./utils/dico.ts";
 import { getModel } from "./utils/model-manager.ts";
 import { runQuery } from "./utils/query.ts";
+import { lovTextIsPii } from "./utils/pii.ts";
 import { sqlFilters } from "./list.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
@@ -69,7 +70,8 @@ function SQLchartField(
   if (!f) {
     return { errorMessage: `Field not found: "${fid}".`, errorCode: 404 };
   }
-  if (!fieldInCharts(f)) {
+  // - not on personal information (pii), not even as the labels of a lov
+  if (!fieldInCharts(f) || lovTextIsPii(f)) {
     return {
       errorMessage: `Field "${fid}" not allowed in Charts.`,
       errorCode: 400,

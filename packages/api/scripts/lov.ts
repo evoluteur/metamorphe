@@ -14,6 +14,7 @@ import { likeContains } from "./utils/sql-select.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
+import { anonymizeText, lovTextIsPii } from "./utils/pii.ts";
 import type { Field } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
@@ -74,9 +75,21 @@ export const lovOne = (req: Request, res: Response) => {
     return badRequest(res, `Invalid field "${fid}".`, 400);
   }
 
-  const params: unknown[] = search ? [likeContains(search)] : [];
-  const sql = SQLlovOne(f, search, viewerOf(req), params);
-  runQuery(res, sql, params, false);
+  // - labels w/ personal information (pii): anonymized, and no search on them
+  const pii =
+    lovTextIsPii(f as Field) ||
+    (f.id === "entity" && !!m.fields[0].pii);
+  const q = pii ? undefined : search;
+  const params: unknown[] = q ? [likeContains(q)] : [];
+  const sql = SQLlovOne(f, q, viewerOf(req), params);
+  runQuery(res, sql, params, false, null, null, (rows) => {
+    if (pii) {
+      (rows as { text?: unknown }[]).forEach((r) => {
+        if (typeof r.text === "string") r.text = anonymizeText(r.text);
+      });
+    }
+    return rows;
+  });
 };
 
 export default {

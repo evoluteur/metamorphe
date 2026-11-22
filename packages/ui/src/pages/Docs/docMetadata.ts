@@ -291,12 +291,13 @@ export const fieldMeta: ObjectMeta = {
     //   description: "Database column name for the field.",
     //   db: true,
     // },
-    // {
-    //   id: "pii",
-    //   description: "Flag for personally identifiable information.",
-    //   ui: true,
-    //   db: true,
-    // },
+    {
+      id: "pii",
+      description:
+        'Personally identifiable information: the API anonymizes the value before it is sent (ex: "J*** D***"). Not used in search, filters, charts and stats.',
+      ui: true,
+      db: true,
+    },
     // {
     //   id: "lovTable",
     //   description:

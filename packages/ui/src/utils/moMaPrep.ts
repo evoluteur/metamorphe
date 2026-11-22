@@ -14,6 +14,14 @@ export const prepModel = (m: ModelInput): Model => {
       const lovNoList: string[] = [];
       model.fields?.forEach((f) => {
         fsH[f.id] = f;
+        // - personal information: anonymized by the API, so not in search,
+        //   filters, charts and stats
+        if (f.pii) {
+          f.inSearch = false;
+          f.noFilters = true;
+          f.noCharts = true;
+          f.noStats = true;
+        }
         if (f.type === "lov" && !(f.object || f.list)) {
           lovNoList.push(f.id);
         }

@@ -20,6 +20,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Where models live](#where-models-live)
 - [Designer](#designer)
 - [Visibility](#visibility)
+- [Personal information (pii)](#personal-information-pii)
 - [Planned](#planned)
 
 In the tables below, **UI** = used by the UI, **API** = used by the API/database.
@@ -113,7 +114,7 @@ Edit view and a column in List view.
 | `label` | Field label (required fields get an asterisk). | X | |
 | `defaultValue` | Value for new records. | X | X |
 | `onlyDB` / `onlyUI` | Field exists only in the database / only in the UI. | X | X |
-| `pii` | Personally identifiable information. | | X |
+| `pii` | Personally identifiable information: anonymized before it is sent to the UI (see [Personal information](#personal-information-pii)). | X | X |
 
 ### Validation
 
@@ -323,6 +324,24 @@ the user in `created_by`.
 Only the owner or an admin changes the visibility itself. Lists, charts,
 stats, lists of values and collections all follow these rules. Seed data is
 `public`. Config flags: `wVisibility` (api, models) and `withVisibility` (ui).
+
+## Personal information (pii)
+
+Fields with `pii: true` hold personally identifiable information. The database
+keeps the real values, the API anonymizes them before sending them (records,
+lists, CSV, collections, lists of values):
+
+| Type | Sent as |
+|---|---|
+| `text`, `textmultiline`, `html`, `url` | first letter of each word: `John Doe` → `J*** D***` |
+| `email` | `john.doe@gmail.com` → `j***@g***.com` |
+| other types (numbers, dates, images…) | `null` |
+
+- Not used in search, filters, charts and stats (they would tell the values).
+- Saving: a value sent back still anonymized (unchanged in Edit) is not saved
+  over the real one; a new value is saved.
+- For a `lov` field, the label is anonymized (not the id). A lov of an object
+  whose label field is `pii` is anonymized too.
 
 ## Planned
 

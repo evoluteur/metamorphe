@@ -144,6 +144,7 @@ For the frontend, fields are textboxes, checkboxes, datepickers... in Edit view,
 | deleteTrigger        | Deleting records in the lovTable will trigger a cascade delete (this property is only used for creating the database).                                 |     | X   |
 | object               | Model id for the object to link to (only for fields of "lov" type).                      | X   | X   |
 | unique               | Field value must be unique.                      | X   | X   |
+| pii                  | Personally identifiable information: the API anonymizes the value before sending it (ex: `J*** D***`), and it is not used in search, filters, charts and stats. | X   | X   |
 | isArray              | Many values of the field type: a list, stored as a Postgres array (ex: `text[]`). For types text, integer, decimal, date, email, url. | X   | X   |
 
 UI: The property is used in UI models.

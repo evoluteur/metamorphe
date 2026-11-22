@@ -47,6 +47,8 @@ export interface Field {
   type: FieldType;
   // - many values of this type (array)
   isArray?: boolean;
+  // - personally identifiable information: the API sends it anonymized
+  pii?: boolean;
   label: string;
   labelShort?: string;
   labelEdit?: string;

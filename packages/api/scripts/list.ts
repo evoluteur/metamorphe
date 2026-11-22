@@ -20,6 +20,7 @@ import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { sqlVisibility, viewerOf } from "./utils/visibility.ts";
+import { anonymizeRecords } from "./utils/pii.ts";
 import type { Field, Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
@@ -125,8 +126,10 @@ export function sqlFilters(
     if (qVal && qVal !== "") {
       const f =
         n === pKey ? ({ column: pKey } as Field) : m.fieldsH![n as string];
+      // - no filters on personal information (pii): they would tell the values
       if (
         f &&
+        !f.pii &&
         ["select", "filter", "search", "order", "page", "pageSize"].indexOf(
           f.column!,
         ) < 0
@@ -381,7 +384,8 @@ export const getMany = async (req: Request, res: Response) => {
       false,
       format,
       isCSV ? csvHeader(m.fields) : null,
-      undefined,
+      // - personal information (pii) anonymized
+      (rows) => anonymizeRecords(m.fields, rows),
       m.id,
     );
   } else {

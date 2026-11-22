@@ -52,6 +52,7 @@ export const fieldProps = [
   "inSearch",
   "unique",
   "isArray",
+  "pii",
   "minLength",
   "maxLength",
   "min",

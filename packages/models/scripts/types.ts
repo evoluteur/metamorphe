@@ -78,6 +78,8 @@ export interface FieldBase {
   onlyDB?: boolean;
   onlyUI?: boolean;
   unique?: boolean;
+  // - personally identifiable information: anonymized when sent to the UI
+  pii?: boolean;
 }
 
 export interface FieldUI extends FieldBase {

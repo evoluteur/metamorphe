@@ -15,6 +15,7 @@ import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { deleteRecordComments } from "./comments.ts";
+import { anonymizeRecords } from "./utils/pii.ts";
 import {
   insertVisibility,
   sqlSetVisibility,
@@ -86,7 +87,7 @@ export const getOne = async (req: Request, res: Response) => {
         unknown
       > | null)[];
       if (data && data.length) {
-        const d = data[0];
+        const d = anonymizeRecords(m.fields, data[0]);
         if (data.length > 1) {
           (d as Record<string, unknown>).collections = {};
           m.collections.forEach((collec, idx) => {
@@ -95,7 +96,10 @@ export const getOne = async (req: Request, res: Response) => {
                 string,
                 unknown
               >
-            )[collec.id] = data[idx + 1];
+            )[collec.id] = anonymizeRecords(
+              collec.fields as Field[],
+              data[idx + 1],
+            );
           });
         }
         res.json(d);
@@ -103,7 +107,9 @@ export const getOne = async (req: Request, res: Response) => {
         res.json(data);
       }
     } else {
-      runQuery(res, sql, sqlParams, true);
+      runQuery(res, sql, sqlParams, true, null, null, (d) =>
+        anonymizeRecords(m.fields, d),
+      );
     }
   } else {
     badRequest(res, 'Model not found: "' + mid + '".', 404);
@@ -146,7 +152,9 @@ export const insertOne = (req: Request, res: Response) => {
       sqls.select(m.fields, false, null, "C") +
       ";";
 
-    runQuery(res, sql, q.values, true);
+    runQuery(res, sql, q.values, true, null, null, (d) =>
+      anonymizeRecords(m.fields, d),
+    );
   } else {
     badRequest(res);
   }
@@ -201,7 +209,7 @@ export const updateOne = async (req: Request, res: Response) => {
       if (!data) {
         return badRequest(res, "Record not found (or not allowed).", 404);
       }
-      return res.json(data);
+      return res.json(anonymizeRecords(m.fields, data));
     } catch (err) {
       logger.logError(err);
       return badRequest(res, "Database error: " + (err as Error).message, 500);
@@ -279,7 +287,15 @@ export function getCollectionsOne(req: Request, res: Response) {
       return badRequest(res, "Invalid id.", 400);
     }
     const params: unknown[] = [parentId];
-    runQuery(res, SQLCollecOne(collec, viewerOf(req), params), params, false);
+    runQuery(
+      res,
+      SQLCollecOne(collec, viewerOf(req), params),
+      params,
+      false,
+      null,
+      null,
+      (rows) => anonymizeRecords(collec.fields as Field[], rows),
+    );
   } else {
     badRequest(res);
   }
