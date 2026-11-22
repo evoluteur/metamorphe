@@ -58,6 +58,16 @@ describe("SQLgetMany", () => {
     const q2 = listModule.SQLgetMany({ ...m, collections: undefined }, req(), false, true);
     assert.ok(!q2.select.includes("_collec_count"));
   });
+  it("counts the comments of each record (list view only)", () => {
+    const q = listModule.SQLgetMany(m, req(), false, true);
+    assert.ok(q.select.includes("AS _comment_count"));
+    assert.ok(q.select.includes(`cm.record_id=t1.${m.pKey}`));
+    // - the object is a parameter, not part of the SQL text
+    assert.ok(q.params.includes(m.id));
+    assert.ok(!q.select.includes(`'${m.id}'`));
+    const csv = listModule.SQLgetMany(m, req(), true, false);
+    assert.ok(!csv.select.includes("_comment_count"));
+  });
   it("omits count when wCount is false", () => {
     const q = listModule.SQLgetMany(m, req(), false, false);
     assert.ok(!q.select.includes("_full_count"));
@@ -112,20 +122,21 @@ describe("SQLgetMany - input limits and filters", () => {
     assert.ok(q.params.includes("%100\\%\\_off%"));
   });
   it("escapes wildcards in ct / sw / fw filters", () => {
+    // - (the last parameter is the object, for the count of comments)
     const ct = listModule.SQLgetMany(todo, req({ title: "ct.50%" }), false, false);
-    assert.deepEqual(ct.params, ["%50\\%%"]);
+    assert.deepEqual(ct.params.slice(0, -1), ["%50\\%%"]);
     const sw = listModule.SQLgetMany(todo, req({ title: "sw.a_b" }), false, false);
-    assert.deepEqual(sw.params, ["a\\_b%"]);
+    assert.deepEqual(sw.params.slice(0, -1), ["a\\_b%"]);
     const fw = listModule.SQLgetMany(todo, req({ title: "fw.a_b" }), false, false);
-    assert.deepEqual(fw.params, ["%a\\_b"]);
+    assert.deepEqual(fw.params.slice(0, -1), ["%a\\_b"]);
   });
   it("keeps dots in filter values", () => {
     const q = listModule.SQLgetMany(todo, req({ title: "ct.v1.2.3" }), false, false);
-    assert.deepEqual(q.params, ["%v1.2.3%"]);
+    assert.deepEqual(q.params.slice(0, -1), ["%v1.2.3%"]);
   });
   it("supports the nct (does not contain) filter", () => {
     const q = listModule.SQLgetMany(todo, req({ title: "nct.draft" }), false, false);
-    assert.deepEqual(q.params, ["%draft%"]);
+    assert.deepEqual(q.params.slice(0, -1), ["%draft%"]);
     assert.ok(q.where.some((w) => w.includes("NOT") && w.includes("ILIKE")));
   });
 });

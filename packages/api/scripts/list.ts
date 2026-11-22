@@ -251,6 +251,15 @@ function SQLgetMany(m: Model, req: Request, isCSV: boolean, wCount: boolean) {
       ") AS _collec_count";
   }
 
+  // ---- NUMBER OF COMMENTS (for the list view)
+  if (!isCSV && !m.dataSource) {
+    sqlParams.push(m.id);
+    sqlSel +=
+      `, (SELECT count(*)::integer FROM ${schema}.evol_comment AS cm` +
+      ` WHERE cm.entity=$${sqlParams.length} AND cm.record_id=t1.${pKey})` +
+      " AS _comment_count";
+  }
+
   // ---- RECORD COUNT (added to selection)
   // - number of records matching the filters and search (before pagination)
   if (wCount) {
