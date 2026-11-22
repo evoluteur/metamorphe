@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
 import { i18n_actions } from "i18n/i18n";
-import ActionMenu from "components/ui/ActionMenu/ActionMenu";
+import ActionMenu, {
+  type ActionMenuItem,
+} from "components/ui/ActionMenu/ActionMenu";
 import DeleteRecordModal from "./DeleteRecordModal";
 import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
 
@@ -25,7 +27,6 @@ const ViewsNavIcons = ({
   entity,
   params = "",
 }: ViewsNavIconsProps) => {
-  const navigate = useNavigate();
   const canWrite = useCan("editor");
   const isAdmin = useCan("admin");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -38,15 +39,8 @@ const ViewsNavIcons = ({
     if (!id || id === "0" || !canWrite) {
       return null;
     }
-    // - "Edit" button and menu (Browse, Delete)
-    const menu = [];
-    if (view === "edit") {
-      menu.push({
-        id: "browse",
-        label: views.browse.label,
-        onClick: () => navigate(`../${entity}/browse/${id}${params}`),
-      });
-    }
+    // - icon of the other view (Edit or Browse) and menu (Delete)
+    const menu: ActionMenuItem[] = [];
     if (!getModel(entity)?.readOnly) {
       menu.push({
         id: "delete",
@@ -57,6 +51,16 @@ const ViewsNavIcons = ({
     }
     return (
       <div className="title-icons record-actions">
+        {view === "edit" && (
+          <Link
+            to={`../${entity}/browse/${id}${params}`}
+            aria-label={views.browse.label}
+            title={views.browse.label}
+            className="browse"
+          >
+            <Icon name={views.browse.icon || "browse"} theme="light" />
+          </Link>
+        )}
         {view === "browse" && (
           <Link
             to={`../${entity}/edit/${id}${params}`}
