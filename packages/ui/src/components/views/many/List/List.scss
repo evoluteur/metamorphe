@@ -58,22 +58,3 @@
   align-items: flex-start;
   margin: 0;
 }
-
-.evol-many-list {
-  .evo-col-comments {
-    width: 1%;
-    white-space: nowrap;
-  }
-  .evo-row-comments {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    color: $color-text-secondary;
-    font-size: $label-font-size;
-    svg {
-      width: $icon-size;
-      height: $icon-size;
-      fill: currentColor;
-    }
-  }
-}

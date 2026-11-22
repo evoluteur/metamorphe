@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { fieldIsNumber, fieldTypes as ft } from "utils/dico";
+import config from "config";
+import { i18n_comments } from "i18n/i18n";
+import Icon from "components/ui/Icon/Icon";
 import { pixPath } from "utils/format";
 import FieldValue from "components/Field/browse/FieldValue";
 import type { Field, RecordData } from "types/model";
@@ -51,7 +54,20 @@ const TableBody = ({
             {icon}
             {value ? <FieldValue fieldDef={f} value={value} /> : `(${d.id})`}
           </Link>
-          {d.nb_comments && " " + d.nb_comments + " comments"}
+          {config.withComments && Number(d._comment_count) > 0 && (
+            <Link
+              to={link + d.id}
+              className="row-comments"
+              title={`${d._comment_count} ${Number(d._comment_count) === 1 ? i18n_comments.comment : i18n_comments.comments}`}
+            >
+              <Icon
+                name={Number(d._comment_count) === 1 ? "comment" : "comments"}
+                size="small"
+                theme="none"
+              />
+              {d._comment_count}
+            </Link>
+          )}
         </td>
       );
     }

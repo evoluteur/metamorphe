@@ -19,3 +19,18 @@
   white-space: nowrap;
   vertical-align: middle;
 }
+
+.row-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  font-size: $label-font-size;
+  color: $color-text-secondary;
+  text-decoration: none;
+  svg {
+    width: $icon-size;
+    height: $icon-size;
+    fill: currentColor;
+  }
+}

@@ -10,7 +10,7 @@ import { useMemo, type MouseEvent } from "react";
 import Icon from "components/ui/Icon/Icon";
 import Alert from "components/ui/Alert/Alert";
 import config from "config";
-import { i18n_comments, i18n_visibility } from "i18n/i18n";
+import { i18n_visibility } from "i18n/i18n";
 import TableBody, { type ExtraColumn } from "../shared/TableBody/TableBody";
 import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
@@ -95,33 +95,6 @@ const List = ({
       columns.push({
         id: "visibility",
         render: (d) => <Visibility value={d.visibility as VisibilityValue} />,
-      });
-    }
-    if (config.withComments && listData?.some((d) => !!d._comment_count)) {
-      headers.push({
-        id: "comments",
-        label: "",
-        className: "evo-col-comments",
-      });
-      columns.push({
-        id: "comments",
-        className: "evo-col-comments",
-        render: (d) => {
-          const n = Number(d._comment_count) || 0;
-          return n > 0 ? (
-            <span
-              className="evo-row-comments"
-              title={`${n} ${n === 1 ? i18n_comments.comment : i18n_comments.comments}`}
-            >
-              <Icon
-                name={n === 1 ? "comment" : "comments"}
-                size="small"
-                theme="none"
-              />
-              {n}
-            </span>
-          ) : null;
-        },
       });
     }
     if (collec && listData?.some((d) => d._collec_count !== undefined)) {
