@@ -48,9 +48,10 @@ export const movie = {
       width: 25,
       inMany: true,
       lovTable: "movie_language",
+      lovIcon: true,
       list: [
-        { id: 1, text: "English" },
-        { id: 2, text: "French" },
+        { id: 1, text: "English", icon: "flags/us.png" },
+        { id: 2, text: "French", icon: "flags/fr.png" },
       ],
     },
     {

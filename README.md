@@ -73,6 +73,10 @@ The scripts are, in order: `001_create_db` (demo tables), `002_seed_data`
 (the models), `005_create_evol` (users and sessions). Delete older files in
 `dist/sql/` before re-running the loop.
 
+**Existing database:** to update it, run the new scripts of
+`packages/models/sql/` (`006_…`, `007_…`, in order; they can be re-run), then
+the codegen and `004_seed_models` again so the stored models are the new ones.
+
 ### 3. Create your user
 
 ```bash
