@@ -1,10 +1,15 @@
 import type { DragEvent } from "react";
 import { pixPath } from "utils/format";
-import AliceCarousel from "react-alice-carousel";
+import AliceCarouselImport from "react-alice-carousel";
 import { viewDoc } from "pages/Docs/docMetadata";
 
 import "react-alice-carousel/lib/alice-carousel.css";
 import "./Gallery.scss";
+
+// - the package is CommonJS: depending on the bundler, the default import is
+// - the component or the module object holding it
+const AliceCarousel = ((AliceCarouselImport as unknown as { default?: unknown })
+  .default || AliceCarouselImport) as typeof AliceCarouselImport;
 
 const handleDragStart = (e: DragEvent) => e.preventDefault();
 
