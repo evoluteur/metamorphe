@@ -2,11 +2,11 @@
   Evolutility-Server-Node configuration file
 */
 
-export interface Config {
+import { dbConfig, type DbConfig } from "../shared/db-config.ts";
+
+export interface Config extends DbConfig {
   apiPath: string;
   apiPort: number | string;
-  connectionString: string;
-  schema: string;
   apiInfo: boolean;
   pageSize: number;
   maxPageSize?: number;
@@ -16,13 +16,6 @@ export interface Config {
   uploadPath: string;
   uploadMaxSize?: number;
   uploadExtensions?: string[];
-  wTimestamp: boolean;
-  wWhoIs: boolean;
-  wVisibility?: boolean;
-  wComments: boolean;
-  wRating: boolean;
-  createdDateColumn: string;
-  updatedDateColumn: string;
   logToConsole: boolean;
   logToFile: boolean;
   apiDesigner: boolean;
@@ -45,11 +38,8 @@ const config: Config = {
   apiPath: "/api/v1/",
   apiPort: process.env.PORT || 2000,
 
-  // - DB connection
-  connectionString:
-    process.env.DATABASE_URL ||
-    "postgres://evol:love@localhost:5434/metamorphe",
-  schema: "metamorphe",
+  // - Database and optional fields (shared w/ models, see ../shared/db-config.ts)
+  ...dbConfig,
 
   // - API discovery
   apiInfo: true,
@@ -70,23 +60,6 @@ const config: Config = {
   uploadMaxSize: 2 * 1024 * 1024,
   // - Allowed file extensions for uploads (default list in scripts/utils/upload.ts)
   // uploadExtensions: [".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"],
-
-  // - Optional fields
-  // - Timestamp columns "created_at" and "updated_at" w/ date of record creation and last update
-  wTimestamp: true,
-  // - "WhoIs" columns "created_by" and "updated_by" w/ the id of the user who
-  // - created and last updated the record (logged-in user). The tables need
-  // - these columns (created by evolutility-models, w/ the same option on).
-  wWhoIs: true,
-  // - "visibility" column: private (owner), managed (owner, editors), or
-  // - public (everyone can see). Needs wWhoIs (the owner is "created_by").
-  wVisibility: true,
-  // - Comments & Ratings (community feature)
-  wComments: false,
-  wRating: false,
-  // - Columns containing created and last updated dates
-  createdDateColumn: "created_at",
-  updatedDateColumn: "updated_at",
 
   // - Logs (to file and console)
   logToConsole: true,
