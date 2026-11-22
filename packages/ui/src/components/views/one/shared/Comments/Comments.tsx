@@ -69,6 +69,10 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
         )}
         {comments.length > 0 && (
           <p className="evo-comments-empty evo-comments-count">
+            <Icon
+              name={comments.length === 1 ? "comment" : "comments"}
+              theme="none"
+            />
             {comments.length === 1
               ? i18n.count1
               : i18n.count.replace("{0}", String(comments.length))}
