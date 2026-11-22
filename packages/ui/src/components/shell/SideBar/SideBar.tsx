@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
@@ -81,14 +82,26 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   // const { entity, view } = useParams(); // not  outside of evolutility routes
   const [entity /*, view*/] = useLocation().pathname.slice(1).split("/");
   useModelsVersion(); // - re-render when models change
+  // - worlds (apps) collapsed in the menu
+  const [closedWorlds, setClosedWorlds] = useState<string[]>([]);
+  const toggleWorld = (world: string) =>
+    setClosedWorlds((c) =>
+      c.includes(world) ? c.filter((w) => w !== world) : [...c, world],
+    );
   const canAdd = useCan("editor");
   const canDesign = useCan("admin");
   const designer = canDesign ? hDesigner : null;
   // - users: admins, when the server has logins
   const session = useSession();
   const users = canDesign && session.authEnabled ? hUsers : null;
-  const menuLinkDemo = (menu: DemoMenuItem) => (
-    <li className={classnames({ active: menu.id === entity })} key={menu.id}>
+  const menuLinkDemo = (menu: DemoMenuItem, closed = false) => (
+    <li
+      className={classnames({
+        active: menu.id === entity,
+        "world-closed": closed,
+      })}
+      key={menu.id}
+    >
       {sLink(
         menu.text,
         `/${evoPath}/${menu.id}/${menu.defaultViewMany || "list"}`,
@@ -109,14 +122,22 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
       <li
         className={classnames("menu-world", { first: idx === 0 })}
         key={"world-" + group.world}
-        aria-hidden="true"
       >
-        <span>
-          {group.world ? capitalize(group.world) : i18n_nav.otherApps}
-        </span>
+        <button
+          type="button"
+          aria-expanded={!closedWorlds.includes(group.world)}
+          onClick={() => toggleWorld(group.world)}
+        >
+          <span>
+            {group.world ? capitalize(group.world) : i18n_nav.otherApps}
+          </span>
+          <Icon name="chevron-down" theme="none" className="world-chevron" />
+        </button>
       </li>
     ),
-    ...group.items.map(menuLinkDemo),
+    ...group.items.map((m) =>
+      menuLinkDemo(m, closedWorlds.includes(group.world)),
+    ),
   ];
 
   // - documentation (hidden for now)
@@ -147,7 +168,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     // - Designer first (Models JSON, Import CSV), link to My Apps below it
     title = hDesigner;
     menus = [
-      ...getDesignerMenu().map(menuLinkDemo),
+      ...getDesignerMenu().map((m) => menuLinkDemo(m)),
       <li className={classnames({ active: entity === "import" })} key="import">
         {hImport}
       </li>,

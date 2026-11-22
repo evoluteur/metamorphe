@@ -82,6 +82,10 @@ $topbar-height: 50px;
     }
   }
   // - header of a group of models (app/world)
+  // - objects of a collapsed world (still shown when the sidebar is narrow)
+  > ul > li.world-closed {
+    display: none;
+  }
   > ul > li.menu-world {
     height: auto;
     margin: 14px 10px 4px 14px;
@@ -95,6 +99,34 @@ $topbar-height: 50px;
     @include ellipsis();
     &.first {
       margin-top: 2px;
+    }
+    // - click to collapse the apps of the world
+    > button {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      text-align: left;
+      cursor: pointer;
+      > span {
+        flex: 1;
+        @include ellipsis();
+      }
+      svg {
+        width: 16px;
+        height: 16px;
+        fill: $color-almostwhite;
+        transition: transform 0.2s ease;
+      }
+      &[aria-expanded="false"] svg {
+        transform: rotate(-90deg);
+      }
     }
     &:hover {
       background-color: transparent;
@@ -208,9 +240,12 @@ $topbar-height: 50px;
       &.first {
         display: none;
       }
-      > span {
+      > button {
         display: none;
       }
+    }
+    > ul > li.world-closed {
+      display: block;
     }
     .x-icons {
       display: none !important;
