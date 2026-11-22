@@ -21,6 +21,7 @@ import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { sqlVisibility, viewerOf } from "./utils/visibility.ts";
 import { anonymizeRecords } from "./utils/pii.ts";
+import { sqlNotDeleted } from "./utils/soft-delete.ts";
 import type { Field, Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
@@ -121,6 +122,9 @@ export function sqlFilters(
   const pKey = m.pKey!;
   // ---- FILTERING
   const sqlWs: string[] = [];
+  // - not the deleted records (soft delete)
+  const sqlDel = sqlNotDeleted(m);
+  if (sqlDel) sqlWs.push(sqlDel);
   for (const n in query) {
     const qVal = query[n];
     if (qVal && qVal !== "") {
@@ -303,10 +307,12 @@ function SQLgetMany(m: Model, req: Request, isCSV: boolean, wCount: boolean) {
       collec.object && getModel(collec.object)
         ? sqlVisibility(viewerOf(req), sqlParams, "c1")
         : null;
+    const sqlDelC = sqlNotDeleted(collec.object, "c1");
     sqlSel +=
       `, (SELECT count(*)::integer FROM ${schema}."${collec.table}" AS c1` +
       ` WHERE c1."${collec.column}"=t1.${pKey}` +
       (sqlVisC ? " AND " + sqlVisC : "") +
+      (sqlDelC ? " AND " + sqlDelC : "") +
       ") AS _collec_count";
   }
 

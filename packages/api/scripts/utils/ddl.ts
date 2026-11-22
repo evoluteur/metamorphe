@@ -48,6 +48,7 @@ export const sysColumns: Record<string, boolean> = {
   created_by: true,
   updated_by: true,
   visibility: true,
+  deleted_at: true,
   nb_comments: true,
   nb_ratings: true,
   avg_ratings: true,
@@ -233,6 +234,10 @@ export function sqlCreateTable(m: Model, ifNotExists = false): string {
       " visibility text NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'managed', 'public'))",
     );
   }
+  // - soft delete: date the record was deleted (see utils/soft-delete.ts)
+  if (m.softDelete) {
+    fs.push(" deleted_at timestamp without time zone");
+  }
   // - tracking number of comments.
   if (config.wComments) {
     fs.push(" nb_comments integer DEFAULT 0");
@@ -282,6 +287,10 @@ export function sqlCreateTable(m: Model, ifNotExists = false): string {
   return sql;
 }
 
+// - SQL to add the column of soft delete ("deleted_at")
+export const sqlAddDeletedColumn = (m: Model) =>
+  `ALTER TABLE ${tableWithSchema(tableName(m))} ADD COLUMN IF NOT EXISTS deleted_at timestamp without time zone;\n`;
+
 // - SQL to add a column for a field (and its lov table and index)
 export function sqlAddColumn(m: Model, f: Field): string {
   const tName = tableName(m);
@@ -317,6 +326,7 @@ export function diffModels(oldM: Model | undefined, newM: Model): ModelDiff {
     diff.sql.push(sqlCreateTable(newM, true));
     // - the table may already exist (model for an existing table)
     newFields.forEach((f) => diff.sql.push(sqlAddColumn(newM, f)));
+    if (newM.softDelete) diff.sql.push(sqlAddDeletedColumn(newM));
     diff.warnings.push(
       `Table "${tName}" will be created (or completed if it already exists).`,
     );
@@ -366,6 +376,15 @@ export function diffModels(oldM: Model | undefined, newM: Model): ModelDiff {
     }
   });
 
+  // - soft delete turned on: the column for it (kept if turned off)
+  if (newM.softDelete && !oldM.softDelete) {
+    diff.sql.push(sqlAddDeletedColumn(newM));
+  } else if (!newM.softDelete && oldM.softDelete) {
+    diff.warnings.push(
+      `Soft delete is turned off: the records flagged as deleted ("deleted_at" in "${tName}") are shown again.`,
+    );
+  }
+
   oldFields.forEach((f) => {
     if (!newColumns.has(f.column)) {
       diff.warnings.push(
@@ -380,6 +399,7 @@ export function diffModels(oldM: Model | undefined, newM: Model): ModelDiff {
 export default {
   sqlCreateTable,
   sqlAddColumn,
+  sqlAddDeletedColumn,
   sqlCreatePopulateLOV,
   diffModels,
 };

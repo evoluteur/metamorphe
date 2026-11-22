@@ -15,6 +15,7 @@ import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { sqlVisibility, viewerOf } from "./utils/visibility.ts";
+import { sqlNotDeleted } from "./utils/soft-delete.ts";
 import type { Field } from "./types.ts";
 
 function sqlAggregate(fn: string, f: Field) {
@@ -106,9 +107,12 @@ export function getStats(req: Request, res: Response) {
 
   // - only the records the user can see
   const params: unknown[] = [];
-  const sqlVis = sqlVisibility(viewerOf(req), params);
-  const sqlFROM = sqlVis
-    ? ` FROM (SELECT * FROM ${m.schemaTable} AS t1 WHERE ${sqlVis}) AS t0`
+  // - (and not deleted)
+  const sqlWs = [sqlVisibility(viewerOf(req), params), sqlNotDeleted(m)].filter(
+    Boolean,
+  );
+  const sqlFROM = sqlWs.length
+    ? ` FROM (SELECT * FROM ${m.schemaTable} AS t1 WHERE ${sqlWs.join(" AND ")}) AS t0`
     : " FROM " + m.schemaTable;
   const sqlNull = (f: Field) =>
     `(SELECT COUNT(*)::integer AS "${f.id}_nulls" ${sqlFROM} WHERE "${f.column}" IS NULL)`;

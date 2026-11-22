@@ -155,6 +155,7 @@ The models are written in [Evolutility-Models](https://github.com/evoluteur/evol
 | titleField   | Field id for the column value used as record title. |
 | noCharts     | Disable charts and dashboard views. |
 | noStats      | Disable stats for the object.       |
+| softDelete   | Deleting a record flags it as deleted (column `deleted_at`) instead of removing it. Deleted records are no longer returned. |
 
 <a name="Field"></a>
 ### Field
@@ -479,6 +480,8 @@ DELETE /{model.id}/{id1},{id2},{id3}
 
 DELETE /todo/5,7,12
 ```
+
+With `softDelete: true` on the model, the records are not removed: their column `deleted_at` is set and they are no longer returned (lists, records, charts, stats, lists of values, collections, comments). Their comments are kept.
 
 <a name="API_Extras"></a>
 ### Extra endpoints

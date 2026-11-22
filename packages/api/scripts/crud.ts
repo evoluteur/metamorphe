@@ -16,6 +16,7 @@ import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { deleteRecordComments } from "./comments.ts";
 import { anonymizeRecords } from "./utils/pii.ts";
+import { sqlNotDeleted, sqlSoftDelete } from "./utils/soft-delete.ts";
 import {
   insertVisibility,
   sqlSetVisibility,
@@ -50,9 +51,11 @@ function SQLgetOne(id: string, m: Model, viewer?: Viewer) {
     sqls.sqlFromLOVs(m.fields, schema) +
     ` WHERE t1.${m.pKey}=$1`;
   const sqlParams: unknown[] = [id];
-  // - only if the user can see it
+  // - only if the user can see it (and not deleted)
   const sqlVis = sqlVisibility(viewer, sqlParams);
   if (sqlVis) sql += " AND " + sqlVis;
+  const sqlDel = sqlNotDeleted(m);
+  if (sqlDel) sql += " AND " + sqlDel;
   sql += " LIMIT 1;";
   return { sql, sqlParams };
 }
@@ -195,9 +198,11 @@ export const updateOne = async (req: Request, res: Response) => {
       m.pKey +
       "=$" +
       q.values.length;
-    // - only if the user can change it
+    // - only if the user can change it (and not deleted)
     const sqlVis = sqlVisibility(viewer, q.values, "t1", true);
     if (sqlVis) sql += " AND " + sqlVis;
+    const sqlDel = sqlNotDeleted(m);
+    if (sqlDel) sql += " AND " + sqlDel;
     sql +=
       " RETURNING " +
       m.pKey +
@@ -232,11 +237,18 @@ export async function deleteX(req: Request, res: Response) {
   }
   const ids = id.split(",");
   const params: unknown[] = [...ids];
-  let sql = "DELETE FROM " + m.schemaTable + " AS t1 WHERE t1." + m.pKey;
-  sql +=
-    ids.length === 1
-      ? "=$1"
-      : " IN(" + ids.map((_i, idx) => "$" + (idx + 1)).join(",") + ")";
+  // - soft delete: the records are flagged as deleted, they stay in the table
+  const soft = !!sqlNotDeleted(m);
+  let sql: string;
+  if (soft) {
+    sql = sqlSoftDelete(m, ids);
+  } else {
+    sql = "DELETE FROM " + m.schemaTable + " AS t1 WHERE t1." + m.pKey;
+    sql +=
+      ids.length === 1
+        ? "=$1"
+        : " IN(" + ids.map((_i, idx) => "$" + (idx + 1)).join(",") + ")";
+  }
   // - only the records the user can change
   const sqlVis = sqlVisibility(viewerOf(req), params, "t1", true);
   if (sqlVis) sql += " AND " + sqlVis;
@@ -246,11 +258,15 @@ export async function deleteX(req: Request, res: Response) {
     if (ids.length === 1 && !data) {
       return badRequest(res, "Record not found (or not allowed).", 404);
     }
-    // - the comments of the deleted records go too
-    deleteRecordComments(
-      m.id,
-      ((Array.isArray(data) ? data : [data]) as { id: number }[]).map((r) => r.id),
-    );
+    // - the comments of the deleted records go too (kept w/ soft delete)
+    if (!soft) {
+      deleteRecordComments(
+        m.id,
+        ((Array.isArray(data) ? data : [data]) as { id: number }[]).map(
+          (r) => r.id,
+        ),
+      );
+    }
     return res.json(data);
   } catch (err) {
     logger.logError(err);
@@ -312,6 +328,7 @@ const SQLCollecOne = (
     collec.object && getModel(collec.object)
       ? sqlVisibility(viewer, params)
       : null;
+  const sqlDel = sqlNotDeleted(collec.object);
   return (
     "SELECT t1.id, " +
     sqls.select(collec.fields as Field[], null, "t1") +
@@ -321,6 +338,7 @@ const SQLCollecOne = (
     collec.column +
     '"=$1' +
     (sqlVis ? " AND " + sqlVis : "") +
+    (sqlDel ? " AND " + sqlDel : "") +
     " ORDER BY t1." +
     collecOrderBy(collec) +
     " LIMIT " +

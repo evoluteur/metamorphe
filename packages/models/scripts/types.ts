@@ -185,6 +185,8 @@ export interface ModelBase {
   titleField?: string;
   noCharts?: boolean;
   noStats?: boolean;
+  // - deleting a record flags it as deleted ("deleted_at"), it stays in the DB
+  softDelete?: boolean;
   // - records come from the stored models, not from a table:
   // - "models" (one record per model), "fields" (one record per field),
   // - "json" (one record per model w/ the whole model in a JSON field)

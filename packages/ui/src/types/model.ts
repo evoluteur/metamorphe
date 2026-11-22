@@ -134,6 +134,8 @@ export interface Model {
   noCharts?: boolean;
   noStats?: boolean;
   noActivity?: boolean;
+  // - deleted records are flagged as deleted (by the API), not removed
+  softDelete?: boolean;
   // - records come from the stored models, not from a table (Designer)
   dataSource?: "models" | "fields" | "json";
 

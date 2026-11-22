@@ -120,6 +120,12 @@ export const objectMeta: ObjectMeta = {
       ui: true,
       db: false,
     },
+    {
+      id: "softDelete",
+      description:
+        'Soft delete: deleting a record flags it as deleted (column "deleted_at"). It stays in the database but is no longer shown.',
+      db: true,
+    },
   ].sort(sortById),
 };
 

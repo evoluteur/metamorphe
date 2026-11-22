@@ -246,6 +246,9 @@ export const modelSchema = {
     readOnly: bool("Records can't be changed."),
     noCharts: bool("No charts for this model."),
     noStats: bool("No stats for this model."),
+    softDelete: bool(
+      'Soft delete: deleting a record flags it as deleted (column "deleted_at"), it stays in the database but is no longer shown.',
+    ),
     dataSource: {
       type: "string",
       enum: ["models", "fields", "json"],

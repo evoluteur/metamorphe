@@ -20,6 +20,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Where models live](#where-models-live)
 - [Designer](#designer)
 - [Visibility](#visibility)
+- [Soft delete](#soft-delete)
 - [Personal information (pii)](#personal-information-pii)
 - [Planned](#planned)
 
@@ -92,6 +93,7 @@ export const todo = {
 | `defaultViewMany` | Default view for many records: `list`, `cards`, `charts`. | X | |
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
+| `softDelete` | Deleting a record only flags it as deleted (see [Soft delete](#soft-delete)). | | X |
 | `help` | Help text for the object. | X | |
 | `dataSource` | Records come from the stored models, not from a table: `models` (one record per model) or `fields` (one record per field). Used by the [Designer](#designer). | X | X |
 
@@ -324,6 +326,20 @@ the user in `created_by`.
 Only the owner or an admin changes the visibility itself. Lists, charts,
 stats, lists of values and collections all follow these rules. Seed data is
 `public`. Config flags: `wVisibility` (api, models) and `withVisibility` (ui).
+
+## Soft delete
+
+With `softDelete: true` on an object, deleting a record does not remove it:
+its column `deleted_at` gets the date, and the record stays in the database.
+
+- Deleted records are no longer shown or used: lists, records, CSV, charts,
+  stats, lists of values, collections, mass update, comments. They can't be
+  updated.
+- Their comments are kept.
+- The table gets the column `deleted_at` (when the table is created, or when
+  `softDelete` is turned on in the Designer). Turning it off shows the deleted
+  records again.
+- To restore a record, set its `deleted_at` back to `null` in the database.
 
 ## Personal information (pii)
 

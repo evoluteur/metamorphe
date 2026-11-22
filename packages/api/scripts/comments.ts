@@ -21,6 +21,7 @@ import { db } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
+import { sqlNotDeleted } from "./utils/soft-delete.ts";
 import type { Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
@@ -37,6 +38,8 @@ export function sqlRecordVisible(m: Model, id: string, viewer?: Viewer) {
   let sql = `SELECT t1.${m.pKey} FROM ${m.schemaTable} AS t1 WHERE t1.${m.pKey}=$1`;
   const vis = sqlVisibility(viewer, params);
   if (vis) sql += " AND " + vis;
+  const del = sqlNotDeleted(m);
+  if (del) sql += " AND " + del;
   return { sql: sql + " LIMIT 1;", params };
 }
 

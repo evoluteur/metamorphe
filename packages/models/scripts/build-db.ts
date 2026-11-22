@@ -73,6 +73,7 @@ const sysColumns: Record<string, boolean> = {
   updated_at: true,
   created_by: true,
   updated_by: true,
+  deleted_at: true,
   nb_comments: true,
   nb_ratings: true,
   avg_ratings: true,
@@ -307,6 +308,10 @@ const sqlModel = (mid: string): [string, string] => {
     colDefs.push(
       " visibility text NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'managed', 'public'))",
     );
+  }
+  // - soft delete: date the record was deleted (the record stays)
+  if (m.softDelete) {
+    colDefs.push(` deleted_at timestamp ${noTZ}`);
   }
   if (config.wComments) {
     colDefs.push(" nb_comments integer DEFAULT 0");

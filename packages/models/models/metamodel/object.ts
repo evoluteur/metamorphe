@@ -37,6 +37,7 @@ export const object = {
         "defaultViewOne",
         "noCharts",
         "noStats",
+        "softDelete",
       ],
     },
     {
@@ -165,6 +166,13 @@ export const object = {
       label: "No Stats",
       type: FieldType.boolean,
       width: 50,
+    },
+    {
+      id: "softDelete",
+      label: "Soft delete",
+      type: FieldType.boolean,
+      width: 50,
+      help: "Deleted records are flagged as deleted (and hidden), not removed from the database.",
     },
     {
       id: "table",

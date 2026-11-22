@@ -98,6 +98,7 @@ export default {
 | defaultViewMany | Default view for Many records (possible values: list, cards, charts).                                                      | X   |     |
 | defaultViewOne  | Default view for One record (possible values browse, edit).  | X   |     |
 | noStats         | Do not provide Stats view for this objct.     | X   | X   |
+| softDelete      | Deleting a record flags it as deleted (column `deleted_at`, added to the table) instead of removing it.     |     | X   |
 
 UI: The property is used in UI models.
 BE: The property is used in the Backend models.

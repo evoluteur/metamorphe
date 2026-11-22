@@ -166,6 +166,9 @@ export function validateModel(
   ["title", "label", "name", "namePlural", "icon", "world", "titleFunction"].forEach(
     (p) => str(p, (m as unknown as Record<string, unknown>)[p]),
   );
+  if (m.softDelete !== undefined && typeof m.softDelete !== "boolean") {
+    bad("softDelete", m.softDelete, "must be true or false");
+  }
   if (!m.name) bad("name", m.name, "required");
   if (!m.namePlural) bad("namePlural", m.namePlural, "required");
 

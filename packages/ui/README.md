@@ -225,6 +225,7 @@ Models are stored in the database of [Evolutility-Server-Node](https://github.co
 | titleField      | Id of the field which value is used as record title. titleField can also be a function.                       |
 | titleFunction  | Template to calculate the record title from its data. Example: "{firstname} {lastname}". For fields of type "lov", use "{fieldid.name}" for the label of the value (ex: "{wine.name} {drink_date}").       | X   | X   |
 | defaultViewOne | To have List and Cards link to Edit instead of Browse, set defaultViewOne="edit". |
+| softDelete   | Deleting a record only flags it as deleted on the server (it is kept in the database, but no longer shown). |
 
 
 <a name="Field"></a>

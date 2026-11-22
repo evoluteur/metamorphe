@@ -15,6 +15,7 @@ import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
 import { anonymizeText, lovTextIsPii } from "./utils/pii.ts";
+import { sqlNotDeleted } from "./utils/soft-delete.ts";
 import type { Field } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
@@ -41,6 +42,9 @@ const SQLlovOne = (
   const sqlVis =
     f.object && getModel(f.object) ? sqlVisibility(viewer, params, "") : null;
   if (sqlVis) ws.push(sqlVis);
+  // - not the deleted records (soft delete)
+  const sqlDel = f.object ? sqlNotDeleted(f.object, "") : null;
+  if (sqlDel) ws.push(sqlDel);
   if (ws.length) {
     sql += " WHERE " + ws.join(" AND ");
   }

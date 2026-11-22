@@ -35,6 +35,7 @@ export const objectProps = [
   "defaultViewOne",
   "noCharts",
   "noStats",
+  "softDelete",
   "table",
   "titleField",
   "help",
