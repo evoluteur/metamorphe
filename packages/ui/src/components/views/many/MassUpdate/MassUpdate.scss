@@ -4,7 +4,7 @@
   .evo-mass-form {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: 14px;
     padding: 16px;
     border: $border;
@@ -16,8 +16,11 @@
       flex-direction: column;
       gap: 4px;
       font-weight: normal;
+      // - same look as the labels of the other inputs
       > span {
-        font-weight: bold;
+        color: $color-label;
+        font-size: $label-font-size;
+        font-weight: normal;
       }
       .form-control {
         width: auto;
