@@ -49,9 +49,11 @@ export const getDemosMenu = (): DemoMenuItem[] =>
     }));
 
 // - menu of the Designer: the models of the models (objects, fields)
+// - Objects and Fields are not listed (hidden for now)
+const hiddenInDesigner = new Set(["object", "field"]);
 export const getDesignerMenu = (): DemoMenuItem[] =>
   modelsArray
-    .filter((m) => !!m.dataSource)
+    .filter((m) => !!m.dataSource && !hiddenInDesigner.has(m.id))
     .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
       id,
       text,

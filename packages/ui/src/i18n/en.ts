@@ -296,8 +296,6 @@ export const i18n_import: Record<string, string> = {
 export const i18n_designer: Record<string, string> = {
   title: "Designer",
   wip: "Work in progress: the Designer page is coming soon.",
-  wipObjects: "Meanwhile, edit the objects and fields of your apps:",
-  objects: "Objects",
   importCsv: "Upload a CSV file",
   intro:
     "Models stored on the server. Changes apply right away: new fields add columns to the tables (nothing is ever dropped).",
