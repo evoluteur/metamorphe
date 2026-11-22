@@ -70,5 +70,10 @@
     gap: 2px;
     color: $color-text-secondary;
     font-size: $label-font-size;
+    svg {
+      width: $icon-size;
+      height: $icon-size;
+      fill: currentColor;
+    }
   }
 }
