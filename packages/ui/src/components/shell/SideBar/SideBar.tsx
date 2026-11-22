@@ -84,7 +84,6 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   const canAdd = useCan("editor");
   const canDesign = useCan("admin");
   const designer = canDesign ? hDesigner : null;
-  const importCsv = canDesign ? hImport : null;
   // - users: admins, when the server has logins
   const session = useSession();
   const users = canDesign && session.authEnabled ? hUsers : null;
@@ -132,23 +131,30 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
 
   let title, links, menus;
   if (!entity) {
-    links = [hDemos, designer, importCsv, users];
+    links = [hDemos, designer, users];
     // - documentation (hidden for now)
     // links = [hDemos, hDocs, designer, importCsv, users];
     // } else if (entity === "docs") {
     //   title = hDocs;
     //   menus = docMenus.map(menuLinkDoc);
     //   links = [hDemos, designer, importCsv, users];
-  } else if (canDesign && getModel(entity)?.dataSource) {
-    // - Designer: its own section (objects, fields), then Import
+  } else if (
+    canDesign &&
+    (entity === "import" || getModel(entity)?.dataSource)
+  ) {
+    // - Designer: its own section (objects, fields) w/ Import (CSV) as a sub-section
     title = hDesigner;
-    menus = getDesignerMenu().map(menuLinkDemo);
-    links = [hDemos, importCsv, users];
+    menus = [
+      ...getDesignerMenu().map(menuLinkDemo),
+      <li className={classnames({ active: entity === "import" })} key="import">
+        {hImport}
+      </li>,
+    ];
+    links = [hDemos, users];
   } else {
     title = hDemos;
     menus = getDemosMenuByWorld().flatMap(menuGroup);
-    links =
-      entity === "designer" ? [importCsv, users] : [designer, importCsv, users];
+    links = entity === "designer" ? [users] : [designer, users];
     // - documentation (hidden for now)
     // links =
     //   entity === "designer"
