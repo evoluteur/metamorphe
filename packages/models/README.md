@@ -220,6 +220,19 @@ Models are descriptions of objects and their properties/fields, field groups, an
 - [Albums](https://github.com/evoluteur/evolutility-models/blob/main/models/music/album.ts)
 - [Tracks](https://github.com/evoluteur/evolutility-models/blob/main/models/music/track.ts)
 
+#### Records of any object
+
+Shared tables, w/ the object ("entity") and the id of the record:
+
+- [Comments](https://github.com/evoluteur/evolutility-models/blob/main/models/social/comment.ts) (table "evol_comment")
+- [Favorites](https://github.com/evoluteur/evolutility-models/blob/main/models/social/favorite.ts) (table "evol_favorite"), per user
+- [Tags](https://github.com/evoluteur/evolutility-models/blob/main/models/social/tag.ts) (table "evol_tag")
+
+#### Dashboards
+
+- [Dashboards](https://github.com/evoluteur/evolutility-models/blob/main/models/metamodel/dashboard.ts) (table "evol_dashboard") w/ a collection of graphs
+- [Dashboard graphs](https://github.com/evoluteur/evolutility-models/blob/main/models/metamodel/dashboard-graph.ts) (table "evol_dashboard_graph"): the chart of a field of an object (Bars, Pie or Table), its width and position in the dashboard
+
 <a name="Test"></a>
 #### Test
 

@@ -13,7 +13,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const favorite = {
   id: "favorite",
-  oid: 14,
+  oid: 18,
   active: true,
   position: 11,
   world: "social",

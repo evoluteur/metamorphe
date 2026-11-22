@@ -19,6 +19,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [System fields](#system-fields)
 - [Where models live](#where-models-live)
 - [Designer](#designer)
+- [Dashboards](#dashboards)
 - [Visibility](#visibility)
 - [Soft delete](#soft-delete)
 - [Personal information (pii)](#personal-information-pii)
@@ -311,6 +312,19 @@ them: the API builds their records from the stored models, and saving a
 record saves the model (validation, table changes, history, hot reload).
 Changing them needs the **admin** role. The JSON editor (`/designer/{id}`) is
 still there for the properties the forms don't cover (groups, collections…).
+
+## Dashboards
+
+A dashboard is a collection of graphs, stored like the models in system
+tables (`evol_…`), w/ two models in `packages/models/models/metamodel/`:
+
+| Model | Table | Fields |
+|---|---|---|
+| `dashboard` | `evol_dashboard` | `name`, `columns` (graphs side by side, 1 to 4), `position`, `description`; collection `graphs` |
+| `dashboard_graph` | `evol_dashboard_graph` | `title`, `dashboard`, `entity` (object id), `field` (field id: lov, boolean or number), `chartType` (Bars, Pie, Table), `width` (in columns), `position`, `filters` (as in the url of a list: `complete=0&priority=in.1,2`) |
+
+A graph is the chart of the Charts view for one field of an object
+(`/{entity}/chart/{field}` in the API).
 
 ## Visibility
 

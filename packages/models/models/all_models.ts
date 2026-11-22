@@ -42,6 +42,11 @@ export { object } from "./metamodel/object.ts";
 export { field } from "./metamodel/field.ts";
 export { evol_model } from "./metamodel/evol-model.ts";
 
+// - Dashboards: collections of graphs (tables "evol_dashboard" and
+// - "evol_dashboard_graph")
+export { dashboard } from "./metamodel/dashboard.ts";
+export { dashboard_graph } from "./metamodel/dashboard-graph.ts";
+
 // // - Collaboration features
 // export { user } from "./social/user.ts";
 // export { comment } from "./social/comment.ts";
