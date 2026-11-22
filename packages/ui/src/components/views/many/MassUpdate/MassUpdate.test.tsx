@@ -59,13 +59,13 @@ describe("MassUpdate view", () => {
     renderView("?priority=in.1");
     expect(screen.getByTestId("filtersbar")).toBeTruthy();
     expect(
-      await screen.findByText("3 tasks matching the filters"),
+      await screen.findByText("3 of 3 tasks (100%) match the filters"),
     ).toBeTruthy();
   });
 
   it("applies an operation to the filtered records after confirmation", async () => {
     renderView("?priority=in.1");
-    await screen.findByText("3 tasks matching the filters");
+    await screen.findByText("3 of 3 tasks (100%) match the filters");
     fireEvent.change(screen.getByLabelText(i18n.operation), {
       target: { value: "upper" },
     });
@@ -83,7 +83,7 @@ describe("MassUpdate view", () => {
 
   it("previews the first records w/ current and new values", async () => {
     renderView();
-    await screen.findByText("3 tasks matching the filters");
+    await screen.findByText("3 of 3 tasks (100%) match the filters");
     fireEvent.change(screen.getByLabelText(i18n.operation), {
       target: { value: "upper" },
     });
@@ -101,7 +101,7 @@ describe("MassUpdate view", () => {
 
   it("needs a value to set one", async () => {
     renderView();
-    await screen.findByText("3 tasks matching the filters");
+    await screen.findByText("3 of 3 tasks (100%) match the filters");
     const btn = screen.getByRole("button", { name: /Update 3 tasks/ });
     expect((btn as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(i18n.value), {

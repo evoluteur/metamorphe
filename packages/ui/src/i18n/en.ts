@@ -414,7 +414,7 @@ export const i18n_massUpdate: Record<string, string> = {
   willChange: "{0} will change",
   unchanged: "unchanged",
   title: "Title",
-  matching: "{0} matching the filters",
+  matching: "{0} of {1} {2} ({3}%) match the filters",
   none: "No records match.",
   apply: "Update {0}",
   confirmTitle: "Confirm mass update",

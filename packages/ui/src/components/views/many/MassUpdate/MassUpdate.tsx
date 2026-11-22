@@ -67,6 +67,9 @@ const MassUpdate = () => {
   // - number of records to update (same filters as the list)
   const { data, isPending } = useMany(entity, { ...query, pageSize: 1 });
   const count = data && data.entity === entity ? data.fullCount : null;
+  // - number of records without the filters
+  const { data: allData } = useMany(entity, { pageSize: 1 });
+  const total = allData && allData.entity === entity ? allData.fullCount : null;
 
   // - lists of values missing from the model
   const lovField = field?.type === "lov" && !field.list?.length;
@@ -214,6 +217,12 @@ const MassUpdate = () => {
     (r) => showValue(r.current, true) !== showValue(r.proposed, true),
   ).length;
 
+  // - share of the records, ex: "41" ("<1" if there are some but under 1%)
+  const percent = (n: number, all: number) => {
+    const p = all ? (n / all) * 100 : 0;
+    return n > 0 && p < 1 ? "<1" : String(Math.round(p));
+  };
+
   const records = (n: number) =>
     `${n} ${n === 1 ? model.name : model.namePlural}`;
 
@@ -332,7 +341,11 @@ const MassUpdate = () => {
               {isPending || count === null ? (
                 <Spinner />
               ) : count ? (
-                i18n.matching.replace("{0}", records(count))
+                i18n.matching
+                  .replace("{0}", String(count))
+                  .replace("{1}", String(Math.max(total ?? count, count)))
+                  .replace("{2}", model.namePlural || "")
+                  .replace("{3}", percent(count, total ?? count))
               ) : (
                 i18n.none
               )}
