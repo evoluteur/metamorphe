@@ -51,7 +51,7 @@ const sLink = (
     <span>{label}</span>
   </Link>
 );
-const hDemos = sLink("Demos", `/${evoPath}`, demoSVG);
+const hDemos = sLink("My Apps", `/${evoPath}`, demoSVG);
 // - documentation (hidden for now)
 // const hDocs = sLink("Documentation", "/docs", docSVG);
 const hDesigner = sLink(
@@ -167,7 +167,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
             }}
           >
             <img src={demoSVG} alt="" />
-            <span>Demos</span>
+            <span>My Apps</span>
             <Icon name="chevron-down" theme="none" className="demos-chevron" />
           </a>
         </div>
