@@ -57,15 +57,16 @@ const ViewsNavIcons = ({
     }
     return (
       <div className="title-icons record-actions">
-        <Link
-          to={`../${entity}/edit/${id}${params}`}
-          aria-label={views.edit.label}
-          title={views.edit.label}
-          className={view === "edit" ? "active" : "edit"}
-          aria-current={view === "edit" ? "page" : undefined}
-        >
-          <Icon name="edit" theme="light" />
-        </Link>
+        {view === "browse" && (
+          <Link
+            to={`../${entity}/edit/${id}${params}`}
+            aria-label={views.edit.label}
+            title={views.edit.label}
+            className="edit"
+          >
+            <Icon name="edit" theme="light" />
+          </Link>
+        )}
         {menu.length > 0 && (
           <ActionMenu label={i18n_actions.moreActions} items={menu} />
         )}
