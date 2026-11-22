@@ -48,6 +48,18 @@ export const getDemosMenu = (): DemoMenuItem[] =>
       world: world || "",
     }));
 
+// - menu of the Designer: the models of the models (objects, fields)
+export const getDesignerMenu = (): DemoMenuItem[] =>
+  modelsArray
+    .filter((m) => !!m.dataSource)
+    .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
+      id,
+      text,
+      icon,
+      defaultViewMany,
+      world: world || "",
+    }));
+
 // - menu grouped by app (world), the apps in the order of their first model
 // - (models are sorted by position), the models w/o a world last
 export const getDemosMenuByWorld = (): DemoMenuGroup[] => {

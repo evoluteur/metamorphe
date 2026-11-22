@@ -3,10 +3,11 @@ import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
 import { onClickNew } from "utils/newRecord";
 import { i18n_nav, i18n_designer, i18n_import, i18n_users } from "i18n/i18n";
-import { useModelsVersion } from "utils/moMa";
+import { getModel, useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
 import {
   getDemosMenuByWorld,
+  getDesignerMenu,
   // docMenus, // - documentation (hidden for now)
   type DemoMenuGroup,
   type DemoMenuItem,
@@ -138,6 +139,11 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     //   title = hDocs;
     //   menus = docMenus.map(menuLinkDoc);
     //   links = [hDemos, designer, importCsv, users];
+  } else if (canDesign && getModel(entity)?.dataSource) {
+    // - Designer: its own section (objects, fields), then Import
+    title = hDesigner;
+    menus = getDesignerMenu().map(menuLinkDemo);
+    links = [hDemos, importCsv, users];
   } else {
     title = hDemos;
     menus = getDemosMenuByWorld().flatMap(menuGroup);
