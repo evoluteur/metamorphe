@@ -7,15 +7,15 @@ import { useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
 import {
   getDemosMenuByWorld,
-  docMenus,
+  // docMenus, // - documentation (hidden for now)
   type DemoMenuGroup,
   type DemoMenuItem,
-  type DocMenuItem,
+  // type DocMenuItem,
 } from "./appMenus";
 import { evoPath, pixPath, capitalize } from "utils/format";
 
 import demoSVG from "./svg/eye.svg";
-import docSVG from "./svg/book.svg";
+// import docSVG from "./svg/book.svg";
 
 import "./SideBar.scss";
 
@@ -50,7 +50,8 @@ const sLink = (
   </Link>
 );
 const hDemos = sLink("Demos", `/${evoPath}`, demoSVG);
-const hDocs = sLink("Documentation", "/docs", docSVG);
+// - documentation (hidden for now)
+// const hDocs = sLink("Documentation", "/docs", docSVG);
 const hDesigner = sLink(
   i18n_designer.title,
   `/${evoPath}/object/list`,
@@ -77,7 +78,7 @@ export interface SideBarProps {
 
 const SideBar = ({ onClickToggle }: SideBarProps) => {
   // const { entity, view } = useParams(); // not  outside of evolutility routes
-  const [entity, view] = useLocation().pathname.slice(1).split("/");
+  const [entity /*, view*/] = useLocation().pathname.slice(1).split("/");
   useModelsVersion(); // - re-render when models change
   const canAdd = useCan("editor");
   const canDesign = useCan("admin");
@@ -118,29 +119,35 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     ...group.items.map(menuLinkDemo),
   ];
 
-  const menuLinkDoc = (menu: DocMenuItem) => (
-    <li className={classnames({ active: menu.id === view })} key={menu.id}>
-      <Link to={`/docs/${menu.id}`}>
-        <img className="e-icon" src={pixPath + menu.icon} alt="" />
-        <span>{menu.text}</span>
-      </Link>
-    </li>
-  );
+  // - documentation (hidden for now)
+  // const menuLinkDoc = (menu: DocMenuItem) => (
+  //   <li className={classnames({ active: menu.id === view })} key={menu.id}>
+  //     <Link to={`/docs/${menu.id}`}>
+  //       <img className="e-icon" src={pixPath + menu.icon} alt="" />
+  //       <span>{menu.text}</span>
+  //     </Link>
+  //   </li>
+  // );
 
   let title, links, menus;
   if (!entity) {
-    links = [hDemos, hDocs, designer, importCsv, users];
-  } else if (entity === "docs") {
-    title = hDocs;
-    menus = docMenus.map(menuLinkDoc);
     links = [hDemos, designer, importCsv, users];
+    // - documentation (hidden for now)
+    // links = [hDemos, hDocs, designer, importCsv, users];
+    // } else if (entity === "docs") {
+    //   title = hDocs;
+    //   menus = docMenus.map(menuLinkDoc);
+    //   links = [hDemos, designer, importCsv, users];
   } else {
     title = hDemos;
     menus = getDemosMenuByWorld().flatMap(menuGroup);
     links =
-      entity === "designer"
-        ? [hDocs, importCsv, users]
-        : [hDocs, designer, importCsv, users];
+      entity === "designer" ? [importCsv, users] : [designer, importCsv, users];
+    // - documentation (hidden for now)
+    // links =
+    //   entity === "designer"
+    //     ? [hDocs, importCsv, users]
+    //     : [hDocs, designer, importCsv, users];
   }
 
   return (
