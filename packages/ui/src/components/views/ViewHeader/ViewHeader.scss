@@ -80,6 +80,27 @@
     }
   }
 
+  // - Edit button and menu (Browse, Delete) of a record
+  .title-icons.record-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    > a.btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: $radius;
+      svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+      &.active {
+        cursor: default;
+      }
+    }
+  }
+
   // - views toggle (segmented control)
   .title-icons.view-toggle {
     display: inline-flex;

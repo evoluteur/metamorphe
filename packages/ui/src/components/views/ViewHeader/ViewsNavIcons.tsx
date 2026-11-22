@@ -1,7 +1,11 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
+import { i18n_actions } from "i18n/i18n";
+import ActionMenu from "components/ui/ActionMenu/ActionMenu";
+import DeleteRecordModal from "./DeleteRecordModal";
 import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
 
 export interface ViewsNavIconsProps {
@@ -21,19 +25,59 @@ const ViewsNavIcons = ({
   entity,
   params = "",
 }: ViewsNavIconsProps) => {
+  const navigate = useNavigate();
   const canWrite = useCan("editor");
   const isAdmin = useCan("admin");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   let iconViews: ViewInfo[] = [];
   if (view === "overview" || view === "activity") {
     return null;
   }
   if (view === "edit" || view === "browse") {
-    // - no toggle w/ Browse only (role w/o editing)
+    // - nothing for new records or roles w/o editing
     if (!id || id === "0" || !canWrite) {
       return null;
-    } else {
-      iconViews = [views.edit, views.browse];
     }
+    // - "Edit" button and menu (Browse, Delete)
+    const menu = [];
+    if (view === "edit") {
+      menu.push({
+        id: "browse",
+        label: views.browse.label,
+        onClick: () => navigate(`../${entity}/browse/${id}${params}`),
+      });
+    }
+    if (!getModel(entity)?.readOnly) {
+      menu.push({
+        id: "delete",
+        label: i18n_actions.delete1,
+        danger: true,
+        onClick: () => setConfirmDelete(true),
+      });
+    }
+    return (
+      <div className="title-icons record-actions">
+        <Link
+          to={`../${entity}/edit/${id}${params}`}
+          aria-label={views.edit.label}
+          className={"btn btn-default" + (view === "edit" ? " active" : "")}
+          aria-current={view === "edit" ? "page" : undefined}
+        >
+          <Icon name="edit" theme="none" />
+          {views.edit.label}
+        </Link>
+        {menu.length > 0 && (
+          <ActionMenu label={i18n_actions.moreActions} items={menu} />
+        )}
+        {confirmDelete && (
+          <DeleteRecordModal
+            entity={entity}
+            id={id}
+            onClose={() => setConfirmDelete(false)}
+          />
+        )}
+      </div>
+    );
   } else if (view === "stats" || view === "charts" || view === "network") {
     const model = getModel(entity);
     iconViews = modelViewsAnalytics(model);
