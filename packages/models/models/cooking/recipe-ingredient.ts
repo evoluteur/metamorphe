@@ -1,0 +1,97 @@
+/*
+	Evolutility Model for the ingredients of the recipes
+	Link between recipes and ingredients (many-to-many) w/ the quantity and
+	unit of the ingredient in the recipe.
+	https://github.com/evoluteur/evolutility-models
+	(c) 2026 Olivier Giulieri
+*/
+
+import { FieldType, type Model } from "../../scripts/types.js";
+
+export const recipe_ingredient = {
+  id: "recipe_ingredient",
+  oid: 14,
+  active: true,
+  position: 30,
+  world: "cooking",
+  icon: "recipe.svg",
+  title: "Recipe ingredients",
+  table: "cooking_recipe_ingredient",
+  name: "recipe ingredient",
+  namePlural: "recipe ingredients",
+  titleField: "ingredient",
+  noStats: true,
+  fields: [
+    {
+      id: "recipe",
+      type: FieldType.lov,
+      label: "Recipe",
+      column: "recipe_id",
+      object: "recipe",
+      required: true,
+      width: 50,
+      inMany: true,
+      lovTable: "cooking_recipe",
+      lovColumn: "title",
+    },
+    {
+      id: "ingredient",
+      type: FieldType.lov,
+      label: "Ingredient",
+      column: "ingredient_id",
+      object: "ingredient",
+      required: true,
+      width: 50,
+      inMany: true,
+      lovTable: "cooking_ingredient",
+      lovColumn: "name",
+    },
+    {
+      id: "quantity",
+      type: FieldType.decimal,
+      label: "Quantity",
+      column: "quantity",
+      width: 25,
+      inMany: true,
+    },
+    {
+      id: "unit",
+      type: FieldType.lov,
+      label: "Unit",
+      column: "unit_id",
+      width: 25,
+      inMany: true,
+      lovTable: "cooking_unit",
+      list: [
+        { id: 1, text: "g" },
+        { id: 2, text: "kg" },
+        { id: 3, text: "ml" },
+        { id: 4, text: "cl" },
+        { id: 5, text: "l" },
+        { id: 6, text: "tsp" },
+        { id: 7, text: "tbsp" },
+        { id: 8, text: "cup" },
+        { id: 9, text: "oz" },
+        { id: 10, text: "lb" },
+        { id: 11, text: "pinch" },
+      ],
+    },
+    {
+      id: "optional",
+      type: FieldType.boolean,
+      label: "Optional",
+      column: "optional",
+      width: 25,
+      inMany: true,
+    },
+    {
+      id: "notes",
+      type: FieldType.text,
+      label: "Notes",
+      column: "notes",
+      maxLength: 255,
+      width: 100,
+      inMany: true,
+    },
+  ],
+} satisfies Model;

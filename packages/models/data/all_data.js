@@ -19,6 +19,7 @@ export { restaurant } from "./organizer/restaurant-data.js";
 // - Cooking
 export { recipe } from "./cooking/recipe-data.js";
 export { ingredient } from "./cooking/ingredient-data.js";
+export { recipe_ingredient } from "./cooking/recipe-ingredient-data.js";
 
 // - Music
 export { album } from "./music/album-data.js";

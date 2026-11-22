@@ -19,6 +19,7 @@ export { movie } from "./organizer/movie.ts";
 // - Cooking
 export { recipe } from "./cooking/recipe.ts";
 export { ingredient } from "./cooking/ingredient.ts";
+export { recipe_ingredient } from "./cooking/recipe-ingredient.ts";
 
 // - Music
 export { album } from "./music/album.ts";

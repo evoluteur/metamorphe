@@ -1,0 +1,31 @@
+// - recipe: 1 = Crème brûlée, 2 = Pear cream tart, 3 = Madeleines
+// - ingredient: ids of the ingredients (in the order of ingredient-data.js)
+// - unit: 1 g, 2 kg, 3 ml, 4 cl, 5 l, 6 tsp, 7 tbsp, 8 cup, 9 oz, 10 lb, 11 pinch
+export const recipe_ingredient = [
+  { recipe: 1, ingredient: 1, quantity: 45, unit: 4, optional: false, notes: "or half-and-half for a lighter version" },
+  { recipe: 1, ingredient: 2, quantity: 6, optional: false },
+  { recipe: 1, ingredient: 3, quantity: 15, unit: 4, optional: false, notes: "or almond milk" },
+  { recipe: 1, ingredient: 4, quantity: 1, unit: 11, optional: false },
+  { recipe: 1, ingredient: 5, quantity: 150, unit: 1, optional: false },
+  { recipe: 1, ingredient: 6, optional: false, notes: "to caramelize the tops" },
+  { recipe: 1, ingredient: 7, optional: false },
+  { recipe: 1, ingredient: 8, optional: true, notes: "or lemon zest, banana, pineapple" },
+  { recipe: 1, ingredient: 9, optional: true },
+  { recipe: 2, ingredient: 10, quantity: 4, optional: false },
+  { recipe: 2, ingredient: 11, quantity: 1, optional: false, notes: "homemade or store-bought" },
+  { recipe: 2, ingredient: 12, quantity: 1, optional: false },
+  { recipe: 2, ingredient: 1, quantity: 15, unit: 4, optional: false },
+  { recipe: 2, ingredient: 7, optional: false },
+  { recipe: 2, ingredient: 4, quantity: 1, unit: 11, optional: false },
+  { recipe: 2, ingredient: 13, optional: true },
+  { recipe: 3, ingredient: 14, quantity: 120, unit: 1, optional: false, notes: "softened, not melted" },
+  { recipe: 3, ingredient: 15, quantity: 120, unit: 1, optional: false, notes: "sifted" },
+  { recipe: 3, ingredient: 16, quantity: 120, unit: 1, optional: false },
+  { recipe: 3, ingredient: 17, quantity: 2, optional: false },
+  { recipe: 3, ingredient: 4, quantity: 1, unit: 11, optional: false },
+  { recipe: 3, ingredient: 18, quantity: 1, unit: 6, optional: false },
+  { recipe: 3, ingredient: 19, quantity: 1, optional: true, notes: "zest of 1 lemon" },
+  { recipe: 3, ingredient: 7, optional: true },
+  { recipe: 3, ingredient: 20, optional: true },
+  { recipe: 3, ingredient: 8, optional: true },
+];

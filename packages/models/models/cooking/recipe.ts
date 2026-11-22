@@ -169,14 +169,13 @@ export const recipe = {
   ],
   collections: [
     {
-      id: "cooking_ingredient",
+      id: "ingredients",
       label: "Ingredients",
       icon: "recipe.svg",
-      table: "cooking_ingredient",
       column: "recipe_id",
       orderBy: "id",
-      object: "ingredient",
-      fields: ["name", "quantity", "unit", "notes"],
+      object: "recipe_ingredient",
+      fields: ["ingredient", "quantity", "unit", "optional", "notes"],
     },
   ],
 } satisfies Model;
