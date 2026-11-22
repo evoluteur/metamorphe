@@ -17,6 +17,19 @@
       position: relative;
       top: -4px;
     }
+    .title-comments {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin: 0 5px;
+      font-size: $text-font-size;
+      font-weight: normal;
+      color: $color-text-secondary;
+      text-decoration: none;
+      &:hover {
+        color: $color-icon-hover;
+      }
+    }
     .h-txt {
       margin-left: 5px;
       font-size: $text-font-size;

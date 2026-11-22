@@ -1,5 +1,6 @@
 import { memo } from "react";
 import Badge from "components/ui/Badge/Badge";
+import Icon from "components/ui/Icon/Icon";
 import { i18n_comments } from "i18n/i18n";
 import ViewsNavIcons from "./ViewsNavIcons";
 
@@ -42,9 +43,26 @@ const ViewHeader = memo(
           <span className="title-txt">{title}</span>
           {!!count && <Badge text={count} />}
           {!!comments && (
-            <Badge
-              text={`${comments} ${comments === 1 ? i18n_comments.comment : i18n_comments.comments}`}
-            />
+            <a
+              href="#comments"
+              className="title-comments"
+              title={`${comments} ${comments === 1 ? i18n_comments.comment : i18n_comments.comments}`}
+              onClick={(evt) => {
+                // - scroll to the comments panel below the form
+                const panel = document.querySelector(".evo-comments");
+                if (panel) {
+                  evt.preventDefault();
+                  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }}
+            >
+              <Icon
+                name={comments === 1 ? "comment" : "comments"}
+                size="small"
+                theme="none"
+              />
+              {comments}
+            </a>
           )}
           {text && <span className="h-txt">{text}</span>}
         </h1>
