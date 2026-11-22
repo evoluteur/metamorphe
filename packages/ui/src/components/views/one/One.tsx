@@ -288,6 +288,7 @@ const One = ({
           title={title}
           comments={comments?.length}
           view={view}
+          favorite={!isNew && !!id && !model?.dataSource}
         />
       )}
       <div className="evo-one-meta">

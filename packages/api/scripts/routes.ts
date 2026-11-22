@@ -21,6 +21,7 @@ import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
 import comments from "./comments.ts";
+import favorites from "./favorites.ts";
 import { massUpdate } from "./mass-update.ts";
 import { authenticate, authorize } from "./utils/auth.ts";
 import dbStructure from "./utils/db-structure.ts";
@@ -147,6 +148,13 @@ router.get(apiPath + ":entity/:id/comments", comments.getComments);
 router.post(apiPath + ":entity/:id/comments", comments.addComment);
 router.patch(apiPath + ":entity/:id/comments/:cid", comments.updateComment);
 router.delete(apiPath + ":entity/:id/comments/:cid", comments.deleteComment);
+// #endregion
+
+// #region ===== FAVORITES ====================================
+// - of the user (any logged-in user, viewers included)
+router.get(apiPath + ":entity/:id/favorite", favorites.getFavorite);
+router.post(apiPath + ":entity/:id/favorite", favorites.addFavorite);
+router.delete(apiPath + ":entity/:id/favorite", favorites.removeFavorite);
 // #endregion
 
 export default router;

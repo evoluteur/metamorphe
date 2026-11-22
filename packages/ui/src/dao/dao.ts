@@ -280,6 +280,36 @@ export async function deleteComment(
 }
 //#endregion
 
+//#region  ----- Favorites ----------------------------
+
+// - is the record a favorite of the user
+export async function getFavorite(
+  entity: string,
+  id: RecordId,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  modelOrThrow(entity);
+  const res = await apiGet<{ favorite: boolean }>(`${entity}/${id}/favorite`, {
+    signal,
+  });
+  return !!res?.favorite;
+}
+
+// - add the record to the favorites of the user (or remove it)
+export async function setFavorite(
+  entity: string,
+  id: RecordId,
+  favorite: boolean,
+): Promise<boolean> {
+  modelOrThrow(entity);
+  const url = `${entity}/${id}/favorite`;
+  const res = favorite
+    ? await apiPost<{ favorite: boolean }>(url, {})
+    : await apiDelete<{ favorite: boolean }>(url);
+  return !!res?.favorite;
+}
+//#endregion
+
 // - upload a file (image or document) for a record
 // - the response contains the file name
 export async function uploadOne(

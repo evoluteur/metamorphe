@@ -206,6 +206,12 @@ export const i18n_comments: Record<string, string> = {
   loginToComment: "Log in to comment.",
 };
 
+// --- favorites (star next to the title of a record) ---
+export const i18n_favorites: Record<string, string> = {
+  add: "Add to favorites",
+  remove: "Remove from favorites",
+};
+
 export const i18n_network: Record<string, string> = {
   title: "{0} Network",
   empty: "No objects to show.",
@@ -476,6 +482,7 @@ const allStrings = {
   i18n_validation,
   i18n_charts,
   i18n_comments,
+  i18n_favorites,
   i18n_network,
   i18n_stats,
   i18n_activity,

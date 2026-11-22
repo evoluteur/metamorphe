@@ -3,6 +3,7 @@ import Badge from "components/ui/Badge/Badge";
 import Icon from "components/ui/Icon/Icon";
 import { i18n_comments } from "i18n/i18n";
 import ViewsNavIcons from "./ViewsNavIcons";
+import FavoriteStar from "./FavoriteStar";
 
 import "./ViewHeader.scss";
 
@@ -23,6 +24,8 @@ export interface ViewHeaderProps {
   text?: string | null;
   /** extra parameters (filters in location search) */
   params?: string;
+  /** Star to add the record to the favorites of the user (views "one") */
+  favorite?: boolean;
 }
 
 // TODO: make charts work w/ search & filters (and switch comment below)
@@ -36,11 +39,13 @@ const ViewHeader = memo(
     comments = null,
     text = null,
     params = "",
+    favorite = false,
   }: ViewHeaderProps) => {
     return (
       <div className="evo-page-header" data-testid="viewheader">
         <h1 className="page-title">
           <span className="title-txt">{title}</span>
+          {favorite && id && <FavoriteStar entity={entity} id={id} />}
           {!!count && <Badge text={count} />}
           {!!comments && (
             <a

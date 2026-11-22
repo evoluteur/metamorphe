@@ -104,6 +104,8 @@ Code: [/src/components/views/one/Browse/Browse.tsx](https://github.com/evoluteur
 
 Route: "/{entity}/browse/{id}"
 
+In Browse and Edit, the star next to the title adds the record to the favorites of the user (or removes it). The favorites are listed in the app "Favorites" (model `favorite`).
+
 <a name="Edit"></a>
 ### Edit
 This view shows all fields for edition to create or update records.

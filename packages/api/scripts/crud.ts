@@ -15,6 +15,7 @@ import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { deleteRecordComments } from "./comments.ts";
+import { deleteRecordFavorites } from "./favorites.ts";
 import { anonymizeRecords } from "./utils/pii.ts";
 import { sqlNotDeleted, sqlSoftDelete } from "./utils/soft-delete.ts";
 import {
@@ -258,14 +259,14 @@ export async function deleteX(req: Request, res: Response) {
     if (ids.length === 1 && !data) {
       return badRequest(res, "Record not found (or not allowed).", 404);
     }
-    // - the comments of the deleted records go too (kept w/ soft delete)
+    // - the comments and favorites of the deleted records go too (kept w/
+    // - soft delete)
     if (!soft) {
-      deleteRecordComments(
-        m.id,
-        ((Array.isArray(data) ? data : [data]) as { id: number }[]).map(
-          (r) => r.id,
-        ),
-      );
+      const deletedIds = (
+        (Array.isArray(data) ? data : [data]) as { id: number }[]
+      ).map((r) => r.id);
+      deleteRecordComments(m.id, deletedIds);
+      deleteRecordFavorites(m.id, deletedIds);
     }
     return res.json(data);
   } catch (err) {

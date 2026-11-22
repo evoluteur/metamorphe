@@ -19,6 +19,8 @@ import {
   deleteComment,
   updateComment,
   getComments,
+  getFavorite,
+  setFavorite,
   deleteOne,
   deleteModelDef,
   getChart,
@@ -80,6 +82,8 @@ export const queryKeys = {
   stats: (entity: string) => ["evol", entity, "stats"] as const,
   comments: (entity: string, id: RecordId) =>
     ["evol", entity, "comments", id] as const,
+  favorite: (entity: string, id: RecordId) =>
+    ["evol", entity, "favorite", id] as const,
   // - models stored on the server (Designer)
   modelDefs: () => ["evol-meta", "models"] as const,
   modelDef: (id: string) => ["evol-meta", "models", id] as const,
@@ -137,6 +141,15 @@ export const useComments = (entity: string, id: RecordId, enabled = true) =>
     queryKey: queryKeys.comments(entity, id),
     queryFn: ({ signal }) => getComments(entity, id, signal),
     enabled: enabled && !!entity && !!id,
+  });
+
+// - is the record a favorite of the user
+export const useFavorite = (entity: string, id: RecordId, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.favorite(entity, id),
+    queryFn: ({ signal }) => getFavorite(entity, id, signal),
+    enabled: enabled && !!entity && !!id,
+    retry: false,
   });
 
 // - one sub-collection of a record
@@ -538,6 +551,19 @@ export const useAddComment = (entity: string, id: RecordId) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.comments(entity, id),
       }),
+  });
+};
+
+// - add a record to the favorites of the user, or remove it
+export const useSetFavorite = (entity: string, id: RecordId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (favorite: boolean) => setFavorite(entity, id, favorite),
+    onSuccess: (favorite) => {
+      queryClient.setQueryData(queryKeys.favorite(entity, id), favorite);
+      // - the list of favorites (model "favorite")
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity("favorite") });
+    },
   });
 };
 

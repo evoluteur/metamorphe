@@ -463,6 +463,18 @@ DELETE /{model.id}/{id}/comments/{cid}
 
 Comments are returned oldest first as `{ id, body, created_at, edited_at, created_by, author, can_edit, can_delete }`. Max length is 2000 characters.
 
+#### Favorites
+
+Each user can flag records of any model as favorite, stored in the table `evol_favorite` (model `favorite`: `entity`, `record_id` and the `title` of the record when it was added). Whoever can see a record can make it a favorite (viewers included, logged-in).
+
+```
+GET    /{model.id}/{id}/favorite
+POST   /{model.id}/{id}/favorite
+DELETE /{model.id}/{id}/favorite
+```
+
+They answer `{ "favorite": true }` or `{ "favorite": false }`. Favorites are private: the list of the model (`GET /favorite`) gives the favorites of the user (all of them for admins). The favorites of deleted records are deleted too.
+
 #### Deletion
 
 Simply use the DELETE verb with the id of the record to remove.

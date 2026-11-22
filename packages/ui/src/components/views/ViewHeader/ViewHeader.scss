@@ -17,6 +17,35 @@
       position: relative;
       top: -4px;
     }
+    // - star: add to (or remove from) the favorites
+    .title-favorite {
+      display: inline-flex;
+      align-items: center;
+      margin: 0 5px 0 0;
+      padding: 2px;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      line-height: 0;
+      vertical-align: middle;
+      cursor: pointer;
+      svg {
+        fill: none;
+        stroke: $color-text-secondary;
+        stroke-width: 1.5;
+        transition: fill $ease-time;
+      }
+      &:hover svg {
+        stroke: #f5b301;
+      }
+      &.active svg {
+        fill: #f5b301;
+        stroke: #f5b301;
+      }
+      &:disabled {
+        cursor: default;
+      }
+    }
     .title-comments {
       display: inline-flex;
       align-items: center;
