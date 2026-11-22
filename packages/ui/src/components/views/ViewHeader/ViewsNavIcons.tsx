@@ -60,11 +60,11 @@ const ViewsNavIcons = ({
         <Link
           to={`../${entity}/edit/${id}${params}`}
           aria-label={views.edit.label}
+          title={views.edit.label}
           className={"btn btn-default" + (view === "edit" ? " active" : "")}
           aria-current={view === "edit" ? "page" : undefined}
         >
           <Icon name="edit" theme="none" />
-          {views.edit.label}
         </Link>
         {menu.length > 0 && (
           <ActionMenu label={i18n_actions.moreActions} items={menu} />
