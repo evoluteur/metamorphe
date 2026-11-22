@@ -324,6 +324,13 @@ export const fieldMeta: ObjectMeta = {
       ui: true,
       db: true,
     },
+    {
+      id: "isArray",
+      description:
+        'Many values of the field type: a list, stored as a Postgres array (ex: type "text" and isArray for tags). Only for types text, integer, decimal, date, email, url.',
+      ui: true,
+      db: true,
+    },
     // {
     //   id: "deleteTrigger",
     //   description:

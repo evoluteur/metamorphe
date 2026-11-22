@@ -13,6 +13,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Object](#object)
 - [Field](#field)
 - [Field types](#field-types)
+- [Many values (isArray)](#many-values-isarray)
 - [Field group](#field-group)
 - [Collection](#collection)
 - [System fields](#system-fields)
@@ -107,6 +108,7 @@ Edit view and a column in List view.
 |---|---|:-:|:-:|
 | `id` | Unique key of the field (API and UI name). | X | X |
 | `type` | One of the [field types](#field-types). | X | X |
+| `isArray` | Many values of the type: a list (see [Many values](#many-values-isarray)). | X | X |
 | `column` | Database column. Default: the field `id`. | | X |
 | `label` | Field label (required fields get an asterisk). | X | |
 | `defaultValue` | Value for new records. | X | X |
@@ -187,6 +189,36 @@ The API returns a lov field as three flat columns (`category`,
 | `hidden` | stored, not shown |
 
 Chartable types: `lov`, `boolean`, `integer`, `decimal`, `money`.
+
+## Many values (isArray)
+
+With `isArray: true`, a field holds a list of values of its type instead of
+one value (ex: tags, phone numbers, dates).
+
+```ts
+{
+  id: "tags",
+  column: "f_tags",
+  label: "Tags",
+  type: "text",
+  isArray: true,
+  maxLength: 50,
+}
+```
+
+| | |
+|---|---|
+| Types | `text`, `integer`, `decimal`, `date`, `email`, `url` (refused for other types). |
+| Database | Postgres array of the type (`text[]`, `integer[]`…). Changing `isArray` on a column holding data is refused, like a type change. |
+| API | The value is a list: `["red", "blue"]`. Empty values are dropped, an empty list is saved as `null`. |
+| Validation | `required`: at least one value. `min`, `max`, `minLength`, `maxLength`, `regExp` apply to each value. |
+| Filters | `eq` / `ne`: one of the values is (is not) the value. `ct`, `nct`, `sw`, `fw`: on the values text. `null` / `nn`: no values / some values. |
+| Search | With `inSearch`, the values are searched. |
+| UI | Edit: one input per value w/ add and remove. Browse, List, Cards: the values side by side. |
+| Not used in | Charts, Stats (only the number of empty values), Mass update. |
+
+`isArray` is different from the `list` type: `list` picks several values from
+a fixed list of values (ids), `isArray` holds free values.
 
 ## Field group
 

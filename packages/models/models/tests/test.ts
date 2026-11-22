@@ -157,6 +157,17 @@ const fields: Field[] = [
     width: 50,
   },
   {
+    id: "tags",
+    type: FieldType.text,
+    isArray: true,
+    column: "f_tags",
+    label: "Tags",
+    width: 100,
+    inMany: true,
+    maxLength: 50,
+    help: "Many values (isArray).",
+  },
+  {
     id: "document",
     type: "document",
     column: "f_document",
@@ -201,7 +212,7 @@ export const test = {
       type: "panel",
       label: "Text",
       width: 62,
-      fields: ["name", "text", "textmultiline", "email", "url", "json"],
+      fields: ["name", "text", "textmultiline", "email", "url", "tags", "json"],
     },
     {
       id: "plist",

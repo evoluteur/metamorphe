@@ -238,6 +238,7 @@ Objects have fields.
 | labelShort   | Optional shorter version of the labels (used in List and Cards views). |
 | required     | Determines if the field is required for saving.      |
 | readOnly     | If set to true, the field value cannot be changed.   |
+| isArray      | Many values of the field type (a list): one input per value in Edit, values side by side in Browse, List and Cards. For types text, integer, decimal, date, email, url. |
 | defaultValue | Default field value for new records.    |
 | format       | Field format (using moment for date values and numeral for  numeric values). |
 | max, min     | Maximum/Minimum value allowed (only applies to numeric fields).      |

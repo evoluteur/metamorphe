@@ -24,6 +24,8 @@ export const i18n_actions: Record<string, string> = {
   // export1: "Export",
   // import: 'Import',
   massUpdate: "Mass update",
+  addValue: "Add",
+  removeValue: "Remove value",
   expend: "Expend",
   collapse: "Collapse",
   delete1: "Delete",

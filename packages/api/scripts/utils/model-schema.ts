@@ -75,6 +75,9 @@ const field = {
     maxLength: num("Maximum length allowed (text fields)."),
     regExp: str("Regular expression used to validate the value."),
     unique: bool("The value must be unique."),
+    isArray: bool(
+      "Many values of the field type (a list, stored as a Postgres array). For types text, integer, decimal, date, email, url.",
+    ),
     inMany: bool(
       "The field is shown in lists of records (List and Cards views).",
     ),

@@ -51,6 +51,7 @@ export const fieldProps = [
   "inMany",
   "inSearch",
   "unique",
+  "isArray",
   "minLength",
   "maxLength",
   "min",

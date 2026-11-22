@@ -61,6 +61,50 @@ function csvHeader(fields: Field[]) {
   return h;
 }
 
+// - text of a field w/ many values (isArray), for "contains" and search
+const arrayText = (f: Field) => `array_to_string(t1."${f.column}", ' ')`;
+
+// - SQL condition on a field w/ many values (isArray), values are pushed to sqlParams
+// - eq/ne: one of the values is (or none is) the value, ct/nct/sw/fw: on the values text,
+// - null/nn: no values (null or empty list) / some values
+export function sqlArrayFilter(
+  f: Field,
+  cond: string,
+  value: string,
+  sqlParams: unknown[],
+): string | null {
+  const col = `t1."${f.column}"`;
+  const isEmpty = `(${col} IS NULL OR cardinality(${col})=0)`;
+  const param = (v: unknown) => {
+    sqlParams.push(v);
+    return "$" + sqlParams.length;
+  };
+  switch (cond) {
+    case "null":
+      return isEmpty;
+    case "nn":
+      return `NOT ${isEmpty}`;
+    case "eq":
+    case "ne": {
+      const isText = f.type !== ft.int && f.type !== ft.dec && f.type !== ft.date;
+      const w = isText
+        ? `LOWER(${param(value)}) = ANY(SELECT LOWER(x) FROM unnest(${col}) AS x)`
+        : `${param(value)} = ANY(${col})`;
+      return cond === "eq" ? w : `NOT COALESCE(${w}, false)`;
+    }
+    case "ct":
+      return `${arrayText(f)} ILIKE ${param(likeContains(value))}`;
+    case "nct":
+      return `NOT COALESCE(${arrayText(f)} ILIKE ${param(likeContains(value))}, false)`;
+    case "sw":
+      return `${arrayText(f)} ILIKE ${param(likeEscape(value) + "%")}`;
+    case "fw":
+      return `${arrayText(f)} ILIKE ${param("%" + likeEscape(value))}`;
+    default:
+      return null;
+  }
+}
+
 // --------------------------------------------------------------------------------------
 // -----------------    GET MANY   ------------------------------------------------------
 // --------------------------------------------------------------------------------------
@@ -91,7 +135,14 @@ export function sqlFilters(
         const cond = dot > -1 ? qVal.slice(0, dot) : qVal;
         const cs = [cond, dot > -1 ? qVal.slice(dot + 1) : ""];
         if (cond) {
-          if (sqlOperators[cond]) {
+          if (sqlOperators[cond] && dico.fieldIsArray(f)) {
+            const w = sqlArrayFilter(f, cond, cs[1], sqlParams);
+            if (w) {
+              sqlWs.push(w);
+            } else {
+              console.log('Invalid condition "' + cond + '" for a list of values');
+            }
+          } else if (sqlOperators[cond]) {
             if ((cond === "eq" || cond === "ne") && dico.fieldIsText(f)) {
               if (cs[1] === "null") {
                 if (cond === "eq") {
@@ -188,7 +239,12 @@ export function sqlFilters(
       const sqlWsSearch: string[] = [];
       const sqlP = '"' + sqlOperators.ct + "$" + (sqlParams.length + 1);
       m.searchFields.forEach(function (fid) {
-        sqlWsSearch.push('t1."' + m.fieldsH![fid].column + sqlP);
+        const f = m.fieldsH![fid];
+        if (dico.fieldIsArray(f)) {
+          sqlWsSearch.push(arrayText(f) + sqlP.slice(1));
+        } else {
+          sqlWsSearch.push('t1."' + f.column + sqlP);
+        }
       });
       if (sqlWsSearch.length) {
         sqlParams.push(likeContains(query.search));

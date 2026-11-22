@@ -10,6 +10,7 @@
  */
 
 import type { Field, Model, Collection } from "../types.ts";
+import { arrayTypes } from "./dico.ts";
 
 export interface Invalid {
   id: string; // - path of the property (ex: "fields[2].column")
@@ -231,6 +232,11 @@ export function validateModel(
           );
         }
       }
+    }
+    if (f.isArray !== undefined && typeof f.isArray !== "boolean") {
+      bad(`${pf}.isArray`, f.isArray, "must be true or false");
+    } else if (f.isArray && !arrayTypes.includes(f.type as string)) {
+      bad(`${pf}.isArray`, f.isArray, "only for types " + arrayTypes.join(", "));
     }
     ["minLength", "maxLength", "min", "max"].forEach((k) => {
       const v = (f as unknown as Record<string, unknown>)[k];

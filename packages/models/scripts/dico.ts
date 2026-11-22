@@ -37,17 +37,33 @@ if (config.wRating) {
 }
 
 export const fieldInMany = (f: Field): boolean => !!(f.inList || f.inMany);
+// - types which can hold many values (isArray: true)
+export const arrayTypes: string[] = [
+  ft.text,
+  ft.integer,
+  ft.decimal,
+  ft.date,
+  ft.email,
+  ft.url,
+];
+// - many values (Postgres array)
+export const fieldIsArray = (f: Field): boolean =>
+  !!f.isArray && arrayTypes.includes(f.type);
 export const fieldIsNumber = (f: Field): boolean =>
-  f.type === ft.integer || f.type === ft.decimal || f.type === ft.money;
+  !fieldIsArray(f) &&
+  (f.type === ft.integer || f.type === ft.decimal || f.type === ft.money);
 export const fieldIsText = (f: Field): boolean =>
+  !fieldIsArray(f) &&
   ([ft.text, ft.textmultiline, ft.url, ft.html, ft.email] as string[]).includes(
     f.type,
   );
 export const fieldIsDateOrTime = (f: Field): boolean =>
-  f.type === ft.date || f.type === ft.datetime || f.type === ft.time;
+  !fieldIsArray(f) &&
+  (f.type === ft.date || f.type === ft.datetime || f.type === ft.time);
 export const fieldIsNumeric = (f: Field): boolean =>
   fieldIsNumber(f) || fieldIsDateOrTime(f);
 export const fieldChartable = (f: Field): boolean =>
-  f.type === ft.lov || f.type === ft.boolean || fieldIsNumber(f);
+  !fieldIsArray(f) &&
+  (f.type === ft.lov || f.type === ft.boolean || fieldIsNumber(f));
 export const fieldInCharts = (f: Field): boolean =>
   fieldChartable(f) && !f.noCharts;

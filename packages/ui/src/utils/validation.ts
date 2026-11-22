@@ -5,7 +5,7 @@
 
 // TODO: use Yup instead of this code
 import { locale, i18n_validation as i18n } from "i18n/i18n";
-import { fieldTypes as ft, fieldIsNumber } from "./dico";
+import { fieldTypes as ft, fieldIsNumber, fieldIsArray } from "./dico";
 import type { Field, Model, RecordData, LovValue } from "types/model";
 
 const valRegExp: Record<string, RegExp> = {
@@ -17,6 +17,23 @@ const valRegExp: Record<string, RegExp> = {
 };
 
 export const validateField = (f: Field, v: unknown): string => {
+  if (fieldIsArray(f) && !f.readOnly) {
+    // - many values: required = at least one value, then each value is checked
+    const items = (Array.isArray(v) ? v : []).filter(
+      (item) => item !== null && item !== undefined && item !== "",
+    );
+    if (f.required && items.length === 0) {
+      return i18n.empty.replace("{0}", f.label || f.labelShort || "");
+    }
+    const itemDef = { ...f, isArray: false, required: false };
+    for (const item of items) {
+      const msg = validateField(itemDef, item);
+      if (msg) {
+        return msg;
+      }
+    }
+    return "";
+  }
   const isNumberField = fieldIsNumber(f);
   const fieldLabel = (f: Field) => f.label || f.labelShort;
   const formatMsg = (msg: string, r2?: unknown, r3?: unknown): string => {

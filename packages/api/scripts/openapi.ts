@@ -9,7 +9,7 @@
 import type { Request, Response } from "express";
 import pkg from "../package.json" with { type: "json" };
 import { models } from "./utils/model-manager.ts";
-import { fieldTypes as ft, fieldInCharts } from "./utils/dico.ts";
+import { fieldTypes as ft, fieldInCharts, fieldIsArray } from "./utils/dico.ts";
 import config from "../config.ts";
 import logger from "./utils/logger.ts";
 import type { Field, Model } from "./types.ts";
@@ -17,6 +17,10 @@ import type { Field, Model } from "./types.ts";
 // ---- field type → OpenAPI schema ------------------------------------------------
 
 function fieldToSchema(f: Field): Record<string, unknown> {
+  if (fieldIsArray(f)) {
+    // - many values: a list of values of the field type
+    return { type: "array", items: fieldToSchema({ ...f, isArray: false }) };
+  }
   switch (f.type) {
     case ft.int:
       return {

@@ -45,6 +45,8 @@ export type RecordData = Record<string, any> & { id?: number };
 export interface Field {
   id: string;
   type: FieldType;
+  // - many values of this type (array)
+  isArray?: boolean;
   label: string;
   labelShort?: string;
   labelEdit?: string;

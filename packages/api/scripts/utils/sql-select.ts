@@ -5,7 +5,7 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import { fieldIsNumber, fieldTypes as ft } from "./dico.ts";
+import { fieldIsArray, fieldIsNumber, fieldTypes as ft } from "./dico.ts";
 import config from "../../config.ts";
 import type { Field, Model, Collection } from "../types.ts";
 import type { Request } from "express";
@@ -51,7 +51,7 @@ const columnName = {
         const col = 't1."' + f.column + '"';
         if (f.type === ft.bool) {
           return "CASE WHEN " + col + "=TRUE THEN TRUE ELSE FALSE END";
-        } else if (f.type === ft.text) {
+        } else if (f.type === ft.text && !fieldIsArray(f)) {
           // TODO: better way?
           return "LOWER(" + col + ")";
         }
@@ -125,6 +125,44 @@ function select(
   return sqlfs.join(",");
 }
 
+// - Postgres array literal for a list of values (ex: ["a", "b"] -> '{"a","b"}').
+// - Sent as a parameter (untyped string), Postgres casts it to the column type.
+export const pgArrayLiteral = (items: unknown[]) =>
+  "{" +
+  items
+    .map((item) => '"' + String(item).replace(/[\\"]/g, "\\$&") + '"')
+    .join(",") +
+  "}";
+
+// - checks the items of a field w/ isArray, returns the invalid condition (or null)
+export function arrayInvalid(f: Field, items: unknown[]): string | null {
+  for (const item of items) {
+    if (fieldIsNumber({ ...f, isArray: false })) {
+      const n = Number(item);
+      if (typeof item === "boolean" || String(item).trim() === "" || !Number.isFinite(n)) {
+        return "must be a list of numbers";
+      }
+      if (f.type === ft.int && !Number.isInteger(n)) {
+        return "must be a list of integers";
+      }
+      if (f.min != null && n < f.min) return "min = " + f.min;
+      if (f.max != null && n > f.max) return "max = " + f.max;
+    } else {
+      if (typeof item === "object") {
+        return "must be a list of values";
+      }
+      const sv = String(item);
+      if (f.type === ft.date && isNaN(new Date(sv).getTime())) {
+        return "must be a list of dates";
+      }
+      if (f.maxLength && sv.length > f.maxLength) return "maxLength = " + f.maxLength;
+      if (f.minLength && sv.length < f.minLength) return "minLength = " + f.minLength;
+      if (f.regExp && !new RegExp(f.regExp).test(sv)) return "regExp = " + f.regExp;
+    }
+  }
+  return null;
+}
+
 // - returns lists of names, values, invalids (for Insert or Update)
 function namedValues(m: Model, req: Request, action: string) {
   const fnName = columnName[action as keyof typeof columnName] as (
@@ -146,7 +184,24 @@ function namedValues(m: Model, req: Request, action: string) {
   m.fields.forEach(function (f) {
     if (f.column != "id" && f.type != "formula" && !f.readOnly) {
       let fv: unknown = (req.body as Record<string, unknown>)[f.id];
-      if (fv !== null && fv !== undefined) {
+      if (fv !== null && fv !== undefined && fieldIsArray(f)) {
+        // - many values: a list (empty items are dropped, empty list is null)
+        if (!Array.isArray(fv)) {
+          addInvalid(f.id, fv, "must be a list");
+        } else {
+          const items = fv.filter(
+            (item) => item !== null && item !== undefined && item !== "",
+          );
+          const condition = arrayInvalid(f, items);
+          if (condition) {
+            addInvalid(f.id, fv, condition);
+          } else if (f.required && items.length === 0) {
+            addInvalid(f.id, fv, "required");
+          }
+          vs.push(items.length ? pgArrayLiteral(items) : null);
+          ns.push(fnName(f, vs.length));
+        }
+      } else if (fv !== null && fv !== undefined) {
         const isNum = fieldIsNumber(f);
         if (fv === "" && isNum) {
           fv = null;

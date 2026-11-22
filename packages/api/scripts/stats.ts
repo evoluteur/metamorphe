@@ -115,12 +115,18 @@ export function getStats(req: Request, res: Response) {
   const sqlNullorEmpty = (f: Field) =>
     `(SELECT COUNT(*)::integer AS "${f.id}_nulls" ${sqlFROM} WHERE "${f.column}" IS NULL OR "${f.column}"='')`;
 
+  // - many values (isArray): null or empty list
+  const sqlNullOrNoItems = (f: Field) =>
+    `(SELECT COUNT(*)::integer AS "${f.id}_nulls" ${sqlFROM} WHERE "${f.column}" IS NULL OR cardinality("${f.column}")=0)`;
+
   let sql = "SELECT count(*)::integer AS count";
   const sqlNulls: string[] = [];
 
   m.fields.forEach((f) => {
     if (!f.noStats) {
-      if (dico.fieldIsNumeric(f)) {
+      if (dico.fieldIsArray(f)) {
+        sqlNulls.push(sqlNullOrNoItems(f));
+      } else if (dico.fieldIsNumeric(f)) {
         if (!dico.fieldIsDateOrTime(f)) {
           sql +=
             sqlAggregate("avg", f) +

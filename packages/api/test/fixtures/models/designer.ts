@@ -320,6 +320,7 @@ export const field = {
         "inMany",
         "inSearch",
         "unique",
+        "isArray",
         "position"
       ]
     },
@@ -550,6 +551,14 @@ export const field = {
       "type": "boolean",
       "width": 50,
       "column": "unique"
+    },
+    {
+      "id": "isArray",
+      "label": "Many values",
+      "type": "boolean",
+      "width": 50,
+      "help": "A list of values (for types text, integer, decimal, date, email, url).",
+      "column": "isArray"
     },
     {
       "id": "position",

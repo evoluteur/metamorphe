@@ -55,6 +55,8 @@ export interface FieldBase {
   id: string;
   label: string;
   type: FieldTypeEasy;
+  // - many values of this type (stored as a Postgres array)
+  isArray?: boolean;
   required?: boolean;
   readOnly?: boolean;
   maxLength?: number;

@@ -57,6 +57,7 @@ export const massUpdateOps = (f: Field): string[] => {
 // - fields which can be changed
 export const isUpdatable = (f: Field) =>
   !f.readOnly &&
+  !dico.fieldIsArray(f) &&
   f.column !== "id" &&
   !(
     [ft.json, ft.list, ft.image, ft.hidden, "formula"] as string[]

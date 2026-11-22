@@ -11,7 +11,7 @@
   (c) 2026 Olivier Giulieri
 */
 
-import { fieldTypes as ft, fieldIsText } from "utils/dico";
+import { fieldTypes as ft, fieldIsText, fieldIsArray } from "utils/dico";
 import { dateString, decimalString } from "utils/format";
 import type {
   ChartDatum,
@@ -93,6 +93,20 @@ export const recordToRest = (
   model.fields.forEach((f) => {
     const value = data[f.id];
     if (value === undefined || f.readOnly) {
+      return;
+    }
+    if (fieldIsArray(f)) {
+      // - many values: each value converted, empty values dropped
+      const itemDef = { ...f, isArray: false };
+      const items = (Array.isArray(value) ? value : [])
+        .map(
+          (item) =>
+            recordToRest({ fields: [itemDef] } as Model, { [f.id]: item })[
+              f.id
+            ],
+        )
+        .filter((item) => item !== null && item !== undefined && item !== "");
+      payload[f.id] = items.length ? items : null;
       return;
     }
     switch (f.type) {

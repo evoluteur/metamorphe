@@ -95,16 +95,23 @@ if (config.wRating) {
   });
 }
 
+// - types which can hold many values (isArray: true)
+export const arrayTypes: string[] = [ft.text, ft.int, ft.dec, ft.date, ft.email, ft.url];
+// - many values (Postgres array). Not a text/number/date field for search, stats, charts...
+export const fieldIsArray = (f: Field) =>
+  !!f.isArray && arrayTypes.includes(f.type as string);
+
 export const fieldIsNumber = (f: Field) =>
-  f.type === ft.int || f.type === ft.dec || f.type === ft.money;
+  !fieldIsArray(f) && (f.type === ft.int || f.type === ft.dec || f.type === ft.money);
 export const fieldIsText = (f: Field) =>
+  !fieldIsArray(f) &&
   ([ft.text, ft.textml, ft.url, ft.html, ft.email] as string[]).indexOf(f.type as string) > -1;
 export const fieldIsDateOrTime = (f: Field) =>
-  f.type === ft.date || f.type === "datetime" || f.type === ft.time;
+  !fieldIsArray(f) && (f.type === ft.date || f.type === "datetime" || f.type === ft.time);
 export const fieldIsNumeric = (f: Field) => fieldIsNumber(f) || fieldIsDateOrTime(f);
 
 export const fieldChartable = (f: Field) =>
-  f.type === ft.lov || f.type === ft.bool || fieldIsNumber(f);
+  !fieldIsArray(f) && (f.type === ft.lov || f.type === ft.bool || fieldIsNumber(f));
 export const fieldInCharts = (f: Field) => fieldChartable(f) && !f.noCharts;
 
 export default {
@@ -114,6 +121,7 @@ export default {
 
   fieldIsText,
   fieldIsNumber,
+  fieldIsArray,
   fieldIsNumeric,
   fieldIsDateOrTime,
 

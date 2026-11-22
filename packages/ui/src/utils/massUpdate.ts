@@ -6,7 +6,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { fieldTypes as ft } from "utils/dico";
+import { fieldTypes as ft, fieldIsArray } from "utils/dico";
 import type { Field } from "types/model";
 
 export type MassOp =
@@ -34,6 +34,7 @@ export const updatableFields = (fields: Field[] = []): Field[] =>
   fields.filter(
     (f) =>
       !f.readOnly &&
+      !fieldIsArray(f) &&
       f.id !== "id" &&
       !otherTypes.includes(f.type as string) &&
       (f.type as string) !== "formula",

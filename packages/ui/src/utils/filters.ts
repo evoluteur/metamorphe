@@ -9,7 +9,7 @@
   (c) 2026 Olivier Giulieri
 */
 
-import { fieldTypes as ft } from "utils/dico";
+import { fieldTypes as ft, fieldIsArray } from "utils/dico";
 import type { Field, LovListItem } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -66,11 +66,16 @@ const numOps: FilterOperator[] = [
 const boolOps: FilterOperator[] = ["1", "0"];
 const lovOps: FilterOperator[] = ["in", "null", "nn"];
 const emptyOps: FilterOperator[] = ["null", "nn"];
+// - many values: "=" is "one of the values is"
+const arrayOps: FilterOperator[] = ["ct", "nct", "eq", "ne", "null", "nn"];
 
 const allOps = new Set<string>([...textOps, ...numOps, ...boolOps, ...lovOps]);
 
 // - operators available for a field (depends on its type)
 export const fieldOperators = (f: Field): FilterOperator[] => {
+  if (fieldIsArray(f)) {
+    return arrayOps;
+  }
   switch (f.type) {
     case ft.text:
     case ft.textml:

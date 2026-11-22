@@ -7,7 +7,7 @@
  */
 
 import config from "../../config.ts";
-import { fieldTypes as ft } from "./dico.ts";
+import { fieldTypes as ft, fieldIsArray } from "./dico.ts";
 import type { Field, Model } from "../types.ts";
 
 export const schema = '"' + (config.schema || "metamorphe") + '"';
@@ -35,7 +35,9 @@ export const ft_postgreSQL: Record<string, string> = {
   json: "json",
 };
 
-export const pgType = (f: Field) => ft_postgreSQL[f.type as string] || "text";
+// - column type (ex: "text", or "text[]" for many values w/ isArray)
+export const pgType = (f: Field) =>
+  (ft_postgreSQL[f.type as string] || "text") + (fieldIsArray(f) ? "[]" : "");
 
 export const createdDateCol = config.createdDateColumn || "created_at";
 export const updatedDateCol = config.updatedDateColumn || "update_at";

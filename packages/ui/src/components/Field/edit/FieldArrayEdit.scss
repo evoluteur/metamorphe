@@ -1,0 +1,34 @@
+.evo-fld-array {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .evo-fld-array-item {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+
+    > :first-child {
+      flex: 1;
+    }
+  }
+
+  .evo-fld-array-add {
+    align-self: flex-start;
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+}
+
+.evo-array-values {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  .evo-array-value {
+    padding: 0 6px;
+    border-radius: 4px;
+    background-color: var(--evo-badge-bg, rgba(127, 127, 127, 0.15));
+  }
+}

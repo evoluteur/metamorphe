@@ -12,6 +12,7 @@ import { makeDirectoryPath, splash } from "./utils.ts";
 import { FieldType as ft } from "./types.ts";
 import * as data from "../data/all_data.js";
 import { config } from "../config.ts";
+import { fieldIsArray } from "./dico.ts";
 import { FieldType, type FieldDB as Field, type Model } from "./types.ts";
 
 const schema = config.schema ? '"' + config.schema + '"' : "";
@@ -50,6 +51,21 @@ const ft_postgreSQL: Record<string, string> = {
   [ft.url]: "text",
   [ft.color]: "text",
   [ft.json]: "json",
+};
+
+// - column type (ex: "text", or "text[]" for many values w/ isArray)
+const pgType = (f: Field): string =>
+  (ft_postgreSQL[f.type] || "text") + (fieldIsArray(f) ? "[]" : "");
+
+// - Postgres array literal for many values (ex: ARRAY['a','b']::text[])
+const sqlArray = (f: Field, v: unknown): string => {
+  if (!Array.isArray(v) || v.length === 0) {
+    return "null";
+  }
+  const items = v.map((item) =>
+    typeof item === "number" ? String(item) : stringValue(String(item)),
+  );
+  return `ARRAY[${items.join(",")}]::${pgType(f)}`;
 };
 
 const sysColumns: Record<string, boolean> = {
@@ -103,7 +119,9 @@ const sqlInsert = (
           let v = row[fid];
           if (v !== null) {
             ns.push(`"${f.column || f.id}"`);
-            if (f.type === ft.lov) {
+            if (fieldIsArray(f)) {
+              v = sqlArray(f, v);
+            } else if (f.type === ft.lov) {
               v = v || null;
             } else if (f.type === ft.list) {
               if (Array.isArray(v)) {
@@ -250,7 +268,7 @@ const sqlModel = (mid: string): [string, string] => {
       fieldsAttr[f.column] = true;
       if (!sysColumns[f.column]) {
         const fcolumn = `"${f.column}"`;
-        sql0 = ` ${fcolumn} ${ft_postgreSQL[f.type] || "text"}`;
+        sql0 = ` ${fcolumn} ${pgType(f)}`;
         if (f.type === ft.lov) {
           if (f.deleteTrigger) {
             sql0 += ` NOT NULL REFERENCES ${schemaDot}"${f.lovTable}"(id) ON DELETE CASCADE`;

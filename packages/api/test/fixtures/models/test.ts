@@ -206,6 +206,15 @@ export const test = {
 			"column": "f_url"
 		},
 		{
+			"id": "tags",
+			"type": "text",
+			"isArray": true,
+			"label": "Tags",
+			"maxLength": 50,
+			"inMany": true,
+			"column": "f_tags"
+		},
+		{
 			"id": "document",
 			"type": "document",
 			"label": "Document",

@@ -39,6 +39,19 @@ export const fieldTypeStrings: FieldType[] = Object.keys(ft).map(
   (k) => ft[k as keyof typeof ft],
 );
 
+// - types which can hold many values (isArray: true)
+export const arrayTypes: FieldType[] = [
+  ft.text,
+  ft.int,
+  ft.dec,
+  ft.date,
+  ft.email,
+  ft.url,
+];
+// - many values (a list of values of the field type)
+export const fieldIsArray = (f: Field): boolean =>
+  !!f.isArray && arrayTypes.includes(f.type);
+
 export const fieldIsNumber = (f: Field): boolean =>
   f.type === ft.int || f.type === ft.dec || f.type === ft.money;
 
@@ -50,12 +63,12 @@ export const fieldIsNumeric = (f: Field): boolean =>
 
 export const fieldChartable = (f: Field): boolean =>
   //TODO: charts for  number fields
-  f.type === ft.lov || f.type === ft.bool;
+  !fieldIsArray(f) && (f.type === ft.lov || f.type === ft.bool);
 
 export const fieldInCharts = (f: Field): boolean =>
   fieldChartable(f) && !f.noCharts;
 export const fieldInStats = (f: Field): boolean =>
-  fieldIsNumeric(f) && !f.noStats;
+  !fieldIsArray(f) && fieldIsNumeric(f) && !f.noStats;
 export const fieldInSearch = (f: Field): boolean | undefined => f.inSearch;
 // export const fieldInSearch = (f) => f.inSearch || (f.inMany && fieldIsText(f));
 
@@ -80,6 +93,7 @@ const dico = {
   fieldTypeStrings,
   fieldIsText,
   fieldIsNumber,
+  fieldIsArray,
   fieldIsDateOrTime,
   fieldIsNumeric,
   fieldInCharts,

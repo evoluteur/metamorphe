@@ -17,6 +17,7 @@ export const test = [
     boolean: false,
     email: "abc@abc.com",
     url: "http://abc.com",
+    tags: ["red", "blue"],
     document: "",
     image: "bug.svg",
     json: [{ a: 123, b: "abc" }, { a: 5 }],
@@ -39,6 +40,7 @@ export const test = [
     boolean: false,
     email: "efghij@efghij.com",
     url: "http://efghij.com",
+    tags: ["green"],
     json: { a: 1, b: "zzzzzz" },
   },
   {
@@ -59,6 +61,7 @@ export const test = [
     money: "$5.25",
     boolean: true,
     email: "long_long_long_long_long_long_long_long_long_email@gmail.com",
+    tags: ["red", "green", "a \"quoted\" tag"],
     url: "http://someUrlsAreTooStrangeToRememberITHINKAOEFDJIJDQFSKJRKDLFVJWDFKJJDFKLXDFG.com",
     document: "",
     image: "",

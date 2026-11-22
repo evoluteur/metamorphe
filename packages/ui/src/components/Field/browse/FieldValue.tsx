@@ -10,10 +10,11 @@ import {
   numFieldValue,
   urlHref,
 } from "utils/format";
-import { fieldTypes as ft } from "utils/dico";
+import { fieldTypes as ft, fieldIsArray } from "utils/dico";
 import type { Field, LovValue } from "types/model";
 
 import "../Field.scss";
+import "../edit/FieldArrayEdit.scss";
 
 export interface FieldValueProps {
   fieldDef: Field;
@@ -25,6 +26,23 @@ const FieldValue = memo(({ fieldDef, value, compact }: FieldValueProps) => {
   const f = fieldDef;
   const fType = f.type;
 
+  if (fieldIsArray(f)) {
+    // - many values: each value formatted like a single value
+    const items = Array.isArray(value) ? value : [];
+    if (!items.length) {
+      return "";
+    }
+    const itemDef = { ...f, isArray: false };
+    return (
+      <span className="evo-array-values">
+        {items.map((item, idx) => (
+          <span className="evo-array-value" key={idx}>
+            <FieldValue fieldDef={itemDef} value={item} compact={compact} />
+          </span>
+        ))}
+      </span>
+    );
+  }
   if (fType === ft.bool) {
     return value ? <Icon className="checkbox" name="check" theme="none" /> : "";
   }

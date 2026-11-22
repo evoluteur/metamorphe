@@ -33,7 +33,15 @@ export const field = {
       type: "panel",
       label: "Options",
       width: 38,
-      fields: ["required", "readOnly", "inMany", "inSearch", "unique", "position"],
+      fields: [
+        "required",
+        "readOnly",
+        "inMany",
+        "inSearch",
+        "unique",
+        "isArray",
+        "position",
+      ],
     },
     {
       type: "panel",
@@ -131,6 +139,13 @@ export const field = {
     },
     { id: "inSearch", label: "In search", type: FieldType.boolean, width: 50 },
     { id: "unique", label: "Unique", type: FieldType.boolean, width: 50 },
+    {
+      id: "isArray",
+      label: "Many values",
+      type: FieldType.boolean,
+      width: 50,
+      help: "A list of values (for types text, integer, decimal, date, email, url).",
+    },
     {
       id: "position",
       label: "Position",
