@@ -20,6 +20,27 @@ Claude. The next generation of [Evolutility](#about-evolutility).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 
+## Features
+
+- **Apps from models**: List, Cards, Browse, Edit, Charts, Stats views, a REST
+  API and its OpenAPI docs, all generated from the models. Change the models
+  in the app (Designer), no restart.
+- **Side bar sections**: apps are grouped by section; admins add, rename and
+  delete sections from the menu (⋮) next to each section.
+- **Favorites**: the star next to the title of a record; your favorites are
+  in the app "Favorites".
+- **Tags**: tag any record, click a tag for the records with it; all tags are
+  in the app "Tags".
+- **Comments** on any record.
+- **Dashboards**: collections of graphs (models `dashboard` and
+  `dashboard_graph`).
+- **Soft delete** (`softDelete` on a model): deleted records are flagged and
+  hidden, not removed from the database.
+- **Personal information** (`pii` on a field): values are anonymized before
+  they are sent to the UI (`J*** D***`).
+- **Users and roles** (viewer, editor, admin), and record **visibility**
+  (private, managed, public).
+
 ## Packages
 
 | Package | What | From |
