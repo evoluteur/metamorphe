@@ -99,6 +99,17 @@ describe("MassUpdate view", () => {
     });
   });
 
+  it("shows the records before the update is configured, w/o changes", async () => {
+    renderView();
+    const table = await screen.findByTestId("massupdate-preview");
+    expect(table.textContent).toContain("Buy milk");
+    expect(table.textContent).not.toContain("→");
+    fireEvent.change(screen.getByLabelText(i18n.operation), {
+      target: { value: "upper" },
+    });
+    await waitFor(() => expect(table.textContent).toContain("→"));
+  });
+
   it("needs a value to set one", async () => {
     renderView();
     await screen.findByText("3 of 3 tasks (100%) match the filters");

@@ -60,8 +60,42 @@ const isNum = (v: unknown) =>
   (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) &&
   Number.isFinite(Number(v));
 
-// - SQL to count (dryRun) or change the records, values go in params
+// - SQL to count (dryRun), preview or change the records, values go in params
+// - a preview of an incomplete request (no operation or value yet) still
+//   returns the records w/ their current value, and no new value
 export function sqlMassUpdate(
+  m: Model,
+  body: MassUpdateBody,
+  query: Record<string, string | undefined>,
+  viewer?: Viewer,
+  userId?: number | null,
+): Result {
+  const r = buildMassUpdate(m, body, query, viewer, userId);
+  const f = body.field ? m.fieldsH?.[body.field] : undefined;
+  if (body.preview && "error" in r && f && isUpdatable(f)) {
+    const params: unknown[] = [];
+    const where = sqlFilters(m, query, params);
+    const sqlVis = sqlVisibility(viewer, params, "t1", true);
+    if (sqlVis) where.push(sqlVis);
+    return {
+      sql:
+        `SELECT t1.${m.pKey} AS id, ${sqlTitle(m)} AS title, t1."${f.column}" AS current, ` +
+        `NULL AS proposed FROM ${m.schemaTable} AS t1` +
+        (where.length ? " WHERE " + where.join(" AND ") : "") +
+        ` ORDER BY t1.${m.pKey} LIMIT ${previewSize}`,
+      params,
+    };
+  }
+  return r;
+}
+
+// - column of the title of the records
+const sqlTitle = (m: Model) => {
+  const titleF = m.titleField ? m.fieldsH?.[m.titleField] : undefined;
+  return titleF ? `t1."${titleF.column}"` : `t1.${m.pKey}`;
+};
+
+function buildMassUpdate(
   m: Model,
   body: MassUpdateBody,
   query: Record<string, string | undefined>,
@@ -157,11 +191,9 @@ export function sqlMassUpdate(
   const sqlWhere = where.length ? " WHERE " + where.join(" AND ") : "";
 
   if (body.preview) {
-    const titleF = m.titleField ? m.fieldsH?.[m.titleField] : undefined;
-    const titleCol = titleF ? `t1."${titleF.column}"` : `t1.${m.pKey}`;
     return {
       sql:
-        `SELECT t1.${m.pKey} AS id, ${titleCol} AS title, ${col} AS current, ` +
+        `SELECT t1.${m.pKey} AS id, ${sqlTitle(m)} AS title, ${col} AS current, ` +
         `${setExpr} AS proposed FROM ${m.schemaTable} AS t1${sqlWhere} ` +
         `ORDER BY t1.${m.pKey} LIMIT ${previewSize}`,
       params,

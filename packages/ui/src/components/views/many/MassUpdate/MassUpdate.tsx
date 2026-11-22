@@ -99,7 +99,11 @@ const MassUpdate = () => {
           value2: op === "replace" ? value2 : undefined,
         }
       : null;
-  const preview = useMassUpdatePreview(entity, query, request);
+  const preview = useMassUpdatePreview(
+    entity,
+    query,
+    request || (field ? { field: field.id, op: "" } : null),
+  );
 
   if (!model) {
     return <InvalidRoute entity={entity} />;
@@ -360,12 +364,12 @@ const MassUpdate = () => {
           </div>
         </form>
       )}
-      {request && preview.data && preview.data.length > 0 && (
+      {preview.data && preview.data.length > 0 && (
         <div className="evo-mass-preview" data-testid="massupdate-preview">
           <h2>
             {i18n.preview.replace("{0}", records(preview.data.length))}
-            {" - "}
-            {i18n.willChange.replace("{0}", String(changing))}
+            {request &&
+              ` - ${i18n.willChange.replace("{0}", String(changing))}`}
           </h2>
           <table className="table table-hover">
             <thead>
@@ -382,7 +386,7 @@ const MassUpdate = () => {
                   <tr key={r.id}>
                     <td>{showValue(r.title)}</td>
                     <td className="evo-mass-change">
-                      {same ? (
+                      {!request ? null : same ? (
                         <span className="evo-mass-same">
                           {renderValue(r.current)} ({i18n.unchanged})
                         </span>

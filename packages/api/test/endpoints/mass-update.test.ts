@@ -38,6 +38,15 @@ describe("mass update SQL", () => {
     assert.deepEqual(q.params, ["2"]);
   });
 
+  it("previews the current values while the request is incomplete", () => {
+    const q = ok(
+      sqlMassUpdate(m, { field: "title", op: "set", preview: true }, { category: "eq.2" }),
+    );
+    assert.match(q.sql, /t1\."title" AS current, NULL AS proposed FROM/);
+    assert.deepEqual(q.params, ["2"]);
+    assert.ok("error" in sqlMassUpdate(m, { field: "nope", preview: true }, {}));
+  });
+
   it("counts only with dryRun", () => {
     const q = ok(sqlMassUpdate(m, { field: "title", op: "lower", dryRun: true }, {}));
     assert.match(q.sql, /^SELECT count\(\*\)::integer AS count FROM .* AS t1$/);
