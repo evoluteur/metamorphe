@@ -1,0 +1,75 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import "../fixtures/models/index.ts";
+import { getModel } from "../../scripts/utils/model-manager.ts";
+import { sqlMassUpdate, massUpdateOps } from "../../scripts/mass-update.ts";
+
+const m = getModel("todo")!;
+const ok = (r: ReturnType<typeof sqlMassUpdate>) => {
+  assert.ok(!("error" in r), "error" in r ? r.error : "");
+  return r as { sql: string; params: unknown[] };
+};
+
+describe("mass update SQL", () => {
+  it("sets a value w/ parameters only", () => {
+    const q = ok(
+      sqlMassUpdate(m, { field: "title", op: "set", value: "x'; DROP TABLE t; --" }, {}),
+    );
+    assert.ok(!q.sql.includes("DROP"));
+    assert.match(q.sql, /^WITH u AS \(UPDATE .* AS t1 SET "title"=\$1 RETURNING 1\)/);
+    assert.deepEqual(q.params, ["x'; DROP TABLE t; --"]);
+  });
+
+  it("uses the filters and search of the list", () => {
+    const q = ok(
+      sqlMassUpdate(m, { field: "title", op: "upper" }, { category: "eq.2", search: "abc" }),
+    );
+    assert.match(q.sql, /SET "title"=UPPER\(t1\."title"\) WHERE/);
+    assert.match(q.sql, /t1\."category_id"=\$1/);
+    assert.deepEqual(q.params, ["2", "%abc%"]);
+  });
+
+  it("counts only with dryRun", () => {
+    const q = ok(sqlMassUpdate(m, { field: "title", op: "lower", dryRun: true }, {}));
+    assert.match(q.sql, /^SELECT count\(\*\)::integer AS count FROM .* AS t1$/);
+  });
+
+  it("numbers the placeholders across set, filters and visibility", () => {
+    const q = ok(
+      sqlMassUpdate(
+        m,
+        { field: "title", op: "replace", value: "a", value2: "b" },
+        { category: "eq.2" },
+        { id: 5, role: "editor" },
+        5,
+      ),
+    );
+    assert.match(q.sql, /REPLACE\(t1\."title", \$1::text, \$2::text\)/);
+    assert.match(q.sql, /t1\."category_id"=\$3/);
+    assert.match(q.sql, /created_by=\$4/);
+    assert.match(q.sql, /updated_by=\$5/);
+    assert.deepEqual(q.params.slice(0, 2), ["a", "b"]);
+  });
+
+  it("shifts dates by days", () => {
+    const q = ok(sqlMassUpdate(m, { field: "duedate", op: "shiftDays", value: "7" }, {}));
+    assert.match(q.sql, /INTERVAL '1 day'/);
+    assert.deepEqual(q.params, [7]);
+  });
+
+  it("refuses invalid requests", () => {
+    const bad = (b: object) => assert.ok("error" in sqlMassUpdate(m, b, {}));
+    bad({ field: "nope", op: "set", value: "x" });
+    bad({ field: "title", op: "clear" }); // required
+    bad({ field: "title", op: "add", value: 1 }); // text
+    bad({ field: "title", op: "set" }); // no value
+    bad({ field: "duedate", op: "shiftDays", value: "1.5" });
+    bad({ field: "id", op: "set", value: 1 });
+  });
+
+  it("lists the operations of a field", () => {
+    assert.ok(massUpdateOps(m.fieldsH!.title).includes("capitalize"));
+    assert.ok(!massUpdateOps(m.fieldsH!.title).includes("clear"));
+    assert.ok(massUpdateOps(m.fieldsH!.duedate).includes("clear"));
+  });
+});

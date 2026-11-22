@@ -21,6 +21,7 @@ import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
 import comments from "./comments.ts";
+import { massUpdate } from "./mass-update.ts";
 import { authenticate, authorize } from "./utils/auth.ts";
 import dbStructure from "./utils/db-structure.ts";
 
@@ -98,6 +99,11 @@ router.post(apiPath + ":entity", meta.ifMeta(meta.insertOne));
 router.patch(apiPath + ":entity/:id", meta.ifMeta(meta.updateOne));
 router.put(apiPath + ":entity/:id", meta.ifMeta(meta.updateOne));
 router.delete(apiPath + ":entity/:id", meta.ifMeta(meta.deleteOne));
+// #endregion
+
+// #region ===== MASS UPDATE ====================================
+// - one field of the records matching the filters (query string)
+router.post(apiPath + ":entity/massupdate", massUpdate);
 // #endregion
 
 // #region ===== GET STATS ====================================
