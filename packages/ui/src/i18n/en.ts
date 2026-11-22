@@ -174,6 +174,8 @@ export const i18n_comments: Record<string, string> = {
   placeholder: "Add a comment...",
   add: "Comment",
   empty: "No comments yet.",
+  count1: "1 comment",
+  count: "{0} comments",
   delete1: "Delete comment",
   deleteConfirmation: "Delete this comment?",
   deleted: "Comment deleted.",

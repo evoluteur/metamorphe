@@ -68,6 +68,13 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
           <p className="evo-comments-empty">{i18n.empty}</p>
         )}
         {comments.length > 0 && (
+          <p className="evo-comments-empty evo-comments-count">
+            {comments.length === 1
+              ? i18n.count1
+              : i18n.count.replace("{0}", String(comments.length))}
+          </p>
+        )}
+        {comments.length > 0 && (
           <ul className="evo-comments-list">
             {comments.map((c) => (
               <li key={c.id} data-testid="comment">

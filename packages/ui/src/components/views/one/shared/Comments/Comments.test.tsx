@@ -94,6 +94,7 @@ describe("Comments", () => {
     expect(screen.getByText("Bob")).toBeInTheDocument();
     expect(calls[0].url).toMatch(/todo\/5\/comments$/);
     expect(screen.getAllByTestId("comment")).toHaveLength(2);
+    expect(screen.getByText("2 comments")).toBeInTheDocument();
   });
 
   it("shows an empty state", async () => {
