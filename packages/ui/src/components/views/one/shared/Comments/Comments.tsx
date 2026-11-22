@@ -132,7 +132,7 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
                   {c.can_edit && editing?.id !== c.id && (
                     <Icon
                       name="edit"
-                      size="tiny"
+                      size="small"
                       className="evo-comment-edit"
                       tooltip={i18n.edit1}
                       onClick={() => setEditing({ id: c.id, text: c.body })}
@@ -141,7 +141,7 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
                   {c.can_delete && (
                     <Icon
                       name="delete"
-                      size="tiny"
+                      size="small"
                       tooltip={i18n.delete1}
                       onClick={() => setToDelete(c)}
                     />

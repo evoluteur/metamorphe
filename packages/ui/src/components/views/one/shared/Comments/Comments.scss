@@ -42,6 +42,11 @@
     color: $color-text;
   }
   // - the first icon (edit or delete) pushes the icons to the right
+  > .crud-icon {
+    // - bigger icons w/o making the row taller
+    margin-top: -10px;
+    margin-bottom: -10px;
+  }
   > .crud-icon:first-of-type {
     margin-left: auto;
   }
