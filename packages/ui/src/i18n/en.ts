@@ -23,7 +23,7 @@ export const i18n_actions: Record<string, string> = {
   newEntity: "New {0}", // 'New Item',
   // export1: "Export",
   // import: 'Import',
-  // massUpdate: 'Mass Update',
+  massUpdate: "Mass update",
   expend: "Expend",
   collapse: "Collapse",
   delete1: "Delete",
@@ -395,6 +395,40 @@ export const i18n_prefs: Record<string, string> = {
   dark: "Dark",
 };
 
+// --- mass update view ---
+export const i18n_massUpdate: Record<string, string> = {
+  field: "Field to change",
+  operation: "Change",
+  value: "Value",
+  replaceWith: "Replace with",
+  records: "Records to update",
+  matching: "{0} matching the filters",
+  none: "No records match.",
+  apply: "Update {0}",
+  confirmTitle: "Confirm mass update",
+  confirm: "{0} will be changed: {1}. This cannot be undone. Continue?",
+  done: "{0} updated.",
+  failed: "Couldn't update the records.",
+  noFields: "No field can be changed.",
+  // - operations
+  set: "Set to a value",
+  clear: "Clear",
+  toggle: "Toggle (true/false)",
+  upper: "UPPERCASE",
+  lower: "lowercase",
+  capitalize: "Capitalize Each Word",
+  trim: "Trim spaces",
+  prefix: "Add before",
+  suffix: "Add after",
+  replace: "Find and replace",
+  add: "Add a number",
+  multiply: "Multiply by",
+  round: "Round (decimals)",
+  shiftDays: "Shift by days (+/-)",
+  yes: "Yes",
+  no: "No",
+};
+
 const allStrings = {
   locale,
   language,
@@ -402,6 +436,7 @@ const allStrings = {
   i18n_actions,
   i18n_msg,
   i18n_filters,
+  i18n_massUpdate,
   i18n_validation,
   i18n_charts,
   i18n_comments,

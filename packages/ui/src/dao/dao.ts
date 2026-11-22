@@ -176,6 +176,35 @@ export async function deleteOne(
   return apiDelete<{ id: RecordId }>(`${entity}/${id}`);
 }
 
+//#region  ----- Mass update ----------------------------
+
+export interface MassUpdateRequest {
+  field: string;
+  op: string;
+  value?: string;
+  value2?: string;
+}
+
+// - change one field of all the records matching the filters (in the query)
+export async function massUpdate(
+  entity: string,
+  query: ManyQueryOptions,
+  req: MassUpdateRequest,
+): Promise<{ count: number }> {
+  modelOrThrow(entity);
+  // - paging and sorting do not apply
+  const filters = Object.fromEntries(
+    Object.entries(query).filter(
+      ([k]) => !["order", "page", "pageSize"].includes(k),
+    ),
+  );
+  return apiPost<{ count: number }>(`${entity}/massupdate`, {
+    params: filters,
+    body: req,
+  });
+}
+//#endregion
+
 //#region  ----- Comments ----------------------------
 
 // - comments of a record (oldest first)
@@ -401,6 +430,7 @@ export const deleteModelDef = (id: string) =>
 //#endregion
 
 const dao = {
+  massUpdate,
   getMany,
   getManyCSVUrl,
   getOne,

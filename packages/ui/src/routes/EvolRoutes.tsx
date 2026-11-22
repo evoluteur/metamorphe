@@ -9,6 +9,9 @@ import One from "components/views/one/One";
 import Many from "components/views/many/Many";
 
 // - views w/ charts (nivo) and less used views: loaded when needed
+const MassUpdate = lazy(
+  () => import("components/views/many/MassUpdate/MassUpdate"),
+);
 const Stats = lazy(() => import("components/views/analytics/Stats/Stats"));
 const Charts = lazy(() => import("components/views/analytics/Charts/Charts"));
 const Network = lazy(
@@ -43,6 +46,13 @@ const OneRoute = () => {
   return <One />;
 };
 
+// - views which need the editor role (others go back to the list)
+const RequireEditor = ({ children }: { children: ReactNode }) => {
+  const canWrite = useCan("editor");
+  const { entity } = useParams();
+  return canWrite ? children : <Navigate to={`../${entity}/list`} replace />;
+};
+
 const EvolRoutes = () => (
   <Routes>
     <Route
@@ -58,6 +68,10 @@ const EvolRoutes = () => (
     <Route path="/:entity/overview" element={later(<Overview />)} />
     <Route path="/:entity/:view/:id" element={<OneRoute />} />
     <Route path="/:entity/:view" element={<Many />} />
+    <Route
+      path="/:entity/massupdate"
+      element={<RequireEditor>{later(<MassUpdate />)}</RequireEditor>}
+    />
     <Route path="/:entity/charts" element={later(<Charts />)} />
     <Route path="/:entity/network" element={later(<Network />)} />
     <Route path="/:entity/stats" element={later(<Stats />)} />

@@ -24,6 +24,7 @@ import {
   getCollec,
   getLOVs,
   getMany,
+  massUpdate,
   getObjectSearch,
   getOne,
   getStats,
@@ -42,6 +43,7 @@ import {
   insertOne,
   saveModelDef,
   updateOne,
+  type MassUpdateRequest,
 } from "./dao";
 import { restToModel } from "./mapping";
 import {
@@ -459,6 +461,17 @@ export const useDeleteOne = (entity: string) => {
   });
 };
 
+// - change one field of the records matching the filters
+export const useMassUpdate = (entity: string, query: ManyQueryOptions) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (req: MassUpdateRequest) => massUpdate(entity, query, req),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+    },
+  });
+};
+
 // - add a comment to a record
 export const useAddComment = (entity: string, id: RecordId) => {
   const queryClient = useQueryClient();
@@ -540,6 +553,7 @@ const queries = {
   useStats,
   useSaveOne,
   useDeleteOne,
+  useMassUpdate,
   useComments,
   useAddComment,
   useDeleteComment,

@@ -39,6 +39,10 @@ const ViewsNavIcons = ({
     // } else if (view === "list" || view === "cards") {
   } else {
     iconViews = [views.list, views.cards];
+    // - mass update: editors, on models stored in tables
+    if (canWrite && !getModel(entity)?.dataSource) {
+      iconViews.push(views.massupdate);
+    }
   }
 
   // - views are shown as a toggle (segmented control)

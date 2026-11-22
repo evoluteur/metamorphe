@@ -33,6 +33,11 @@ export const views: Record<string, ViewInfo> = {
   },
   // scatter: {id:'scatter', label: i18n.bScatter, icon:'certificate'},
   stats: view("stats"),
+  massupdate: {
+    id: "massupdate",
+    label: i18n.massUpdate,
+    icon: "wand",
+  },
   activity: {
     id: "activity",
     label: i18n.activity,
