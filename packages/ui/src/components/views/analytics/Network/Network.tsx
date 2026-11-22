@@ -220,24 +220,24 @@ const Network = () => {
               : d.kind === "relation"
                 ? 70
                 : d.kind === "world"
-                  ? 190
+                  ? 75
                   : 130,
           )
           .strength((d) =>
-            d.kind === "member" ? 0.9 : d.kind === "world" ? 0.15 : 0.3,
+            d.kind === "member" ? 0.9 : d.kind === "world" ? 0.9 : 0.3,
           ),
       )
       .force(
         "charge",
         forceManyBody<GNode>().strength((d) =>
-          d.kind === "record" ? -25 : -400,
+          d.kind === "record" ? -25 : -250,
         ),
       )
       .force("center", forceCenter(WIDTH / 2, HEIGHT / 2))
       .force(
         "collide",
         forceCollide<GNode>().radius(
-          (d) => radius(d) + (d.kind === "record" ? 2 : 22),
+          (d) => radius(d) + (d.kind === "record" ? 2 : 10),
         ),
       )
       .on("tick", () => {
