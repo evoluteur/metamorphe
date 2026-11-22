@@ -15,6 +15,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  addComment,
+  deleteComment,
+  getComments,
   deleteOne,
   deleteModelDef,
   getChart,
@@ -70,6 +73,8 @@ export const queryKeys = {
   chart: (entity: string, fieldId: string, options?: ManyQueryOptions) =>
     ["evol", entity, "chart", fieldId, options || {}] as const,
   stats: (entity: string) => ["evol", entity, "stats"] as const,
+  comments: (entity: string, id: RecordId) =>
+    ["evol", entity, "comments", id] as const,
   // - models stored on the server (Designer)
   modelDefs: () => ["evol-meta", "models"] as const,
   modelDef: (id: string) => ["evol-meta", "models", id] as const,
@@ -119,6 +124,14 @@ export const useOne = (entity: string, id: RecordId) =>
     queryKey: queryKeys.one(entity, id),
     queryFn: ({ signal }) => getOne(entity, id, signal),
     enabled: !!entity && !!id,
+  });
+
+// - comments of a record
+export const useComments = (entity: string, id: RecordId, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.comments(entity, id),
+    queryFn: ({ signal }) => getComments(entity, id, signal),
+    enabled: enabled && !!entity && !!id,
   });
 
 // - one sub-collection of a record
@@ -446,6 +459,30 @@ export const useDeleteOne = (entity: string) => {
   });
 };
 
+// - add a comment to a record
+export const useAddComment = (entity: string, id: RecordId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: string) => addComment(entity, id, body),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.comments(entity, id),
+      }),
+  });
+};
+
+// - delete a comment of a record
+export const useDeleteComment = (entity: string, id: RecordId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (commentId: number) => deleteComment(entity, id, commentId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.comments(entity, id),
+      }),
+  });
+};
+
 // - delete a row of a sub-collection (refreshes the parent record too)
 export const useDeleteCollecRow = (parentEntity: string, entity: string) => {
   const queryClient = useQueryClient();
@@ -503,6 +540,9 @@ const queries = {
   useStats,
   useSaveOne,
   useDeleteOne,
+  useComments,
+  useAddComment,
+  useDeleteComment,
   useDeleteCollecRow,
   useRefreshEntity,
   useWorldRecords,

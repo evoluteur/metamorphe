@@ -45,6 +45,7 @@ import type {
   UserSaveResult,
   ModelDef,
   ModelVersion,
+  RecordComment,
   SaveModelResult,
   LovOption,
   LovsResult,
@@ -174,6 +175,42 @@ export async function deleteOne(
   modelOrThrow(entity);
   return apiDelete<{ id: RecordId }>(`${entity}/${id}`);
 }
+
+//#region  ----- Comments ----------------------------
+
+// - comments of a record (oldest first)
+export async function getComments(
+  entity: string,
+  id: RecordId,
+  signal?: AbortSignal,
+): Promise<RecordComment[]> {
+  modelOrThrow(entity);
+  return (
+    (await apiGet<RecordComment[]>(`${entity}/${id}/comments`, { signal })) ||
+    []
+  );
+}
+
+export async function addComment(
+  entity: string,
+  id: RecordId,
+  body: string,
+): Promise<{ id: number }> {
+  modelOrThrow(entity);
+  return apiPost<{ id: number }>(`${entity}/${id}/comments`, {
+    body: { body },
+  });
+}
+
+export async function deleteComment(
+  entity: string,
+  id: RecordId,
+  commentId: number,
+): Promise<{ id: number }> {
+  modelOrThrow(entity);
+  return apiDelete<{ id: number }>(`${entity}/${id}/comments/${commentId}`);
+}
+//#endregion
 
 // - upload a file (image or document) for a record
 // - the response contains the file name

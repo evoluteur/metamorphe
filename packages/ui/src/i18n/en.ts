@@ -170,6 +170,15 @@ export const i18n_charts: Record<string, string> = {
 export const i18n_comments: Record<string, string> = {
   comment: "comment",
   comments: "comments",
+  title: "Comments",
+  placeholder: "Add a comment...",
+  add: "Comment",
+  empty: "No comments yet.",
+  delete1: "Delete comment",
+  deleteConfirmation: "Delete this comment?",
+  deleted: "Comment deleted.",
+  anonymous: "Anonymous",
+  loginToComment: "Log in to comment.",
 };
 
 export const i18n_network: Record<string, string> = {

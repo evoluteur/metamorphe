@@ -1,0 +1,142 @@
+// Evolutility-UI-React :: /views/one/shared/Comments.tsx
+
+// Comments on a record (list, add, delete): panel of the Browse and Edit views.
+// Who can see the record can read and add comments; authors and admins can
+// delete them.
+
+// https://github.com/evoluteur/evolutility-ui-react
+// (c) 2026 Olivier Giulieri
+
+import { useState, type FormEvent } from "react";
+import { toast } from "react-toastify";
+import { useAddComment, useComments, useDeleteComment } from "dao/queries";
+import { i18n_actions, i18n_comments as i18n } from "i18n/i18n";
+import { datetimeString, relativeTimeString, toRecordId } from "utils/format";
+import { useSession } from "utils/session";
+import Alert from "components/ui/Alert/Alert";
+import Button from "components/ui/Button/Button";
+import Icon from "components/ui/Icon/Icon";
+import Modal from "components/ui/Modal/Modal";
+import Panel from "components/ui/Panel/Panel";
+import type { RecordComment } from "types/api";
+
+import "./Comments.scss";
+
+export interface CommentsProps {
+  /** Object (model id) of the record */
+  entity: string;
+  /** Record id */
+  id: string | number;
+}
+
+const Comments = ({ entity, id: idProp }: CommentsProps) => {
+  // - same id (and query key) as the view header's count of comments
+  const id = toRecordId(String(idProp));
+  const { data: comments = [], isLoading, error } = useComments(entity, id);
+  const addComment = useAddComment(entity, id);
+  const deleteComment = useDeleteComment(entity, id);
+  const { authEnabled, user } = useSession();
+  const [text, setText] = useState("");
+  const [toDelete, setToDelete] = useState<RecordComment | null>(null);
+  const canComment = !authEnabled || !!user;
+
+  const onSubmit = (evt: FormEvent) => {
+    evt.preventDefault();
+    const body = text.trim();
+    if (!body) return;
+    addComment.mutate(body, {
+      onSuccess: () => setText(""),
+      onError: (err) => toast.error(err.message),
+    });
+  };
+
+  const onDelete = () => {
+    const c = toDelete;
+    setToDelete(null);
+    if (!c) return;
+    deleteComment.mutate(c.id, {
+      onSuccess: () => toast.success(i18n.deleted),
+      onError: (err) => toast.error(err.message),
+    });
+  };
+
+  return (
+    <Panel title={i18n.title} count={comments.length} className="evo-comments">
+      <div className="evo-comments-body">
+        {error && <Alert message={error.message} />}
+        {!isLoading && !error && comments.length === 0 && (
+          <p className="evo-comments-empty">{i18n.empty}</p>
+        )}
+        {comments.length > 0 && (
+          <ul className="evo-comments-list">
+            {comments.map((c) => (
+              <li key={c.id} data-testid="comment">
+                <div className="evo-comment-head">
+                  <strong>{c.author || i18n.anonymous}</strong>
+                  {c.created_at && (
+                    <time
+                      dateTime={String(c.created_at)}
+                      title={datetimeString(c.created_at)}
+                    >
+                      {relativeTimeString(c.created_at)}
+                    </time>
+                  )}
+                  {c.can_delete && (
+                    <Icon
+                      name="delete"
+                      size="tiny"
+                      tooltip={i18n.delete1}
+                      onClick={() => setToDelete(c)}
+                    />
+                  )}
+                </div>
+                <p className="evo-comment-body">{c.body}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {canComment ? (
+          <form className="evo-comments-form" onSubmit={onSubmit}>
+            <textarea
+              className="form-control"
+              value={text}
+              onChange={(evt) => setText(evt.target.value)}
+              placeholder={i18n.placeholder}
+              aria-label={i18n.placeholder}
+              rows={3}
+              maxLength={2000}
+            />
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={!text.trim() || addComment.isPending}
+            >
+              {i18n.add}
+            </button>
+          </form>
+        ) : (
+          <p className="evo-comments-empty">{i18n.loginToComment}</p>
+        )}
+      </div>
+      <Modal
+        isOpen={!!toDelete}
+        onClose={() => setToDelete(null)}
+        title={i18n.delete1}
+        width={360}
+        footer={
+          <>
+            <Button
+              label={i18n_actions.cancel}
+              onClick={() => setToDelete(null)}
+            />
+            <Button type="primary" label={i18n_actions.ok} onClick={onDelete} />
+          </>
+        }
+      >
+        {i18n.deleteConfirmation}
+      </Modal>
+    </Panel>
+  );
+};
+
+export default Comments;

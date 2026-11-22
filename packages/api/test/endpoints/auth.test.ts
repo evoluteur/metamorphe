@@ -69,6 +69,15 @@ describe("roles", () => {
     assert.equal(requiredRole("GET", p + "db/tables"), "admin");
   });
 
+  it("lets viewers comment (and delete their own comments)", () => {
+    assert.equal(requiredRole("GET", p + "todo/1/comments"), "viewer");
+    assert.equal(requiredRole("POST", p + "todo/1/comments"), "viewer");
+    assert.equal(requiredRole("DELETE", p + "todo/1/comments/4"), "viewer");
+    // - but not the other writes
+    assert.equal(requiredRole("POST", p + "todo/upload/1"), "editor");
+    assert.equal(requiredRole("DELETE", p + "todo/1"), "editor");
+  });
+
   it("needs admin to manage users", () => {
     assert.equal(requiredRole("GET", p + "auth/users"), "admin");
     assert.equal(requiredRole("POST", p + "auth/users"), "admin");

@@ -20,6 +20,7 @@ import designer from "./designer.ts";
 import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
+import comments from "./comments.ts";
 import { authenticate, authorize } from "./utils/auth.ts";
 import dbStructure from "./utils/db-structure.ts";
 
@@ -132,6 +133,13 @@ router.get(apiPath + ":entity/lov/:field", lovOne);
 
 // #region ===== GET CHARTS ====================================
 router.get(apiPath + ":entity/chart/:field", getChart);
+// #endregion
+
+// #region ===== COMMENTS ====================================
+// - after the routes w/ a fixed 2nd segment (lov, collec, chart, upload)
+router.get(apiPath + ":entity/:id/comments", comments.getComments);
+router.post(apiPath + ":entity/:id/comments", comments.addComment);
+router.delete(apiPath + ":entity/:id/comments/:cid", comments.deleteComment);
 // #endregion
 
 export default router;

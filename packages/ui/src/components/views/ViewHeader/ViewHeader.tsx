@@ -1,5 +1,6 @@
 import { memo } from "react";
 import Badge from "components/ui/Badge/Badge";
+import { i18n_comments } from "i18n/i18n";
 import ViewsNavIcons from "./ViewsNavIcons";
 
 import "./ViewHeader.scss";
@@ -42,7 +43,7 @@ const ViewHeader = memo(
           {!!count && <Badge text={count} />}
           {!!comments && (
             <Badge
-              text={comments + comments === 1 ? " comment" : " comments"}
+              text={`${comments} ${comments === 1 ? i18n_comments.comment : i18n_comments.comments}`}
             />
           )}
           {text && <span className="h-txt">{text}</span>}

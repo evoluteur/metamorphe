@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  addComment,
+  deleteComment,
   deleteOne,
+  getComments,
   getChart,
   getMany,
   getObjectSearch,
@@ -129,6 +132,22 @@ describe("deleteOne", () => {
     const result = await deleteOne("todo", 5);
     expect(calls[0].method).toBe("DELETE");
     expect(result.id).toBe(5);
+  });
+});
+
+describe("comments", () => {
+  it("gets, adds and deletes the comments of a record", async () => {
+    mockFetch([{ id: 1, body: "hi" }]);
+    expect(await getComments("todo", 3)).toEqual([{ id: 1, body: "hi" }]);
+    expect(calls[0].url).toBe(apiPath + "todo/3/comments");
+    mockFetch({ id: 4 });
+    await addComment("todo", 3, "yo");
+    expect(calls[0].method).toBe("POST");
+    expect(JSON.parse(calls[0].body!)).toEqual({ body: "yo" });
+    mockFetch({ id: 4 });
+    await deleteComment("todo", 3, 4);
+    expect(calls[0].method).toBe("DELETE");
+    expect(calls[0].url).toBe(apiPath + "todo/3/comments/4");
   });
 });
 

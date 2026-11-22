@@ -17,7 +17,9 @@ import { validate, validateField } from "utils/validation";
 import Button from "components/ui/Button/Button";
 import Field from "components/Field/Field";
 import Panel from "components/ui/Panel/Panel";
+import config from "config";
 import Collection from "../shared/Collection/Collection";
+import Comments from "../shared/Comments/Comments";
 import type {
   Field as FieldDef,
   FieldChangeArg,
@@ -178,6 +180,9 @@ const Edit = ({
               </Panel>
             );
           })}
+        {config.withComments && !isNew && !model.dataSource && (
+          <Comments entity={entity} id={id} />
+        )}
         {panelActionButtons}
       </div>
     </div>

@@ -218,6 +218,8 @@ export function requiredRole(method: string, path: string): Role | null {
   if (p === "auth/users" || p.startsWith("auth/users/")) return "admin";
   if (p.startsWith("auth/") || p === "version") return null; // - public
   const read = method === "GET" || method === "HEAD";
+  // - comments: any logged-in user can add one (and delete their own)
+  if (/^[^/]+\/\d+\/comments(\/\d+)?$/.test(p)) return "viewer";
   if (p.startsWith("db/")) return "admin";
   if (p.startsWith("meta/") && !read) return "admin";
   // - Designer objects and fields: changing them changes the models

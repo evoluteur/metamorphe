@@ -10,7 +10,7 @@ import {
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { i18n_actions, i18n_msg, i18n_errors } from "i18n/i18n";
-import { useOne, useLOVs, useSaveOne } from "dao/queries";
+import { useComments, useOne, useLOVs, useSaveOne } from "dao/queries";
 import config from "config";
 import { capitalize, toRecordId } from "utils/format";
 import { getModel } from "utils/moMa";
@@ -137,6 +137,11 @@ const One = ({
   const defaultData = useMemo(() => getDefaultData(model), [entity, model]);
   const data = isNew ? defaultData : oneQuery.data || null;
   const saveOne = useSaveOne(entity as string);
+  const comments = useComments(
+    entity as string,
+    recordId,
+    config.withComments && !isNew && !model?.dataSource,
+  ).data;
 
   const userData = edited?.source === data ? edited.data : data;
   const setUserData = (newData: RecordData) =>
@@ -281,7 +286,7 @@ const One = ({
           id={id}
           entity={entity as string}
           title={title}
-          comments={data?.nb_comments}
+          comments={comments?.length}
           view={view}
         />
       )}

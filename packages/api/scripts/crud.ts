@@ -14,6 +14,7 @@ import { runQuery, promiseQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
+import { deleteRecordComments } from "./comments.ts";
 import {
   insertVisibility,
   sqlSetVisibility,
@@ -237,6 +238,11 @@ export async function deleteX(req: Request, res: Response) {
     if (ids.length === 1 && !data) {
       return badRequest(res, "Record not found (or not allowed).", 404);
     }
+    // - the comments of the deleted records go too
+    deleteRecordComments(
+      m.id,
+      ((Array.isArray(data) ? data : [data]) as { id: number }[]).map((r) => r.id),
+    );
     return res.json(data);
   } catch (err) {
     logger.logError(err);

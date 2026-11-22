@@ -39,7 +39,7 @@ interface Config {
   activityListSize: number;
 
   // - Comments & Ratings (community feature)
-  withComments: boolean; // not implemented yet
+  withComments: boolean;
   withRating: boolean; // not implemented yet
 }
 
@@ -83,7 +83,7 @@ const config: Config = {
   activityListSize: 50,
 
   // - Comments & Ratings (community feature)
-  withComments: false, // not implemented yet
+  withComments: true,
   withRating: false, // not implemented yet
 };
 

@@ -110,3 +110,15 @@ export interface ModelVersion {
   version: number;
   savedAt: string;
 }
+
+// - Comment on a record (answer of "{entity}/{id}/comments")
+export interface RecordComment {
+  id: number;
+  body: string;
+  created_at: string | null;
+  created_by: number | null;
+  /** Name (or email) of the author */
+  author: string | null;
+  /** The user can delete it (author or admin) */
+  can_delete: boolean;
+}

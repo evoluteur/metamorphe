@@ -13,7 +13,9 @@ import { useCan } from "utils/session";
 import Button from "components/ui/Button/Button";
 import Field from "components/Field/Field";
 import Panel from "components/ui/Panel/Panel";
+import config from "config";
 import Collection from "../shared/Collection/Collection";
+import Comments from "../shared/Comments/Comments";
 import type { Field as FieldDef, Model, RecordData } from "types/model";
 // #endregion
 
@@ -33,6 +35,7 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
   const { id: idParam = 0 } = useParams<{ id: string }>();
   const id = idProp ?? idParam;
   const canWrite = useCan("editor");
+  const showComments = config.withComments && !!Number(id) && !model.dataSource;
 
   const fnFieldReadOnly = (f: FieldDef | undefined) => {
     if (f) {
@@ -78,6 +81,7 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
             )
           );
         })}
+        {showComments && <Comments entity={entity} id={id} />}
         <div className="form-buttons noprint">
           {onClose ? (
             <Button
