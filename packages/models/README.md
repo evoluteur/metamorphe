@@ -278,7 +278,7 @@ npm run models:pull -- todo contact
 
 Changed models are written in their file, and new models in "models/{world}/{id}.ts" (added to "models/all_models.ts"). Models only in the files are left alone. The files are written in the form stored in the database, so the SQL generated next is the same as the database (running it again changes nothing).
 
-The database is set in "config.ts" ("connectionString") or with the environment variable `DATABASE_URL`.
+The database is set in "packages/shared/db-config.ts" ("connectionString", shared with the API) or with the environment variable `DATABASE_URL`. The schema can be set with `DB_SCHEMA`.
 
 Note: Models are stored in full (UI and DB properties). The UI and the back-end ignore what they do not need.
 

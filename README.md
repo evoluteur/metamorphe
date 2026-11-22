@@ -50,7 +50,7 @@ If `npm install` crashes with `Cannot read properties of null (reading
 
 Create a PostgreSQL database `metamorphe`, owned by your database user (the
 default connection is `postgres://evol:love@localhost:5434/metamorphe`, set in
-`packages/api/config.ts` and `packages/models/config.ts`):
+`packages/shared/db-config.ts`, or with the environment variable `DATABASE_URL`):
 
 ```bash
 createdb -h localhost -p 5434 -U evol metamorphe
@@ -98,12 +98,18 @@ npm run start:ui     # UI        → http://localhost:5173
 
 | File | Main settings |
 |---|---|
-| `packages/api/config.ts` | `connectionString` (or env `DATABASE_URL`), `schema`, `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth`, `apiDesigner`, page sizes, `uploadPath`, `rateLimit` |
-| `packages/models/config.ts` | `connectionString` and `schema` used to generate the SQL and pull models; system columns (`wTimestamp`, `wWhoIs`, `wComments`, `wRating`) |
-| `packages/ui/src/config.ts` | `apiPath` (the API's url), `pageSize`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs` |
+| `packages/shared/db-config.ts` | Database settings shared by `models` and `api`: `connectionString` (or env `DATABASE_URL`), `schema` (or env `DB_SCHEMA`), system columns (`wTimestamp`, `wWhoIs`, `wVisibility`, `wComments`, `wRating`) and the names of the created and updated date columns |
+| `packages/api/config.ts` | `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth`, `apiDesigner`, page sizes, `uploadPath`, `rateLimit` |
+| `packages/models/config.ts` | Settings to generate the SQL: logs and `customFields` |
+| `packages/ui/src/config.ts` | `apiPath` (the API's url), `pageSize`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs`, `withVisibility`, `withComments` |
 
-Keep the system-column options (`wTimestamp`, `wWhoIs`, …) the same in `api`
-and `models`: they decide which columns the tables have and every query reads.
+`models` and `api` both import `packages/shared/db-config.ts`, so the database
+and the system columns are set once: they decide which columns the tables have
+and every query reads. Run the codegen again after changing them.
+
+The UI runs in the browser and can't import that file: keep its `with...`
+options (`withTimestamp`, `withWhoIs`, `withVisibility`, `withComments`) in line
+with the `w...` ones.
 
 Each package's README has the full list of options.
 

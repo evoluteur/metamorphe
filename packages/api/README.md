@@ -61,7 +61,7 @@ psql -d evolutility -f dist/sql/004_seed_models_{datetime}.sql   # models
 psql -d evolutility -f dist/sql/005_create_evol_{datetime}.sql   # users and sessions
 ```
 
-3. In the file [config.ts](https://github.com/evoluteur/evolutility-server-node/blob/main/config.ts) set the PostgreSQL connection string and the schema name to access your database.
+3. In the file `packages/shared/db-config.ts` (shared with evolutility-models) set the PostgreSQL connection string and the schema name to access your database, or use the environment variables `DATABASE_URL` and `DB_SCHEMA`.
 
 4. Review other [configuration options](#Configuration) as needed.
 
