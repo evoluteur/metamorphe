@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
@@ -82,7 +81,6 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   // const { entity, view } = useParams(); // not  outside of evolutility routes
   const [entity /*, view*/] = useLocation().pathname.slice(1).split("/");
   useModelsVersion(); // - re-render when models change
-  const [demosOpen, setDemosOpen] = useState(false);
   const canAdd = useCan("editor");
   const canDesign = useCan("admin");
   const designer = canDesign ? hDesigner : null;
@@ -131,7 +129,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   //   </li>
   // );
 
-  let title, links, menus, demosSection;
+  let title, links, menus;
   if (!entity) {
     links = [hDemos, designer, users];
     // - documentation (hidden for now)
@@ -146,7 +144,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
       entity === "import" ||
       getModel(entity)?.dataSource)
   ) {
-    // - Designer first (objects, fields, Import CSV), Demos collapsed below it
+    // - Designer first (Models JSON, Import CSV), link to My Apps below it
     title = hDesigner;
     menus = [
       ...getDesignerMenu().map(menuLinkDemo),
@@ -154,27 +152,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
         {hImport}
       </li>,
     ];
-    demosSection = (
-      <>
-        <div className="sections-links sections-collapsible">
-          <a
-            href="#demos"
-            role="button"
-            aria-expanded={demosOpen}
-            onClick={(evt) => {
-              evt.preventDefault();
-              setDemosOpen(!demosOpen);
-            }}
-          >
-            <img src={demoSVG} alt="" />
-            <span>My Apps</span>
-            <Icon name="chevron-down" theme="none" className="demos-chevron" />
-          </a>
-        </div>
-        {demosOpen && <ul>{getDemosMenuByWorld().flatMap(menuGroup)}</ul>}
-      </>
-    );
-    links = [users];
+    links = [hDemos, users];
   } else {
     title = hDemos;
     menus = getDemosMenuByWorld().flatMap(menuGroup);
@@ -201,7 +179,6 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
           <br />
         </>
       )}
-      {demosSection}
       <div className="sections-links">{links}</div>
       <div id="afterNav" />
     </nav>

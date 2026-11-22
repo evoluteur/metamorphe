@@ -132,27 +132,6 @@ $topbar-height: 50px;
     }
   }
 
-  // - collapsible section (Demos below the Designer)
-  > .sections-links.sections-collapsible > a {
-    display: flex;
-    align-items: center;
-    margin-bottom: 4px;
-    cursor: pointer;
-    > span {
-      flex: 1;
-    }
-    .demos-chevron svg,
-    > svg {
-      width: 20px;
-      height: 20px;
-      fill: $color-almostwhite;
-      transition: transform 0.2s ease;
-    }
-    &[aria-expanded="false"] > svg {
-      transform: rotate(-90deg);
-    }
-  }
-
   > .sections-links {
     > a {
       overflow-x: hidden;
