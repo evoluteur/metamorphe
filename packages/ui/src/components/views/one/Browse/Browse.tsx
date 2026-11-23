@@ -8,13 +8,13 @@
 // #region ---------------- Imports ----------------
 import { useParams } from "react-router-dom";
 import { i18n_actions } from "i18n/i18n";
-import { fieldId2Field } from "utils/dico";
 import { useCan } from "utils/session";
 import Button from "components/ui/Button/Button";
 import Field from "components/Field/Field";
 import Panel from "components/ui/Panel/Panel";
 import config from "config";
 import Collection from "../shared/Collection/Collection";
+import FormGroups, { useLayoutMode } from "../shared/FormGroups/FormGroups";
 import Comments from "../shared/Comments/Comments";
 import type { Field as FieldDef, Model, RecordData } from "types/model";
 // #endregion
@@ -35,34 +35,17 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
   const { id: idParam = 0 } = useParams<{ id: string }>();
   const id = idProp ?? idParam;
   const canWrite = useCan("editor");
+  const layoutMode = useLayoutMode() && !model.dataSource;
   const showComments = config.withComments && !!Number(id) && !model.dataSource;
 
-  const fnFieldReadOnly = (f: FieldDef | undefined) => {
-    if (f) {
-      return <Field key={f.id} fieldDef={f} value={data?.[f.id]} readOnly />;
-    }
-    return null;
-  };
+  const fnFieldReadOnly = (f: FieldDef) => (
+    <Field key={f.id} fieldDef={f} value={data?.[f.id]} readOnly />
+  );
 
   return (
     <div className="evo-one-browse">
       <div className="evol-pnls">
-        {model.groups?.map((g, idx) => {
-          const groupFields = fieldId2Field(g.fields, model.fieldsH);
-          return (
-            <Panel
-              key={g.id || "g" + idx}
-              title={g.label || g.title || ""}
-              header={g.header}
-              footer={g.footer}
-              width={g.width}
-            >
-              <div className="evol-fset">
-                {groupFields?.map(fnFieldReadOnly)}
-              </div>
-            </Panel>
-          );
-        })}
+        <FormGroups model={model} renderField={fnFieldReadOnly} />
         {model.collections?.map((c) => {
           const cData = data[c.id];
           return (
@@ -81,8 +64,11 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
             )
           );
         })}
-        {showComments && <Comments entity={entity} id={id} />}
-        <div className="form-buttons noprint">
+        {showComments && !layoutMode && <Comments entity={entity} id={id} />}
+        <div
+          className="form-buttons noprint"
+          style={layoutMode ? { display: "none" } : undefined}
+        >
           {onClose ? (
             <Button
               type="default"

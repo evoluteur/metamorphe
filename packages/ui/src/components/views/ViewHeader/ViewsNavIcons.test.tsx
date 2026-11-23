@@ -20,4 +20,16 @@ describe("ViewsNavIcons (List and Cards)", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Stats" })).toBeNull();
   });
+
+  it("has Edit layout in the menu of Browse and Edit", () => {
+    render(
+      <MemoryRouter>
+        <ViewsNavIcons entity="todo" view="browse" id="1" />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(
+      screen.getByRole("menuitem", { name: "Edit layout" }),
+    ).toBeInTheDocument();
+  });
 });

@@ -52,6 +52,14 @@ const ViewsNavIcons = ({
         onClick: () => setShowJson(true),
       },
     ];
+    // - "Edit layout" mode: admins, not for the Designer models
+    if (isAdmin && !getModel(entity)?.dataSource) {
+      menu.push({
+        id: "layout",
+        label: i18n_actions.editLayout,
+        onClick: () => navigate({ search: "?layout=1" }),
+      });
+    }
     if (!getModel(entity)?.readOnly) {
       menu.push({
         id: "delete",

@@ -12,13 +12,14 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { i18n_actions, i18n_validation } from "i18n/i18n";
-import { fieldId2Field, fieldTypes as ft } from "utils/dico";
+import { fieldTypes as ft } from "utils/dico";
 import { validate, validateField } from "utils/validation";
 import Button from "components/ui/Button/Button";
 import Field from "components/Field/Field";
 import Panel from "components/ui/Panel/Panel";
 import config from "config";
 import Collection from "../shared/Collection/Collection";
+import FormGroups, { useLayoutMode } from "../shared/FormGroups/FormGroups";
 import Comments from "../shared/Comments/Comments";
 import type {
   Field as FieldDef,
@@ -104,6 +105,7 @@ const Edit = ({
   );
 
   const linkCancel = `../${entity}/${isNew ? "list" : "browse/" + id}`;
+  const layoutMode = useLayoutMode() && !model.dataSource;
   const fnField = (f: FieldDef | undefined) => {
     if (f) {
       const invalidMsg = invalids ? invalids[f.id] : null;
@@ -144,20 +146,7 @@ const Edit = ({
   return (
     <div className="evo-one-edit" role="form">
       <div className="evol-pnls">
-        {model.groups?.map((g, idx) => {
-          const groupFields = fieldId2Field(g.fields, model.fieldsH);
-          return (
-            <Panel
-              key={g.id || "g" + idx}
-              title={g.label || g.title}
-              header={g.header}
-              footer={g.footer}
-              width={g.width}
-            >
-              <div className="evol-fset">{groupFields?.map(fnField)}</div>
-            </Panel>
-          );
-        })}
+        <FormGroups model={model} renderField={fnField} />
         {!isNew &&
           model.collections &&
           model.collections?.map((c) => {
@@ -180,10 +169,10 @@ const Edit = ({
               </Panel>
             );
           })}
-        {config.withComments && !isNew && !model.dataSource && (
+        {config.withComments && !isNew && !model.dataSource && !layoutMode && (
           <Comments entity={entity} id={id} />
         )}
-        {panelActionButtons}
+        {!layoutMode && panelActionButtons}
       </div>
     </div>
   );

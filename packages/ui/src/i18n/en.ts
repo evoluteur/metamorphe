@@ -38,6 +38,7 @@ export const i18n_actions: Record<string, string> = {
   // import: 'Import',
   massUpdate: "Mass update",
   addValue: "Add",
+  editLayout: "Edit layout",
   removeValue: "Remove value",
   expend: "Expend",
   collapse: "Collapse",
@@ -460,6 +461,13 @@ export const i18n_prefs: Record<string, string> = {
   dark: "Dark",
 };
 
+// --- "Edit layout" mode of Browse and Edit ---
+export const i18n_layout: Record<string, string> = {
+  help: "Drag fields to move them, drag their right edge to resize them.",
+  width: "Width of {0}",
+  saved: "Layout saved.",
+};
+
 // --- mass update view ---
 export const i18n_massUpdate: Record<string, string> = {
   field: "Field to change",
@@ -510,6 +518,7 @@ const allStrings = {
   i18n_msg,
   i18n_filters,
   i18n_massUpdate,
+  i18n_layout,
   i18n_validation,
   i18n_charts,
   i18n_comments,

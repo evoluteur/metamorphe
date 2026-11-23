@@ -67,6 +67,8 @@ import { setSession } from "utils/session";
 import { staleTime } from "./queryClient";
 import type { RecordData } from "types/model";
 import type { ManyQueryOptions, ModelDef, RecordId } from "types/api";
+import type { Model } from "types/model";
+import { applyLayout, type LayoutDraft } from "utils/layout";
 
 //#region  ----- Query keys ----------------------------
 
@@ -415,6 +417,31 @@ export const useInsertRecords = () => {
   });
 };
 
+// - save the layout of the Browse and Edit views ("Edit layout" mode) in the
+//   model: gets the stored model, changes its groups and fields width, saves it
+export const useSaveLayout = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      model,
+      draft,
+    }: {
+      model: Model;
+      draft: LayoutDraft;
+    }) => {
+      const def = await getModelDef(model.id);
+      return saveModelDef(applyLayout(def, model, draft));
+    },
+    onSuccess: (result) => {
+      const id = result.model.id;
+      setModel(restToModel(result.model));
+      queryClient.setQueryData(queryKeys.modelDef(id), result.model);
+      queryClient.invalidateQueries({ queryKey: queryKeys.modelDefs() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.modelHistory(id) });
+    },
+  });
+};
+
 // - check or save a model; once saved, the views use it right away
 export const useSaveModelDef = () => {
   const queryClient = useQueryClient();
@@ -739,6 +766,7 @@ const queries = {
   useModelSchema,
   useFetchModelVersion,
   useSaveModelDef,
+  useSaveLayout,
   useInsertRecords,
   useDeleteModelDef,
 };
