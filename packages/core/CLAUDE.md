@@ -48,7 +48,8 @@ pii.ts            anonymizes personal information
 soft-delete.ts    deleted records flagged, not removed
 sql-select.ts     SELECT / SET clause builders, namedValues(m, body, action, userId), ORDER BY, LOV joins
 errors.ts         CoreError (message, status, invalids): the API answers it w/ sendError()
-records.ts        getOne (w/ collections), getCollection
+records.ts        getOne (w/ collections), getCollection, insertOne, updateOne, deleteRecords
+mass-update.ts    change fields of the records matching filters (dryRun, preview)
 list.ts           getMany: filters, search, tag, sort, pagination (+ csvHeader)
 lov.ts            lists of values
 charts.ts         chart data (count grouped by field value)

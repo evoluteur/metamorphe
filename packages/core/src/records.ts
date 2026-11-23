@@ -1,7 +1,8 @@
 /*!
  * metamorphe core :: records.ts
- * One record (w/ its collections), and the records of a collection.
- * Writes are in the API for now (packages/api/scripts/crud.ts).
+ * One record (w/ its collections), the records of a collection, and
+ * writes: insert, update, delete (soft delete, and the comments, favorites
+ * and tags of deleted records).
  *
  * (c) 2026 Olivier Giulieri
  */
@@ -13,8 +14,18 @@ import { promiseQuery } from "./db.ts";
 import { CoreError } from "./errors.ts";
 import config from "./config.ts";
 import { anonymizeRecords } from "./pii.ts";
-import { sqlNotDeleted } from "./soft-delete.ts";
-import { sqlVisibility, viewerOf, type Viewer } from "./visibility.ts";
+import {
+  insertVisibility,
+  sqlSetVisibility,
+  sqlVisibility,
+  viewerOf,
+  withVisibility,
+  type Viewer,
+} from "./visibility.ts";
+import { sqlNotDeleted, sqlSoftDelete } from "./soft-delete.ts";
+import { deleteRecordComments } from "./comments.ts";
+import { deleteRecordFavorites } from "./favorites.ts";
+import { deleteRecordTags } from "./tags.ts";
 import type { Role } from "./roles.ts";
 import type { Model, Collection, Field } from "./types.ts";
 
@@ -170,9 +181,158 @@ export const SQLCollecOne = (
 
 // #endregion
 
+// #region --------  INSERT ONE  ----------------------------------------------------
+
+// - insert a single record
+export const insertOne = async (
+  req: Asker & { entity: string; body?: Record<string, unknown> },
+): Promise<Record<string, unknown> | null> => {
+  const m = getModel(req.entity);
+  if (!m) {
+    throw new CoreError("Model not found.", 404);
+  }
+  const pKey = m.pKey || "id",
+    q = sqls.namedValues(m, req.body, "insert", req.user?.id ?? null);
+  // - new records are private, unless another visibility is given
+  if (withVisibility()) {
+    q.names.push("visibility");
+    q.values.push(insertVisibility(req.body));
+  }
+
+  if (q.invalids) {
+    throw new CoreError("Invalid record", 500, q.invalids);
+  } else if (q.names.length) {
+    const ps = q.names.map((n, idx) => "$" + (idx + 1));
+    const selectId = pKey === "id" ? pKey : '"' + pKey + '" as id';
+    const sql =
+      "INSERT INTO " +
+      m.schemaTable +
+      ' ("' +
+      q.names.join('","') +
+      '") values(' +
+      ps.join(",") +
+      ") RETURNING " +
+      selectId +
+      ", " +
+      sqls.select(m.fields, false, null, "C") +
+      ";";
+
+    const data = (await promiseQuery(sql, q.values, true)) as Record<
+      string,
+      unknown
+    > | null;
+    return anonymizeRecords(m.fields, data);
+  }
+  throw new CoreError("Bad request", 400);
+};
+
+// #endregion
+
+// #region --------  UPDATE ONE  ---------------------------------------------------
+
+// - update a single record
+export const updateOne = async (
+  req: Asker & { entity: string; id: string; body?: Record<string, unknown> },
+): Promise<Record<string, unknown>> => {
+  const m = getModel(req.entity),
+    id = req.id;
+  if (!m) {
+    throw new CoreError("Model not found.", 404);
+  }
+  const viewer = viewerOf(req);
+  const q = sqls.namedValues(m, req.body, "update", req.user?.id ?? null);
+  // - visibility: only changed by the owner (or admins)
+  const sqlSetVis = sqlSetVisibility(req.body, viewer, q.values);
+  if (sqlSetVis) q.names.push(sqlSetVis);
+  if (q.invalids) {
+    throw new CoreError("Invalid record", 500, q.invalids);
+  } else if (id && q.names.length) {
+    q.values.push(id);
+    let sql =
+      `UPDATE ${m.schemaTable} AS t1 SET ${q.names.join(",")}` +
+      " WHERE " +
+      m.pKey +
+      "=$" +
+      q.values.length;
+    // - only if the user can change it (and not deleted)
+    const sqlVis = sqlVisibility(viewer, q.values, "t1", true);
+    if (sqlVis) sql += " AND " + sqlVis;
+    const sqlDel = sqlNotDeleted(m);
+    if (sqlDel) sql += " AND " + sqlDel;
+    sql +=
+      " RETURNING " +
+      m.pKey +
+      " as id, " +
+      sqls.select(m.fields, false, null, "U") +
+      ";";
+    const data = (await promiseQuery(sql, q.values, true)) as Record<
+      string,
+      unknown
+    > | null;
+    if (!data) {
+      throw new CoreError("Record not found (or not allowed).", 404);
+    }
+    return anonymizeRecords(m.fields, data);
+  }
+  throw new CoreError("Bad request", 400);
+};
+// #endregion
+
+// #region --------  DELETE ONE / MANY  ----------------------------------------------
+
+// - delete a single record
+export async function deleteRecords(
+  req: Asker & { entity: string; id: string },
+): Promise<unknown> {
+  const m = getModel(req.entity),
+    id = req.id;
+  if (!m) {
+    throw new CoreError("Bad request", 400);
+  }
+  const ids = id.split(",");
+  const params: unknown[] = [...ids];
+  // - soft delete: the records are flagged as deleted, they stay in the table
+  const soft = !!sqlNotDeleted(m);
+  let sql: string;
+  if (soft) {
+    sql = sqlSoftDelete(m, ids);
+  } else {
+    sql = "DELETE FROM " + m.schemaTable + " AS t1 WHERE t1." + m.pKey;
+    sql +=
+      ids.length === 1
+        ? "=$1"
+        : " IN(" + ids.map((_i, idx) => "$" + (idx + 1)).join(",") + ")";
+  }
+  // - only the records the user can change
+  const sqlVis = sqlVisibility(viewerOf(req), params, "t1", true);
+  if (sqlVis) sql += " AND " + sqlVis;
+  sql += " RETURNING t1." + m.pKey + "::integer AS id;";
+  {
+    const data = await promiseQuery(sql, params, ids.length === 1);
+    if (ids.length === 1 && !data) {
+      throw new CoreError("Record not found (or not allowed).", 404);
+    }
+    // - the comments, favorites and tags of the deleted records go too (kept
+    // - w/ soft delete)
+    if (!soft) {
+      const deletedIds = (
+        (Array.isArray(data) ? data : [data]) as { id: number }[]
+      ).map((r) => r.id);
+      deleteRecordComments(m.id, deletedIds);
+      deleteRecordFavorites(m.id, deletedIds);
+      deleteRecordTags(m.id, deletedIds);
+    }
+    return data;
+  }
+}
+// #endregion
+
 export default {
   SQLgetOne,
   SQLCollecOne,
   getOne,
   getCollection,
+  insertOne,
+  updateOne,
+  deleteRecords,
 };

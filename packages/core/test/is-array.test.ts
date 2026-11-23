@@ -1,15 +1,16 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import sqls, { pgArrayLiteral } from "@metamorphe/core/sql-select";
-import { pgType, diffModels } from "@metamorphe/core/ddl";
-import { sqlArrayFilter } from "@metamorphe/core/list";
-import { fieldIsArray, fieldIsText } from "@metamorphe/core/dico";
+import sqls, { pgArrayLiteral } from "../src/sql-select.ts";
+import { pgType, diffModels } from "../src/ddl.ts";
+import { sqlArrayFilter } from "../src/list.ts";
+import { fieldIsArray, fieldIsText } from "../src/dico.ts";
 import {
   normalizeModel,
   validateModel,
-} from "@metamorphe/core/model-validate";
-import type { Field, Model } from "@metamorphe/core/types";
-import type { Request } from "express";
+} from "../src/model-validate.ts";
+import type { Field, Model } from "../src/types.ts";
+// - what namedValues reads from a request
+type Request = { body?: Record<string, unknown>; user?: { id: number } | null };
 
 // - namedValues w/ the body and the user of a request
 const nv = (m: Model, r: Request, action: string) =>

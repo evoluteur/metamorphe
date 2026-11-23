@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import "../../../core/test/fixtures/models/index.ts";
-import { getModel } from "@metamorphe/core/model-manager";
+import "./fixtures/models/index.ts";
+import { getModel } from "../src/model-manager.ts";
 import {
   checkCommentBody,
   maxCommentLength,
@@ -11,7 +11,7 @@ import {
   sqlGetComments,
   sqlRecordVisible,
   sqlUpdateComment,
-} from "@metamorphe/core/comments";
+} from "../src/comments.ts";
 
 const m = getModel("todo")!;
 

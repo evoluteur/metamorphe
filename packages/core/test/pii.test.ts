@@ -6,13 +6,14 @@ import {
   anonymizeRecords,
   anonymizeText,
   isAnonymized,
-} from "@metamorphe/core/pii";
-import sqls from "@metamorphe/core/sql-select";
-import { sqlFilters } from "@metamorphe/core/list";
-import { prepModel } from "@metamorphe/core/model-manager";
-import { validateModel } from "@metamorphe/core/model-validate";
-import type { Field, Model } from "@metamorphe/core/types";
-import type { Request } from "express";
+} from "../src/pii.ts";
+import sqls from "../src/sql-select.ts";
+import { sqlFilters } from "../src/list.ts";
+import { prepModel } from "../src/model-manager.ts";
+import { validateModel } from "../src/model-validate.ts";
+import type { Field, Model } from "../src/types.ts";
+// - what namedValues reads from a request
+type Request = { body?: Record<string, unknown>; user?: { id: number } | null };
 
 // - namedValues w/ the body and the user of a request
 const nv = (m: Model, r: Request, action: string) =>

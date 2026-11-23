@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import "../../../core/test/fixtures/models/index.ts";
-import { getModel } from "@metamorphe/core/model-manager";
-import { sqlMassUpdate, massUpdateOps } from "../../scripts/mass-update.ts";
+import "./fixtures/models/index.ts";
+import { getModel } from "../src/model-manager.ts";
+import { sqlMassUpdate, massUpdateOps } from "../src/mass-update.ts";
 
 const m = getModel("todo")!;
 const ok = (r: ReturnType<typeof sqlMassUpdate>) => {
@@ -84,7 +84,7 @@ describe("mass update SQL", () => {
         {},
       ),
     );
-    assert.equal(q.n, 2);
+    assert.equal((q as { n?: number }).n, 2);
     assert.match(q.sql, /LOWER\(t1\."title"\) AS p0, t1\."duedate" AS c1, NULL AS p1 FROM/);
   });
 

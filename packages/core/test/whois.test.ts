@@ -1,12 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import type { Request } from "express";
-import type { Model } from "@metamorphe/core/types";
-import "../../../core/test/fixtures/models/index.ts";
-import { getModel } from "@metamorphe/core/model-manager";
-import sqls from "@metamorphe/core/sql-select";
-import crudModule from "@metamorphe/core/records";
-import config from "../../config.ts";
+// - what namedValues reads from a request
+type Request = { body?: Record<string, unknown>; user?: { id: number } | null };
+import type { Model } from "../src/types.ts";
+import "./fixtures/models/index.ts";
+import { getModel } from "../src/model-manager.ts";
+import sqls from "../src/sql-select.ts";
+import crudModule from "../src/records.ts";
+import config from "../src/config.ts";
 
 // - namedValues w/ the body and the user of a request
 const nv = (m: Model, r: Request, action: string) =>

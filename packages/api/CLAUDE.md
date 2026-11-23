@@ -35,7 +35,8 @@ bin/www.ts        → http server
 app.ts            → express app: helmet, rate limit, CORS headers, routes, error handler
 scripts/routes.ts → the whole route table (start here)
 scripts/
-  crud.ts    getOne / getCollectionsOne (core/records.ts), insertOne / updateOne / deleteX
+  crud.ts    getOne / getCollectionsOne / insertOne / updateOne / deleteX (core/records.ts)
+  mass-update.ts  POST :entity/massupdate (core/mass-update.ts)
   list.ts    getMany (core/list.ts), answers JSON or CSV
   lov.ts     lists of values (core/lov.ts)
   charts.ts  chart data (core/charts.ts)

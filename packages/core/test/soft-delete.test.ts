@@ -1,22 +1,22 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import "../../../core/test/fixtures/models/index.ts";
-import { getModel, setModel } from "@metamorphe/core/model-manager";
+import "./fixtures/models/index.ts";
+import { getModel, setModel } from "../src/model-manager.ts";
 import {
   isSoftDelete,
   sqlNotDeleted,
   sqlSoftDelete,
-} from "@metamorphe/core/soft-delete";
-import { diffModels, sqlCreateTable } from "@metamorphe/core/ddl";
+} from "../src/soft-delete.ts";
+import { diffModels, sqlCreateTable } from "../src/ddl.ts";
 import {
   normalizeModel,
   validateModel,
-} from "@metamorphe/core/model-validate";
-import crud from "@metamorphe/core/records";
-import { sqlFilters } from "@metamorphe/core/list";
-import lovModule from "@metamorphe/core/lov";
-import { sqlRecordVisible } from "@metamorphe/core/comments";
-import type { Model } from "@metamorphe/core/types";
+} from "../src/model-validate.ts";
+import crud from "../src/records.ts";
+import { sqlFilters } from "../src/list.ts";
+import lovModule from "../src/lov.ts";
+import { sqlRecordVisible } from "../src/comments.ts";
+import type { Model } from "../src/types.ts";
 
 // - a model w/ soft delete (todo w/ softDelete)
 setModel({ ...structuredClone(getModel("todo")!), id: "soft", softDelete: true });
