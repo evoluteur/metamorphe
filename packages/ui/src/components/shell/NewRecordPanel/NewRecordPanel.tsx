@@ -2,12 +2,13 @@
 import { i18n_actions } from "i18n/i18n";
 import { getModel } from "utils/moMa";
 import { capitalize } from "utils/format";
-import { closeNewRecord, useNewRecordEntity } from "utils/newRecord";
+import { closeNewRecord, useNewRecord } from "utils/newRecord";
 import Drawer from "components/ui/Drawer/Drawer";
 import One from "components/views/one/One";
 
 const NewRecordPanel = () => {
-  const entity = useNewRecordEntity();
+  const newRecord = useNewRecord();
+  const entity = newRecord?.entity ?? null;
   const model = getModel(entity ?? undefined);
   return (
     <Drawer
@@ -21,9 +22,10 @@ const NewRecordPanel = () => {
     >
       {entity && model && (
         <One
-          key={entity}
+          key={newRecord?.key}
           entity={entity}
           id="0"
+          prefill={newRecord?.values}
           onSaved={closeNewRecord}
           onCancel={closeNewRecord}
         />

@@ -153,3 +153,19 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string | ChatBlock[];
 }
+
+// - what the UI sends: the conversation, and the page the user is looking at
+export interface ChatRequest {
+  messages: ChatMessage[];
+  context?: { path: string };
+}
+
+// - what Claude asks the UI to do (result of the tools ui_show and ui_form)
+export type ChatUiAction =
+  | { ui: "show"; path: string }
+  | {
+      ui: "form";
+      object: string;
+      id: string | null;
+      values: Record<string, unknown>;
+    };

@@ -1,8 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import Chat, { chatItems } from "./Chat";
+import Chat, { chatItems, proposalRef } from "./Chat";
+import { closeNewRecord, useNewRecord } from "utils/newRecord";
 import type { ChatMessage } from "types/api";
 
 // - a proposed change (tool w/o confirm) and the answer of Claude
@@ -83,6 +90,77 @@ describe("chatItems", () => {
     const items = chatItems([...proposal, { role: "user", content: "No" }]);
     expect((items[1] as { pending: boolean }).pending).toBe(false);
   });
+
+  it("answering one proposal keeps the others open", () => {
+    const two: ChatMessage[] = [
+      { role: "user", content: "Add Ann and Bob" },
+      {
+        role: "assistant",
+        content: [
+          {
+            type: "tool_use",
+            id: "a",
+            name: "record_create",
+            input: { object: "contact", values: { name: "Ann" } },
+          },
+          {
+            type: "tool_use",
+            id: "b",
+            name: "record_create",
+            input: { object: "contact", values: { name: "Bob" } },
+          },
+        ],
+      },
+      {
+        role: "user",
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: "a",
+            content: '{"proposed":true}',
+          },
+          {
+            type: "tool_result",
+            tool_use_id: "b",
+            content: '{"proposed":true}',
+          },
+        ],
+      },
+      { role: "assistant", content: [{ type: "text", text: "Add them?" }] },
+      { role: "user", content: "No, cancel this one: Ann" + proposalRef("a") },
+      {
+        role: "assistant",
+        content: [{ type: "text", text: "Cancelled Ann." }],
+      },
+    ];
+    const items = chatItems(two);
+    const pending = (id: string) =>
+      (
+        items.find((i) => i.kind === "tool" && i.id === id) as {
+          pending: boolean;
+        }
+      ).pending;
+    expect(pending("a")).toBe(false);
+    expect(pending("b")).toBe(true);
+    // - the reference is not shown
+    expect(
+      items.some(
+        (i) => i.kind === "user" && i.text === "No, cancel this one: Ann",
+      ),
+    ).toBe(true);
+    // - a message typed by the user closes all of them
+    expect(
+      (
+        chatItems([
+          ...two,
+          { role: "user", content: "never mind" },
+          { role: "assistant", content: "ok" },
+        ]).find((i) => i.kind === "tool" && i.id === "b") as {
+          pending: boolean;
+        }
+      ).pending,
+    ).toBe(false);
+  });
 });
 
 describe("Chat", () => {
@@ -112,11 +190,31 @@ describe("Chat", () => {
     renderChat();
     fireEvent.click(screen.getByText("Confirm"));
     await screen.findByText("Done.");
-    expect(sent[0][sent[0].length - 1]).toEqual({
-      role: "user",
-      content: "Yes, go ahead.",
-    });
+    const last = sent[0][sent[0].length - 1];
+    expect(last.role).toBe("user");
+    expect(last.content).toMatch(
+      /^Yes, go ahead w\/ this one: record_create .*Buy milk.* \[ref:t1\]$/,
+    );
     expect(screen.queryByText("Confirm")).toBeNull();
+  });
+
+  it("opens a proposed record in a form, filled in", () => {
+    sessionStorage.setItem("evol-chat", JSON.stringify(proposal));
+    let current: ReturnType<typeof useNewRecord> = null;
+    const Probe = () => {
+      current = useNewRecord();
+      return null;
+    };
+    render(<Probe />);
+    renderChat();
+    act(() => {
+      fireEvent.click(screen.getByText("Edit in form"));
+    });
+    expect(current).toMatchObject({
+      entity: "todo",
+      values: { title: "Buy milk" },
+    });
+    act(closeNewRecord);
   });
 
   it("puts the message back in the box on error", async () => {

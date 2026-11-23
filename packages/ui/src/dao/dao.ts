@@ -48,6 +48,7 @@ import type {
   RecordComment,
   EntityTag,
   ChatMessage,
+  ChatRequest,
   SaveModelResult,
   LovOption,
   LovsResult,
@@ -316,11 +317,12 @@ export async function setFavorite(
 
 // - send the conversation, get it back w/ the answer of Claude (and the
 //   tools it used)
-export async function postChat(
-  messages: ChatMessage[],
-): Promise<ChatMessage[]> {
+export async function postChat({
+  messages,
+  context,
+}: ChatRequest): Promise<ChatMessage[]> {
   const res = await apiPost<{ messages: ChatMessage[] }>("chat", {
-    body: { messages },
+    body: { messages, context },
   });
   return res?.messages || messages;
 }

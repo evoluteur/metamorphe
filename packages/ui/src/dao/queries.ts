@@ -627,7 +627,7 @@ export const useChat = () => {
     mutationFn: postChat,
     onSuccess: (messages, sent) => {
       const wrote = messages
-        .slice(sent.length)
+        .slice(sent.messages.length)
         .some(
           (m) =>
             Array.isArray(m.content) &&

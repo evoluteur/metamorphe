@@ -6,6 +6,8 @@
  * and gets it back w/ the answer of Claude. Claude uses the same tools as
  * the MCP server (core/tools.ts), as the logged-in user: same role, same
  * records. Writes are only proposed until the user agrees (confirm: true).
+ * The UI also sends the page the user is looking at, and Claude can show
+ * things in the UI or open forms there (chat-ui.ts).
  * Nothing is stored: the conversation lives in the UI.
  * The Claude API key stays on the server (env ANTHROPIC_API_KEY).
  *
@@ -18,14 +20,13 @@ import mm from "@metamorphe/core/model-manager";
 import { runTool, toolsForClaude, type Ctx } from "@metamorphe/core/tools";
 import { isCoreError } from "@metamorphe/core/errors";
 import config from "../config.ts";
+import { describeContext, isUiTool, runUiTool, uiPath, uiTools } from "./chat-ui.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 
 // - messages in the format of the Claude API
 export type ChatMessage = Anthropic.MessageParam;
 
-// - path of the views in the UI (links to records in the answers)
-const uiPath = "/demos";
 // - a tool result bigger than this is cut (Claude gets the start of it)
 const maxResultLength = 40000;
 
@@ -55,7 +56,7 @@ export const setChatClient = (c: ChatClient | null) => {
 
 // #region ----- Prompt and checks -------------------------------------
 
-export function systemPrompt(req: Request): string {
+export function systemPrompt(req: Request, context?: unknown): string {
   const apps = Object.values(mm.models)
     .filter((m) => !m.dataSource && m.active !== false)
     .map((m) => `${m.id} (${m.label || m.title})`)
@@ -63,13 +64,18 @@ export function systemPrompt(req: Request): string {
   const who = req.user
     ? `${req.user.name || req.user.email} (role: ${req.role})`
     : `a visitor (role: ${req.role})`;
+  const page = describeContext(context);
   return `You are the assistant of Metamorphe, a personal information manager: apps (objects) w/ records, like to-dos, contacts, restaurants or wines.
 The user is ${who}. Today is ${new Date().toISOString().slice(0, 10)}.
 Objects: ${apps}.
 
 Use the tools to answer from the user's data: models_list and model_describe to know the objects and fields, records_list to find records (filters, search, tag), chart and stats for numbers. Never make up data.
 
-Writes (create, update, delete, comments, tags, favorites, models) are proposed first: call the tool w/o confirm, then describe the change in a short sentence and ask the user. The app shows Confirm and Cancel buttons. Only call again w/ confirm: true after the user agreed.
+Writes (create, update, delete, comments, tags, favorites, models) are proposed first: call the tool w/o confirm, then describe the change in a short sentence and ask the user. The app shows Confirm and Cancel buttons. Only call again w/ confirm: true after the user agreed. When the user answers one proposal (it ends w/ [ref:{tool id}]), do only that one, w/ the same input: the other proposals stay open (do not propose them again, and do not ask about them).
+
+The app is beside this chat. ${page ? `The user is looking at ${page} "This", "here" or "these" mean it.` : "The user is not on the page of an object."}
+- ui_show shows a list (filters, search, sort), charts, stats or a record in the app. Use it when the user asks to see something, or when it helps.
+- To create or change ONE record, use ui_form: it opens the form filled in, and the user reviews and saves it. Do not call record_create or record_update for it. Use the proposed writes for several records, deletes, comments, tags, favorites and models.
 
 Answer in short Markdown (paragraphs, lists, **bold**, tables w/o HTML). Link records as [title](${uiPath}/{object}/browse/{id}) and lists as [label](${uiPath}/{object}/list).`;
 }
@@ -104,7 +110,10 @@ async function toolResult(
   block: Anthropic.ToolUseBlock,
 ): Promise<Anthropic.ToolResultBlockParam> {
   try {
-    const data = await runTool(ctx, block.name, block.input as Record<string, unknown>);
+    const input = block.input as Record<string, unknown>;
+    const data = isUiTool(block.name)
+      ? await runUiTool(ctx, block.name, input)
+      : await runTool(ctx, block.name, input);
     let text = JSON.stringify(data ?? null);
     if (text.length > maxResultLength) {
       text = text.slice(0, maxResultLength) + " …(cut: too long, use filters or pages)";
@@ -144,8 +153,8 @@ export async function chat(req: Request, res: Response) {
   }
   const ctx: Ctx = { user: req.user ? { id: req.user.id } : null, role: req.role ?? null };
   const conversation = [...messages];
-  const tools = toolsForClaude() as Anthropic.Tool[];
-  const system = systemPrompt(req);
+  const tools = [...(toolsForClaude() as Anthropic.Tool[]), ...uiTools];
+  const system = systemPrompt(req, req.body?.context);
   try {
     for (let turn = 0; turn < config.chat.maxTurns; turn++) {
       const answer = await c.messages.create({

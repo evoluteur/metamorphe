@@ -7,7 +7,7 @@ import {
   useCallback,
   type ReactElement,
 } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { i18n_actions, i18n_msg, i18n_errors } from "i18n/i18n";
 import { useComments, useOne, useLOVs, useSaveOne } from "dao/queries";
@@ -17,6 +17,8 @@ import { getModel } from "utils/moMa";
 import { logActivity } from "utils/activity";
 import { useSession } from "utils/session";
 import { diffData } from "utils/validation";
+import { valuesToRecord } from "dao/mapping";
+import type { PrefillState } from "utils/chatUi";
 import Edit from "./Edit/Edit";
 import Browse from "./Browse/Browse";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
@@ -100,6 +102,9 @@ export interface OneProps {
   onSaved?: () => void;
   /** Called by the Cancel button (side panel) */
   onCancel?: () => void;
+  /** Values filled in (by the chat), by field id as sent to the API.
+   *  Routed views get them from the location state (PrefillState) */
+  prefill?: RecordData;
 }
 
 const One = ({
@@ -108,15 +113,19 @@ const One = ({
   view: viewProp = "edit",
   onSaved,
   onCancel,
+  prefill: prefillProp,
 }: OneProps = {}) => {
   const embedded = !!entityProp;
   // - record being edited, kept w/ the record it was initialized from,
   //   so that it is reset as soon as the data changes (load, save, new record)
+  //   or values filled in by the chat (prefillKey)
   const [edited, setEdited] = useState<{
     source: RecordData | null;
+    prefillKey: number;
     data: RecordData;
   } | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const params = useParams<{
     entity: string;
     view: string;
@@ -144,9 +153,26 @@ const One = ({
     config.withComments && !isNew && !model?.dataSource,
   ).data;
 
-  const userData = edited?.source === data ? edited.data : data;
+  // - values filled in by the chat: over the record, as unsaved changes
+  const routedPrefill = embedded
+    ? null
+    : (location.state as PrefillState | null);
+  const prefill = embedded ? prefillProp : routedPrefill?.prefill;
+  const prefillKey = routedPrefill?.prefillKey ?? 0;
+  const prefilled = useMemo(
+    () =>
+      data && prefill
+        ? { ...data, ...valuesToRecord(model?.fields, prefill, lovsQuery.data) }
+        : data,
+    [data, prefill, model, lovsQuery.data],
+  );
+
+  const userData =
+    edited?.source === data && edited.prefillKey === prefillKey
+      ? edited.data
+      : prefilled;
   const setUserData = (newData: RecordData) =>
-    setEdited({ source: data, data: newData });
+    setEdited({ source: data, prefillKey, data: newData });
 
   const viewData = view === "edit" ? userData : data;
   // - only the owner (or admins) can change who can see the record
@@ -237,6 +263,12 @@ const One = ({
             onSaved?.();
           } else if (!recordId) {
             navigate(`../${entity}/edit/${savedData?.id}`);
+          } else if (prefill) {
+            // - saved: the values of the chat are no longer needed
+            navigate(location.pathname + location.search, {
+              replace: true,
+              state: null,
+            });
           }
         },
         onError: (err) => {
@@ -244,7 +276,7 @@ const One = ({
         },
       },
     );
-  }, [entity, recordId, navigate, data, userData, model, saveOne]);
+  }, [entity, recordId, navigate, data, userData, model, saveOne, prefill]);
 
   const body = () => {
     if (isLoading) {

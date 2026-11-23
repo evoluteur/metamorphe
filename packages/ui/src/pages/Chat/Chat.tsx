@@ -3,14 +3,21 @@
 // server, as the logged-in user. The conversation stays in the browser
 // (sessionStorage) until "New chat".
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useChat } from "dao/queries";
 import { i18n_chat as i18n } from "i18n/i18n";
 import chatText from "utils/chatText";
 import Alert from "components/ui/Alert/Alert";
 import Button from "components/ui/Button/Button";
 import Spinner from "components/ui/Spinner/Spinner";
-import { closeChat, setChatMode, useChatPanel } from "utils/chatPanel";
-import type { ChatBlock, ChatMessage } from "types/api";
+import {
+  closeChat,
+  openChat,
+  setChatMode,
+  useChatPanel,
+} from "utils/chatPanel";
+import { chatUiActions, runChatUiAction } from "utils/chatUi";
+import type { ChatBlock, ChatMessage, ChatUiAction } from "types/api";
 
 import "./Chat.scss";
 
@@ -40,6 +47,8 @@ export type ChatItem =
   | {
       kind: "tool";
       key: string;
+      // - id of the tool call
+      id: string;
       name: string;
       input: Record<string, unknown>;
       result?: unknown;
@@ -56,6 +65,20 @@ const parse = (s: string) => {
   }
 };
 
+// - the answer to one proposal (Confirm / Cancel) ends w/ its reference
+const refRegex = / ?\[ref:([\w-]+)\]/g;
+export const proposalRef = (toolUseId: string) => ` [ref:${toolUseId}]`;
+const refsOf = (text: string) =>
+  [...text.matchAll(refRegex)].map((match) => match[1]);
+// - the message w/o its references (as shown)
+const withoutRefs = (text: string) => text.replace(refRegex, "");
+
+// - a tool call w/o "confirm": the same proposal when called again
+const callKey = (name: string, input: Record<string, unknown>) => {
+  const { confirm: _c, ...rest } = input || {};
+  return name + JSON.stringify(rest);
+};
+
 export function chatItems(messages: ChatMessage[]): ChatItem[] {
   const results: Record<string, { result: unknown; isError?: boolean }> = {};
   messages.forEach((m) => {
@@ -70,10 +93,21 @@ export function chatItems(messages: ChatMessage[]): ChatItem[] {
       });
     }
   });
-  // - the last answer: after the last message typed by the user
+  // - proposals stay open until the user answers them (Confirm / Cancel of
+  //   each one), types another message, or Claude calls the tool again
   let lastAsk = -1;
+  const answeredRefs = new Set<string>();
+  const lastCall: Record<string, number> = {};
   messages.forEach((m, i) => {
-    if (m.role === "user" && typeof m.content === "string") lastAsk = i;
+    if (m.role === "user" && typeof m.content === "string") {
+      const refs = refsOf(m.content);
+      if (refs.length) refs.forEach((r) => answeredRefs.add(r));
+      else lastAsk = i;
+    } else if (m.role === "assistant" && Array.isArray(m.content)) {
+      m.content.forEach((b) => {
+        if (b.type === "tool_use") lastCall[callKey(b.name, b.input)] = i;
+      });
+    }
   });
   const answered = messages[messages.length - 1]?.role === "assistant";
   const items: ChatItem[] = [];
@@ -84,8 +118,9 @@ export function chatItems(messages: ChatMessage[]): ChatItem[] {
         : m.content;
     blocks.forEach((b, j) => {
       const key = `${i}-${j}`;
-      if (b.type === "text" && b.text.trim()) {
-        items.push({ kind: m.role, text: b.text, key });
+      const text = b.type === "text" ? withoutRefs(b.text) : "";
+      if (b.type === "text" && text.trim()) {
+        items.push({ kind: m.role, text, key });
       } else if (b.type === "tool_use") {
         const r = results[b.id];
         const proposed =
@@ -95,11 +130,17 @@ export function chatItems(messages: ChatMessage[]): ChatItem[] {
         items.push({
           kind: "tool",
           key,
+          id: b.id,
           name: b.name,
           input: b.input || {},
           result: r?.result,
           isError: r?.isError,
-          pending: proposed && answered && i > lastAsk,
+          pending:
+            proposed &&
+            answered &&
+            i > lastAsk &&
+            !answeredRefs.has(b.id) &&
+            lastCall[callKey(b.name, b.input)] === i,
         });
       }
     });
@@ -210,6 +251,24 @@ const PanelActions = () => {
   );
 };
 
+// - a proposed create or update, as a form filled in (null: other tools)
+const formAction = (item: ChatItem): ChatUiAction | null => {
+  if (item.kind !== "tool") return null;
+  const { object, id, values } = item.input as {
+    object?: string;
+    id?: string | number;
+    values?: Record<string, unknown>;
+  };
+  if (!object || !values) return null;
+  if (item.name === "record_create") {
+    return { ui: "form", object, id: null, values };
+  }
+  if (item.name === "record_update" && id != null) {
+    return { ui: "form", object, id: String(id), values };
+  }
+  return null;
+};
+
 export interface ChatProps {
   /** In the side panel (not the /chat page) */
   panel?: boolean;
@@ -219,6 +278,8 @@ const Chat = ({ panel = false }: ChatProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>(loadChat);
   const [text, setText] = useState("");
   const chat = useChat();
+  const navigate = useNavigate();
+  const location = useLocation();
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -230,6 +291,25 @@ const Chat = ({ panel = false }: ChatProps) => {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [messages, chat.isPending]);
 
+  // - what Claude asked to show or open in the app (or a proposal in a form)
+  const showInApp = (actions: ChatUiAction[], conversation = messages) => {
+    if (actions.length && !panel) {
+      // - leaving the chat page: the chat goes on in the side panel
+      saveChat(conversation);
+      openChat();
+    }
+    actions.forEach((a) => runChatUiAction(a, navigate));
+  };
+
+  // - answer to one proposal: its description and its reference
+  const answer = (item: ChatItem, msg: string) => {
+    if (item.kind !== "tool") return;
+    const { confirm: _c, ...input } = item.input;
+    let what = `${item.name} ${JSON.stringify(input)}`;
+    if (what.length > 200) what = what.slice(0, 200) + "…";
+    send(msg.replace("{0}", what) + proposalRef(item.id));
+  };
+
   const send = (value: string) => {
     const msg = value.trim();
     if (!msg || chat.isPending) return;
@@ -237,14 +317,25 @@ const Chat = ({ panel = false }: ChatProps) => {
     const next: ChatMessage[] = [...messages, { role: "user", content: msg }];
     setMessages(next);
     setText("");
-    chat.mutate(next, {
-      onSuccess: (answer) => setMessages(answer),
-      // - the message goes back in the box, to send it again
-      onError: () => {
-        setMessages(before);
-        setText(msg);
+    // - the page the user is looking at (not the chat page)
+    const context = panel
+      ? { path: location.pathname + location.search }
+      : undefined;
+    chat.mutate(
+      { messages: next, context },
+      {
+        onSuccess: (answer) => {
+          setMessages(answer);
+          // - what Claude asked to show or open in the app
+          showInApp(chatUiActions(answer, next.length), answer);
+        },
+        // - the message goes back in the box, to send it again
+        onError: () => {
+          setMessages(before);
+          setText(msg);
+        },
       },
-    });
+    );
   };
 
   const onKey = (evt: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -305,9 +396,18 @@ const Chat = ({ panel = false }: ChatProps) => {
                   <Button
                     type="primary"
                     label={i18n.confirm}
-                    onClick={() => send(i18n.yes)}
+                    onClick={() => answer(item, i18n.yes)}
                   />
-                  <Button label={i18n.cancel} onClick={() => send(i18n.no)} />
+                  {formAction(item) && (
+                    <Button
+                      label={i18n.editInForm}
+                      onClick={() => showInApp([formAction(item)!])}
+                    />
+                  )}
+                  <Button
+                    label={i18n.cancel}
+                    onClick={() => answer(item, i18n.no)}
+                  />
                 </div>
               )}
             </div>

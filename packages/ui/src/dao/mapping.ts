@@ -17,6 +17,7 @@ import type {
   ChartDatum,
   Field,
   LovValue,
+  LovListItem,
   Model,
   RecordData,
 } from "types/model";
@@ -52,6 +53,34 @@ export const restToRecord = (
       record[f.id] = lovValue(row, f);
       delete record[f.id + "_txt"];
       delete record[f.id + "_icon"];
+    }
+  });
+  return record;
+};
+
+// - values filled in by the chat (as sent to the API: lov = id) into the
+//   shape of the views (lov = { id, name } w/ the name from the list)
+export const valuesToRecord = (
+  fields: Field[] | undefined,
+  values: RecordData,
+  // - lists of values not in the model yet (just loaded)
+  lists?: Record<string, LovListItem[] | undefined>,
+): RecordData => {
+  const record: RecordData = { ...values };
+  fields?.forEach((f) => {
+    if (f.type === ft.lov && f.id in values) {
+      const id = values[f.id];
+      if (id === null || id === undefined || id === "") {
+        record[f.id] = null;
+      } else {
+        const list = f.list || lists?.[f.id];
+        const item = list?.find((i) => String(i.id) === String(id));
+        record[f.id] = {
+          id,
+          name: item?.text ?? "",
+          ...(item?.icon ? { icon: item.icon } : {}),
+        };
+      }
     }
   });
   return record;
