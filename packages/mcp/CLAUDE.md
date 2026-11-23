@@ -3,9 +3,9 @@
 MCP server (stdio) on `packages/core`: no SQL here, no HTTP. Same runtime as
 core and api (TypeScript run by Node, `.ts` imports).
 
-- `src/tools.ts` — the tools: zod input, `run(ctx, args)` calling core.
-  `ctx` = the user of the server (`{ user, role }`). Check the role w/
-  `need(ctx, role)` (core applies visibility, not roles).
+- The tools are in core (`core/src/tools.ts`, shared w/ the chat of the
+  API): zod input, `run(ctx, args)`. `ctx` = the user (`{ user, role }`).
+  Check the role w/ `need(ctx, role)` (core applies visibility, not roles).
 - `src/server.ts` — `buildServer(ctx)` registers the tools; `main()` loads
   the models, finds the user (`METAMORPHE_USER`), connects stdio.
 - **stdout carries the MCP messages**: never log there (`configure({

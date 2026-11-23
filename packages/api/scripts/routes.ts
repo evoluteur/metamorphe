@@ -23,6 +23,7 @@ import usersApi from "./users-api.ts";
 import comments from "./comments.ts";
 import favorites from "./favorites.ts";
 import tags from "./tags.ts";
+import { chat } from "./chat.ts";
 import { massUpdate } from "./mass-update.ts";
 import { authenticate, authorize } from "./utils/auth.ts";
 import dbStructure from "./utils/db-structure.ts";
@@ -89,6 +90,11 @@ if (config.apiDesigner) {
   router.put(apiPath + "meta/models/:id", designer.updateModel);
   router.delete(apiPath + "meta/models/:id", designer.deleteModel);
 }
+// #endregion
+
+// #region ===== CHAT w/ Claude ====================================
+// - before the ":entity" routes ("chat" is not an object)
+router.post(apiPath + "chat", chat);
 // #endregion
 
 // #region ===== TAGS of an object ====================================

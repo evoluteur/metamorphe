@@ -1,6 +1,7 @@
 /*!
- * metamorphe mcp :: tools.ts
- * The tools of the MCP server, on core (same rules as the REST API: roles,
+ * metamorphe core :: tools.ts
+ * The tools of Claude: for the MCP server (packages/mcp) and the chat of the
+ * UI (packages/api, chat.ts). On core (same rules as the REST API: roles,
  * visibility, personal information, soft delete).
  *
  * Generic tools w/ the object as a parameter (not one set of tools per
@@ -14,20 +15,20 @@
  */
 
 import { z } from "zod";
-import mm, { getModel } from "@metamorphe/core/model-manager";
-import list from "@metamorphe/core/list";
-import records from "@metamorphe/core/records";
-import lov from "@metamorphe/core/lov";
-import charts from "@metamorphe/core/charts";
-import stats from "@metamorphe/core/stats";
-import comments from "@metamorphe/core/comments";
-import favorites from "@metamorphe/core/favorites";
-import tags from "@metamorphe/core/tags";
-import store from "@metamorphe/core/model-store";
-import sqls from "@metamorphe/core/sql-select";
-import { CoreError } from "@metamorphe/core/errors";
-import { hasRole, type Role } from "@metamorphe/core/roles";
-import type { Model } from "@metamorphe/core/types";
+import mm, { getModel } from "./model-manager.ts";
+import list from "./list.ts";
+import records from "./records.ts";
+import lov from "./lov.ts";
+import charts from "./charts.ts";
+import stats from "./stats.ts";
+import comments from "./comments.ts";
+import favorites from "./favorites.ts";
+import tags from "./tags.ts";
+import store from "./model-store.ts";
+import sqls from "./sql-select.ts";
+import { CoreError } from "./errors.ts";
+import { hasRole, type Role } from "./roles.ts";
+import type { Model } from "./types.ts";
 
 // - who uses the tools (the user of the MCP server)
 export interface Ctx {
@@ -573,4 +574,14 @@ export async function runTool(
   return t.run(ctx, args || {});
 }
 
-export default { tools, toolsByName, runTool };
+// - the tools for the Claude API (JSON Schema of their input)
+export const toolsForClaude = () =>
+  tools.map((t) => {
+    const { $schema: _s, ...schema } = z.toJSONSchema(z.object(t.input)) as Record<
+      string,
+      unknown
+    >;
+    return { name: t.name, description: t.description, input_schema: schema };
+  });
+
+export default { tools, toolsByName, runTool, toolsForClaude };

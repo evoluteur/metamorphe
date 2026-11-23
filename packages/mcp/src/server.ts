@@ -23,7 +23,7 @@ import { findUserByEmail } from "@metamorphe/core/users";
 import { closeDb } from "@metamorphe/core/db";
 import { isCoreError } from "@metamorphe/core/errors";
 import pkg from "../package.json" with { type: "json" };
-import { tools, type Ctx } from "./tools.ts";
+import { tools, type Ctx } from "@metamorphe/core/tools";
 
 // - stdout is for the MCP messages: no logs there (logs to a file w/
 // - METAMORPHE_LOG=1)

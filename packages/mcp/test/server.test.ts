@@ -3,7 +3,7 @@ import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import "../../core/test/fixtures/models/index.ts";
 import { db } from "@metamorphe/core/db";
-import { runTool, tools, type Ctx } from "../src/tools.ts";
+import { runTool, tools, toolsForClaude, type Ctx } from "@metamorphe/core/tools";
 
 let answers: unknown[] = [];
 const sqls: string[] = [];
@@ -38,6 +38,16 @@ beforeEach(() => {
 });
 
 describe("mcp tools", () => {
+  it("have a JSON Schema for the Claude API", () => {
+    const list = toolsForClaude();
+    assert.equal(list.length, tools.length);
+    const create = list.find((t) => t.name === "record_create")!;
+    const schema = create.input_schema as { type: string; required: string[] };
+    assert.equal(schema.type, "object");
+    assert.deepEqual(schema.required, ["object", "values"]);
+    assert.ok(!("$schema" in create.input_schema));
+  });
+
   it("have unique names and descriptions", () => {
     const names = tools.map((t) => t.name);
     assert.equal(new Set(names).size, names.length);

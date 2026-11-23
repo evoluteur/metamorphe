@@ -18,6 +18,12 @@ export interface Config extends CoreConfig {
   rateLimit: number;
   trustProxy: boolean;
   corsOrigins: string[];
+  chat: {
+    model: string;
+    maxTokens: number;
+    maxTurns: number;
+    maxMessages: number;
+  };
 }
 
 const config: Config = Object.assign(coreConfig, {
@@ -29,6 +35,17 @@ const config: Config = Object.assign(coreConfig, {
 
   // - API discovery
   apiInfo: true,
+
+  // - Chat w/ Claude in the UI (POST /chat). The key is only read from the
+  // - environment: ANTHROPIC_API_KEY
+  chat: {
+    model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
+    maxTokens: 4096,
+    // - calls to Claude per message (each one can use tools)
+    maxTurns: 10,
+    // - messages kept in a conversation
+    maxMessages: 200,
+  },
 
   // - Pagination and maximum number of rows
   pageSize: 50,

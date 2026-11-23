@@ -37,6 +37,7 @@ scripts/routes.ts → the whole route table (start here)
 scripts/
   crud.ts    getOne / getCollectionsOne / insertOne / updateOne / deleteX (core/records.ts)
   mass-update.ts  POST :entity/massupdate (core/mass-update.ts)
+  chat.ts    POST chat: Claude API w/ the tools of core/tools.ts (key in env ANTHROPIC_API_KEY)
   list.ts    getMany (core/list.ts), answers JSON or CSV
   lov.ts     lists of values (core/lov.ts)
   charts.ts  chart data (core/charts.ts)

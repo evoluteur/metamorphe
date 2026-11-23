@@ -122,6 +122,7 @@ Configuration options are set in the file [config.ts](https://github.com/evolute
 | rateLimit         | Maximum number of API requests per IP per 15-minute window. Set to `0` to disable. Default: `500`. |
 | trustProxy        | Set to `true` when running behind a reverse proxy (nginx, Heroku, etc.) so the real client IP is used for rate limiting instead of the proxy's IP. Default: `false`. |
 | corsOrigins       | Web sites allowed to call the API from a browser (the url of the UI), with their login cookie. Writes from other sites are refused. Default: `["http://localhost:5173"]`. |
+| chat              | Chat w/ Claude in the UI: `model` (env `CLAUDE_MODEL`, default `claude-sonnet-5-5`), `maxTokens`, `maxTurns` (calls to Claude per message), `maxMessages`. The key is read from the environment only: `ANTHROPIC_API_KEY`. |
 | auth.enabled      | Require a [login](#Auth). Default: `true`. |
 | auth.anonymousRole | Role of visitors who are not logged in: `null` (login required) or `"viewer"` for a public read-only site. Default: `null`. |
 | auth.sessionDays  | Number of days before having to log in again. Default: `7`. |
@@ -475,6 +476,16 @@ DELETE /{model.id}/{id}/favorite
 ```
 
 They answer `{ "favorite": true }` or `{ "favorite": false }`. Favorites are private: the list of the model (`GET /favorite`) gives the favorites of the user (all of them for admins). The favorites of deleted records are deleted too.
+
+#### Chat
+
+The chat of the UI: Claude answers from the data w/ the same tools as the MCP server (`packages/core/src/tools.ts`), as the logged-in user (its role, the records it can see). Writes are only proposed until the user agrees. Nothing is stored: the UI sends the whole conversation and gets it back w/ the answer.
+
+```
+POST /chat   { "messages": [{ "role": "user", "content": "How many to-dos are late?" }] }
+```
+
+Answers `{ "messages": [...] }`: the conversation in the format of the Claude API (text, `tool_use` and `tool_result` blocks). Set the key of the Claude API in the environment of the server: `ANTHROPIC_API_KEY` (without it: 503). The model is `config.chat.model` (env `CLAUDE_MODEL`, default `claude-sonnet-5-5`); `maxTurns` limits the calls to Claude per message.
 
 #### Tags
 

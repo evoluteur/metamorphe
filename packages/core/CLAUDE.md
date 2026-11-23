@@ -54,6 +54,7 @@ model-store.ts    models stored in evol_model: load, list, history, save (valida
 meta-records.ts   records of the Designer models (object, field): mapping and queries
 users.ts          users (evol_user): scrypt passwords, upsertUser, findUserByEmail
 user-store.ts     list, create, update, delete users (admin screen)
+tools.ts          the tools of Claude (MCP server and chat): zod input, run(ctx, args), proposed writes
 list.ts           getMany: filters, search, tag, sort, pagination (+ csvHeader)
 lov.ts            lists of values
 charts.ts         chart data (count grouped by field value)
