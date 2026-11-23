@@ -11,13 +11,13 @@ confirm.
 
 ## Why Metamorphe
 
-- **AI changes the structure, not just the data.** New apps, fields and charts
-  from a chat. Nothing changes until you confirm.
-- **One model, every form.** Each app is a model that becomes a database, a
-  REST API, an MCP server, a web UI and a chat. They never drift apart.
 - **Your data, any AI.** Self-hosted on PostgreSQL. Use it from the built-in
   chat, Claude desktop, Claude Code or any MCP client, with the same users,
   roles and permissions.
+- **AI builds the whole app, not just the table.** Describe a new list and you
+  get its database, forms, charts and API. Nothing changes until you confirm.
+- **One model, every form.** Each app is a model that becomes a database, a
+  REST API, an MCP server, a web UI and a chat. They never drift apart.
 
 Built on [Evolutility](#about-evolutility), a metadata-driven app framework
 started in 2008.
