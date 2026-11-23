@@ -15,10 +15,11 @@
   "scripts": {
     "start:api": "npm start -w @metamorphe/api",
     "start:ui": "npm start -w @metamorphe/ui",
+    "start:mcp": "npm start -w @metamorphe/mcp",
     "codegen": "npm run codegen -w @metamorphe/models",
     "user:add": "node packages/api/scripts/setup/user-add.ts",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm test -w @metamorphe/core && npm test -w @metamorphe/api && npm run test:run -w @metamorphe/ui",
+    "test": "npm test -w @metamorphe/core && npm test -w @metamorphe/api && npm test -w @metamorphe/mcp && npm run test:run -w @metamorphe/ui",
     "lint": "npm run lint -w @metamorphe/ui"
   }
 }

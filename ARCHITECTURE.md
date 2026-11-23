@@ -1,6 +1,7 @@
 # Metamorphe — Architecture
 
-> Status: **planning**. Nothing here is built yet.
+> Status: `models`, `core`, `api`, `mcp` (stdio) and `ui` are built. Planned:
+> the chat in the UI (and the MCP server over HTTP for it).
 
 Metamorphe is an **AI-assisted Personal Information Manager**, and the next
 generation of [Evolutility](https://github.com/evoluteur): one monorepo where
@@ -57,17 +58,20 @@ Workspaces (npm or pnpm), TypeScript everywhere, shared `tsconfig` base.
 
 A second interface to the same models, next to REST.
 
-**Data tools** — generated per model:
-`{entity}_list`, `{entity}_get`, `{entity}_create`, `{entity}_update`,
-`{entity}_delete`, `{entity}_lov`, `{entity}_chart`, `{entity}_stats`.
+**Data tools** — generic, w/ the object as a parameter (not one set per
+model: new objects work right away, and the list of tools stays short):
+`records_list`, `record_get`, `field_values`, `chart`, `stats`,
+`record_create`, `record_update`, `record_delete`, `comments_list`,
+`comment_add`, `tags_list`, `tag_set`, `favorite_set`.
 
 **Metadata tools:**
-`models_list`, `model_describe`, `model_create`, `model_update`
+`models_list`, `model_describe`, `model_get`, `model_save` (admins)
 — this is how a new application is created from chat.
 
 **Rules:**
-- Writes go through a *propose* step (suggest the change, user confirms)
-  so Claude never creates, updates or deletes without approval.
+- Writes go through a *propose* step: w/o `confirm: true` a write tool only
+  checks the change and describes it; Claude shows it, the user agrees, and
+  Claude calls again w/ `confirm: true`.
 - Same users, roles and permissions as the REST API.
 - Tools call `core`, never SQL directly.
 

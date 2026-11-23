@@ -1,0 +1,27 @@
+{
+  "name": "@metamorphe/mcp",
+  "version": "0.1.0",
+  "description": "Metamorphe MCP server: the data and the models, for Claude and other MCP clients.",
+  "license": "AGPL-3.0",
+  "author": "Olivier Giulieri (https://evoluteur.github.io/)",
+  "copyright": "(c) 2026 Olivier Giulieri",
+  "type": "module",
+  "bin": {
+    "metamorphe-mcp": "./src/server.ts"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@metamorphe/core": "*",
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.1",
+    "typescript": "^6.0.3"
+  },
+  "private": true
+}

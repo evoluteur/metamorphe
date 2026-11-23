@@ -32,6 +32,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 - **Tags**: tag any record, click a tag for the records with it; all tags are
   in the app "Tags".
 - **Comments** on any record.
+- **Claude (MCP)**: ask about your data, change it, or create apps from a
+  chat in Claude desktop or Claude Code.
 - **Dashboards**: collections of graphs (models `dashboard` and
   `dashboard_graph`).
 - **Soft delete** (`softDelete` on a model): deleted records are flagged and
@@ -48,8 +50,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 | `packages/models` | model definitions + SQL codegen | [evolutility-models](https://github.com/evoluteur/evolutility-models) |
 | `packages/api` | REST API (Express + PostgreSQL) | [evolutility-server-node](https://github.com/evoluteur/evolutility-server-node) |
 | `packages/ui` | React UI | [evolutility-ui-react](https://github.com/evoluteur/evolutility-ui-react) |
-| `packages/core` | shared logic for the API and the MCP server *(in progress)* | |
-| `packages/mcp` | MCP server *(planned)* | |
+| `packages/core` | shared logic for the API and the MCP server | |
+| `packages/mcp` | MCP server, for Claude desktop, Claude Code... | |
 
 ## Setup
 
@@ -119,6 +121,28 @@ npm run start:api    # REST API  → http://localhost:2000/api/v1/
 npm run start:ui     # UI        → http://localhost:5173
 ```
 
+### 5. Claude (MCP)
+
+The MCP server lets Claude (desktop, Claude Code, any MCP client) read and
+change your data, and create apps. It acts as one of your users (its role
+and what it can see), and changes are only proposed until you agree. In the
+Claude desktop config (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "metamorphe": {
+      "command": "node",
+      "args": ["/path/to/metamorphe/packages/mcp/src/server.ts"],
+      "env": { "METAMORPHE_USER": "you@example.com" }
+    }
+  }
+}
+```
+
+Or for Claude Code: `claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -- node /path/to/metamorphe/packages/mcp/src/server.ts`.
+See [packages/mcp/README.md](packages/mcp/README.md) for the tools.
+
 ## Configuration
 
 | File | Main settings |
@@ -149,6 +173,7 @@ From the root:
 | `npm run user:add -- <email> <role>` | creates or updates a user |
 | `npm run start:api` | starts the REST API (watch mode) |
 | `npm run start:ui` | starts the UI (Vite dev server) |
+| `npm run start:mcp` | starts the MCP server (stdio), see "Claude (MCP)" above |
 | `npm run typecheck` | typechecks all packages |
 | `npm test` | runs the api and ui tests |
 | `npm run lint` | lints the ui |
