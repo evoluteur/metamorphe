@@ -13,8 +13,6 @@ const Demos = () => {
     <div className="evo-demos">
       <h1>My Apps</h1>
 
-      <p>These are a few sample apps built with Evolutility.</p>
-
       <ModelLinks />
     </div>
   );
