@@ -48,7 +48,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 | `packages/models` | model definitions + SQL codegen | [evolutility-models](https://github.com/evoluteur/evolutility-models) |
 | `packages/api` | REST API (Express + PostgreSQL) | [evolutility-server-node](https://github.com/evoluteur/evolutility-server-node) |
 | `packages/ui` | React UI | [evolutility-ui-react](https://github.com/evoluteur/evolutility-ui-react) |
-| `packages/core` | shared logic *(planned)* | |
+| `packages/core` | shared logic for the API and the MCP server *(in progress)* | |
 | `packages/mcp` | MCP server *(planned)* | |
 
 ## Setup

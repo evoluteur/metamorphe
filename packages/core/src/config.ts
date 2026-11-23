@@ -1,0 +1,58 @@
+/*!
+ * metamorphe core :: config.ts
+ * Settings used by core: the database settings shared w/ "models"
+ * (packages/shared/db-config.ts), page sizes, logs and logins.
+ *
+ * One object for the whole process: the API (packages/api/config.ts) and the
+ * MCP server add their own settings to it, and change these ones there.
+ *
+ * (c) 2026 Olivier Giulieri
+ */
+
+import { dbConfig, type DbConfig } from "../../shared/db-config.ts";
+
+export interface CoreConfig extends DbConfig {
+  pageSize: number;
+  maxPageSize?: number;
+  lovSize: number;
+  csvSize: number;
+  csvHeader: string;
+  logToConsole: boolean;
+  logToFile: boolean;
+  auth: {
+    enabled: boolean;
+    anonymousRole: "viewer" | "editor" | "admin" | null;
+    sessionDays: number;
+    cookieName?: string;
+    cookieSecure?: boolean;
+    cookieSameSite?: "Strict" | "Lax" | "None";
+  };
+}
+
+export const config: CoreConfig = {
+  ...dbConfig,
+
+  pageSize: 50,
+  maxPageSize: 1000,
+  lovSize: 100,
+
+  csvSize: 1000,
+  csvHeader: "id", // possible values: id, label
+
+  logToConsole: true,
+  logToFile: false,
+
+  auth: {
+    enabled: true,
+    anonymousRole: null,
+    sessionDays: 7,
+    cookieSecure: process.env.NODE_ENV === "production",
+    cookieSameSite: "Strict",
+  },
+};
+
+// - change settings (ex: from the MCP server), in place: every module sees them
+export const configure = (changes: Partial<CoreConfig>): CoreConfig =>
+  Object.assign(config, changes);
+
+export default config;

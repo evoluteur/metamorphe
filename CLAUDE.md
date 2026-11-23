@@ -1,6 +1,6 @@
 # CLAUDE.md — metamorphe (monorepo)
 
-npm workspaces: `packages/models`, `packages/api`, `packages/ui`.
+npm workspaces: `packages/models`, `packages/core`, `packages/api`, `packages/ui`.
 Each package has its own CLAUDE.md with its rules — read it before working there.
 Architecture: `ARCHITECTURE.md`.
 

@@ -2,44 +2,30 @@
   Evolutility-Server-Node configuration file
 */
 
-import { dbConfig, type DbConfig } from "../shared/db-config.ts";
+import { config as coreConfig, type CoreConfig } from "@metamorphe/core/config";
 
-export interface Config extends DbConfig {
+// - the settings of core (database, page sizes, logs, logins) w/ the ones of
+// - the API: one object, so that core uses the values set here
+export interface Config extends CoreConfig {
   apiPath: string;
   apiPort: number | string;
   apiInfo: boolean;
-  pageSize: number;
-  maxPageSize?: number;
-  lovSize: number;
-  csvSize: number;
-  csvHeader: string;
   uploadPath: string;
   uploadMaxSize?: number;
   uploadExtensions?: string[];
-  logToConsole: boolean;
-  logToFile: boolean;
   apiDesigner: boolean;
   schemaQueries: boolean;
   rateLimit: number;
   trustProxy: boolean;
   corsOrigins: string[];
-  auth: {
-    enabled: boolean;
-    anonymousRole: "viewer" | "editor" | "admin" | null;
-    sessionDays: number;
-    cookieName?: string;
-    cookieSecure?: boolean;
-    cookieSameSite?: "Strict" | "Lax" | "None";
-  };
 }
 
-const config: Config = {
+const config: Config = Object.assign(coreConfig, {
   // - Path to REST API
   apiPath: "/api/v1/",
   apiPort: process.env.PORT || 2000,
 
-  // - Database and optional fields (shared w/ models, see ../shared/db-config.ts)
-  ...dbConfig,
+  // - Database and optional fields: see ../shared/db-config.ts (in core config)
 
   // - API discovery
   apiInfo: true,
@@ -97,8 +83,8 @@ const config: Config = {
     cookieSecure: process.env.NODE_ENV === "production",
     // - "Strict" when the UI and the API are on the same site, "None" (w/
     // - HTTPS) when they are on different sites
-    cookieSameSite: "Strict",
+    cookieSameSite: "Strict" as const,
   },
-};
+});
 
 export default config;
