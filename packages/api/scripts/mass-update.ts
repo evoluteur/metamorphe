@@ -18,7 +18,7 @@ import { db, promiseQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
-import { sqlFilters } from "./list.ts";
+import { sqlFilters } from "@metamorphe/core/list";
 import { sqlVisibility, viewerOf, type Viewer } from "@metamorphe/core/visibility";
 import type { Field, Model } from "@metamorphe/core/types";
 

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import lovModule from "../../scripts/lov.ts";
+import lovModule from "../src/lov.ts";
 
 describe("SQLlovOne", () => {
   it("generates basic select with default name column", () => {

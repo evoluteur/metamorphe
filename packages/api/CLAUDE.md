@@ -35,18 +35,18 @@ bin/www.ts        → http server
 app.ts            → express app: helmet, rate limit, CORS headers, routes, error handler
 scripts/routes.ts → the whole route table (start here)
 scripts/
-  crud.ts    getOne / insertOne / updateOne / deleteX / getCollectionsOne
-  list.ts    getMany — filtering, search, sort, pagination, CSV
-  lov.ts     lists of values
-  charts.ts  chart data (count grouped by field value)
-  stats.ts   per-field aggregations
+  crud.ts    getOne / getCollectionsOne (core/records.ts), insertOne / updateOne / deleteX
+  list.ts    getMany (core/list.ts), answers JSON or CSV
+  lov.ts     lists of values (core/lov.ts)
+  charts.ts  chart data (core/charts.ts)
+  stats.ts   per-field aggregations (core/stats.ts)
   info.ts    API discovery + version
   openapi.ts OpenAPI 3.1 spec generated from the models
   designer.ts models stored in DB (enabled by config.apiDesigner)
   meta-records.ts records of the Designer models "object" and "field" (dataSource): made from the stored models
   auth-api.ts auth/login, auth/logout, auth/me
   utils/
-    query.ts          runQuery (answers w/ the rows), CSV response
+    query.ts          sendRows / sendQueryError (answers w/ the data of core), runQuery, CSV
     errors.ts         badRequest(), sendError() (answers a CoreError of core)
     upload.ts         file upload (formidable)
     shutdown.ts       clean stop (SIGINT/SIGTERM/crash): server.close, then closeDb

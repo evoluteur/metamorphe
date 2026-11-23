@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import sqls, { pgArrayLiteral } from "@metamorphe/core/sql-select";
 import { pgType, diffModels } from "@metamorphe/core/ddl";
-import { sqlArrayFilter } from "../../scripts/list.ts";
+import { sqlArrayFilter } from "@metamorphe/core/list";
 import { fieldIsArray, fieldIsText } from "@metamorphe/core/dico";
 import {
   normalizeModel,

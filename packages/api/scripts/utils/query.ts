@@ -7,7 +7,8 @@
 
 import type { Response } from "express";
 import config from "../../config.ts";
-import { badRequest } from "./errors.ts";
+import { badRequest, sendError } from "./errors.ts";
+import { isCoreError } from "@metamorphe/core/errors";
 import logger from "./logger.ts";
 
 // - the database connection is in core
@@ -40,6 +41,56 @@ function sendCSV(
   res.end(lines.join("\r\n"));
 }
 
+// - answer w/ the rows of a query (JSON or CSV): one record (or null), or
+// - a list w/ the headers "_count" and "_full_count"
+export function sendRows(
+  res: Response,
+  data: unknown,
+  singleRecord?: boolean,
+  format?: string | null,
+  header?: Record<string, string> | null,
+  fileName?: string | null,
+) {
+  if (format === "csv") {
+    const results = ((data || []) as Record<string, unknown>[]).slice();
+    if (results.length) {
+      if (header) {
+        const keys = Object.keys(results[0]);
+        const headerRow: Record<string, unknown> = {};
+        keys.forEach((key) => (headerRow[key] = header[key] || key));
+        results.unshift(headerRow);
+      }
+      logger.logCount(results.length || 0);
+      return sendCSV(res, results, fileName);
+    }
+    return sendCSV(res, null, fileName);
+  }
+  if (singleRecord) {
+    logger.logCount(1);
+    return res.json(data ?? null);
+  }
+  const results = (data || []) as Record<string, unknown>[];
+  res.setHeader("_count", results.length);
+  if (results.length && results[0]._full_count) {
+    res.setHeader("_full_count", results[0]._full_count as string);
+  }
+  logger.logCount(results.length || 0);
+  return res.json(results);
+}
+
+// - answer a failed query: a CoreError w/ its status, else a database error
+export function sendQueryError(res: Response, err: unknown) {
+  if (isCoreError(err)) {
+    return sendError(res, err);
+  }
+  logger.logError(err);
+  return badRequest(
+    res,
+    "Database error - " + (err as { message?: string })?.message,
+    500,
+  );
+}
+
 // - run a query and return the result in request
 export function runQuery(
   res: Response,
@@ -52,65 +103,35 @@ export function runQuery(
   fileName?: string | null,
 ) {
   logger.logSQL(sql);
-  // SQL Query > Select Data
   db.conn[singleRecord ? "one" : "many"](sql, values)
     .then((data: unknown) => {
       const results = (data || []) as Record<string, unknown>[];
-      const nbRecords = results ? results.length : 0;
-      if (format === "csv") {
-        if (fnPrep) {
-          fnPrep(results);
-        }
-        if (nbRecords) {
-          if (header) {
-            const keys = Object.keys(results[0]);
-            const headerRow: Record<string, unknown> = {};
-            keys.forEach((key) => (headerRow[key] = header[key] || key));
-            results.unshift(headerRow);
-          }
-          logger.logCount(results.length || 0);
-          return sendCSV(res, results, fileName);
-        }
-        return sendCSV(res, null, fileName);
-      } else if (singleRecord) {
-        logger.logCount(1);
-        if (fnPrep) {
-          return res.json(fnPrep(results));
-        }
-        return res.json(results);
-      } else {
-        res.setHeader("_count", nbRecords);
-        if (nbRecords && (results[0] as Record<string, unknown>)._full_count) {
-          res.setHeader(
-            "_full_count",
-            (results[0] as Record<string, unknown>)._full_count as string,
-          );
-          // Remove artificual "_full_count" prop (used to return the total number of records) from every record.
-          // results.forEach(r => {delete r._full_count})
-        }
-        logger.logCount(results.length || 0);
-        if (fnPrep) {
-          return res.json(fnPrep(results));
-        }
-        return res.json(results);
-      }
+      return sendRows(
+        res,
+        fnPrep ? fnPrep(results) : results,
+        singleRecord,
+        format,
+        header,
+        fileName,
+      );
     })
     .catch((err: { code?: number; message: string }) => {
-      logger.logError(err);
       if (err.code === 0) {
+        logger.logError(err);
         if (format === "csv") {
           return sendCSV(res, [{ id: null }], fileName);
-        } else {
-          return res.json(singleRecord ? null : []);
         }
+        return res.json(singleRecord ? null : []);
       }
-      return badRequest(res, "Database error - " + err.message, 500);
+      return sendQueryError(res, err);
     });
 }
 
 export default {
   db,
   runQuery,
+  sendRows,
+  sendQueryError,
   promiseQuery,
   csvFileName,
 };

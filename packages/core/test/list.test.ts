@@ -1,16 +1,15 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import listModule from "../../scripts/list.ts";
-import sqls from "@metamorphe/core/sql-select";
-import "../../../core/test/fixtures/models/index.ts";
-import { getModel } from "@metamorphe/core/model-manager";
-import type { Request } from "express";
-import config from "../../config.ts";
+import listModule from "../src/list.ts";
+import sqls from "../src/sql-select.ts";
+import "./fixtures/models/index.ts";
+import { getModel } from "../src/model-manager.ts";
+import type { ManyRequest } from "../src/list.ts";
+import config from "../src/config.ts";
 
 const m = getModel("test")!;
 
-const req = (query: Record<string, string> = {}): Request =>
-  ({ query } as unknown as Request);
+const req = (query: Record<string, string> = {}): ManyRequest => ({ query });
 
 describe("SQLgetMany", () => {
   it("returns a query object with required keys", () => {

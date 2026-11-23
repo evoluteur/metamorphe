@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import chartsModule from "../../scripts/charts.ts";
-import "../../../core/test/fixtures/models/index.ts";
-import { getModel } from "@metamorphe/core/model-manager";
+import chartsModule from "../src/charts.ts";
+import "./fixtures/models/index.ts";
+import { getModel } from "../src/model-manager.ts";
 
 // The test model has all field types: text, lov, boolean, integer, decimal, money, date, etc.
 const m = getModel("test")!;

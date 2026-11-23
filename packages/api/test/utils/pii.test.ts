@@ -8,7 +8,7 @@ import {
   isAnonymized,
 } from "@metamorphe/core/pii";
 import sqls from "@metamorphe/core/sql-select";
-import { sqlFilters } from "../../scripts/list.ts";
+import { sqlFilters } from "@metamorphe/core/list";
 import { prepModel } from "@metamorphe/core/model-manager";
 import { validateModel } from "@metamorphe/core/model-validate";
 import type { Field, Model } from "@metamorphe/core/types";

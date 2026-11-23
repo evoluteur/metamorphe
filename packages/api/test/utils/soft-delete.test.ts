@@ -12,9 +12,9 @@ import {
   normalizeModel,
   validateModel,
 } from "@metamorphe/core/model-validate";
-import crud from "../../scripts/crud.ts";
-import { sqlFilters } from "../../scripts/list.ts";
-import lovModule from "../../scripts/lov.ts";
+import crud from "@metamorphe/core/records";
+import { sqlFilters } from "@metamorphe/core/list";
+import lovModule from "@metamorphe/core/lov";
 import { sqlRecordVisible } from "../../scripts/comments.ts";
 import type { Model } from "@metamorphe/core/types";
 

@@ -7,7 +7,7 @@ import {
   sqlSetVisibility,
   sqlVisibility,
 } from "@metamorphe/core/visibility";
-import crud from "../../scripts/crud.ts";
+import crud from "@metamorphe/core/records";
 import { getModel } from "@metamorphe/core/model-manager";
 
 config.wVisibility = true;

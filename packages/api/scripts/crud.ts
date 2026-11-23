@@ -10,7 +10,13 @@ import type { Request, Response } from "express";
 import { getModel } from "@metamorphe/core/model-manager";
 import { systemFields } from "@metamorphe/core/dico";
 import sqls from "@metamorphe/core/sql-select";
-import { runQuery, promiseQuery } from "./utils/query.ts";
+import {
+  runQuery,
+  promiseQuery,
+  sendQueryError,
+  sendRows,
+} from "./utils/query.ts";
+import records from "@metamorphe/core/records";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
@@ -32,94 +38,43 @@ import type { Model, Collection, Field } from "@metamorphe/core/types";
 const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;
 
-// #region --------  GET ONE  -------------------------------------------------------
-function SQLgetOne(id: string, m: Model, viewer?: Viewer) {
-  if (!parseInt(id, 10)) {
-    return null;
-  }
-  let sql = `SELECT t1.${m.pKey} as id, ${sqls.select(m.fields, m.collections, true)}`;
-
-  systemFields.forEach(function (f) {
-    sql += ", t1." + f.column;
-  });
-  // - names of the users who created and last updated the record
-  if (config.wWhoIs && config.auth?.enabled !== false) {
-    ["created_by", "updated_by"].forEach((col) => {
-      sql += `, (SELECT coalesce(u.name, u.email) FROM ${schema}.evol_user u WHERE u.id = t1.${col}) AS ${col}_txt`;
-    });
-  }
-  sql +=
-    ` FROM ${m.schemaTable} AS t1` +
-    sqls.sqlFromLOVs(m.fields, schema) +
-    ` WHERE t1.${m.pKey}=$1`;
-  const sqlParams: unknown[] = [id];
-  // - only if the user can see it (and not deleted)
-  const sqlVis = sqlVisibility(viewer, sqlParams);
-  if (sqlVis) sql += " AND " + sqlVis;
-  const sqlDel = sqlNotDeleted(m);
-  if (sqlDel) sql += " AND " + sqlDel;
-  sql += " LIMIT 1;";
-  return { sql, sqlParams };
-}
+// #region --------  GET ONE, COLLECTIONS  (see core/records.ts) ----------------
 
 // - get one record by ID
 // - sample url: http://localhost:3000/api/v1/todo/16
 export const getOne = async (req: Request, res: Response) => {
   logger.logReq("GET ONE", req);
-  const id = req.params.id as string,
-    mid = req.params.entity as string,
-    m = getModel(mid);
-
-  if (m) {
-    const viewer = viewerOf(req);
-    const query = SQLgetOne(id, m, viewer);
-    if (!query) {
-      return badRequest(res, `Invalid id: "${id}".`, 400);
-    }
-    const { sql, sqlParams } = query;
-    if (m.collections && !req.query.shallow) {
-      const qCollecs = m.collections.map((collec) => {
-        const params: unknown[] = [id];
-        return promiseQuery(
-          SQLCollecOne(collec, viewer, params),
-          params,
-          false,
-        );
-      });
-      qCollecs.unshift(promiseQuery(sql, sqlParams, true));
-      const data = (await Promise.all(qCollecs)) as (Record<
-        string,
-        unknown
-      > | null)[];
-      if (data && data.length) {
-        const d = anonymizeRecords(m.fields, data[0]);
-        if (data.length > 1) {
-          (d as Record<string, unknown>).collections = {};
-          m.collections.forEach((collec, idx) => {
-            (
-              (d as Record<string, unknown>).collections as Record<
-                string,
-                unknown
-              >
-            )[collec.id] = anonymizeRecords(
-              collec.fields as Field[],
-              data[idx + 1],
-            );
-          });
-        }
-        res.json(d);
-      } else {
-        res.json(data);
-      }
-    } else {
-      runQuery(res, sql, sqlParams, true, null, null, (d) =>
-        anonymizeRecords(m.fields, d),
-      );
-    }
-  } else {
-    badRequest(res, 'Model not found: "' + mid + '".', 404);
+  try {
+    const record = await records.getOne({
+      entity: req.params.entity as string,
+      id: req.params.id as string,
+      shallow: !!req.query.shallow,
+      user: req.user,
+      role: req.role,
+    });
+    return sendRows(res, record, true);
+  } catch (err) {
+    return sendQueryError(res, err);
   }
 };
+
+// - records of a collection of a record
+// - sample url: http://localhost:3000/api/v1/winecellar/collec/wine_tasting?id=1
+export async function getCollectionsOne(req: Request, res: Response) {
+  logger.logReq("GET ONE-COLLEC", req);
+  try {
+    const rows = await records.getCollection({
+      entity: req.params.entity as string,
+      collec: req.params.collec as string,
+      parentId: req.query.id,
+      user: req.user,
+      role: req.role,
+    });
+    return sendRows(res, rows);
+  } catch (err) {
+    return sendQueryError(res, err);
+  }
+}
 // #endregion
 
 // #region --------  INSERT ONE  ----------------------------------------------------
@@ -278,83 +233,8 @@ export async function deleteX(req: Request, res: Response) {
 }
 // #endregion
 
-// #region --------  SUB-COLLECTIONS  -----------------------------------------------
-
-// - helper for ORDER BY
-const collecOrderBy = (collec: Collection) => {
-  const firstField = collec.fields![0];
-  const col = collec.orderBy
-    ? collec.orderBy
-    : typeof firstField === "string"
-      ? firstField
-      : firstField.column;
-  return col + (collec.order === "desc" ? " DESC" : " ASC");
-};
-
-// - returns sub-collection (nested in UI but relational in DB)
-// - sample url: http://localhost:3000/api/v1/winecellar/collec/wine_tasting?id=1
-export function getCollectionsOne(req: Request, res: Response) {
-  logger.logReq("GET ONE-COLLEC", req);
-  const mid = req.params.entity as string;
-  const m = getModel(mid),
-    collecId = req.params.collec as string,
-    collec = m && m.collecsH![collecId];
-
-  if (m && collec) {
-    const parentId = parseInt(req.query.id as string, 10);
-    if (!parentId) {
-      return badRequest(res, "Invalid id.", 400);
-    }
-    const params: unknown[] = [parentId];
-    runQuery(
-      res,
-      SQLCollecOne(collec, viewerOf(req), params),
-      params,
-      false,
-      null,
-      null,
-      (rows) => anonymizeRecords(collec.fields as Field[], rows),
-    );
-  } else {
-    badRequest(res);
-  }
-}
-
-// - the parent id is $1 in params; the records of a linked model are
-// - filtered by visibility (not those of a plain table)
-const SQLCollecOne = (
-  collec: Collection,
-  viewer?: Viewer,
-  params: unknown[] = [],
-) => {
-  const sqlVis =
-    collec.object && getModel(collec.object)
-      ? sqlVisibility(viewer, params)
-      : null;
-  const sqlDel = sqlNotDeleted(collec.object);
-  return (
-    "SELECT t1.id, " +
-    sqls.select(collec.fields as Field[], null, "t1") +
-    ` FROM ${schema}."${collec.table}" AS t1` +
-    sqls.sqlFromLOVs(collec.fields as Field[], schema) +
-    ' WHERE t1."' +
-    collec.column +
-    '"=$1' +
-    (sqlVis ? " AND " + sqlVis : "") +
-    (sqlDel ? " AND " + sqlDel : "") +
-    " ORDER BY t1." +
-    collecOrderBy(collec) +
-    " LIMIT " +
-    defaultPageSize +
-    ";"
-  );
-};
-
-// #endregion
-
 export default {
   getOne,
-  SQLgetOne,
   insertOne,
   updateOne,
   deleteX,
