@@ -4,7 +4,13 @@ import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
 import ActionMenu from "components/ui/ActionMenu/ActionMenu";
 import { onClickNew } from "utils/newRecord";
-import { i18n_nav, i18n_designer, i18n_import, i18n_users } from "i18n/i18n";
+import {
+  i18n_nav,
+  i18n_chat,
+  i18n_designer,
+  i18n_import,
+  i18n_users,
+} from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
 import {
@@ -67,6 +73,12 @@ const hImport = sLink(
   i18n_import.title,
   "/import",
   pixPath + "import.svg",
+  "e-icon",
+);
+const hChat = sLink(
+  i18n_chat.title,
+  "/chat",
+  pixPath + "comment.svg",
   "e-icon",
 );
 const hUsers = sLink(
@@ -206,7 +218,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   let title, links, menus;
   let allWorlds: string[] = [];
   if (!entity) {
-    links = [hDemos, designer, users];
+    links = [hDemos, hChat, designer, users];
     // - documentation (hidden for now)
     // links = [hDemos, hDocs, designer, importCsv, users];
     // } else if (entity === "docs") {
@@ -227,7 +239,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
         {hImport}
       </li>,
     ];
-    links = [hDemos, users];
+    links = [hDemos, hChat, users];
   } else {
     title = hDemos;
     // - w/ the empty sections (admins), before the apps w/o a section
@@ -241,7 +253,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     }
     allWorlds = groups.map((g) => g.world);
     menus = groups.flatMap(menuGroup);
-    links = [designer, users];
+    links = [hChat, designer, users];
     // - documentation (hidden for now)
     // links =
     //   entity === "designer"

@@ -19,6 +19,7 @@ export const i18n_charts = allStrings.i18n_charts;
 export const i18n_comments = allStrings.i18n_comments;
 export const i18n_favorites = allStrings.i18n_favorites;
 export const i18n_tags = allStrings.i18n_tags;
+export const i18n_chat = allStrings.i18n_chat;
 export const i18n_stats = allStrings.i18n_stats;
 export const i18n_network = allStrings.i18n_network;
 export const i18n_import = allStrings.i18n_import;

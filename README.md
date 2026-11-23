@@ -32,8 +32,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 - **Tags**: tag any record, click a tag for the records with it; all tags are
   in the app "Tags".
 - **Comments** on any record.
-- **Claude (MCP)**: ask about your data, change it, or create apps from a
-  chat in Claude desktop or Claude Code.
+- **Chat**: ask Claude about your data, change it, or create apps, in the
+  app ("Chat" in the side bar) or from Claude desktop and Claude Code (MCP).
+  Changes are only proposed until you confirm them.
 - **Dashboards**: collections of graphs (models `dashboard` and
   `dashboard_graph`).
 - **Soft delete** (`softDelete` on a model): deleted records are flagged and
@@ -121,7 +122,20 @@ npm run start:api    # REST API  → http://localhost:2000/api/v1/
 npm run start:ui     # UI        → http://localhost:5173
 ```
 
-### 5. Claude (MCP)
+### 5. Chat in the app
+
+Set the key of the [Claude API](https://console.anthropic.com/) in the
+environment of the API before starting it:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-... npm run start:api
+```
+
+Then open "Chat" in the side bar. Claude answers as the logged-in user (its
+role, the records it can see). The model is `chat.model` in
+`packages/api/config.ts` (or env `CLAUDE_MODEL`).
+
+### 6. Claude (MCP)
 
 The MCP server lets Claude (desktop, Claude Code, any MCP client) read and
 change your data, and create apps. It acts as one of your users (its role

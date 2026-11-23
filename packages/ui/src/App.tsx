@@ -39,6 +39,7 @@ const baseName = config.baseName || "/";
 // - documentation and Designer: loaded when needed
 const DocRoutes = lazy(() => import("routes/DocRoutes"));
 const DesignerRoutes = lazy(() => import("routes/DesignerRoutes"));
+const Chat = lazy(() => import("pages/Chat/Chat"));
 const Import = lazy(() => import("pages/Import/Import"));
 const Users = lazy(() => import("pages/Users/Users"));
 const Preferences = lazy(() => import("pages/Preferences/Preferences"));
@@ -62,6 +63,14 @@ const AppRoutes = () => (
       }
     />
     <Route path={`/${evoPath}/*`} element={<DemoRoutes />} />
+    <Route
+      path="/chat"
+      element={
+        <Suspense fallback={<Spinner />}>
+          <Chat />
+        </Suspense>
+      }
+    />
     <Route
       path="/preferences"
       element={

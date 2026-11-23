@@ -212,6 +212,27 @@ export const i18n_favorites: Record<string, string> = {
   remove: "Remove from favorites",
 };
 
+// --- chat w/ Claude ---
+export const i18n_chat: Record<string, string> = {
+  title: "Chat",
+  intro: "Ask Claude about your data, change it, or create apps.",
+  placeholder: "Ask anything about your data...",
+  send: "Send",
+  newChat: "New chat",
+  thinking: "Claude is thinking...",
+  you: "You",
+  claude: "Claude",
+  tool: "Used {0}",
+  confirm: "Confirm",
+  cancel: "Cancel",
+  yes: "Yes, go ahead.",
+  no: "No, cancel.",
+  proposed: "Proposed change",
+  ex1: "What apps do I have?",
+  ex2: "Which of my to-dos are late?",
+  ex3: "Chart my restaurants by cuisine.",
+};
+
 // --- tags of records ---
 export const i18n_tags: Record<string, string> = {
   title: "Tags",
@@ -494,6 +515,7 @@ const allStrings = {
   i18n_comments,
   i18n_favorites,
   i18n_tags,
+  i18n_chat,
   i18n_network,
   i18n_stats,
   i18n_activity,

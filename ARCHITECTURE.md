@@ -1,7 +1,7 @@
 # Metamorphe — Architecture
 
-> Status: `models`, `core`, `api`, `mcp` (stdio) and `ui` are built. Planned:
-> the chat in the UI (and the MCP server over HTTP for it).
+> Status: `models`, `core`, `api`, `mcp` (stdio), `ui` and the chat in the UI
+> are built. Planned: streaming answers, chat history.
 
 Metamorphe is an **AI-assisted Personal Information Manager**, and the next
 generation of [Evolutility](https://github.com/evoluteur): one monorepo where
@@ -79,8 +79,10 @@ model: new objects work right away, and the list of tools stays short):
 
 Ask for any data, create applications, make graphs of any object.
 
-1. The UI sends the message to `api`. The Claude API key stays there.
-2. `api` calls the Claude API with the MCP tools.
+1. The UI sends the conversation to `api` (`POST /chat`). The Claude API key
+   stays there. Nothing is stored: the conversation lives in the browser.
+2. `api` calls the Claude API with the MCP tools (`core/tools.ts`, in the
+   same process, as the logged-in user).
 3. Claude calls the tools it needs (e.g. "restaurants by cuisine" → `restaurant_chart`).
 4. Tools return **structured data**, not images. The UI renders charts with its
    existing Charts components and links to the matching List / Edit / Charts view.

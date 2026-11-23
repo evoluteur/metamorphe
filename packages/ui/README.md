@@ -420,6 +420,12 @@ More sample models: [To-do list](https://github.com/evoluteur/evolutility-models
 [Restaurants list](https://github.com/evoluteur/evolutility-models/blob/main/models/organizer/restaurant.ts),
 [Wine cellar](https://github.com/evoluteur/evolutility-models/blob/main/models/organizer/winecellar.ts).
 
+## Chat
+
+"Chat" in the side bar ("/chat"): ask Claude about your data, change it, or create apps. Claude uses the same tools as the MCP server, as the logged-in user. Answers link to the records; the tools Claude used can be opened (with the data of a chart as bars). Changes are proposed first: "Confirm" or "Cancel". The conversation stays in the browser (session) until "New chat". Needs `ANTHROPIC_API_KEY` on the server.
+
+Code: [/src/pages/Chat/Chat.tsx](src/pages/Chat/Chat.tsx)
+
 <a name="Designer"></a>
 ## Designer
 

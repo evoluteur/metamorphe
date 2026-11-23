@@ -23,6 +23,7 @@ import {
   setFavorite,
   getTags,
   getEntityTags,
+  postChat,
   addTag,
   removeTag,
   deleteOne,
@@ -587,6 +588,29 @@ export const useSetFavorite = (entity: string, id: RecordId) => {
       queryClient.setQueryData(queryKeys.favorite(entity, id), favorite);
       // - the list of favorites (model "favorite")
       queryClient.invalidateQueries({ queryKey: queryKeys.entity("favorite") });
+    },
+  });
+};
+
+// - chat w/ Claude: once Claude changed data (a write confirmed), every view
+//   gets the new data
+export const useChat = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: postChat,
+    onSuccess: (messages, sent) => {
+      const wrote = messages
+        .slice(sent.length)
+        .some(
+          (m) =>
+            Array.isArray(m.content) &&
+            m.content.some(
+              (b) => b.type === "tool_use" && b.input?.confirm === true,
+            ),
+        );
+      if (wrote) {
+        queryClient.invalidateQueries({ queryKey: ["evol"] });
+      }
     },
   });
 };

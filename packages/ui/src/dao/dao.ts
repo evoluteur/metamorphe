@@ -47,6 +47,7 @@ import type {
   ModelVersion,
   RecordComment,
   EntityTag,
+  ChatMessage,
   SaveModelResult,
   LovOption,
   LovsResult,
@@ -308,6 +309,20 @@ export async function setFavorite(
     ? await apiPost<{ favorite: boolean }>(url, {})
     : await apiDelete<{ favorite: boolean }>(url);
   return !!res?.favorite;
+}
+//#endregion
+
+//#region  ----- Chat ----------------------------
+
+// - send the conversation, get it back w/ the answer of Claude (and the
+//   tools it used)
+export async function postChat(
+  messages: ChatMessage[],
+): Promise<ChatMessage[]> {
+  const res = await apiPost<{ messages: ChatMessage[] }>("chat", {
+    body: { messages },
+  });
+  return res?.messages || messages;
 }
 //#endregion
 
