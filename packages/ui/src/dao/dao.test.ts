@@ -48,7 +48,7 @@ afterEach(() => {
 
 describe("getMany", () => {
   it("calls the list end-point w/ the query parameters", async () => {
-    mockFetch([{ id: 1, title: "Buy milk", _full_count: 12 }]);
+    mockFetch({ rows: [{ id: 1, title: "Buy milk" }], total: 12 });
     const result = await getMany("todo", { page: 1, order: "title.asc" });
     expect(calls[0].url).toBe(
       `${apiPath}todo?page=1&order=title.asc&pageSize=50`,
@@ -56,7 +56,14 @@ describe("getMany", () => {
     expect(result.entity).toBe("todo");
     expect(result.count).toBe(1);
     expect(result.fullCount).toBe(12);
-    expect(result.rows[0]._full_count).toBeUndefined();
+    expect(result.totalAll).toBeUndefined();
+  });
+
+  it("gives the number of all the records w/ filters", async () => {
+    mockFetch({ rows: [], total: 0, totalAll: 40 });
+    const result = await getMany("todo", { search: "zzz" });
+    expect(result.fullCount).toBe(0);
+    expect(result.totalAll).toBe(40);
   });
 
   it("returns an empty result w/o records", async () => {

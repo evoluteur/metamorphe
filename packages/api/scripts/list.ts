@@ -1,6 +1,8 @@
 /*!
  * metamorphe api :: list.ts
  * GET /:entity — lists of records (JSON or CSV), see core/list.ts.
+ * JSON: { rows, total, totalAll } — total: records matching the filters and
+ * search (for the pagination), totalAll: all of them (only w/ filters).
  *
  * (c) 2026 Olivier Giulieri
  */
@@ -19,19 +21,16 @@ export const getMany = async (req: Request, res: Response) => {
   const format = (req.query.format as string) || null;
   const isCSV = format === "csv";
   try {
-    const rows = await list.getMany(
-      { entity, query: req.query, user: req.user, role: req.role },
-      isCSV,
-    );
+    const who = { entity, query: req.query, user: req.user, role: req.role };
+    if (!isCSV) {
+      // - JSON: { rows, total, totalAll } (totalAll w/ filters or search)
+      const page = await list.getManyPage(who);
+      logger.logCount(page.rows.length);
+      return res.json(page);
+    }
+    const rows = await list.getMany(who, true);
     const m = getModel(entity)!;
-    return sendRows(
-      res,
-      rows,
-      false,
-      format,
-      isCSV ? csvHeader(m.fields) : null,
-      m.id,
-    );
+    return sendRows(res, rows, false, format, csvHeader(m.fields), m.id);
   } catch (err) {
     return sendQueryError(res, err);
   }

@@ -14,10 +14,12 @@ export interface PaginationProps {
   fullCount: number;
   /** Callback function for pagination click */
   onClick: (evt: MouseEvent<HTMLElement>) => void;
+  /** Range shown before the pages ("351 to 400 of 500 contacts") */
+  summary?: string | null;
 }
 
 const Pagination = memo(
-  ({ count, fullCount, pageIndex = 0, onClick }: PaginationProps) => {
+  ({ count, fullCount, pageIndex = 0, onClick, summary }: PaginationProps) => {
     if (fullCount > pageSize) {
       let gapIdx = 0;
       const paginationBody: ReactNode[] = [];
@@ -94,6 +96,7 @@ const Pagination = memo(
 
       return (
         <nav className="evo-pagination" data-testid="pagination">
+          {summary && <span className="evo-pagination-range">{summary}</span>}
           {paginationBody}
         </nav>
       );

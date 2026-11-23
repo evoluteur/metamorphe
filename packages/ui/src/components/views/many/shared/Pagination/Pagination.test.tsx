@@ -26,3 +26,20 @@ describe("Pagination tests", () => {
     expect(pagination).not.toBeInTheDocument();
   });
 });
+
+describe("Pagination range", () => {
+  it("shows the range before the pages", () => {
+    render(
+      <Pagination
+        count={pageSize}
+        fullCount={pageSize * 3}
+        pageIndex={1}
+        onClick={() => {}}
+        summary="51 to 100 of 150 contacts"
+      />,
+    );
+    expect(screen.getByTestId("pagination")).toHaveTextContent(
+      /^51 to 100 of 150 contacts/,
+    );
+  });
+});

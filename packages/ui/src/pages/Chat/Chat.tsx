@@ -75,7 +75,8 @@ const withoutRefs = (text: string) => text.replace(refRegex, "");
 
 // - a tool call w/o "confirm": the same proposal when called again
 const callKey = (name: string, input: Record<string, unknown>) => {
-  const { confirm: _c, ...rest } = input || {};
+  const rest = { ...input };
+  delete rest.confirm;
   return name + JSON.stringify(rest);
 };
 
@@ -304,7 +305,8 @@ const Chat = ({ panel = false }: ChatProps) => {
   // - answer to one proposal: its description and its reference
   const answer = (item: ChatItem, msg: string) => {
     if (item.kind !== "tool") return;
-    const { confirm: _c, ...input } = item.input;
+    const input = { ...item.input };
+    delete input.confirm;
     let what = `${item.name} ${JSON.stringify(input)}`;
     if (what.length > 200) what = what.slice(0, 200) + "…";
     send(msg.replace("{0}", what) + proposalRef(item.id));

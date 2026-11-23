@@ -14,6 +14,8 @@ export interface EmptyStateProps {
   onClearFilters?: () => void;
   /** Small version (inside a panel, ex: collections): no hint or actions */
   compact?: boolean;
+  /** Number of all the records (w/ filters): 0 is "no records yet" */
+  totalAll?: number;
 }
 
 const fill = (txt: string, model: Model) =>
@@ -21,13 +23,20 @@ const fill = (txt: string, model: Model) =>
 
 const EmptyState = ({
   model,
-  hasFilters = false,
+  hasFilters: filters = false,
   onClearFilters,
   compact = false,
+  totalAll,
 }: EmptyStateProps) => {
   const canWrite = useCan("editor");
+  // - filtered, but no records at all: not a "no match"
+  const hasFilters = filters && totalAll !== 0;
   const title = fill(hasFilters ? i18n.noMatchTitle : i18n.emptyTitle, model);
-  const text = hasFilters ? i18n.newCriteria : i18n.emptyHint;
+  const text = hasFilters
+    ? totalAll
+      ? i18n.newCriteriaOf.replace("{1}", String(totalAll))
+      : i18n.newCriteria
+    : i18n.emptyHint;
   return (
     <div
       className={"empty-state" + (compact ? " compact" : "")}

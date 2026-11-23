@@ -38,7 +38,7 @@ beforeEach(() => {
           }
         : options.method === "POST"
           ? { count: 3 }
-          : [{ id: 1, _full_count: 3 }];
+          : { rows: [{ id: 1 }], total: 3 };
       return Promise.resolve({
         ok: true,
         status: 200,

@@ -73,20 +73,32 @@ beforeEach(() => {
 });
 
 describe("end-points w/ core", () => {
-  it("list: rows w/ the record counts", async () => {
+  it("list: { rows, total } (the count is not in the rows)", async () => {
     answers = [[{ id: 1, title: "a", _full_count: 12 }]];
     const { res, out } = resOf();
     await getMany(reqOf({ params: { entity: "todo" } }), res);
-    assert.deepEqual(out.body, [{ id: 1, title: "a", _full_count: 12 }]);
-    assert.equal(out.headers._count, 1);
-    assert.equal(out.headers._full_count, 12);
+    assert.deepEqual(out.body, { rows: [{ id: 1, title: "a" }], total: 12 });
     assert.match(sqls[0], /FROM "[^"]+"\."task" AS t1/);
+    assert.equal(sqls.length, 1);
   });
 
-  it("list: no rows is an empty list", async () => {
+  it("list: w/ filters, the total of all the records too", async () => {
+    answers = [[{ id: 1, title: "a", _full_count: 3 }], { n: 40 }];
     const { res, out } = resOf();
-    await getMany(reqOf({ params: { entity: "todo" } }), res);
-    assert.deepEqual(out.body, []);
+    await getMany(reqOf({ params: { entity: "todo" }, query: { search: "a" } }), res);
+    assert.deepEqual(out.body, { rows: [{ id: 1, title: "a" }], total: 3, totalAll: 40 });
+    assert.match(sqls[1], /^SELECT count\(\*\)::integer AS n FROM/);
+    assert.doesNotMatch(sqls[1], /ILIKE/);
+  });
+
+  it("list: no rows; after the last page, the total is still given", async () => {
+    const empty = resOf();
+    await getMany(reqOf({ params: { entity: "todo" } }), empty.res);
+    assert.deepEqual(empty.out.body, { rows: [], total: 0 });
+    answers = [[], { n: 25 }];
+    const after = resOf();
+    await getMany(reqOf({ params: { entity: "todo" }, query: { page: "9" } }), after.res);
+    assert.deepEqual(after.out.body, { rows: [], total: 25 });
   });
 
   it("list: unknown model is a 404", async () => {

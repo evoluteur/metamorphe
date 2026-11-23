@@ -145,7 +145,7 @@ environment of the API before starting it:
 ANTHROPIC_API_KEY=sk-ant-... npm run start:api
 ```
 
-Then open "Chat" in the side bar. Claude answers as the logged-in user (its
+Then click the chat button at the bottom right. Claude answers as the logged-in user (its
 role, the records it can see). The model is `chat.model` in
 `packages/api/config.ts` (or env `CLAUDE_MODEL`).
 
@@ -170,6 +170,27 @@ Claude desktop config (`claude_desktop_config.json`):
 
 Or for Claude Code: `claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -- node /path/to/metamorphe/packages/mcp/src/server.ts`.
 See [packages/mcp/README.md](packages/mcp/README.md) for the tools.
+
+## REST API
+
+Every object gets the same endpoints (`GET /api/v1/todo`, `GET /api/v1/todo/12`,
+`POST`, `PATCH`, `DELETE`, charts, stats, lists of values...). They are
+documented at `/api-docs.html` (OpenAPI, from the models) and in
+[packages/api/README.md](packages/api/README.md).
+
+A list answers a page of records and the totals:
+
+```js
+// GET /api/v1/todo?complete=0&page=0&pageSize=20
+{
+  "rows": [ { "id": 3, "title": "Buy milk", ... }, ... ],
+  "total": 45,     // records matching the filters and search (pagination)
+  "totalAll": 340  // all the records, only w/ filters or search
+}
+```
+
+Both totals count only the records the user can see. `format=csv` answers the
+records only, as a CSV file.
 
 ## Configuration
 

@@ -77,19 +77,27 @@ export async function getMany(
   signal?: AbortSignal,
 ): Promise<ManyResult> {
   const model = modelOrThrow(entity);
-  const rows = await apiGet<RecordData[]>(entity, {
+  // - { rows, total, totalAll } (totalAll only w/ filters or search)
+  const page = await apiGet<{
+    rows: RecordData[];
+    total: number;
+    totalAll?: number;
+  }>(entity, {
     params: {
       ...options,
       pageSize: options?.pageSize || defaultPageSize,
     },
     signal,
   });
+  const rows = page?.rows || [];
   return {
     entity,
     rows: restToRecords(model.fields, rows),
-    count: rows?.length || 0,
-    // - the API returns the total record count on every row
-    fullCount: rows?.length ? Number(rows[0]._full_count) || rows.length : 0,
+    count: rows.length,
+    fullCount: Number(page?.total) || 0,
+    ...(page?.totalAll !== undefined
+      ? { totalAll: Number(page.totalAll) }
+      : {}),
   };
 }
 

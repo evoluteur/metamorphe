@@ -133,31 +133,35 @@ const listQueryParams = [
 const jsonRef = (modelId: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${modelId}` } },
 });
-const jsonArr = (modelId: string) => ({
-  "application/json": {
-    schema: {
-      type: "array",
-      items: { $ref: `#/components/schemas/${modelId}` },
-    },
-  },
-});
 const errRef = () => ({
   "application/json": { schema: { $ref: "#/components/schemas/Error" } },
 });
 
 const listResponse = (modelId: string) => ({
-  description: "List of records",
-  headers: {
-    _count: {
-      schema: { type: "integer" },
-      description: "Records in this page",
-    },
-    _full_count: {
-      schema: { type: "integer" },
-      description: "Total matching records",
+  description:
+    "A page of records, w/ the number of records matching the filters and search (total) and, w/ filters or search, of all the records (totalAll). Both count only the records the user can see. (CSV w/ format=csv: the records only.)",
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        required: ["rows", "total"],
+        properties: {
+          rows: {
+            type: "array",
+            items: { $ref: `#/components/schemas/${modelId}` },
+          },
+          total: {
+            type: "integer",
+            description: "Records matching the filters and search",
+          },
+          totalAll: {
+            type: "integer",
+            description: "All the records (only w/ filters or search)",
+          },
+        },
+      },
     },
   },
-  content: jsonArr(modelId),
 });
 
 // ---- model → OpenAPI paths ------------------------------------------------------

@@ -66,6 +66,8 @@ const Many = () => {
   const rows = data && data.entity === entity ? data.rows : null;
   const paginationCount =
     data && data.entity === entity ? data.fullCount : null;
+  // - all the records (w/ filters or search only)
+  const totalAll = data && data.entity === entity ? data.totalAll : undefined;
 
   let pageIndex = 0;
   if (paginationCount && paginationCount > pageSize) {
@@ -124,47 +126,15 @@ const Many = () => {
     [entity, query, view],
   );
 
-  const pageSummary = useMemo(() => {
-    const namePlural = model?.namePlural;
-    const size = rows?.length || 0;
-    if (size) {
-      if (paginationCount === size) {
-        return null;
-      }
-      if (size === 1) {
-        return (
-          `${size} ${model?.name}` +
-          (paginationCount && paginationCount > size
-            ? " in " + paginationCount
-            : "")
-        );
-      } else {
-        if (query) {
-          if (!pageIndex && pageSize > size) {
-            return (
-              i18n_msg.aToBOfC // - '{0} to {1} {2}' w/ 0=mSize, 1=totalSize, 2=namePlural'
-                .replace("{0}", String(size))
-                .replace("{1}", String(paginationCount))
-                // .replace("{2}", namePlural);
-                .replace("{2}", "")
-            );
-          }
-          const { start, end } = getRange(
-            pageIndex,
-            pageSize,
-            paginationCount || 0,
-          );
-          return i18n_msg.range // - '{0} to {1} of {2} {3}' w/ 0=rangeBegin, 1=rangeEnd, 2=mSize, 3=entities'
-            .replace("{0}", String(start))
-            .replace("{1}", String(end))
-            .replace("{2}", String(paginationCount))
-            .replace("{3}", namePlural || "");
-        }
-        return ""; //`${totalSize} ${namePlural}`;
-      }
-    }
-    return "";
-  }, [entity, rows, search, paginationCount, pageIndex]);
+  // - range of the page, beside the pages ("351 to 400 of 500 contacts")
+  const pageRange = () => {
+    const { start, end } = getRange(pageIndex, pageSize, paginationCount || 0);
+    return i18n_msg.range // - '{0} to {1} of {2} {3}' w/ 0=rangeBegin, 1=rangeEnd, 2=mSize, 3=entities'
+      .replace("{0}", String(start))
+      .replace("{1}", String(end))
+      .replace("{2}", String(paginationCount))
+      .replace("{3}", model?.namePlural || "");
+  };
 
   const body = () => {
     if (!model) {
@@ -183,6 +153,7 @@ const Many = () => {
           hasFilters={
             !!query.search || parseFilters(query, model.fields).length > 0
           }
+          totalAll={totalAll}
           onClearFilters={() =>
             navigate(
               `../${entity}/${view}?` + url.querySearch(clearFilters(query)),
@@ -208,6 +179,7 @@ const Many = () => {
             fullCount={paginationCount || 0}
             onClick={clickPagination}
             pageIndex={pageIndex}
+            summary={pageRange()}
           />
         )}
       </ErrorBoundary>
@@ -220,9 +192,13 @@ const Many = () => {
         <ViewHeader
           entity={entity as string}
           title={title}
-          count={paginationCount}
+          count={
+            // - filtered: matching / all ("8 / 19")
+            totalAll !== undefined
+              ? `${paginationCount ?? 0} / ${totalAll}`
+              : paginationCount
+          }
           view={view}
-          text={pageSummary}
           params={search}
         />
       )}

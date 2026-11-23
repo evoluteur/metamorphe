@@ -125,17 +125,20 @@ describe("designer queries", () => {
 
   it("filters, searches, sorts and pages like the list end-point", () => {
     const ids = (q: Record<string, string>) =>
-      queryRecords(rows, objectMeta, q).map((r) => r.id);
+      queryRecords(rows, objectMeta, q).rows.map((r) => r.id);
     assert.deepEqual(ids({ world: "eq.organizer", order: "label" }), ["c", "a"]);
     assert.deepEqual(ids({ search: "alb" }), ["b"]);
     assert.deepEqual(ids({ order: "nbFields.desc" }), ["c", "a", "b"]);
     assert.deepEqual(ids({ order: "label", pageSize: "2", page: "1" }), ["a"]);
   });
 
-  it("gives the number of matching records in _full_count", () => {
+  it("gives the number of matching records, and of all w/ filters", () => {
     const r = queryRecords(rows, objectMeta, { world: "eq.organizer", pageSize: "1" });
-    assert.equal(r.length, 1);
-    assert.equal(r[0]._full_count, 2);
+    assert.equal(r.rows.length, 1);
+    assert.equal(r.total, 2);
+    assert.equal(r.totalAll, 3);
+    assert.equal(queryRecords(rows, objectMeta, {}).totalAll, undefined);
+    assert.equal(queryRecords(rows, objectMeta, { page: "9" }).total, 3);
   });
 });
 

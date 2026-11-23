@@ -38,7 +38,6 @@ describe("restToRecord", () => {
       category: 3,
       category_txt: "Home",
       category_icon: "home.png",
-      _full_count: 42,
     });
     expect(record.category).toEqual({
       id: 3,
@@ -47,7 +46,6 @@ describe("restToRecord", () => {
     });
     expect(record.category_txt).toBeUndefined();
     expect(record.category_icon).toBeUndefined();
-    expect(record._full_count).toBeUndefined();
     expect(record.title).toBe("Buy milk");
   });
 

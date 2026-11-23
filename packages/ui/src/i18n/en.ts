@@ -123,6 +123,8 @@ export const i18n_msg: Record<string, string> = {
   clearFilters: "Clear filters",
   addTheFirst: "Create the first {0}",
   newCriteria: "Please check  spelling or use different filter criteria.",
+  newCriteriaOf:
+    "None of your {1} {0} match. Check the spelling or use different filters.", // 0=entities, 1=number of records
   loading: "Loading data...",
   confirmLeave: "Your work is not saved! Are you sure you want to leave?",
   range: "{0} to {1} of {2} {3}", // 0=rangeBegin, 1=rangeEnd, 2=mSize, 3=entities'

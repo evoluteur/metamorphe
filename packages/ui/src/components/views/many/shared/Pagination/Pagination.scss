@@ -2,7 +2,9 @@
 
 .evo-pagination {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
   margin: 20px 0;
   gap: 5px;
   color: $color-btn-primary;
@@ -46,4 +48,11 @@
       min-width: 32px;
     }
   }
+}
+
+// - "351 to 400 of 500 contacts", before the pages
+.evo-pagination > .evo-pagination-range {
+  margin-right: 10px;
+  color: $color-text-secondary;
+  font-size: 0.9em;
 }

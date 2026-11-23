@@ -89,8 +89,11 @@ of a model. Mutations already do this.
 - **Don't trust the save response for lov labels.** INSERT/UPDATE `RETURNING`
   omits the `_txt` columns, so lov names come back blank. `useSaveOne`
   invalidates and lets `useOne` refetch instead.
-- `_full_count` is the number of records matching the filters and search
-  (before pagination): it drives the pagination.
+- Lists answer `{ rows, total, totalAll }`. `total` (`fullCount` in
+  `ManyResult`) is the number of records matching the filters and search
+  (before pagination): it drives the pagination. `totalAll` (only w/ filters
+  or search) is the number of all the records: "12 of 340", and an empty
+  filtered list w/ no records at all shows "No … yet".
 - `getOne` returns sub-collections nested under `collections`; `dao.getOne`
   flattens them to `record[collecId]`, which is what the views read.
 - The lookup endpoint for an object typeahead is `/{entity}/lov/{entity}`.

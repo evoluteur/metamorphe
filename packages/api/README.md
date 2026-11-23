@@ -298,13 +298,28 @@ GET /todo/12?shallow=1
 
 #### Get Many
 
-Gets a list of records.
+Gets a list of records: a page of records and the totals.
 
 ```
 GET /{model.id}
 
 GET /todo
 ```
+
+```json
+{
+  "rows": [{ "id": 3, "title": "Buy milk" }],
+  "total": 45,
+  "totalAll": 340
+}
+```
+
+- `total`: the number of records matching the filters and search (before
+  pagination), also given for a page after the last one.
+- `totalAll`: the number of all the records, only with filters or search.
+
+Both count only the records the user can see (visibility, soft delete).
+With `format=csv`, the answer is the records only.
 
 <a name="Filtering"></a>
 #### Filtering
@@ -385,8 +400,6 @@ GET /{model.id}?format=csv
 
 GET /todo?format=csv
 ```
-
-Note: Each returned object includes a `_full_count` property indicating the total number of matching records (before pagination).
 
 <a name="API_Update"></a>
 ### Updating Data

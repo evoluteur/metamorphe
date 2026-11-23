@@ -93,8 +93,10 @@ The same MCP server also works from Claude desktop, Claude Code, or any MCP clie
 ## Carried over from Evolutility
 
 - REST response shapes (lov fields as `x`, `x_txt`, `x_icon`; `collections`
-  nested in `getOne`; `_full_count` for pagination). The UI translates them in
-  one place (`dao/mapping.ts`).
+  nested in `getOne`). Lists answer `{ rows, total, totalAll }` (total:
+  matching the filters, for the pagination; totalAll: all the records, only
+  w/ filters). The UI translates them in one place (`dao/mapping.ts`,
+  `dao/dao.ts`).
 - Values always parameterized in SQL; identifiers come only from models.
 - `f.id` is the API name, `f.column` the DB column.
 - CORS `Access-Control-Allow-Methods` kept in sync with the routes.

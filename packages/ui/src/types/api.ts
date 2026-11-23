@@ -24,8 +24,10 @@ export interface ManyResult {
   rows: RecordData[];
   // - number of records returned in this page
   count: number;
-  // - total number of records in the table
+  // - number of records matching the filters and search (for the pagination)
   fullCount: number;
+  // - number of all the records (only w/ filters or search)
+  totalAll?: number;
 }
 
 export interface ChartResult {

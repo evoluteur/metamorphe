@@ -162,7 +162,7 @@ export const tools: Tool[] = [
     name: "records_list",
     title: "List records",
     description:
-      'Records of an object w/ filters, search, tag, sort and pages. Returns the total number of matching records and one page of them (lov fields come as "field" (id) and "field_txt" (label)).',
+      'Records of an object w/ filters, search, tag, sort and pages. Returns the total number of matching records (total; totalAll: all the records, w/ filters or search) and one page of them (lov fields come as "field" (id) and "field_txt" (label)).',
     input: {
       object: objectArg,
       filters: filtersArg,
@@ -196,14 +196,16 @@ export const tools: Tool[] = [
         if (a[k] !== undefined) query[k] = a[k];
       }
       if (a.tag) query._tag = a.tag;
-      const rows = await list.getMany({ entity: m.id, query, ...as(ctx) });
-      const total = rows.length
-        ? Number(rows[0]._full_count) || rows.length
-        : 0;
+      const page = await list.getManyPage({
+        entity: m.id,
+        query,
+        ...as(ctx),
+      });
       return {
-        total,
-        count: rows.length,
-        records: rows.map(({ _full_count, ...r }) => r),
+        total: page.total,
+        ...(page.totalAll !== undefined ? { totalAll: page.totalAll } : {}),
+        count: page.rows.length,
+        records: page.rows,
       };
     },
   },

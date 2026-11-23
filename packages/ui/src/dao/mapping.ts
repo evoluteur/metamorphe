@@ -47,7 +47,6 @@ export const restToRecord = (
   row: RecordData,
 ): RecordData => {
   const record: RecordData = { ...row };
-  delete record._full_count;
   (fields as Field[])?.forEach((f) => {
     if (f?.type === ft.lov) {
       record[f.id] = lovValue(row, f);

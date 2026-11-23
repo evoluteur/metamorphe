@@ -248,8 +248,9 @@ export function queryRecords(
   records: Rec[],
   meta: Model,
   query: Record<string, string | undefined>,
-): Rec[] {
+): { rows: Rec[]; total: number; totalAll?: number } {
   let rows = records;
+  let filtered = false;
   for (const key in query) {
     const qv = query[key];
     if (!qv || !(key === "id" || meta.fieldsH?.[key])) continue;
@@ -274,12 +275,16 @@ export function queryRecords(
       : op === "null" ? isEmpty
       : op === "nn" ? (v) => !isEmpty(v)
       : null;
-    if (test) rows = rows.filter((r) => test(r[key]));
+    if (test) {
+      rows = rows.filter((r) => test(r[key]));
+      filtered = true;
+    }
   }
   if (query.search) {
     const s = query.search.toLowerCase();
     const fids = meta.searchFields?.length ? meta.searchFields : ["id"];
     rows = rows.filter((r) => fids.some((fid) => str(r[fid]).includes(s)));
+    filtered = true;
   }
   const order = query.order || "";
   if (order) {
@@ -301,8 +306,11 @@ export function queryRecords(
   }
   const pageSize = pageSizeParam(query.pageSize);
   const offset = pageParam(query.page) * pageSize;
-  const count = rows.length;
-  return rows.slice(offset, offset + pageSize).map((r) => ({ ...r, _full_count: count }));
+  return {
+    rows: rows.slice(offset, offset + pageSize),
+    total: rows.length,
+    ...(filtered ? { totalAll: records.length } : {}),
+  };
 }
 
 // #endregion

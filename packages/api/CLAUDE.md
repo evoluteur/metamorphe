@@ -106,10 +106,12 @@ Never use one where the other belongs.
   - lov fields are returned as three flat columns: `category`, `category_txt`,
     and `category_icon` (when `lovIcon`);
   - `getOne` nests sub-collections under `collections`;
-  - list rows carry `_full_count`, and the `_count` / `_full_count` headers are
-    **not** readable cross-origin (no `Access-Control-Expose-Headers`);
-  - `_full_count` is the number of records matching the filters and search
-    (before pagination), see `SQLgetMany`;
+  - lists answer `{ rows, total, totalAll }` (`getManyPage` in core/list.ts):
+    `total` is the number of records matching the filters and search (before
+    pagination, from `count(*) OVER()` in `SQLgetMany`, stripped from the
+    rows; a separate count after the last page), `totalAll` the number of
+    all the records, only w/ filters or search. Both apply visibility and
+    soft delete;
   - INSERT/UPDATE `RETURNING` deliberately omits the `_txt` columns
     (`select(..., "C" | "U")`), so saved records come back without lov labels.
 - `runQuery(..., singleRecord = true)` uses pg-promise `.one`; an empty result

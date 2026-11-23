@@ -42,7 +42,7 @@ function sendCSV(
 }
 
 // - answer w/ the rows of a query (JSON or CSV): one record (or null), or
-// - a list w/ the headers "_count" and "_full_count"
+// - a list w/ the header "_count"
 export function sendRows(
   res: Response,
   data: unknown,
@@ -71,9 +71,6 @@ export function sendRows(
   }
   const results = (data || []) as Record<string, unknown>[];
   res.setHeader("_count", results.length);
-  if (results.length && results[0]._full_count) {
-    res.setHeader("_full_count", results[0]._full_count as string);
-  }
   logger.logCount(results.length || 0);
   return res.json(results);
 }

@@ -405,9 +405,69 @@ export async function getMany(
   return anonymizeRecords(m.fields, rows || []);
 }
 
+// - number of records the user can see, w/ the filters and search of the
+// - query (none: all the records)
+export async function countRecords(
+  m: Model,
+  req: ManyRequest,
+  query: Record<string, string | undefined> = {},
+): Promise<number> {
+  const params: unknown[] = [];
+  const ws = sqlFilters(m, query, params);
+  const sqlVis = sqlVisibility(viewerOf(req), params);
+  if (sqlVis) ws.push(sqlVis);
+  const sql =
+    `SELECT count(*)::integer AS n FROM ${m.schemaTable} AS t1` +
+    (ws.length ? " WHERE " + ws.join(" AND ") : "");
+  const row = (await promiseQuery(sql, params, true)) as { n: number } | null;
+  return row?.n ?? 0;
+}
+
+// - a page of records and the totals:
+// - total: records matching the filters and search (for the pagination)
+// - totalAll: all the records (the user can see), only w/ filters or search
+export interface ManyPage {
+  rows: Record<string, unknown>[];
+  total: number;
+  totalAll?: number;
+}
+
+/** One page of records (filtered and sorted) w/ the totals */
+export async function getManyPage(
+  req: ManyRequest & { entity: string },
+): Promise<ManyPage> {
+  const m = getModel(req.entity);
+  if (!m) {
+    throw new CoreError(`Model not found: "${req.entity}"`, 404);
+  }
+  const query = req.query as Record<string, string | undefined>;
+  const sq = SQLgetMany(m, req, false, true);
+  const found = ((await promiseQuery(sqls.sqlQuery(sq), sq.params, false)) ||
+    []) as Record<string, unknown>[];
+  const rows = anonymizeRecords(
+    m.fields,
+    found.map(({ _full_count, ...r }) => r),
+  );
+  // - the count comes w/ the rows (none on a page after the last one)
+  let total = found.length ? Number(found[0]._full_count) : 0;
+  if (!found.length && sq.offset > 0) {
+    total = await countRecords(m, req, query);
+  }
+  const page: ManyPage = { rows, total };
+  // - filtered (more conditions than w/o the query): the total w/o them
+  const filtered =
+    sqlFilters(m, query, []).length > sqlFilters(m, {}, []).length;
+  if (filtered) {
+    page.totalAll = await countRecords(m, req);
+  }
+  return page;
+}
+
 export default {
   sqlFilters,
   csvHeader,
   getMany,
+  getManyPage,
+  countRecords,
   SQLgetMany,
 };
