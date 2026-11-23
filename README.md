@@ -1,12 +1,13 @@
 # Metamorphe
 
-**The database your AI can reshape.**
+**Your database. Any AI. Any shape.**
 
 Describe what you want to track (contacts, to-dos, restaurants, wines, books,
-anything) and Claude builds the app: its database, forms, lists, charts and API.
-Then ask about your data ("which wines should I drink this year?") or change
-the app the same way ("add a rating to my books"). Your data stays in your own
-PostgreSQL database.
+anything) and Claude builds the app (database, forms, lists, charts and API)
+in your own PostgreSQL. Then ask about your data ("which wines should I drink
+this year?") or change the app the same way ("add a rating to my books"). Use
+it from the built-in chat or any MCP client, and nothing changes until you
+confirm.
 
 ## Why Metamorphe
 
