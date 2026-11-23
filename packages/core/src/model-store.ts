@@ -1,5 +1,5 @@
 /*!
- * evolutility-server-node :: utils/model-store.ts
+ * metamorphe core :: model-store.ts
  * Models stored in the database: one JSON document per model (table
  * "evol_model") and every saved version (table "evol_model_history").
  *
@@ -7,28 +7,26 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import { db } from "./query.ts";
+import { db } from "./db.ts";
+import { CoreError } from "./errors.ts";
 import logger from "./logger.ts";
-import { schema, diffModels } from "@metamorphe/core/ddl";
-import mm from "@metamorphe/core/model-manager";
+import { schema, diffModels } from "./ddl.ts";
+import mm from "./model-manager.ts";
 import {
   normalizeModel,
   validateModel,
   type Invalid,
-} from "@metamorphe/core/model-validate";
-import type { Model } from "@metamorphe/core/types";
+} from "./model-validate.ts";
+import type { Model } from "./types.ts";
 
 const T = `${schema}.evol_model`;
 const H = `${schema}.evol_model_history`;
 
 // - error w/ an HTTP status (and the list of invalid properties)
-export class ModelError extends Error {
-  status: number;
-  invalids?: Invalid[];
+export class ModelError extends CoreError {
   constructor(message: string, status = 400, invalids?: Invalid[]) {
-    super(message);
-    this.status = status;
-    this.invalids = invalids;
+    super(message, status, invalids);
+    this.name = "ModelError";
   }
 }
 

@@ -10,7 +10,7 @@
 import type { Request, Response } from "express";
 import logger from "./utils/logger.ts";
 import { badRequest } from "./utils/errors.ts";
-import store, { ModelError } from "./utils/model-store.ts";
+import store, { ModelError } from "@metamorphe/core/model-store";
 import { modelSchema } from "@metamorphe/core/model-schema";
 
 const isDryRun = (req: Request) =>

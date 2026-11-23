@@ -8,7 +8,7 @@ import app from "../app.ts";
 import config from "../config.ts";
 import http from "http";
 import Debug from "debug";
-import { initModels } from "../scripts/utils/model-store.ts";
+import { initModels } from "@metamorphe/core/model-store";
 import { authConfig, countUsers } from "../scripts/utils/auth.ts";
 import { closeDb } from "../scripts/utils/query.ts";
 import { makeShutdown, handleShutdown } from "../scripts/utils/shutdown.ts";

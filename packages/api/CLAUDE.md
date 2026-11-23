@@ -44,7 +44,7 @@ scripts/
   info.ts    API discovery + version
   openapi.ts OpenAPI 3.1 spec generated from the models
   designer.ts models stored in DB (enabled by config.apiDesigner)
-  meta-records.ts records of the Designer models "object" and "field" (dataSource): made from the stored models
+  meta-records.ts end-points of the records of the Designer models "object" and "field" (dataSource); mapping in core/meta-records.ts
   auth-api.ts auth/login, auth/logout, auth/me
   utils/
     query.ts          sendRows / sendQueryError (answers w/ the data of core), runQuery, CSV
@@ -73,7 +73,7 @@ config.ts         connection string, schema, page sizes, feature flags
 `collecsH`. `getModel(id)` is the accessor.
 
 Models are stored as JSON in table `evol_model` (versions in
-`evol_model_history`), loaded at startup by `utils/model-store.ts` (`initModels`
+`evol_model_history`), loaded at startup by `core/model-store.ts` (`initModels`
 in `bin/www.ts`). They are written in evolutility-models, which generates the
 SQL to store them. `designer.ts` serves `meta/models` (GET always; POST/PUT/DELETE
 with `config.apiDesigner`). Saving validates (`model-validate.ts`), updates the

@@ -15,7 +15,7 @@ import {
   toObjectRecord,
   userModels,
   type StoredModel,
-} from "../../scripts/meta-records.ts";
+} from "@metamorphe/core/meta-records";
 import { todo } from "../../../core/test/fixtures/models/todo.ts";
 
 // - Designer objects and fields: records made from the stored models.

@@ -50,6 +50,8 @@ sql-select.ts     SELECT / SET clause builders, namedValues(m, body, action, use
 errors.ts         CoreError (message, status, invalids): the API answers it w/ sendError()
 records.ts        getOne (w/ collections), getCollection, insertOne, updateOne, deleteRecords
 mass-update.ts    change fields of the records matching filters (dryRun, preview)
+model-store.ts    models stored in evol_model: load, list, history, save (validate, DDL, reload), delete
+meta-records.ts   records of the Designer models (object, field): mapping and queries
 list.ts           getMany: filters, search, tag, sort, pagination (+ csvHeader)
 lov.ts            lists of values
 charts.ts         chart data (count grouped by field value)
