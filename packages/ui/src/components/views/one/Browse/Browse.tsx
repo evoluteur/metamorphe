@@ -64,7 +64,6 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
             )
           );
         })}
-        {showComments && !layoutMode && <Comments entity={entity} id={id} />}
         <div
           className="form-buttons noprint"
           style={layoutMode ? { display: "none" } : undefined}
@@ -91,6 +90,7 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
             />
           )}
         </div>
+        {showComments && !layoutMode && <Comments entity={entity} id={id} />}
       </div>
     </div>
   );

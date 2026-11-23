@@ -169,10 +169,10 @@ const Edit = ({
               </Panel>
             );
           })}
+        {!layoutMode && panelActionButtons}
         {config.withComments && !isNew && !model.dataSource && !layoutMode && (
           <Comments entity={entity} id={id} />
         )}
-        {!layoutMode && panelActionButtons}
       </div>
     </div>
   );
