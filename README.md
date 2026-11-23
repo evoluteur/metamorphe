@@ -1,15 +1,25 @@
 # Metamorphe
 
-**Your AI-assisted Personal Information Manager.**
+**The database your AI can reshape.**
 
-Keep track of everything in your life (contacts, to-dos, restaurants, wines,
-books, anything) and ask Claude about it: "which wines should I drink this
-year?", "chart my to-dos by category". Need a new kind of list? Describe it in
-the chat, and Metamorphe builds the app: its database, forms, lists and charts.
+Describe what you want to track (contacts, to-dos, restaurants, wines, books,
+anything) and Claude builds the app: its database, forms, lists, charts and API.
+Then ask about your data ("which wines should I drink this year?") or change
+the app the same way ("add a rating to my books"). Your data stays in your own
+PostgreSQL database.
 
-Under the hood, every app is a **model**. Describe it once and it takes every
-form you need: a database, a REST API, an MCP server, a web UI, and a chat with
-Claude. The next generation of [Evolutility](#about-evolutility).
+## Why Metamorphe
+
+- **AI changes the structure, not just the data.** New apps, fields and charts
+  from a chat. Nothing changes until you confirm.
+- **One model, every form.** Each app is a model that becomes a database, a
+  REST API, an MCP server, a web UI and a chat. They never drift apart.
+- **Your data, any AI.** Self-hosted on PostgreSQL. Use it from the built-in
+  chat, Claude desktop, Claude Code or any MCP client, with the same users,
+  roles and permissions.
+
+Built on [Evolutility](#about-evolutility), a metadata-driven app framework
+started in 2008.
 
 > [!NOTE]
 > **The name:** from the Greek *meta* (beyond) and *morphē* (form). In French, a

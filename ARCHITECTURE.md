@@ -3,7 +3,7 @@
 > Status: `models`, `core`, `api`, `mcp` (stdio), `ui` and the chat in the UI
 > are built. Planned: streaming answers, chat history.
 
-Metamorphe is an **AI-assisted Personal Information Manager**, and the next
+Metamorphe is **the database your AI can reshape**, and the next
 generation of [Evolutility](https://github.com/evoluteur): one monorepo where
 **models** (metadata) generate every interface — a REST API, an MCP server, a
 React UI, and a chat with Claude.
