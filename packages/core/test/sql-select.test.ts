@@ -2,6 +2,10 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import sqls from "../src/sql-select.ts";
 import type { Field } from "../src/types.ts";
+import config from "../src/config.ts";
+
+// - the schema of the tables (packages/shared/db-config.ts, or env DB_SCHEMA)
+const S = `"${config.schema}"`;
 
 const f = (id: string, column: string, type: string, extra: Partial<Field> = {}): Field =>
   ({ id, column, type, ...extra } as Field);
@@ -50,11 +54,11 @@ describe("sqlQuery", () => {
 });
 
 describe("sqlFromLOVs", () => {
-  const schema = '"metamorphe"';
+  const schema = S;
 
   it("generates LEFT JOIN for a lov field", () => {
     const sql = sqls.sqlFromLOVs([lovField], schema);
-    assert.ok(sql.includes('LEFT JOIN "metamorphe"."categories" AS t_1'));
+    assert.ok(sql.includes(`LEFT JOIN ${S}."categories" AS t_1`));
     assert.ok(sql.includes('t1."f_cat"=t_1.id'));
   });
   it("returns empty string when no lov fields", () => {
@@ -120,7 +124,6 @@ import {
   pageSizeParam,
   pageParam,
 } from "../src/sql-select.ts";
-import config from "../src/config.ts";
 
 describe("likeEscape / likeContains", () => {
   it("escapes LIKE wildcards and backslash", () => {

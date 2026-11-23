@@ -1,12 +1,16 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import lovModule from "../src/lov.ts";
+import config from "../src/config.ts";
+
+// - the schema of the tables (packages/shared/db-config.ts, or env DB_SCHEMA)
+const S = `"${config.schema}"`;
 
 describe("SQLlovOne", () => {
   it("generates basic select with default name column", () => {
     const sql = lovModule.SQLlovOne({ lovTable: "task_category" });
     assert.ok(sql.includes('SELECT id, "name" as text'));
-    assert.ok(sql.includes('FROM "metamorphe"."task_category"'));
+    assert.ok(sql.includes(`FROM ${S}."task_category"`));
     assert.ok(!sql.includes("ILIKE"));
   });
   it("uses custom lovColumn", () => {

@@ -9,13 +9,17 @@ import mm, {
   removeModel,
 } from "../src/model-manager.ts";
 import type { Model } from "../src/types.ts";
+import config from "../src/config.ts";
+
+// - the schema of the tables (packages/shared/db-config.ts, or env DB_SCHEMA)
+const S = `"${config.schema}"`;
 
 describe("model-manager (hot reload)", () => {
   after(() => setModels(fileModels));
 
   it("has the models that were set", () => {
     assert.ok(getModel("todo"));
-    assert.equal(models.todo.schemaTable, '"metamorphe"."task"');
+    assert.equal(models.todo.schemaTable, `${S}."task"`);
   });
 
   it("setModel adds or replaces a model in the same 'models' object", () => {
