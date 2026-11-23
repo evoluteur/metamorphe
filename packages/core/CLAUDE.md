@@ -52,6 +52,8 @@ records.ts        getOne (w/ collections), getCollection, insertOne, updateOne, 
 mass-update.ts    change fields of the records matching filters (dryRun, preview)
 model-store.ts    models stored in evol_model: load, list, history, save (validate, DDL, reload), delete
 meta-records.ts   records of the Designer models (object, field): mapping and queries
+users.ts          users (evol_user): scrypt passwords, upsertUser, findUserByEmail
+user-store.ts     list, create, update, delete users (admin screen)
 list.ts           getMany: filters, search, tag, sort, pagination (+ csvHeader)
 lov.ts            lists of values
 charts.ts         chart data (count grouped by field value)

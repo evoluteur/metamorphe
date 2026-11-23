@@ -52,7 +52,7 @@ scripts/
     handler.ts        coreHandler(): end-point calling core (comments, favorites, tags)
     upload.ts         file upload (formidable)
     shutdown.ts       clean stop (SIGINT/SIGTERM/crash): server.close, then closeDb
-    auth.ts           users, scrypt passwords, cookie sessions, roles (authenticate/authorize in routes.ts)
+    auth.ts           cookie sessions, login, roles needed per route (authenticate/authorize in routes.ts); users and passwords in core/users.ts
 ```
 
 **Moved to `packages/core`** (imported as `@metamorphe/core/<file>`, see its

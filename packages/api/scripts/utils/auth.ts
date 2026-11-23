@@ -17,15 +17,9 @@ import crypto from "crypto";
 import { promisify } from "util";
 import type { NextFunction, Request, Response } from "express";
 import config from "../../config.ts";
-import { db } from "./query.ts";
+import { db } from "@metamorphe/core/db";
 import { getModel } from "@metamorphe/core/model-manager";
 
-const scrypt = promisify(crypto.scrypt) as (
-  password: string,
-  salt: Buffer,
-  keylen: number,
-  options: crypto.ScryptOptions,
-) => Promise<Buffer>;
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_USER = `${schema}.evol_user`;
@@ -34,13 +28,25 @@ const T_SESSION = `${schema}.evol_session`;
 // - roles (viewer, editor, admin) are in core
 import { roles, hasRole, type Role } from "@metamorphe/core/roles";
 export { roles, hasRole, type Role };
+// - users and passwords are in core
+import {
+  countUsers,
+  getDummyHash,
+  hashPassword,
+  minPasswordLength,
+  upsertUser,
+  verifyPassword,
+  type User,
+} from "@metamorphe/core/users";
+export {
+  countUsers,
+  hashPassword,
+  minPasswordLength,
+  upsertUser,
+  verifyPassword,
+  type User,
+};
 
-export interface User {
-  id: number;
-  email: string;
-  name?: string | null;
-  role: Role;
-}
 
 declare module "express-serve-static-core" {
   interface Request {
@@ -57,39 +63,6 @@ export const authConfig = () => ({
   cookieSecure: config.auth?.cookieSecure ?? false,
   cookieSameSite: config.auth?.cookieSameSite || "Strict",
 });
-
-// #region ----- Passwords -----------------------------------
-
-const scryptParams = { N: 16384, r: 8, p: 1 };
-const keyLen = 64;
-
-// - "scrypt$N$r$p$salt$hash" (salt and hash in base64)
-export async function hashPassword(password: string): Promise<string> {
-  const salt = crypto.randomBytes(16);
-  const hash = await scrypt(password, salt, keyLen, scryptParams);
-  const { N, r, p } = scryptParams;
-  return ["scrypt", N, r, p, salt.toString("base64"), hash.toString("base64")].join("$");
-}
-
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [algo, N, r, p, salt, hash] = (stored || "").split("$");
-  if (algo !== "scrypt" || !salt || !hash) return false;
-  const expected = Buffer.from(hash, "base64");
-  const actual = await scrypt(password, Buffer.from(salt, "base64"), expected.length, {
-    N: Number(N),
-    r: Number(r),
-    p: Number(p),
-  });
-  return crypto.timingSafeEqual(actual, expected);
-}
-
-// - hash of a password nobody has: checked when the email is unknown, so
-// - the answer takes the same time and doesn't tell which emails exist
-let dummyHash: Promise<string> | null = null;
-const getDummyHash = () => (dummyHash ??= hashPassword(crypto.randomUUID()));
-
-export const minPasswordLength = 8;
-//#endregion
 
 // #region ----- Sessions & cookies ---------------------------
 
@@ -170,41 +143,6 @@ export async function logout(token: string) {
   await db.conn.none(`DELETE FROM ${T_SESSION} WHERE id = $1`, [tokenId(token)]);
 }
 
-// - create a user, or update the password (and role) of an existing one
-export async function upsertUser(
-  email: string,
-  role: Role,
-  password: string,
-  name?: string,
-): Promise<{ id: number; created: boolean }> {
-  const hash = await hashPassword(password);
-  const existing = await db.conn.oneOrNone<{ id: number }>(
-    `SELECT id FROM ${T_USER} WHERE lower(email) = lower($1)`,
-    [email],
-  );
-  if (existing) {
-    await db.conn.none(
-      `UPDATE ${T_USER} SET password_hash = $2, role = $3, name = COALESCE($4, name), active = true,
-       updated_at = timezone('utc', now()) WHERE id = $1`,
-      [existing.id, hash, role, name ?? null],
-    );
-    // - sessions w/ the old password end
-    await db.conn.none(`DELETE FROM ${T_SESSION} WHERE user_id = $1`, [existing.id]);
-    return { id: existing.id, created: false };
-  }
-  const r = await db.conn.one<{ id: number }>(
-    `INSERT INTO ${T_USER}(email, name, role, password_hash) VALUES($1, $2, $3, $4) RETURNING id`,
-    [email.trim(), name ?? null, role, hash],
-  );
-  return { id: r.id, created: true };
-}
-
-export async function countUsers(): Promise<number | null> {
-  const exists = await db.conn.one<{ t: string | null }>("SELECT to_regclass($1) AS t", [T_USER]);
-  if (!exists.t) return null;
-  const r = await db.conn.one<{ n: number }>(`SELECT count(*)::integer AS n FROM ${T_USER}`);
-  return r.n;
-}
 //#endregion
 
 // #region ----- Roles ----------------------------------------

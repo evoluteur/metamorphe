@@ -1,5 +1,5 @@
 /*!
- * evolutility-server-node :: utils/user-store.ts
+ * metamorphe core :: user-store.ts
  * Users management (for admins): list, create, update, delete.
  *
  * Guards: an admin can't delete or deactivate themselves or remove their own
@@ -11,25 +11,20 @@
  */
 
 import crypto from "crypto";
-import config from "../../config.ts";
-import { db } from "./query.ts";
-import {
-  hashPassword,
-  minPasswordLength,
-  roles,
-  type Role,
-  type User,
-} from "./auth.ts";
+import config from "./config.ts";
+import { db } from "./db.ts";
+import { CoreError } from "./errors.ts";
+import { hashPassword, minPasswordLength, type User } from "./users.ts";
+import { roles, type Role } from "./roles.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_USER = `${schema}.evol_user`;
 const T_SESSION = `${schema}.evol_session`;
 
-export class UserError extends Error {
-  status: number;
+export class UserError extends CoreError {
   constructor(message: string, status = 400) {
-    super(message);
-    this.status = status;
+    super(message, status);
+    this.name = "UserError";
   }
 }
 

@@ -9,7 +9,7 @@
 import type { Request, Response } from "express";
 import logger from "./utils/logger.ts";
 import { badRequest } from "./utils/errors.ts";
-import users, { UserError } from "./utils/user-store.ts";
+import users, { UserError } from "@metamorphe/core/user-store";
 
 const userId = (req: Request) => parseInt(req.params.id as string, 10);
 
