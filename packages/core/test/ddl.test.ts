@@ -4,9 +4,9 @@ import {
   diffModels,
   sqlCreateTable,
   sqlAddColumn,
-} from "../../scripts/utils/ddl.ts";
-import { normalizeModel } from "../../scripts/utils/model-validate.ts";
-import type { Model } from "../../scripts/types.ts";
+} from "../src/ddl.ts";
+import { normalizeModel } from "../src/model-validate.ts";
+import type { Model } from "../src/types.ts";
 
 const book = (): Model =>
   normalizeModel({

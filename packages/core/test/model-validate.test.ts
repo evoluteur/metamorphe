@@ -4,9 +4,9 @@ import {
   normalizeModel,
   validateModel,
   stripComputed,
-} from "../../scripts/utils/model-validate.ts";
-import { testModels } from "../fixtures/models/index.ts";
-import type { Model } from "../../scripts/types.ts";
+} from "../src/model-validate.ts";
+import { testModels } from "./fixtures/models/index.ts";
+import type { Model } from "../src/types.ts";
 
 const base = (): Model =>
   ({

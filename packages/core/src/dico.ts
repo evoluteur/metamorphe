@@ -6,8 +6,8 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import config from "../../config.ts";
-import type { Field } from "../types.ts";
+import config from "./config.ts";
+import type { Field } from "./types.ts";
 
 // - Field Types
 export const fieldTypes = {

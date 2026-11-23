@@ -6,13 +6,13 @@
  */
 
 import type { Request, Response } from "express";
-import { fieldInCharts, fieldTypes as ft } from "./utils/dico.ts";
+import { fieldInCharts, fieldTypes as ft } from "@metamorphe/core/dico";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import pkg from "../package.json" with { type: "json" };
-import { models } from "./utils/model-manager.ts";
+import { models } from "@metamorphe/core/model-manager";
 import config from "../config.ts";
-import type { Model } from "./types.ts";
+import type { Model } from "@metamorphe/core/types";
 
 function getFieldsAPIs(model: Model, protocol: string, baseUrl: string) {
   const charts: string[] = [];

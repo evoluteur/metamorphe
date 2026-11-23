@@ -16,13 +16,13 @@
 
 import type { Request, Response } from "express";
 import config from "../config.ts";
-import { getModel } from "./utils/model-manager.ts";
+import { getModel } from "@metamorphe/core/model-manager";
 import { db } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
-import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
-import { sqlNotDeleted } from "./utils/soft-delete.ts";
-import type { Model } from "./types.ts";
+import { sqlVisibility, viewerOf, type Viewer } from "@metamorphe/core/visibility";
+import { sqlNotDeleted } from "@metamorphe/core/soft-delete";
+import type { Model } from "@metamorphe/core/types";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_COMMENT = `${schema}.evol_comment`;

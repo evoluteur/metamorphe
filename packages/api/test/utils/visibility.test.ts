@@ -1,14 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import config from "../../config.ts";
-import "../fixtures/models/index.ts";
+import "../../../core/test/fixtures/models/index.ts";
 import {
   insertVisibility,
   sqlSetVisibility,
   sqlVisibility,
-} from "../../scripts/utils/visibility.ts";
+} from "@metamorphe/core/visibility";
 import crud from "../../scripts/crud.ts";
-import { getModel } from "../../scripts/utils/model-manager.ts";
+import { getModel } from "@metamorphe/core/model-manager";
 
 config.wVisibility = true;
 config.wWhoIs = true;

@@ -8,15 +8,15 @@
  */
 
 import type { Request, Response } from "express";
-import { getModel } from "./utils/model-manager.ts";
-import dico, { fieldTypes as ft } from "./utils/dico.ts";
+import { getModel } from "@metamorphe/core/model-manager";
+import dico, { fieldTypes as ft } from "@metamorphe/core/dico";
 import { runQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
-import { sqlVisibility, viewerOf } from "./utils/visibility.ts";
-import { sqlNotDeleted } from "./utils/soft-delete.ts";
-import type { Field } from "./types.ts";
+import { sqlVisibility, viewerOf } from "@metamorphe/core/visibility";
+import { sqlNotDeleted } from "@metamorphe/core/soft-delete";
+import type { Field } from "@metamorphe/core/types";
 
 function sqlAggregate(fn: string, f: Field) {
   let num = "";

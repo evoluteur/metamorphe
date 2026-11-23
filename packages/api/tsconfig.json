@@ -15,8 +15,7 @@
     "config.ts",
     "app.ts",
     "bin/**/*.ts",
-    "scripts/**/*.ts",
-    "test/fixtures/**/*.ts"
+    "scripts/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

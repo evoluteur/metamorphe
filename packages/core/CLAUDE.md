@@ -29,3 +29,25 @@ build), imports w/ the `.ts` extension. Other packages import it by path:
 `src/config.ts` is **one object for the process**: the API adds its settings
 to it (`packages/api/config.ts`, `Object.assign`), so core reads the values
 set there. Never copy it.
+
+## Contents (`src/`)
+
+```
+config.ts         settings (one object, see above)
+types.ts          metamodel types (Model, Field, Collection)
+roles.ts          viewer < editor < admin, hasRole()
+db.ts             database connection (pg-promise), promiseQuery
+logger.ts         logs (pino), created at the first log
+dico.ts           field types + field predicates + systemFields
+model-manager.ts  loads + prepares models, getModel(), setModel() (hot reload)
+model-validate.ts checks and normalizes a model
+model-schema.ts   JSON Schema of the metamodel (Designer)
+ddl.ts            SQL to create / change the tables of a model (never drops)
+visibility.ts     who can see / change a record (private, managed, public)
+pii.ts            anonymizes personal information
+soft-delete.ts    deleted records flagged, not removed
+```
+
+Tests (`test/`) use the models in `test/fixtures/models/` (the API's tests
+use them too). Values in SQL are always parameters; identifiers come from
+the models only.

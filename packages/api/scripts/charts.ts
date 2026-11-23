@@ -11,16 +11,16 @@ import {
   fieldTypes as ft,
   fieldInCharts,
   fieldIsNumber,
-} from "./utils/dico.ts";
-import { getModel } from "./utils/model-manager.ts";
+} from "@metamorphe/core/dico";
+import { getModel } from "@metamorphe/core/model-manager";
 import { runQuery } from "./utils/query.ts";
-import { lovTextIsPii } from "./utils/pii.ts";
+import { lovTextIsPii } from "@metamorphe/core/pii";
 import { sqlFilters } from "./list.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
-import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
-import type { Model } from "./types.ts";
+import { sqlVisibility, viewerOf, type Viewer } from "@metamorphe/core/visibility";
+import type { Model } from "@metamorphe/core/types";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;

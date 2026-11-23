@@ -2,7 +2,7 @@
   Designer models (records = the stored models), as stored by packages/models.
 */
 
-import type { Model } from "../../../scripts/types.ts";
+import type { Model } from "../../../src/types.ts";
 
 export const object = {
   "id": "object",

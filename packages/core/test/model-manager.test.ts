@@ -1,14 +1,14 @@
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
-import { testModels as fileModels } from "../fixtures/models/index.ts";
+import { testModels as fileModels } from "./fixtures/models/index.ts";
 import mm, {
   models,
   getModel,
   setModel,
   setModels,
   removeModel,
-} from "../../scripts/utils/model-manager.ts";
-import type { Model } from "../../scripts/types.ts";
+} from "../src/model-manager.ts";
+import type { Model } from "../src/types.ts";
 
 describe("model-manager (hot reload)", () => {
   after(() => setModels(fileModels));

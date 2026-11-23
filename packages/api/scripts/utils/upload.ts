@@ -10,7 +10,7 @@ import fs from "fs";
 import { randomUUID } from "crypto";
 import formidable, { errors as formidableErrors } from "formidable";
 import type { Request, Response } from "express";
-import { getModel } from "./model-manager.ts";
+import { getModel } from "@metamorphe/core/model-manager";
 import logger from "./logger.ts";
 import config from "../../config.ts";
 

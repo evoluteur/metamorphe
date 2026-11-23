@@ -3,8 +3,8 @@
   Importing this file loads them in the model manager.
 */
 
-import { setModels } from "../../../scripts/utils/model-manager.ts";
-import type { Model } from "../../../scripts/types.ts";
+import { setModels } from "../../../src/model-manager.ts";
+import type { Model } from "../../../src/types.ts";
 import { album } from "./album.ts";
 import { artist } from "./artist.ts";
 import { track } from "./track.ts";

@@ -8,11 +8,11 @@
 
 import type { Request, Response } from "express";
 import pkg from "../package.json" with { type: "json" };
-import { models } from "./utils/model-manager.ts";
-import { fieldTypes as ft, fieldInCharts, fieldIsArray } from "./utils/dico.ts";
+import { models } from "@metamorphe/core/model-manager";
+import { fieldTypes as ft, fieldInCharts, fieldIsArray } from "@metamorphe/core/dico";
 import config from "../config.ts";
 import logger from "./utils/logger.ts";
-import type { Field, Model } from "./types.ts";
+import type { Field, Model } from "@metamorphe/core/types";
 
 // ---- field type → OpenAPI schema ------------------------------------------------
 

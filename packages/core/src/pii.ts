@@ -16,7 +16,7 @@
 
 import { getModel } from "./model-manager.ts";
 import { fieldIsArray, fieldTypes as ft } from "./dico.ts";
-import type { Field } from "../types.ts";
+import type { Field } from "./types.ts";
 
 export const mask = "***";
 

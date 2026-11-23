@@ -12,15 +12,15 @@
  */
 
 import type { Request, Response } from "express";
-import dico, { fieldTypes as ft } from "./utils/dico.ts";
-import { getModel } from "./utils/model-manager.ts";
+import dico, { fieldTypes as ft } from "@metamorphe/core/dico";
+import { getModel } from "@metamorphe/core/model-manager";
 import { db, promiseQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { sqlFilters } from "./list.ts";
-import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
-import type { Field, Model } from "./types.ts";
+import { sqlVisibility, viewerOf, type Viewer } from "@metamorphe/core/visibility";
+import type { Field, Model } from "@metamorphe/core/types";
 
 export interface MassUpdateChange {
   field?: string;

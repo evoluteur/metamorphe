@@ -7,8 +7,8 @@
  */
 
 import type { Request, Response } from "express";
-import { getModel } from "./utils/model-manager.ts";
-import { systemFields } from "./utils/dico.ts";
+import { getModel } from "@metamorphe/core/model-manager";
+import { systemFields } from "@metamorphe/core/dico";
 import sqls from "./utils/sql-select.ts";
 import { runQuery, promiseQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
@@ -17,8 +17,8 @@ import config from "../config.ts";
 import { deleteRecordComments } from "./comments.ts";
 import { deleteRecordFavorites } from "./favorites.ts";
 import { deleteRecordTags } from "./tags.ts";
-import { anonymizeRecords } from "./utils/pii.ts";
-import { sqlNotDeleted, sqlSoftDelete } from "./utils/soft-delete.ts";
+import { anonymizeRecords } from "@metamorphe/core/pii";
+import { sqlNotDeleted, sqlSoftDelete } from "@metamorphe/core/soft-delete";
 import {
   insertVisibility,
   sqlSetVisibility,
@@ -26,8 +26,8 @@ import {
   viewerOf,
   withVisibility,
   type Viewer,
-} from "./utils/visibility.ts";
-import type { Model, Collection, Field } from "./types.ts";
+} from "@metamorphe/core/visibility";
+import type { Model, Collection, Field } from "@metamorphe/core/types";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;

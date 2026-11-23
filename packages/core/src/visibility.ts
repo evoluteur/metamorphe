@@ -14,9 +14,8 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import type { Request } from "express";
-import config from "../../config.ts";
-import type { Role } from "./auth.ts";
+import config from "./config.ts";
+import type { Role } from "./roles.ts";
 
 export const visibilities = ["private", "managed", "public"] as const;
 export type Visibility = (typeof visibilities)[number];
@@ -33,7 +32,11 @@ export interface Viewer {
   role: Role | null;
 }
 
-export const viewerOf = (req: Request): Viewer => ({
+// - from a request (of the API: user and role set at login)
+export const viewerOf = (req: {
+  user?: { id: number } | null;
+  role?: Role | null;
+}): Viewer => ({
   id: req.user?.id ?? null,
   role: req.role ?? null,
 });

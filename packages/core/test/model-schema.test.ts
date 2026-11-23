@@ -1,11 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { modelSchema } from "../../scripts/utils/model-schema.ts";
+import { modelSchema } from "../src/model-schema.ts";
 import {
   fieldTypeIds,
   normalizeModel,
-} from "../../scripts/utils/model-validate.ts";
-import { testModels } from "../fixtures/models/index.ts";
+} from "../src/model-validate.ts";
+import { testModels } from "./fixtures/models/index.ts";
 
 type Obj = Record<string, unknown>;
 const defs = modelSchema.definitions;

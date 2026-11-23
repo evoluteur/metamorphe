@@ -6,9 +6,9 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import config from "../../config.ts";
+import config from "./config.ts";
 import dico from "./dico.ts";
-import type { Model } from "../types.ts";
+import type { Model } from "./types.ts";
 
 // - Live models, by id. Loaded from the database (table "evol_model") at
 // - startup, see model-store.ts. Always mutated in place (never re-assigned) because

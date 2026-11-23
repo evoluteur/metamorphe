@@ -5,10 +5,10 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import { fieldIsArray, fieldIsNumber, fieldTypes as ft } from "./dico.ts";
-import { isAnonymized } from "./pii.ts";
+import { fieldIsArray, fieldIsNumber, fieldTypes as ft } from "@metamorphe/core/dico";
+import { isAnonymized } from "@metamorphe/core/pii";
 import config from "../../config.ts";
-import type { Field, Model, Collection } from "../types.ts";
+import type { Field, Model, Collection } from "@metamorphe/core/types";
 import type { Request } from "express";
 
 const defaultPageSize = config.pageSize || 50;

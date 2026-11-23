@@ -2,7 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { Server } from "http";
 import config from "../../config.ts";
-import "../fixtures/models/index.ts";
+import "../../../core/test/fixtures/models/index.ts";
 
 // - Checks that fixed routes are not swallowed by the generic ":entity" routes.
 // - No database is needed: we only check which handler answers.

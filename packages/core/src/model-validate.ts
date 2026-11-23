@@ -9,7 +9,7 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import type { Field, Model, Collection } from "../types.ts";
+import type { Field, Model, Collection } from "./types.ts";
 import { arrayTypes } from "./dico.ts";
 
 export interface Invalid {

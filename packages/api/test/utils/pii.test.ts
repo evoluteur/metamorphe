@@ -6,12 +6,12 @@ import {
   anonymizeRecords,
   anonymizeText,
   isAnonymized,
-} from "../../scripts/utils/pii.ts";
+} from "@metamorphe/core/pii";
 import sqls from "../../scripts/utils/sql-select.ts";
 import { sqlFilters } from "../../scripts/list.ts";
-import { prepModel } from "../../scripts/utils/model-manager.ts";
-import { validateModel } from "../../scripts/utils/model-validate.ts";
-import type { Field, Model } from "../../scripts/types.ts";
+import { prepModel } from "@metamorphe/core/model-manager";
+import { validateModel } from "@metamorphe/core/model-validate";
+import type { Field, Model } from "@metamorphe/core/types";
 import type { Request } from "express";
 
 const f = (id: string, type: string, extra: Partial<Field> = {}): Field =>

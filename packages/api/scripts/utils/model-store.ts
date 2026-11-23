@@ -9,14 +9,14 @@
 
 import { db } from "./query.ts";
 import logger from "./logger.ts";
-import { schema, diffModels } from "./ddl.ts";
-import mm from "./model-manager.ts";
+import { schema, diffModels } from "@metamorphe/core/ddl";
+import mm from "@metamorphe/core/model-manager";
 import {
   normalizeModel,
   validateModel,
   type Invalid,
-} from "./model-validate.ts";
-import type { Model } from "../types.ts";
+} from "@metamorphe/core/model-validate";
+import type { Model } from "@metamorphe/core/types";
 
 const T = `${schema}.evol_model`;
 const H = `${schema}.evol_model_history`;

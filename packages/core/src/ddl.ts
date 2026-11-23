@@ -6,9 +6,9 @@
  * (c) 2026 Olivier Giulieri
  */
 
-import config from "../../config.ts";
+import config from "./config.ts";
 import { fieldTypes as ft, fieldIsArray } from "./dico.ts";
-import type { Field, Model } from "../types.ts";
+import type { Field, Model } from "./types.ts";
 
 export const schema = '"' + (config.schema || "metamorphe") + '"';
 

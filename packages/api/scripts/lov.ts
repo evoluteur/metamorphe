@@ -7,16 +7,16 @@
  */
 
 import type { Request, Response } from "express";
-import { getModel } from "./utils/model-manager.ts";
+import { getModel } from "@metamorphe/core/model-manager";
 import { runQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import { likeContains } from "./utils/sql-select.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
-import { sqlVisibility, viewerOf, type Viewer } from "./utils/visibility.ts";
-import { anonymizeText, lovTextIsPii } from "./utils/pii.ts";
-import { sqlNotDeleted } from "./utils/soft-delete.ts";
-import type { Field } from "./types.ts";
+import { sqlVisibility, viewerOf, type Viewer } from "@metamorphe/core/visibility";
+import { anonymizeText, lovTextIsPii } from "@metamorphe/core/pii";
+import { sqlNotDeleted } from "@metamorphe/core/soft-delete";
+import type { Field } from "@metamorphe/core/types";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   lovSize = config.lovSize || 100;

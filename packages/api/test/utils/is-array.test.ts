@@ -1,14 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import sqls, { pgArrayLiteral } from "../../scripts/utils/sql-select.ts";
-import { pgType, diffModels } from "../../scripts/utils/ddl.ts";
+import { pgType, diffModels } from "@metamorphe/core/ddl";
 import { sqlArrayFilter } from "../../scripts/list.ts";
-import { fieldIsArray, fieldIsText } from "../../scripts/utils/dico.ts";
+import { fieldIsArray, fieldIsText } from "@metamorphe/core/dico";
 import {
   normalizeModel,
   validateModel,
-} from "../../scripts/utils/model-validate.ts";
-import type { Field, Model } from "../../scripts/types.ts";
+} from "@metamorphe/core/model-validate";
+import type { Field, Model } from "@metamorphe/core/types";
 import type { Request } from "express";
 
 const tags = {

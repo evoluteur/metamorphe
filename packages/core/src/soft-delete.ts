@@ -9,7 +9,7 @@
  */
 
 import { getModel } from "./model-manager.ts";
-import type { Model } from "../types.ts";
+import type { Model } from "./types.ts";
 
 export const deletedColumn = "deleted_at";
 

@@ -4,7 +4,7 @@
   Powered by evolutility-models v.0.3.0 - https://github.com/evoluteur/evolutility-models
 */
 
-import type { Model } from "../../../scripts/types.ts";
+import type { Model } from "../../../src/types.ts";
 
 export const todo = {
   id: "todo",

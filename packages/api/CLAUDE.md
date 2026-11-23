@@ -45,23 +45,29 @@ scripts/
   designer.ts models stored in DB (enabled by config.apiDesigner)
   meta-records.ts records of the Designer models "object" and "field" (dataSource): made from the stored models
   auth-api.ts auth/login, auth/logout, auth/me
-  types.ts   metamodel types (Model, Field, Collection); models are in the DB
   utils/
-    model-manager.ts  loads + prepares models, getModel()
     sql-select.ts     SELECT / SET clause builders, namedValues, ORDER BY, LOV joins
-    query.ts          runQuery / promiseQuery (pg-promise), CSV response
-    dico.ts           field types + field predicates + systemFields
+    query.ts          runQuery (answers w/ the rows), CSV response
     errors.ts         badRequest()
     upload.ts         file upload (formidable)
     shutdown.ts       clean stop (SIGINT/SIGTERM/crash): server.close, then closeDb
     auth.ts           users, scrypt passwords, cookie sessions, roles (authenticate/authorize in routes.ts)
-test/fixtures/    models used by tests (no DB needed)
+```
+
+**Moved to `packages/core`** (imported as `@metamorphe/core/<file>`, see its
+CLAUDE.md): `types`, `config` (the API adds its settings to it), `roles`,
+`dico`, `model-manager`, `model-validate`, `model-schema`, `ddl`,
+`visibility`, `pii`, `soft-delete`, `logger` (the API's adds the start-up
+message), `db` (connection, `promiseQuery`). The test models are in
+`packages/core/test/fixtures/`.
+
+```
 config.ts         connection string, schema, page sizes, feature flags
 ```
 
 ### Models
 
-`model-manager.ts` prepares each model once at load: `schemaTable`, `pKey`,
+`model-manager.ts` (core) prepares each model once at load: `schemaTable`, `pKey`,
 `fieldsH` (field map), `t2` join aliases for lov fields, `searchFields`, and
 `collecsH`. `getModel(id)` is the accessor.
 

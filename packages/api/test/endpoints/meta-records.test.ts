@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import config from "../../config.ts";
-import "../fixtures/models/index.ts";
-import { getModel } from "../../scripts/utils/model-manager.ts";
+import "../../../core/test/fixtures/models/index.ts";
+import { getModel } from "@metamorphe/core/model-manager";
 import { requiredRole } from "../../scripts/utils/auth.ts";
 import {
   applyPatch,
@@ -16,7 +16,7 @@ import {
   userModels,
   type StoredModel,
 } from "../../scripts/meta-records.ts";
-import { todo } from "../fixtures/models/todo.ts";
+import { todo } from "../../../core/test/fixtures/models/todo.ts";
 
 // - Designer objects and fields: records made from the stored models.
 // - No database: the functions work on lists of models.

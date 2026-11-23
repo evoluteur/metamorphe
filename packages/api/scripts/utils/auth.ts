@@ -18,7 +18,7 @@ import { promisify } from "util";
 import type { NextFunction, Request, Response } from "express";
 import config from "../../config.ts";
 import { db } from "./query.ts";
-import { getModel } from "./model-manager.ts";
+import { getModel } from "@metamorphe/core/model-manager";
 
 const scrypt = promisify(crypto.scrypt) as (
   password: string,
@@ -31,8 +31,9 @@ const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_USER = `${schema}.evol_user`;
 const T_SESSION = `${schema}.evol_session`;
 
-export const roles = ["viewer", "editor", "admin"] as const;
-export type Role = (typeof roles)[number];
+// - roles (viewer, editor, admin) are in core
+import { roles, hasRole, type Role } from "@metamorphe/core/roles";
+export { roles, hasRole, type Role };
 
 export interface User {
   id: number;
@@ -207,9 +208,6 @@ export async function countUsers(): Promise<number | null> {
 //#endregion
 
 // #region ----- Roles ----------------------------------------
-
-export const hasRole = (role: Role | null | undefined, needed: Role) =>
-  !!role && roles.indexOf(role) >= roles.indexOf(needed);
 
 // - role needed for a request (by method and path)
 export function requiredRole(method: string, path: string): Role | null {
