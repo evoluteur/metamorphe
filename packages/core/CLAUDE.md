@@ -53,7 +53,9 @@ list.ts           getMany: filters, search, tag, sort, pagination (+ csvHeader)
 lov.ts            lists of values
 charts.ts         chart data (count grouped by field value)
 stats.ts          per-field aggregations
-tags.ts           SQL of the tags (the end-points are still in the API)
+comments.ts       comments on records (shared table evol_comment)
+favorites.ts      favorites of each user (evol_favorite)
+tags.ts           tags on records (evol_tag), lists filtered by tag
 ```
 
 Tests (`test/`) use the models in `test/fixtures/models/` (the API's tests

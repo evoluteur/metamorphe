@@ -15,7 +15,7 @@ import {
 import crud from "@metamorphe/core/records";
 import { sqlFilters } from "@metamorphe/core/list";
 import lovModule from "@metamorphe/core/lov";
-import { sqlRecordVisible } from "../../scripts/comments.ts";
+import { sqlRecordVisible } from "@metamorphe/core/comments";
 import type { Model } from "@metamorphe/core/types";
 
 // - a model w/ soft delete (todo w/ softDelete)

@@ -11,7 +11,7 @@ import {
   sqlGetComments,
   sqlRecordVisible,
   sqlUpdateComment,
-} from "../../scripts/comments.ts";
+} from "@metamorphe/core/comments";
 
 const m = getModel("todo")!;
 

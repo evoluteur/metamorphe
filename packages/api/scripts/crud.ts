@@ -20,9 +20,9 @@ import records from "@metamorphe/core/records";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
-import { deleteRecordComments } from "./comments.ts";
-import { deleteRecordFavorites } from "./favorites.ts";
-import { deleteRecordTags } from "./tags.ts";
+import { deleteRecordComments } from "@metamorphe/core/comments";
+import { deleteRecordFavorites } from "@metamorphe/core/favorites";
+import { deleteRecordTags } from "@metamorphe/core/tags";
 import { anonymizeRecords } from "@metamorphe/core/pii";
 import { sqlNotDeleted, sqlSoftDelete } from "@metamorphe/core/soft-delete";
 import {

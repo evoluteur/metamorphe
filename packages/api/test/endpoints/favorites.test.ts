@@ -10,7 +10,7 @@ import {
   sqlIsFavorite,
   sqlRecordTitle,
   sqlRemoveFavorite,
-} from "../../scripts/favorites.ts";
+} from "@metamorphe/core/favorites";
 
 const m = getModel("todo")!;
 

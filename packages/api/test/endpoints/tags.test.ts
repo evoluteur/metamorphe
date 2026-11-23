@@ -15,7 +15,7 @@ import {
   sqlRemoveTag,
   sqlTagFilter,
   sqlTagRecord,
-} from "../../scripts/tags.ts";
+} from "@metamorphe/core/tags";
 
 const m = getModel("todo")!;
 

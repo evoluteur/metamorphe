@@ -48,6 +48,7 @@ scripts/
   utils/
     query.ts          sendRows / sendQueryError (answers w/ the data of core), runQuery, CSV
     errors.ts         badRequest(), sendError() (answers a CoreError of core)
+    handler.ts        coreHandler(): end-point calling core (comments, favorites, tags)
     upload.ts         file upload (formidable)
     shutdown.ts       clean stop (SIGINT/SIGTERM/crash): server.close, then closeDb
     auth.ts           users, scrypt passwords, cookie sessions, roles (authenticate/authorize in routes.ts)

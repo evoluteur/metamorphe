@@ -10,6 +10,9 @@ import { lovOne } from "../../scripts/lov.ts";
 import { getChart } from "../../scripts/charts.ts";
 import { getStats } from "../../scripts/stats.ts";
 import crud from "../../scripts/crud.ts";
+import comments from "../../scripts/comments.ts";
+import favorites from "../../scripts/favorites.ts";
+import tags from "../../scripts/tags.ts";
 
 // - fake database: answers each query w/ the next rows
 let answers: unknown[] = [];
@@ -36,6 +39,9 @@ const fakeConn = (fn = next) =>
         }
         return d;
       }),
+    oneOrNone: (sql: string) => fn(sql).then((d) => d ?? null),
+    manyOrNone: (sql: string) => fn(sql).then((d) => d ?? []),
+    none: (sql: string) => fn(sql).then(() => null),
   }) as unknown as typeof db.conn;
 
 // - fake request and response
@@ -142,5 +148,63 @@ describe("end-points w/ core", () => {
     const s = resOf();
     await getStats(reqOf({ params: { entity: "test" } }), s.res);
     assert.equal((s.out.body as { count: number }).count, 5);
+  });
+
+  it("comments: list, add (login needed), errors", async () => {
+    const user = { id: 5, email: "a@b.c", role: "viewer" as const };
+    answers = [{ id: 3 }, [{ id: 1, body: "hi", created_by: 5 }]];
+    const l = resOf();
+    await comments.getComments(
+      reqOf({ params: { entity: "todo", id: "3" }, user, role: "viewer" }),
+      l.res,
+    );
+    assert.deepEqual(l.out.body, [
+      { id: 1, body: "hi", created_by: 5, can_delete: true, can_edit: true },
+    ]);
+
+    const anon = resOf();
+    await comments.addComment(
+      reqOf({ params: { entity: "todo", id: "3" }, body: { body: "x" } }),
+      anon.res,
+    );
+    assert.equal(anon.out.status, 401);
+
+    answers = [{ id: 3 }, { id: 9 }];
+    const a = resOf();
+    await comments.addComment(
+      reqOf({ params: { entity: "todo", id: "3" }, body: { body: "x" }, user }),
+      a.res,
+    );
+    assert.equal(a.out.status, 201);
+    assert.deepEqual(a.out.body, { id: 9 });
+  });
+
+  it("favorites and tags: missing tables and database errors", async () => {
+    const user = { id: 5, email: "a@b.c", role: "editor" as const };
+    const anon = resOf();
+    await favorites.getFavorite(
+      reqOf({ params: { entity: "todo", id: "3" } }),
+      anon.res,
+    );
+    assert.deepEqual(anon.out.body, { favorite: false });
+
+    const missing = Object.assign(new Error("no table"), { code: "42P01" });
+    db.conn = fakeConn((sql) => {
+      sqls.push(sql);
+      return Promise.reject(missing);
+    });
+    const t = resOf();
+    await tags.getTags(reqOf({ params: { entity: "todo", id: "3" }, user }), t.res);
+    assert.equal(t.out.status, 404);
+    assert.deepEqual(t.out.body, { error: "Tags are not set up (table evol_tag)." });
+
+    db.conn = fakeConn(fail);
+    const f = resOf();
+    await favorites.addFavorite(
+      reqOf({ params: { entity: "todo", id: "3" }, user }),
+      f.res,
+    );
+    assert.equal(f.out.status, 500);
+    assert.deepEqual(f.out.body, { error: "Database error: boom" });
   });
 });

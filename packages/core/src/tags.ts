@@ -8,6 +8,12 @@
  */
 
 import config from "./config.ts";
+import { getModel } from "./model-manager.ts";
+import { db } from "./db.ts";
+import { CoreError } from "./errors.ts";
+import logger from "./logger.ts";
+import { viewerOf } from "./visibility.ts";
+import type { Role } from "./roles.ts";
 import { sqlVisibility, type Viewer } from "./visibility.ts";
 import { sqlNotDeleted } from "./soft-delete.ts";
 import type { Model } from "./types.ts";
@@ -17,6 +23,16 @@ const T_TAG = `${schema}.evol_tag`;
 
 export const maxTagLength = 50;
 export const maxTagsPerRecord = 50;
+
+// - a request on the tags of an object or a record (of the API, or the MCP server)
+export interface ExtraRequest {
+  entity: string;
+  id?: string;
+  name?: string;
+  body?: Record<string, unknown>;
+  user?: { id: number } | null;
+  role?: Role | null;
+}
 
 // #region ----- SQL -------------------------------------------------
 
@@ -116,3 +132,118 @@ export function checkTagName(name: unknown): { name?: string; error?: string } {
   }
   return { name: clean };
 }
+
+// #region ----- Helpers ---------------------------------------------
+
+const isMissingTable = (err: unknown) =>
+  (err as { code?: string })?.code === "42P01";
+
+const idOk = (id: string) => /^\d+$/.test(id) && parseInt(id, 10) > 0;
+
+// - the model (w/ a table), or an error answer
+function findModel(req: ExtraRequest) {
+  const entity = req.entity;
+  const m = getModel(entity);
+  if (!m || m.dataSource) {
+    throw new CoreError(`Unknown object: "${entity}".`, 404);
+  }
+  return m;
+}
+
+// - the record (if the viewer can see it, or change it w/ write)
+async function findRecord(req: ExtraRequest, write = false) {
+  const m = findModel(req);
+  const id = req.id || "";
+  if (!idOk(id)) {
+    throw new CoreError(`Invalid id: "${id}".`, 400);
+  }
+  const { sql, params } = sqlTagRecord(m, id, viewerOf(req), write);
+  const found = await db.conn.oneOrNone(sql, params);
+  if (!found) {
+    throw new CoreError("Record not found (or not allowed).", 404);
+  }
+  return { entity: m.id, id };
+}
+
+// - error of a query: the table is missing (not set up), or a database error
+const failure = (err: unknown) =>
+  isMissingTable(err) ? new CoreError("Tags are not set up (table evol_tag).", 404) : err;
+
+const tagsOf = async (entity: string, id: string) => {
+  const q = sqlGetTags(entity, id);
+  const rows = await db.conn.manyOrNone<{ name: string }>(q.sql, q.params);
+  return rows.map((r) => r.name);
+};
+// #endregion
+
+// #region ----- End-points ------------------------------------------
+
+export async function getEntityTags(req: ExtraRequest) {
+  logger.logReq("GET TAGS (OBJECT)", req);
+  const m = findModel(req);
+  try {
+    const q = sqlEntityTags(m, viewerOf(req));
+    return await db.conn.manyOrNone(q.sql, q.params);
+  } catch (err) {
+    throw failure(err);
+  }
+}
+
+export async function getTags(req: ExtraRequest) {
+  try {
+    const rec = await findRecord(req);
+    return await tagsOf(rec.entity, rec.id);
+  } catch (err) {
+    throw failure(err);
+  }
+}
+
+export async function addTag(req: ExtraRequest) {
+  const check = checkTagName(req.body?.name);
+  if (check.error) {
+    throw new CoreError(check.error, 400);
+  }
+  try {
+    const rec = await findRecord(req, true);
+    const tags = await tagsOf(rec.entity, rec.id);
+    if (tags.length >= maxTagsPerRecord) {
+      throw new CoreError(`Too many tags (${maxTagsPerRecord} max).`, 400);
+    }
+    const q = sqlAddTag(rec.entity, rec.id, check.name!, req.user?.id ?? null);
+    await db.conn.none(q.sql, q.params);
+    return await tagsOf(rec.entity, rec.id);
+  } catch (err) {
+    throw failure(err);
+  }
+}
+
+export async function removeTag(req: ExtraRequest) {
+  const name = req.name!;
+  try {
+    const rec = await findRecord(req, true);
+    const q = sqlRemoveTag(rec.entity, rec.id, name);
+    await db.conn.none(q.sql, q.params);
+    return await tagsOf(rec.entity, rec.id);
+  } catch (err) {
+    throw failure(err);
+  }
+}
+
+// - when records are deleted: their tags go too (errors ignored: the table
+// - may not exist)
+export function deleteRecordTags(entity: string, ids: (string | number)[]): void {
+  if (!ids.length) return;
+  const q = sqlDeleteRecordTags(entity, ids);
+  db.conn.none(q.sql, q.params).catch((err) => {
+    if (!isMissingTable(err)) logger.logError(err);
+  });
+}
+// #endregion
+
+export default {
+  getEntityTags,
+  getTags,
+  addTag,
+  removeTag,
+  deleteRecordTags,
+};
