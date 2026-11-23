@@ -391,6 +391,12 @@ export const i18n_designer: Record<string, string> = {
   checking: "Checking...",
 };
 
+export const i18n_home: Record<string, string> = {
+  tagline: "Your database. Any AI. Any shape.",
+  intro:
+    "Describe what you want to track, and Claude builds the app (database, forms, charts and API) in your own PostgreSQL. Use it from the built-in chat or any MCP client, and nothing changes until you confirm.",
+};
+
 export const i18n_404: Record<string, string> = {
   title: "404 - Page Not Found",
   badRoute: "Invalid route",
@@ -530,6 +536,7 @@ const allStrings = {
   i18n_activity,
   i18n_upload,
   i18n_errors,
+  i18n_home,
   i18n_404,
   i18n_import,
   i18n_designer,

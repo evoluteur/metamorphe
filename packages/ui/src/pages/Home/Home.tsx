@@ -6,12 +6,13 @@
 
 import { useEffect } from "react";
 import pkg from "../../../package.json";
+import { i18n_home as i18n } from "i18n/i18n";
 
 import "./Home.scss";
 
 const Home = () => {
   useEffect(() => {
-    document.title = "Evolutility";
+    document.title = "Metamorphe";
     window.scrollTo(0, 0);
   });
 
@@ -25,7 +26,8 @@ const Home = () => {
             <span className="version">v.{pkg.version}</span>
           </span>
         </h1>
-        <h2 className="tBlue text-center">The database your AI can reshape</h2>
+        <h2 className="tBlue text-center">{i18n.tagline}</h2>
+        <p className="home-intro text-center">{i18n.intro}</p>
       </section>
     </div>
   );
