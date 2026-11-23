@@ -443,12 +443,13 @@ export const i18n_users: Record<string, string> = {
 export const i18n_visibility: Record<string, string> = {
   label: "Visibility",
   private: "Private",
-  managed: "Managed",
+  managed: "Team", // - value "managed" in the database
   public: "Public",
   privateHelp: "Only you (and admins) can see it.",
   managedHelp: "You, editors and admins can see and change it.",
   publicHelp: "Everyone can see it. You, editors and admins can change it.",
   onlyOwner: "Only the owner (or an admin) can change who can see it.",
+  change: "Change who can see it",
 };
 
 // --- login ---

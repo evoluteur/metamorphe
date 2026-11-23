@@ -44,7 +44,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
   in the app "Tags".
 - **Comments** on any record.
 - **Chat**: ask Claude about your data, change it, or create apps, in the
-  app ("Chat" in the side bar) or from Claude desktop and Claude Code (MCP).
+  app (the chat button at the bottom right) or from Claude desktop and
+  Claude Code (MCP). In the app, the chat knows the page you are on, can
+  show lists and records, and opens forms filled in for you to review.
   Changes are only proposed until you confirm them.
 - **Dashboards**: collections of graphs (models `dashboard` and
   `dashboard_graph`).
@@ -52,8 +54,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
   hidden, not removed from the database.
 - **Personal information** (`pii` on a field): values are anonymized before
   they are sent to the UI (`J*** D***`).
-- **Users and roles** (viewer, editor, admin), and record **visibility**
-  (private, managed, public).
+- **Users and roles** (viewer, editor, admin), and record **visibility**:
+  *private* (you and admins), *team* (also editors), *public* (everyone can
+  see it; editors can change it).
 
 ## Packages
 

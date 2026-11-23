@@ -1,7 +1,8 @@
 // Visibility of a record: who can see it (private, managed, public)
-// - Browse: a badge w/ icon; Edit: a 3-way toggle w/ icons (only for the owner and admins)
+// - Browse: a pill w/ icon; Edit: the pill as a split button, w/ a dropdown
+//   of the other values (only for the owner and admins)
 // https://github.com/evoluteur/metamorphe
-import { memo, type ReactElement } from "react";
+import { memo, useEffect, useRef, useState, type ReactElement } from "react";
 import classnames from "classnames";
 import { i18n_visibility as i18n } from "i18n/i18n";
 import type { Visibility as VisibilityValue } from "types/model";
@@ -51,43 +52,119 @@ const icons: Record<VisibilityValue, ReactElement> = {
 
 export interface VisibilityProps {
   value?: VisibilityValue | null;
-  /** Toggle (Edit view) instead of a badge */
+  /** Edit view: the pill w/ a dropdown to change it */
   editable?: boolean;
   /** Only the owner (or admins) can change it */
   canChange?: boolean;
   onChange?: (value: VisibilityValue) => void;
 }
 
-const Visibility = memo(
-  ({ value, editable, canChange, onChange }: VisibilityProps) => {
-    const v = value || "private";
-    if (editable) {
-      return (
-        <div className="evo-visibility" data-testid="visibility">
-          <div
-            id="evo-visibility"
-            className="evo-visibility-toggle"
-            role="radiogroup"
-            aria-label={i18n.label}
-            title={canChange ? undefined : i18n.onlyOwner}
-          >
-            {visibilities.map((x) => (
+const caret = (
+  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+    <path
+      d="M1.5 3.5 5 7l3.5-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
+  </svg>
+);
+
+// - Edit: the pill, and a dropdown w/ the other values
+const VisibilityPicker = ({
+  value,
+  onChange,
+}: {
+  value: VisibilityValue;
+  onChange?: (value: VisibilityValue) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // - close on click outside or Escape
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      id="evo-visibility"
+      className={classnames("evo-visibility-split", value, { open })}
+      ref={ref}
+    >
+      <button
+        type="button"
+        className="evo-visibility-main"
+        title={i18n[value + "Help"]}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {icons[value]}
+        {i18n[value]}
+      </button>
+      <button
+        type="button"
+        className="evo-visibility-caret"
+        aria-label={i18n.change}
+        title={i18n.change}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {caret}
+      </button>
+      {open && (
+        <div
+          className="evo-visibility-menu"
+          role="menu"
+          aria-label={i18n.label}
+        >
+          {visibilities
+            .filter((x) => x !== value)
+            .map((x) => (
               <button
                 key={x}
                 type="button"
-                role="radio"
-                aria-checked={x === v}
-                aria-label={i18n[x]}
-                title={canChange ? i18n[x + "Help"] : i18n.onlyOwner}
-                disabled={!canChange}
-                className={classnames(x, { active: x === v })}
-                onClick={() => x !== v && onChange?.(x)}
+                role="menuitem"
+                className={x}
+                onClick={() => {
+                  setOpen(false);
+                  onChange?.(x);
+                }}
               >
-                {icons[x]}
-                <span>{i18n[x]}</span>
+                <span className="evo-visibility-item">
+                  {icons[x]}
+                  {i18n[x]}
+                </span>
+                <small>{i18n[x + "Help"]}</small>
               </button>
             ))}
-          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Visibility = memo(
+  ({ value, editable, canChange, onChange }: VisibilityProps) => {
+    const v = value || "private";
+    if (editable && canChange) {
+      return (
+        <div className="evo-visibility" data-testid="visibility">
+          <VisibilityPicker value={v} onChange={onChange} />
         </div>
       );
     }
@@ -95,7 +172,7 @@ const Visibility = memo(
       <div className="evo-visibility" data-testid="visibility">
         <span
           className={classnames("evo-visibility-badge", v)}
-          title={i18n[v + "Help"]}
+          title={editable ? i18n.onlyOwner : i18n[v + "Help"]}
         >
           {icons[v]}
           {i18n[v]}
