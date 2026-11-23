@@ -5,14 +5,13 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import Icon from "components/ui/Icon/Icon";
 import { Link } from "react-router-dom";
 import { getModel } from "utils/moMa";
-import { useCan } from "utils/session";
 import { pixPath } from "utils/format";
 import config from "config";
-import { i18n_actions, i18n_comments } from "i18n/i18n";
+import { i18n_comments } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import FieldValue from "components/Field/browse/FieldValue";
 import type { Field, RecordData } from "types/model";
@@ -24,16 +23,14 @@ export interface CardProps {
   fields: Field[];
   /** Data (1 single record/Object). */
   data?: RecordData | null;
-  /** Callback for the delete button (no delete button if not specified). */
-  onDelete?: (data: RecordData) => void;
+  /** Menu of the card (⋮), as for the rows of the List view */
+  actions?: ReactNode;
 }
 
-const Card = memo(({ entity, data, fields, onDelete }: CardProps) => {
+const Card = memo(({ entity, data, fields, actions }: CardProps) => {
   const d = data || {};
   const m = getModel(entity)!;
   const linkBrowse = `../${entity}/${m.defaultViewOne || "browse"}/`;
-  const linkEdit = `../${entity}/edit/`;
-  const canWrite = useCan("editor");
 
   return (
     <div className="panel">
@@ -66,30 +63,7 @@ const Card = memo(({ entity, data, fields, onDelete }: CardProps) => {
                   </Link>
                 )}
               </h2>
-              <div className="card-actions noprint">
-                {canWrite && (
-                  <Link to={linkEdit + d.id} aria-label={i18n_actions.edit}>
-                    <Icon
-                      name="edit"
-                      size="small"
-                      tooltip={i18n_actions.edit}
-                    />
-                  </Link>
-                )}
-                {onDelete && !m.readOnly && canWrite && (
-                  <button
-                    type="button"
-                    aria-label={i18n_actions.delete1}
-                    onClick={() => onDelete(d)}
-                  >
-                    <Icon
-                      name="delete"
-                      size="small"
-                      tooltip={i18n_actions.delete1}
-                    />
-                  </button>
-                )}
-              </div>
+              {actions && <div className="card-actions noprint">{actions}</div>}
             </div>
           );
         }

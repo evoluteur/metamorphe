@@ -1,11 +1,13 @@
 // - links and pages hidden by role (the server refuses these actions anyway)
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { resetSession, setSession } from "utils/session";
 import { getModel } from "utils/moMa";
 import ViewsNavIcons from "components/views/ViewHeader/ViewsNavIcons";
-import Card from "components/views/one/Card";
+import Cards from "components/views/many/Cards/Cards";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { i18n_actions } from "i18n/i18n";
 import Browse from "components/views/one/Browse/Browse";
 import EvolRoutes from "routes/EvolRoutes";
 import RequireRole from "./RequireRole";
@@ -49,34 +51,27 @@ describe("hidden for viewers, shown to editors", () => {
     expect(screen.getByLabelText("Edit")).toBeTruthy();
   });
 
-  it("edit and delete icons on cards", () => {
+  it("menu (⋮) on cards: edit, duplicate, delete", () => {
+    const renderCards = () =>
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <Cards entity="todo" model={todo} data={[record]} />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
     as("viewer");
-    const { unmount } = render(
-      <MemoryRouter>
-        <Card
-          entity="todo"
-          data={record}
-          fields={todo.fields}
-          onDelete={() => {}}
-        />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByLabelText("Edit")).toBeNull();
-    expect(screen.queryByLabelText("Delete")).toBeNull();
+    const { unmount } = renderCards();
+    expect(screen.queryByLabelText(i18n_actions.moreActions)).toBeNull();
     unmount();
     as("editor");
-    render(
-      <MemoryRouter>
-        <Card
-          entity="todo"
-          data={record}
-          fields={todo.fields}
-          onDelete={() => {}}
-        />
-      </MemoryRouter>,
-    );
-    expect(screen.getByLabelText("Edit")).toBeTruthy();
-    expect(screen.getByLabelText("Delete")).toBeTruthy();
+    renderCards();
+    fireEvent.click(screen.getByLabelText(i18n_actions.moreActions));
+    expect(screen.getAllByRole("menuitem").map((b) => b.textContent)).toEqual([
+      i18n_actions.edit,
+      i18n_actions.duplicate,
+      i18n_actions.delete1,
+    ]);
   });
 
   it("Edit button in Browse", () => {
