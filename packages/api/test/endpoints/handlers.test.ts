@@ -207,4 +207,38 @@ describe("end-points w/ core", () => {
     assert.equal(f.out.status, 500);
     assert.deepEqual(f.out.body, { error: "Database error: boom" });
   });
+
+  it("insert, update, delete", async () => {
+    const user = { id: 5, email: "a@b.c", role: "admin" as const };
+    const inv = resOf();
+    await crud.insertOne(
+      reqOf({ params: { entity: "todo" }, body: { title: "" }, user }),
+      inv.res,
+    );
+    assert.equal(inv.out.status, 500);
+    assert.equal((inv.out.body as { error: string }).error, "Invalid record");
+    assert.ok((inv.out.body as { invalids: unknown[] }).invalids.length);
+
+    answers = [{ id: 8, title: "new" }];
+    const ins = resOf();
+    await crud.insertOne(
+      reqOf({ params: { entity: "todo" }, body: { title: "new", priority: 1 }, user }),
+      ins.res,
+    );
+    assert.deepEqual(ins.out.body, { id: 8, title: "new" });
+    assert.match(sqls[0], /^INSERT INTO /);
+
+    const upd = resOf();
+    await crud.updateOne(
+      reqOf({ params: { entity: "todo", id: "8" }, body: { title: "x" }, user }),
+      upd.res,
+    );
+    assert.equal(upd.out.status, 404);
+
+    answers = [{ id: 8 }];
+    const del = resOf();
+    await crud.deleteX(reqOf({ params: { entity: "todo", id: "8" }, user }), del.res);
+    assert.deepEqual(del.out.body, { id: 8 });
+    assert.match(sqls[sqls.length - 1], /^DELETE FROM /);
+  });
 });
