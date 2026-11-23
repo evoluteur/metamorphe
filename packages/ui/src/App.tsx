@@ -15,6 +15,10 @@ import SideBar from "components/shell/SideBar/SideBar";
 import TopBar from "components/shell/TopBar/TopBar";
 import NewRecordPanel from "components/shell/NewRecordPanel/NewRecordPanel";
 import Footer from "components/shell/Footer/Footer";
+import ChatPanel, {
+  useChatPanelShown,
+} from "components/shell/ChatPanel/ChatPanel";
+import { useChatPanel } from "utils/chatPanel";
 import ErrorBoundary from "components/ErrorBoundary";
 
 import AuthGate from "components/shell/AuthGate/AuthGate";
@@ -113,48 +117,59 @@ const AppRoutes = () => (
   </Routes>
 );
 
-const App = () => {
+// - the page, w/ the chat panel (inline: the page gets narrower)
+const Shell = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const chatShown = useChatPanelShown();
+  const { mode } = useChatPanel();
+  useModelsVersion(); // - re-render when models change (or fail to load)
 
   const onClickToggle = () => {
     setIsCollapsed(!isCollapsed);
   };
 
-  const css = classnames("app", { "side-collapsed": isCollapsed });
-  useModelsVersion(); // - re-render when models change (or fail to load)
+  const css = classnames("app", {
+    "side-collapsed": isCollapsed,
+    "chat-inline": chatShown && mode === "inline",
+  });
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <div className={css} data-testid="app">
-        <BrowserRouter basename={baseName}>
-          <AuthGate>
-            <Routes>
-              <Route
-                path="*"
-                element={
-                  <>
-                    <TopBar />
-                    <SideBar onClickToggle={onClickToggle} />
-                  </>
-                }
-              />
-            </Routes>
-            <div className="page-content" role="main">
-              {modelsError && (
-                <Alert title={i18n_errors.modelsError} message={modelsError} />
-              )}
-              <ErrorBoundary>
-                <AppRoutes />
-              </ErrorBoundary>
-            </div>
-            <NewRecordPanel />
-            <Footer />
-          </AuthGate>
-        </BrowserRouter>
-        <ToastContainer autoClose={2000} transition={Slide} />
-      </div>
-    </QueryClientProvider>
+    <div className={css} data-testid="app">
+      <AuthGate>
+        <Routes>
+          <Route
+            path="*"
+            element={
+              <>
+                <TopBar />
+                <SideBar onClickToggle={onClickToggle} />
+              </>
+            }
+          />
+        </Routes>
+        <div className="page-content" role="main">
+          {modelsError && (
+            <Alert title={i18n_errors.modelsError} message={modelsError} />
+          )}
+          <ErrorBoundary>
+            <AppRoutes />
+          </ErrorBoundary>
+        </div>
+        <NewRecordPanel />
+        <ChatPanel />
+        <Footer />
+      </AuthGate>
+      <ToastContainer autoClose={2000} transition={Slide} />
+    </div>
   );
 };
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <BrowserRouter basename={baseName}>
+      <Shell />
+    </BrowserRouter>
+  </QueryClientProvider>
+);
 
 export default App;

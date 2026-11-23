@@ -1,0 +1,79 @@
+@import "variables";
+
+$chat-width: 420px;
+$topbar-height: 50px;
+
+@mixin floating {
+  top: $topbar-height + 10px;
+  right: 10px;
+  bottom: 10px;
+  border: $border;
+  border-radius: $radius;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.evo-chat-panel {
+  position: fixed;
+  z-index: 100; // - under the top bar (101)
+  display: flex;
+  flex-direction: column;
+  width: $chat-width;
+  max-width: calc(100vw - 20px);
+  color: $color-text;
+  background-color: $bgcolor-background;
+  // - docked: full height, below the top bar
+  &.inline {
+    top: $topbar-height;
+    right: 0;
+    bottom: 0;
+    border-left: $border;
+  }
+  // - over the page, w/ a margin around it
+  // - narrow screens: always floating
+  &.floating {
+    @include floating;
+  }
+  @media (max-width: 900px) {
+    &.inline {
+      @include floating;
+    }
+  }
+}
+
+// - inline: the page gets narrower (on wide screens only)
+@media (min-width: 901px) {
+  .app.chat-inline > .page-content {
+    margin-right: $chat-width;
+  }
+}
+
+// - button to open the chat, at the bottom right
+.evo-chat-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background-color: #1976d2;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.06);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  @media print {
+    display: none;
+  }
+}

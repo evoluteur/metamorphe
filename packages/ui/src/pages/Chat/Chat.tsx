@@ -9,6 +9,7 @@ import chatText from "utils/chatText";
 import Alert from "components/ui/Alert/Alert";
 import Button from "components/ui/Button/Button";
 import Spinner from "components/ui/Spinner/Spinner";
+import { closeChat, setChatMode, useChatPanel } from "utils/chatPanel";
 import type { ChatBlock, ChatMessage } from "types/api";
 
 import "./Chat.scss";
@@ -151,15 +152,78 @@ const ToolItem = ({ item }: { item: Extract<ChatItem, { kind: "tool" }> }) => {
   );
 };
 
-const Chat = () => {
+// - icons of the panel mode (the one to switch to)
+const DockIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <rect
+      x="1.5"
+      y="2.5"
+      width="13"
+      height="11"
+      rx="1.5"
+      fill="none"
+      stroke="currentColor"
+    />
+    <rect x="9" y="3" width="5" height="10" fill="currentColor" />
+  </svg>
+);
+const FloatIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <rect
+      x="1.5"
+      y="2.5"
+      width="13"
+      height="11"
+      rx="1.5"
+      fill="none"
+      stroke="currentColor"
+    />
+    <rect x="8" y="5" width="5" height="6" rx="1" fill="currentColor" />
+  </svg>
+);
+
+// - panel controls: switch inline/floating, close
+const PanelActions = () => {
+  const { mode } = useChatPanel();
+  const next = mode === "inline" ? "floating" : "inline";
+  return (
+    <>
+      <button
+        type="button"
+        className="evo-chat-icon"
+        aria-label={i18n[next]}
+        title={i18n[next]}
+        onClick={() => setChatMode(next)}
+      >
+        {next === "inline" ? <DockIcon /> : <FloatIcon />}
+      </button>
+      <button
+        type="button"
+        className="evo-chat-icon evo-chat-close"
+        aria-label={i18n.close}
+        title={i18n.close}
+        onClick={closeChat}
+      >
+        ×
+      </button>
+    </>
+  );
+};
+
+export interface ChatProps {
+  /** In the side panel (not the /chat page) */
+  panel?: boolean;
+}
+
+const Chat = ({ panel = false }: ChatProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>(loadChat);
   const [text, setText] = useState("");
   const chat = useChat();
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = "Metamorphe - " + i18n.title;
-  }, []);
+    if (!panel) document.title = "Metamorphe - " + i18n.title;
+  }, [panel]);
 
   useEffect(() => {
     saveChat(messages);
@@ -194,18 +258,25 @@ const Chat = () => {
   const examples = [i18n.ex1, i18n.ex2, i18n.ex3];
 
   return (
-    <div className="evo-chat" data-testid="chat">
+    <div className={"evo-chat" + (panel ? " in-panel" : "")} data-testid="chat">
       <div className="evo-page-header">
-        <h1 className="page-title">{i18n.title}</h1>
-        {messages.length > 0 && (
-          <Button
-            label={i18n.newChat}
-            onClick={() => {
-              chat.reset();
-              setMessages([]);
-            }}
-          />
+        {panel ? (
+          <h2 className="evo-chat-title">{i18n.title}</h2>
+        ) : (
+          <h1 className="page-title">{i18n.title}</h1>
         )}
+        <div className="evo-chat-actions">
+          {messages.length > 0 && (
+            <Button
+              label={i18n.newChat}
+              onClick={() => {
+                chat.reset();
+                setMessages([]);
+              }}
+            />
+          )}
+          {panel && <PanelActions />}
+        </div>
       </div>
 
       <div className="evo-chat-messages" aria-live="polite">
