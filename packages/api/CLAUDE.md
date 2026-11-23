@@ -46,9 +46,8 @@ scripts/
   meta-records.ts records of the Designer models "object" and "field" (dataSource): made from the stored models
   auth-api.ts auth/login, auth/logout, auth/me
   utils/
-    sql-select.ts     SELECT / SET clause builders, namedValues, ORDER BY, LOV joins
     query.ts          runQuery (answers w/ the rows), CSV response
-    errors.ts         badRequest()
+    errors.ts         badRequest(), sendError() (answers a CoreError of core)
     upload.ts         file upload (formidable)
     shutdown.ts       clean stop (SIGINT/SIGTERM/crash): server.close, then closeDb
     auth.ts           users, scrypt passwords, cookie sessions, roles (authenticate/authorize in routes.ts)
@@ -57,7 +56,7 @@ scripts/
 **Moved to `packages/core`** (imported as `@metamorphe/core/<file>`, see its
 CLAUDE.md): `types`, `config` (the API adds its settings to it), `roles`,
 `dico`, `model-manager`, `model-validate`, `model-schema`, `ddl`,
-`visibility`, `pii`, `soft-delete`, `logger` (the API's adds the start-up
+`visibility`, `pii`, `soft-delete`, `sql-select`, `errors`, `logger` (the API's adds the start-up
 message), `db` (connection, `promiseQuery`). The test models are in
 `packages/core/test/fixtures/`.
 
@@ -84,7 +83,7 @@ Never use one where the other belongs.
 
 ## Hard rules
 
-- **Always parameterize values** (`$1`, `$2` … via `sqlParams`). SQL here is
+- **Always parameterize values** (`$1`, `$2` … via `sqlParams`). SQL here (and in core) is
   built by string concatenation, so identifiers come from the *model* (trusted)
   and values come from `req` (untrusted) — never interpolate anything from
   `req.query` / `req.body` into the SQL text. Follow the existing patterns in

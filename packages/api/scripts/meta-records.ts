@@ -12,7 +12,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { getModel } from "@metamorphe/core/model-manager";
 import store, { ModelError } from "./utils/model-store.ts";
-import { pageParam, pageSizeParam } from "./utils/sql-select.ts";
+import { pageParam, pageSizeParam } from "@metamorphe/core/sql-select";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import type { Field, Model } from "@metamorphe/core/types";

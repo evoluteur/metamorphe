@@ -14,7 +14,7 @@ import sqls, {
   likeContains,
   pageParam,
   pageSizeParam,
-} from "./utils/sql-select.ts";
+} from "@metamorphe/core/sql-select";
 import { runQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";

@@ -9,7 +9,7 @@
 import type { Request, Response } from "express";
 import { getModel } from "@metamorphe/core/model-manager";
 import { systemFields } from "@metamorphe/core/dico";
-import sqls from "./utils/sql-select.ts";
+import sqls from "@metamorphe/core/sql-select";
 import { runQuery, promiseQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
@@ -132,7 +132,7 @@ export const insertOne = (req: Request, res: Response) => {
     return badRequest(res, "Model not found.", 404);
   }
   const pKey = m.pKey || "id",
-    q = sqls.namedValues(m, req, "insert");
+    q = sqls.namedValues(m, req.body, "insert", req.user?.id ?? null);
   // - new records are private, unless another visibility is given
   if (withVisibility()) {
     q.names.push("visibility");
@@ -186,7 +186,7 @@ export const updateOne = async (req: Request, res: Response) => {
     return badRequest(res, "Model not found.", 404);
   }
   const viewer = viewerOf(req);
-  const q = sqls.namedValues(m, req, "update");
+  const q = sqls.namedValues(m, req.body, "update", req.user?.id ?? null);
   // - visibility: only changed by the owner (or admins)
   const sqlSetVis = sqlSetVisibility(req.body, viewer, q.values);
   if (sqlSetVis) q.names.push(sqlSetVis);

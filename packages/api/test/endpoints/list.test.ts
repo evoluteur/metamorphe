@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import listModule from "../../scripts/list.ts";
-import sqls from "../../scripts/utils/sql-select.ts";
+import sqls from "@metamorphe/core/sql-select";
 import "../../../core/test/fixtures/models/index.ts";
 import { getModel } from "@metamorphe/core/model-manager";
 import type { Request } from "express";

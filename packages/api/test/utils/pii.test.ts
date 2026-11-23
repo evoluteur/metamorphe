@@ -7,12 +7,16 @@ import {
   anonymizeText,
   isAnonymized,
 } from "@metamorphe/core/pii";
-import sqls from "../../scripts/utils/sql-select.ts";
+import sqls from "@metamorphe/core/sql-select";
 import { sqlFilters } from "../../scripts/list.ts";
 import { prepModel } from "@metamorphe/core/model-manager";
 import { validateModel } from "@metamorphe/core/model-validate";
 import type { Field, Model } from "@metamorphe/core/types";
 import type { Request } from "express";
+
+// - namedValues w/ the body and the user of a request
+const nv = (m: Model, r: Request, action: string) =>
+  sqls.namedValues(m, r.body, action, r.user?.id ?? null);
 
 const f = (id: string, type: string, extra: Partial<Field> = {}): Field =>
   ({ id, column: id, type, label: id, ...extra }) as Field;
@@ -99,7 +103,7 @@ describe("pii: records", () => {
 describe("pii: saving", () => {
   const req = (body: Record<string, unknown>) => ({ body }) as Request;
   it("values sent back anonymized are not saved", () => {
-    const q = sqls.namedValues(
+    const q = nv(
       model(),
       req({ name: "J*** D***", email: "new@mail.com", city: "Lyon" }),
       "update",
@@ -109,7 +113,7 @@ describe("pii: saving", () => {
     assert.ok(q.values.includes("Lyon"));
   });
   it("new values are saved", () => {
-    const q = sqls.namedValues(model(), req({ name: "Jane Doe" }), "update");
+    const q = nv(model(), req({ name: "Jane Doe" }), "update");
     assert.ok(q.values.includes("Jane Doe"));
   });
 });

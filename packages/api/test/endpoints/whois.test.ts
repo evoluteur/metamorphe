@@ -1,11 +1,16 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { Request } from "express";
+import type { Model } from "@metamorphe/core/types";
 import "../../../core/test/fixtures/models/index.ts";
 import { getModel } from "@metamorphe/core/model-manager";
-import sqls from "../../scripts/utils/sql-select.ts";
+import sqls from "@metamorphe/core/sql-select";
 import crudModule from "../../scripts/crud.ts";
 import config from "../../config.ts";
+
+// - namedValues w/ the body and the user of a request
+const nv = (m: Model, r: Request, action: string) =>
+  sqls.namedValues(m, r.body, action, r.user?.id ?? null);
 
 const m = getModel("todo")!;
 const req = (body: Record<string, unknown>, user?: { id: number }) =>
@@ -13,7 +18,7 @@ const req = (body: Record<string, unknown>, user?: { id: number }) =>
 
 describe("who-is columns (wWhoIs)", () => {
   it("sets created_by and updated_by to the user on insert", () => {
-    const q = sqls.namedValues(m, req({ title: "x" }, { id: 7 }), "insert");
+    const q = nv(m, req({ title: "x" }, { id: 7 }), "insert");
     const i = q.names.indexOf("created_by");
     assert.ok(i > -1);
     assert.equal(q.values[i], 7);
@@ -21,14 +26,14 @@ describe("who-is columns (wWhoIs)", () => {
   });
 
   it("sets only updated_by on update", () => {
-    const q = sqls.namedValues(m, req({ title: "x" }, { id: 9 }), "update");
+    const q = nv(m, req({ title: "x" }, { id: 9 }), "update");
     assert.ok(q.names.some((n) => n?.startsWith('"updated_by"=')));
     assert.ok(!q.names.some((n) => n?.includes("created_by")));
     assert.ok(q.values.includes(9));
   });
 
   it("ignores who-is values sent by the client", () => {
-    const q = sqls.namedValues(
+    const q = nv(
       m,
       req({ title: "x", created_by: 1, updated_by: 1 }, { id: 7 }),
       "insert",
@@ -38,11 +43,11 @@ describe("who-is columns (wWhoIs)", () => {
   });
 
   it("sets nothing w/o logged-in user, or when the option is off", () => {
-    let q = sqls.namedValues(m, req({ title: "x" }), "insert");
+    let q = nv(m, req({ title: "x" }), "insert");
     assert.ok(!q.names.includes("created_by"));
     config.wWhoIs = false;
     try {
-      q = sqls.namedValues(m, req({ title: "x" }, { id: 7 }), "insert");
+      q = nv(m, req({ title: "x" }, { id: 7 }), "insert");
       assert.ok(!q.names.includes("created_by"));
     } finally {
       config.wWhoIs = true;

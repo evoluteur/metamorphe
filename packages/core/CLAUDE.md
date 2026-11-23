@@ -46,6 +46,8 @@ ddl.ts            SQL to create / change the tables of a model (never drops)
 visibility.ts     who can see / change a record (private, managed, public)
 pii.ts            anonymizes personal information
 soft-delete.ts    deleted records flagged, not removed
+sql-select.ts     SELECT / SET clause builders, namedValues(m, body, action, userId), ORDER BY, LOV joins
+errors.ts         CoreError (message, status, invalids): the API answers it w/ sendError()
 ```
 
 Tests (`test/`) use the models in `test/fixtures/models/` (the API's tests

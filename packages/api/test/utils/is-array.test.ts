@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import sqls, { pgArrayLiteral } from "../../scripts/utils/sql-select.ts";
+import sqls, { pgArrayLiteral } from "@metamorphe/core/sql-select";
 import { pgType, diffModels } from "@metamorphe/core/ddl";
 import { sqlArrayFilter } from "../../scripts/list.ts";
 import { fieldIsArray, fieldIsText } from "@metamorphe/core/dico";
@@ -10,6 +10,10 @@ import {
 } from "@metamorphe/core/model-validate";
 import type { Field, Model } from "@metamorphe/core/types";
 import type { Request } from "express";
+
+// - namedValues w/ the body and the user of a request
+const nv = (m: Model, r: Request, action: string) =>
+  sqls.namedValues(m, r.body, action, r.user?.id ?? null);
 
 const tags = {
   id: "tags",
@@ -59,17 +63,17 @@ describe("isArray: column type", () => {
 describe("isArray: values", () => {
   it("are saved as an array literal", () => {
     assert.equal(pgArrayLiteral(["a", 'b "c"', "d\\e"]), '{"a","b \\"c\\"","d\\\\e"}');
-    const q = sqls.namedValues(model([tags]), req({ tags: ["a", "", "b"] }), "insert");
+    const q = nv(model([tags]), req({ tags: ["a", "", "b"] }), "insert");
     assert.deepEqual(q.values.slice(0, 1), ['{"a","b"}']);
     assert.equal(q.invalids, null);
   });
   it("empty list is null", () => {
-    const q = sqls.namedValues(model([tags]), req({ tags: [] }), "insert");
+    const q = nv(model([tags]), req({ tags: [] }), "insert");
     assert.equal(q.values[0], null);
   });
   it("are validated", () => {
     const inv = (f: Field, v: unknown) =>
-      sqls.namedValues(model([f]), req({ [f.id]: v }), "insert").invalids?.[0]
+      nv(model([f]), req({ [f.id]: v }), "insert").invalids?.[0]
         ?.condition;
     assert.equal(inv(tags, "abc"), "must be a list");
     assert.equal(inv(tags, ["toolong"]), "maxLength = 5");

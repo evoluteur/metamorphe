@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import sqls from "../../scripts/utils/sql-select.ts";
-import type { Field } from "@metamorphe/core/types";
+import sqls from "../src/sql-select.ts";
+import type { Field } from "../src/types.ts";
 
 const f = (id: string, column: string, type: string, extra: Partial<Field> = {}): Field =>
   ({ id, column, type, ...extra } as Field);
@@ -119,8 +119,8 @@ import {
   likeContains,
   pageSizeParam,
   pageParam,
-} from "../../scripts/utils/sql-select.ts";
-import config from "../../config.ts";
+} from "../src/sql-select.ts";
+import config from "../src/config.ts";
 
 describe("likeEscape / likeContains", () => {
   it("escapes LIKE wildcards and backslash", () => {

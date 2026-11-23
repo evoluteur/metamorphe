@@ -7,9 +7,8 @@
 
 import { fieldIsArray, fieldIsNumber, fieldTypes as ft } from "@metamorphe/core/dico";
 import { isAnonymized } from "@metamorphe/core/pii";
-import config from "../../config.ts";
+import config from "./config.ts";
 import type { Field, Model, Collection } from "@metamorphe/core/types";
-import type { Request } from "express";
 
 const defaultPageSize = config.pageSize || 50;
 const defaultMaxPageSize = 1000;
@@ -165,7 +164,15 @@ export function arrayInvalid(f: Field, items: unknown[]): string | null {
 }
 
 // - returns lists of names, values, invalids (for Insert or Update)
-function namedValues(m: Model, req: Request, action: string) {
+// - names and values to save from a body (insert or update); userId: the
+// - user saving (for the "who-is" columns)
+function namedValues(
+  m: Model,
+  body: Record<string, unknown> | undefined,
+  action: string,
+  userId: number | null = null,
+) {
+  const data = body || {};
   const fnName = columnName[action as keyof typeof columnName] as (
     f: Field,
     idx: number,
@@ -184,7 +191,7 @@ function namedValues(m: Model, req: Request, action: string) {
 
   m.fields.forEach(function (f) {
     if (f.column != "id" && f.type != "formula" && !f.readOnly) {
-      let fv: unknown = (req.body as Record<string, unknown>)[f.id];
+      let fv: unknown = data[f.id];
       // - personal information sent back as received (anonymized): unchanged
       if (f.pii && isAnonymized(f, fv)) {
         return;
@@ -252,11 +259,11 @@ function namedValues(m: Model, req: Request, action: string) {
     }
   });
   // - "who-is" columns: the logged-in user (never values from the request)
-  if (config.wWhoIs && req.user) {
+  if (config.wWhoIs && userId !== null) {
     const whoIs =
       action === "insert" ? ["created_by", "updated_by"] : ["updated_by"];
     whoIs.forEach((column) => {
-      vs.push(req.user!.id);
+      vs.push(userId);
       ns.push(
         fnName({ id: column, column, type: "integer" } as Field, vs.length),
       );
@@ -264,7 +271,7 @@ function namedValues(m: Model, req: Request, action: string) {
   }
   if (m.collections) {
     m.collections.forEach(function (f) {
-      const fv = (req.body as Record<string, unknown>)[f.id];
+      const fv = data[f.id];
       if (fv != null) {
         vs.push(JSON.stringify(fv));
         ns.push(fnName(f as unknown as Field, vs.length));

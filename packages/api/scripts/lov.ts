@@ -10,7 +10,7 @@ import type { Request, Response } from "express";
 import { getModel } from "@metamorphe/core/model-manager";
 import { runQuery } from "./utils/query.ts";
 import { badRequest } from "./utils/errors.ts";
-import { likeContains } from "./utils/sql-select.ts";
+import { likeContains } from "@metamorphe/core/sql-select";
 import logger from "./utils/logger.ts";
 import config from "../config.ts";
 import { sqlVisibility, viewerOf, type Viewer } from "@metamorphe/core/visibility";
