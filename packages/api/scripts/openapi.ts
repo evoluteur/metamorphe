@@ -343,6 +343,52 @@ function modelToPaths(m: Model, apiBase: string) {
           },
         },
       },
+      post: {
+        summary: `Add values to a list-of-values of ${namePlural}`,
+        description:
+          "Adds the missing values (case ignored) and returns the ids of all the values given.",
+        operationId: `lovAdd_${m.id}`,
+        tags: [tag],
+        parameters: [
+          {
+            name: "field",
+            in: "path",
+            required: true,
+            schema: { type: "string", enum: lovFields.map((f) => f.id) },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["names"],
+                properties: { names: { type: "array", items: { type: "string" } } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Ids of the values",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      id: { type: "integer" },
+                      text: { type: "string" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     };
   }
 

@@ -140,7 +140,13 @@ export const recordToRest = (
     }
     switch (f.type) {
       case ft.lov:
-        payload[f.id] = (value as LovValue)?.id ?? null;
+        // - { id, name } from the forms, or the id itself (import of a CSV)
+        payload[f.id] =
+          value !== null && typeof value === "object"
+            ? ((value as LovValue).id ?? null)
+            : value === ""
+              ? null
+              : value;
         break;
       case ft.bool:
         payload[f.id] = !!value;

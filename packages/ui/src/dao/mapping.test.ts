@@ -70,6 +70,11 @@ describe("recordToRest", () => {
     expect(payload.category).toBe(3);
   });
 
+  it("sends the id of lov fields given as an id (import of a CSV)", () => {
+    expect(recordToRest(model, { category: 4 }).category).toBe(4);
+    expect(recordToRest(model, { category: null }).category).toBeNull();
+  });
+
   it("sends null for empty values", () => {
     const payload = recordToRest(model, {
       category: "",

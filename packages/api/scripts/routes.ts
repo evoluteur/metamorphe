@@ -11,7 +11,7 @@ import { uploadOne } from "./utils/upload.ts";
 import config from "../config.ts";
 import crud from "./crud.ts";
 import { getMany } from "./list.ts";
-import { lovOne } from "./lov.ts";
+import { lovAdd, lovOne } from "./lov.ts";
 import { getStats } from "./stats.ts";
 import { getChart } from "./charts.ts";
 import { getAPIs, getVersion } from "./info.ts";
@@ -145,9 +145,10 @@ router.get(apiPath + ":entity/collec/:collec", crud.getCollectionsOne);
 
 // #region ===== LOV ====================================
 router.get(apiPath + ":entity/lov/:field", lovOne);
+// - add values (editors; import of a CSV)
+router.post(apiPath + ":entity/lov/:field", lovAdd);
 //TODO:
 // lovUpdate
-// lovAdd
 // #endregion
 
 // #region ===== GET CHARTS ====================================

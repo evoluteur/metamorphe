@@ -2,6 +2,9 @@
 
 // Builds a model (object and fields) from the content of a CSV file and
 // converts the CSV rows into records of this model.
+// A "lov" column becomes a dropdown: the server creates an (empty) table of
+// values w/ the model, the values are added to it, and the records get the
+// ids the database gave them.
 
 import type { ModelDef } from "types/api";
 import type { CsvData } from "./csv";
@@ -14,7 +17,8 @@ export type ImportFieldType =
   | "boolean"
   | "date"
   | "email"
-  | "url";
+  | "url"
+  | "lov";
 
 export const importFieldTypes: ImportFieldType[] = [
   "text",
@@ -25,6 +29,7 @@ export const importFieldTypes: ImportFieldType[] = [
   "date",
   "email",
   "url",
+  "lov",
 ];
 
 export interface ImportField {
@@ -167,7 +172,35 @@ export const checkConfig = (
   return problems;
 };
 
-/** Model to save (the server creates the table) */
+// #region ---------------- Lists of values ----------------
+const lovKey = (v: string) => v.trim().toLowerCase();
+
+/** Values of a column for a lov field: distinct (case ignored), sorted */
+export const lovValues = (csv: CsvData, column: number): string[] => {
+  const seen = new Map<string, string>();
+  csv.rows.forEach((r) => {
+    const v = (r[column] ?? "").trim();
+    if (v !== "" && !seen.has(lovKey(v))) seen.set(lovKey(v), v);
+  });
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+};
+
+/** Values of the lov fields to add to their tables, by field id */
+export const lovFieldValues = (
+  csv: CsvData,
+  c: ImportConfig,
+): Record<string, string[]> =>
+  Object.fromEntries(
+    c.fields
+      .filter((f) => f.include && f.type === "lov")
+      .map((f) => [f.id, lovValues(csv, f.column)]),
+  );
+
+/** Ids of the values of the lov fields: { fieldId: { name (lower case): id } } */
+export type LovIds = Record<string, Record<string, number>>;
+// #endregion
+
+/** Model to save (the server creates the table, and the tables of the lov fields) */
 export const buildModel = (c: ImportConfig): ModelDef => {
   const fields = c.fields.filter((f) => f.include);
   const firstText = fields.find((f) => f.type === "text");
@@ -254,12 +287,18 @@ export const convertValue = (
 export const buildRecords = (
   csv: CsvData,
   c: ImportConfig,
+  // - lov fields: ids of their values (from the database)
+  lovIds: LovIds = {},
 ): Record<string, string | number | boolean | null>[] => {
   const fields = c.fields.filter((f) => f.include);
   return csv.rows.map((row) => {
     const rec: Record<string, string | number | boolean | null> = {};
     fields.forEach((f) => {
-      rec[f.id] = convertValue(row[f.column] ?? "", f.type);
+      const v = row[f.column] ?? "";
+      rec[f.id] =
+        f.type === "lov"
+          ? (lovIds[f.id]?.[lovKey(v)] ?? null)
+          : convertValue(v, f.type);
     });
     return rec;
   });

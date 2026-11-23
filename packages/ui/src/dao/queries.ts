@@ -31,6 +31,7 @@ import {
   getChart,
   getCollec,
   getLOVs,
+  addLovValues,
   getMany,
   massUpdate,
   massUpdatePreview,
@@ -375,6 +376,33 @@ export interface InsertRecordsResult {
   inserted: number;
   errors: { row: number; message: string }[];
 }
+// - add values to lists of values: { fieldId: names } => { fieldId: { name: id } }
+//   (names in lower case; the ids come from the database)
+export const useAddLovValues = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      entity,
+      values,
+    }: {
+      entity: string;
+      values: Record<string, string[]>;
+    }): Promise<Record<string, Record<string, number>>> => {
+      const ids: Record<string, Record<string, number>> = {};
+      for (const [fieldId, names] of Object.entries(values)) {
+        const rows = await addLovValues(entity, fieldId, names);
+        ids[fieldId] = Object.fromEntries(
+          rows.map((r) => [String(r.text).trim().toLowerCase(), Number(r.id)]),
+        );
+      }
+      return ids;
+    },
+    onSuccess: (_result, { entity }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+    },
+  });
+};
+
 export const useInsertRecords = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -768,6 +796,7 @@ const queries = {
   useSaveModelDef,
   useSaveLayout,
   useInsertRecords,
+  useAddLovValues,
   useDeleteModelDef,
 };
 

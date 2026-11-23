@@ -99,7 +99,62 @@ export const lovOne = async (
   return rows;
 };
 
+// - adds values to the table of a list of values (the ones missing, case
+// - ignored, in the order given), returns the ids of all the values given.
+// - Used by the import of a CSV: the ids come from the database.
+export const lovAdd = async (req: {
+  entity: string;
+  field: string;
+  names: unknown;
+}): Promise<{ id: number; text: string }[]> => {
+  const m = getModel(req.entity);
+  if (!m || m.dataSource) {
+    throw new CoreError(`Model not found: "${req.entity}".`, 404);
+  }
+  const f = m.fieldsH![req.field];
+  if (!f || (f.type !== "lov" && f.type !== "list")) {
+    throw new CoreError(`Invalid field "${req.field}" (not a list of values).`, 400);
+  }
+  if (f.object || !f.lovTable) {
+    throw new CoreError(
+      `The values of "${req.field}" are records of "${f.object}": add them there.`,
+      400,
+    );
+  }
+  if (!Array.isArray(req.names) || req.names.some((n) => typeof n !== "string")) {
+    throw new CoreError('"names" must be a list of texts.', 400);
+  }
+  // - distinct (case ignored), not empty
+  const seen = new Set<string>();
+  const names = (req.names as string[])
+    .map((n) => n.trim())
+    .filter((n) => {
+      const k = n.toUpperCase();
+      if (!n || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  if (!names.length) return [];
+  const t = `${schema}."${f.lovTable}"`;
+  const col = `"${f.lovColumn || "name"}"`;
+  await promiseQuery(
+    `INSERT INTO ${t} (${col})
+SELECT v.name FROM unnest($1::text[]) WITH ORDINALITY AS v(name, ord)
+WHERE NOT EXISTS (SELECT 1 FROM ${t} x WHERE UPPER(x.${col}) = UPPER(v.name))
+ORDER BY v.ord RETURNING id;`,
+    [names],
+    false,
+  );
+  const rows = ((await promiseQuery(
+    `SELECT id, ${col} AS text FROM ${t} WHERE UPPER(${col}) = ANY($1::text[]) ORDER BY id;`,
+    [names.map((n) => n.toUpperCase())],
+    false,
+  )) || []) as { id: number; text: string }[];
+  return rows;
+};
+
 export default {
   lovOne,
+  lovAdd,
   SQLlovOne,
 };

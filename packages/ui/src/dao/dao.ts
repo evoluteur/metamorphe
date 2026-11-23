@@ -416,6 +416,19 @@ export async function getLov(
   return rows || [];
 }
 
+// - add values to the table of a list of values (the missing ones), get the
+//   ids of all of them (import of a CSV)
+export async function addLovValues(
+  entity: string,
+  fieldId: string,
+  names: string[],
+): Promise<LovListItem[]> {
+  const rows = await apiPost<LovListItem[]>(`${entity}/lov/${fieldId}`, {
+    body: { names },
+  });
+  return rows || [];
+}
+
 // - get the lists of values of all the "lov" fields without a list in the model
 export async function getLOVs(
   entity: string,

@@ -39,3 +39,49 @@ describe("SQLlovOne", () => {
     assert.match(sql, /LIMIT \d+/);
   });
 });
+
+describe("lovAdd", async () => {
+  await import("./fixtures/models/index.ts");
+  const { db } = await import("../src/db.ts");
+  const { getModel } = await import("../src/model-manager.ts");
+  const sqls: { sql: string; values: unknown }[] = [];
+  const conn = {
+    many: async (sql: string, values: unknown) => {
+      sqls.push({ sql, values });
+      return sql.startsWith("SELECT")
+        ? [
+            { id: 4, text: "Herb" },
+            { id: 9, text: "Tropical" },
+          ]
+        : [];
+    },
+  };
+
+  it("adds the missing values (case ignored, in order), returns all their ids", async () => {
+    const saved = db.conn;
+    db.conn = conn as unknown as typeof db.conn;
+    sqls.length = 0;
+    const t = getModel("todo")!.fieldsH!.category.lovTable;
+    const rows = await lovModule.lovAdd({
+      entity: "todo",
+      field: "category",
+      names: [" Herb ", "Tropical", "herb", ""],
+    });
+    db.conn = saved;
+    assert.deepEqual(rows, [
+      { id: 4, text: "Herb" },
+      { id: 9, text: "Tropical" },
+    ]);
+    assert.equal(sqls.length, 2);
+    assert.match(sqls[0].sql, new RegExp(`INSERT INTO ${S}\\."${t}"`));
+    assert.match(sqls[0].sql, /WHERE NOT EXISTS/);
+    assert.deepEqual(sqls[0].values, [["Herb", "Tropical"]]);
+    assert.deepEqual(sqls[1].values, [["HERB", "TROPICAL"]]);
+  });
+
+  it("refuses unknown objects, fields that are not lists, and bad names", async () => {
+    await assert.rejects(lovModule.lovAdd({ entity: "nope", field: "x", names: [] }), /not found/);
+    await assert.rejects(lovModule.lovAdd({ entity: "todo", field: "title", names: [] }), /not a list/);
+    await assert.rejects(lovModule.lovAdd({ entity: "todo", field: "category", names: "x" }), /list of texts/);
+  });
+});

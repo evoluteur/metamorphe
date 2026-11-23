@@ -6,6 +6,8 @@ import {
   convertValue,
   inferConfig,
   inferType,
+  lovFieldValues,
+  lovValues,
   slug,
 } from "./csvImport";
 
@@ -92,5 +94,28 @@ describe("csvImport", () => {
     expect(convertValue("Oui", "boolean")).toBe(true);
     expect(convertValue("x", "integer")).toBeNull();
     expect(convertValue("  ", "text")).toBeNull();
+  });
+
+  it("lov: the values go in a table, records get the ids of the database", () => {
+    const csv = parseCsv(
+      "Name,Category\nMonstera,Tropical\nBasil,Herb\nMint, herb \nRock,\nPothos,Tropical\n",
+    );
+    expect(lovValues(csv, 1)).toEqual(["Herb", "Tropical"]);
+    const c = inferConfig(csv, "plants.csv");
+    c.fields[1].type = "lov";
+    expect(lovFieldValues(csv, c)).toEqual({ category: ["Herb", "Tropical"] });
+    // - no list in the model: the values are in the table
+    const m = buildModel(c);
+    expect(m.fields[1]).toMatchObject({ id: "category", type: "lov" });
+    expect(m.fields[1]).not.toHaveProperty("list");
+    // - ids from the database
+    const ids = { category: { herb: 7, tropical: 12 } };
+    expect(buildRecords(csv, c, ids).map((r) => r.category)).toEqual([
+      12,
+      7,
+      7,
+      null,
+      12,
+    ]);
   });
 });

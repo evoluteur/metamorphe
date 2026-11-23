@@ -339,6 +339,8 @@ export const i18n_import: Record<string, string> = {
   fieldId: "Field id",
   type: "Type",
   examples: "Examples",
+  lovValues: "{0} values",
+  lovType: "lov (dropdown)",
   idInvalid: "Not a valid id",
   idExists: "An object with this id already exists",
   idDuplicate: "Used by another field",

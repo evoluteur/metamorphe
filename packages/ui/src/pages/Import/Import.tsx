@@ -6,7 +6,11 @@
 
 import { useEffect, useMemo, useState, type DragEvent } from "react";
 import { Link } from "react-router-dom";
-import { useInsertRecords, useSaveModelDef } from "dao/queries";
+import {
+  useAddLovValues,
+  useInsertRecords,
+  useSaveModelDef,
+} from "dao/queries";
 import { ApiError } from "dao/api";
 import { i18n_import as i18n } from "i18n/i18n";
 import { evoPath } from "utils/format";
@@ -15,6 +19,9 @@ import { parseCsv, type CsvData } from "utils/csv";
 import {
   buildModel,
   buildRecords,
+  lovFieldValues,
+  lovValues,
+  type LovIds,
   checkConfig,
   importFieldTypes,
   inferConfig,
@@ -45,6 +52,7 @@ const Import = () => {
   useModelsVersion();
   const saveModel = useSaveModelDef();
   const insertRecords = useInsertRecords();
+  const addLovValues = useAddLovValues();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -128,8 +136,16 @@ const Import = () => {
     setSaveError(null);
     setProgress(0);
     setPhase("running");
+    let lovIds: LovIds = {};
     try {
+      // - the model: the server creates the table (and the empty tables of
+      //   the lov fields)
       await saveModel.mutateAsync({ model: buildModel(config), isNew: true });
+      // - the values of the lov fields: added to their tables, w/ their ids
+      lovIds = await addLovValues.mutateAsync({
+        entity: config.id,
+        values: lovFieldValues(loaded.csv, config),
+      });
     } catch (err) {
       const invalids =
         err instanceof ApiError && Array.isArray(err.invalids)
@@ -146,7 +162,7 @@ const Import = () => {
     }
     const res = await insertRecords.mutateAsync({
       entity: config.id,
-      records: buildRecords(loaded.csv, config),
+      records: buildRecords(loaded.csv, config, lovIds),
       onProgress: setProgress,
     });
     setResult(res);
@@ -161,12 +177,23 @@ const Import = () => {
   };
 
   const nbRows = loaded?.csv.rows.length || 0;
-  const examples = (f: ImportField) =>
-    (loaded?.csv.rows || [])
+  const examples = (f: ImportField) => {
+    // - lov: the values of the dropdown
+    if (f.type === "lov" && loaded) {
+      const list = lovValues(loaded.csv, f.column);
+      return (
+        fill(i18n.lovValues, list.length) +
+        ": " +
+        list.slice(0, 6).join(" · ") +
+        (list.length > 6 ? " …" : "")
+      );
+    }
+    return (loaded?.csv.rows || [])
       .map((r) => r[f.column])
       .filter((v) => v !== "")
       .slice(0, 3)
       .join(" · ");
+  };
 
   return (
     <div className="evo-import" data-testid="import">
@@ -381,7 +408,7 @@ const Import = () => {
                               >
                                 {importFieldTypes.map((t) => (
                                   <option key={t} value={t}>
-                                    {t}
+                                    {t === "lov" ? i18n.lovType : t}
                                   </option>
                                 ))}
                               </select>
