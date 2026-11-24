@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
@@ -23,6 +23,7 @@ import {
   writeEmptySections,
 } from "./navSections";
 import SectionDialog, { type SectionAction } from "./SectionDialog";
+import { maxFavorites, useNavFavorites } from "./navFavorites";
 
 import demoSVG from "./svg/eye.svg";
 // import docSVG from "./svg/book.svg";
@@ -79,7 +80,7 @@ export interface SideBarProps {
 
 const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
   // - url: /demos/{entity}/{view}, /designer, /import, /users...
-  const [page, sub] = useLocation().pathname.slice(1).split("/");
+  const [page, sub, , recordId] = useLocation().pathname.slice(1).split("/");
   const entity = page === evoPath ? sub : undefined;
   useModelsVersion(); // - re-render when models change
   // - worlds (apps) collapsed in the menu, kept in the browser
@@ -108,6 +109,8 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     world: string;
     nbApps: number;
   } | null>(null);
+  // - filter of the apps (when there are many)
+  const [filter, setFilter] = useState("");
   const session = useSession();
   // - Designer: its pages and the models of the models (dataSource)
   const inDesigner =
@@ -115,6 +118,9 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     (page === "designer" ||
       page === "import" ||
       !!(entity && getModel(entity)?.dataSource));
+
+  const inApps = page !== "users" && !inDesigner;
+  const { favorites, total: nbFavorites } = useNavFavorites(inApps);
 
   // - main links, always the same, at the top (active one highlighted)
   const mainLink = (
@@ -184,6 +190,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     group: DemoMenuGroup,
     idx: number,
     groups: DemoMenuGroup[],
+    filtered = false,
   ) => [
     // - admins always see the headers (for the menu of the sections)
     (groups.length > 1 || canDesign) && (
@@ -193,7 +200,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       >
         <button
           type="button"
-          aria-expanded={!closedWorlds.includes(group.world)}
+          aria-expanded={filtered || !closedWorlds.includes(group.world)}
           onClick={() => toggleWorld(group.world)}
         >
           <span>
@@ -232,9 +239,62 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       </li>
     ),
     ...group.items.map((m) =>
-      menuLinkDemo(m, closedWorlds.includes(group.world)),
+      menuLinkDemo(m, !filtered && closedWorlds.includes(group.world)),
     ),
   ];
+
+  // - favorites of the user, first (collapsible like a section)
+  const favoritesKey = "*favorites";
+  const favoritesGroup = (search: string) => {
+    const list = search
+      ? favorites.filter((f) => f.title.toLowerCase().includes(search))
+      : favorites;
+    if (!list.length) return [];
+    const closed = !search && closedWorlds.includes(favoritesKey);
+    return [
+      <li className="menu-world first" key="world-favorites">
+        <button
+          type="button"
+          aria-expanded={!closed}
+          onClick={() => toggleWorld(favoritesKey)}
+        >
+          <span>{i18n_nav.favorites}</span>
+          <Icon name="chevron-down" theme="none" className="world-chevron" />
+        </button>
+      </li>,
+      ...list.map((f) => {
+        const active = f.entity === entity && f.recordId === recordId;
+        return (
+          <li
+            className={classnames("menu-favorite", {
+              active,
+              "world-closed": closed,
+            })}
+            key={"fav-" + f.id}
+          >
+            {sLink(
+              f.title,
+              `/${evoPath}/${f.entity}/browse/${f.recordId}`,
+              pixPath + (f.icon || "star.svg"),
+              "e-icon",
+              { active, collapsed },
+            )}
+          </li>
+        );
+      }),
+      // - link to all the favorites when there are more
+      nbFavorites > maxFavorites && !search && (
+        <li
+          className={classnames("menu-favorite menu-more", {
+            "world-closed": closed,
+          })}
+          key="fav-all"
+        >
+          <Link to={`/${evoPath}/favorite/list`}>{i18n_nav.allFavorites}</Link>
+        </li>
+      ),
+    ];
+  };
 
   // - documentation (hidden for now)
   // const menuLinkDoc = (menu: DocMenuItem) => (
@@ -273,8 +333,40 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       groups.splice(iOther < 0 ? groups.length : iOther, 0, ...empty);
     }
     allWorlds = groups.map((g) => g.world);
-    menus = groups.flatMap(menuGroup);
+    // - filtered: the matching apps, w/ all sections open
+    const search = filter.trim().toLowerCase();
+    const shown = search
+      ? groups
+          .map((g) => ({
+            ...g,
+            items: g.items.filter((m) =>
+              (m.text || m.id).toLowerCase().includes(search),
+            ),
+          }))
+          .filter((g) => g.items.length)
+      : groups;
+    const favs = favoritesGroup(search);
+    menus = [
+      ...favs,
+      ...shown.flatMap((g, idx, list) =>
+        menuGroup(g, favs.length ? idx + 1 : idx, list, !!search),
+      ),
+    ];
+    if (search && !menus.length) {
+      menus = [
+        <li className="menu-empty" key="empty">
+          {i18n_nav.noMatch}
+        </li>,
+      ];
+    }
   }
+  const nbApps = inApps
+    ? getDemosMenuByWorld().reduce((n, g) => n + g.items.length, 0)
+    : 0;
+  const showFilter = inApps && !collapsed && nbApps > 8;
+  const onFilterKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") setFilter("");
+  };
 
   return (
     <nav className="evo-sidebar" role="navigation" data-testid="sidebar">
@@ -292,6 +384,18 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
         <Icon name="chevron-down" theme="none" />
       </button>
       <div className="sections-links">{links}</div>
+      {showFilter && (
+        <div className="nav-filter">
+          <input
+            type="search"
+            value={filter}
+            placeholder={i18n_nav.filterApps}
+            aria-label={i18n_nav.filterApps}
+            onChange={(e) => setFilter(e.target.value)}
+            onKeyDown={onFilterKey}
+          />
+        </div>
+      )}
       {menus && <ul>{menus}</ul>}
       <div id="afterNav" />
       {sectionDialog && (

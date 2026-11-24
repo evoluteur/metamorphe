@@ -14,17 +14,21 @@ $topbar-height: 50px;
   width: $nav-width;
   z-index: 5;
   padding: 10px 0 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
   transition: width $nav-trans-time ease;
   color: $color-almostwhite;
   --evo-sidebar-hover: #1a75c4; // #1e88e5;
   border-right: 1px solid #e0e0e0;
-  background: #1976d2 url("./spirals.png");
+  // - spirals faded, for the text to read better
+  background:
+    linear-gradient(rgba(25, 118, 210, 0.55), rgba(25, 118, 210, 0.55)),
+    #1976d2 url("./spirals.png");
   user-select: none;
   -moz-user-select: none;
-  &:hover {
-    overflow-y: auto;
-  }
   a {
     display: block;
     color: $color-almostwhite !important;
@@ -90,7 +94,7 @@ $topbar-height: 50px;
     height: auto;
     margin: 14px 10px 4px 14px;
     padding: 0;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -108,7 +112,7 @@ $topbar-height: 50px;
       align-items: center;
       flex: 1;
       min-width: 0;
-      opacity: 0.75;
+      opacity: 0.9;
       padding: 0;
       border: none;
       background: transparent;
@@ -162,6 +166,44 @@ $topbar-height: 50px;
     }
   }
 
+  // - filter of the apps
+  > .nav-filter {
+    padding: 0 10px 4px;
+    font-weight: normal;
+    > input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: $color-almostwhite;
+      font-size: 13px;
+      outline: none;
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.75);
+      }
+      &:focus {
+        border-color: $color-almostwhite;
+        background: rgba(255, 255, 255, 0.2);
+      }
+    }
+  }
+  // - "All favorites", "No match"
+  > ul > li.menu-more > a {
+    padding-left: 30px;
+    font-size: 13px;
+    opacity: 0.9;
+    &:hover {
+      opacity: 1;
+    }
+  }
+  > ul > li.menu-empty {
+    padding: 5px 10px;
+    font-size: 13px;
+    opacity: 0.8;
+  }
+
   .x-icons {
     position: absolute;
     top: 6px;
@@ -204,9 +246,9 @@ $topbar-height: 50px;
       > img {
         position: relative;
         top: -1px;
-        margin-right: 10px;
-        width: 24px;
-        height: 24px;
+        margin-right: 8px;
+        width: 20px;
+        height: 20px;
       }
       min-width: 40px;
       margin-bottom: 4px;
@@ -285,6 +327,9 @@ $topbar-height: 50px;
     }
     > ul > li.world-closed {
       display: block;
+    }
+    > ul > li.menu-more {
+      display: none;
     }
     .x-icons {
       display: none !important;

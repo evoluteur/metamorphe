@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter as Router } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SideBar from "./SideBar";
 import { resetSession, setSession } from "utils/session";
 
@@ -11,9 +12,11 @@ afterEach(() => {
 
 const renderAt = (path: string, collapsed = false, onClickToggle = vi.fn()) =>
   render(
-    <Router initialEntries={[path]}>
-      <SideBar collapsed={collapsed} onClickToggle={onClickToggle} />
-    </Router>,
+    <QueryClientProvider client={new QueryClient()}>
+      <Router initialEntries={[path]}>
+        <SideBar collapsed={collapsed} onClickToggle={onClickToggle} />
+      </Router>
+    </QueryClientProvider>,
   );
 
 describe("SideBar widget tests", () => {

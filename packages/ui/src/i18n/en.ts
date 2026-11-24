@@ -12,6 +12,10 @@ export const i18n_nav: Record<string, string> = {
   loading: "Fetching data...",
   skip: "Skip navigation",
   myApps: "My Apps",
+  favorites: "Favorites",
+  allFavorites: "All favorites",
+  filterApps: "Filter apps",
+  noMatch: "No match",
   collapseNav: "Collapse menu",
   expandNav: "Expand menu",
   // - menu group of the models w/o a world

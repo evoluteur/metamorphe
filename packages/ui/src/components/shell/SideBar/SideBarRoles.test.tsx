@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SideBar from "./SideBar";
 import { resetSession, setSession } from "utils/session";
 
@@ -8,9 +9,11 @@ afterEach(resetSession);
 
 const renderAt = (path: string) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <SideBar />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <SideBar />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 describe("SideBar by role", () => {
