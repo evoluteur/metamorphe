@@ -9,6 +9,7 @@ import classnames from "classnames";
 import { ToastContainer, Slide } from "react-toastify";
 import config from "config";
 import queryClient from "dao/queryClient";
+import { lcRead, lcWrite } from "utils/localStorage";
 import { evoPath } from "utils/format";
 
 import SideBar from "components/shell/SideBar/SideBar";
@@ -119,13 +120,22 @@ const AppRoutes = () => (
 
 // - the page, w/ the chat panel (inline: the page gets narrower)
 const Shell = () => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  // - sidebar collapsed or not, kept in the browser
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => lcRead("nav-collapsed") === "1",
+  );
   const chatShown = useChatPanelShown();
   const { mode } = useChatPanel();
   useModelsVersion(); // - re-render when models change (or fail to load)
 
   const onClickToggle = () => {
-    setIsCollapsed(!isCollapsed);
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    try {
+      lcWrite("nav-collapsed", next ? "1" : "0");
+    } catch {
+      // - no storage (private mode...): kept until reload
+    }
   };
 
   const css = classnames("app", {
@@ -142,7 +152,10 @@ const Shell = () => {
             element={
               <>
                 <TopBar />
-                <SideBar onClickToggle={onClickToggle} />
+                <SideBar
+                  collapsed={isCollapsed}
+                  onClickToggle={onClickToggle}
+                />
               </>
             }
           />

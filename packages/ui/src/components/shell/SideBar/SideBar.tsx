@@ -16,7 +16,12 @@ import {
   // type DocMenuItem,
 } from "./appMenus";
 import { evoPath, pixPath, capitalize } from "utils/format";
-import { readEmptySections, writeEmptySections } from "./navSections";
+import {
+  readClosedSections,
+  readEmptySections,
+  writeClosedSections,
+  writeEmptySections,
+} from "./navSections";
 import SectionDialog, { type SectionAction } from "./SectionDialog";
 
 import demoSVG from "./svg/eye.svg";
@@ -43,54 +48,50 @@ const ShortCuts = ({ entity, canAdd }: { entity: string; canAdd: boolean }) => (
   </div>
 );
 
+// - collapsed sidebar: the labels are hidden, so the link gets a tooltip
+// - and an accessible name
 const sLink = (
   label: string | undefined,
   url: string,
   icon: string,
   css?: string,
+  opts: { active?: boolean; collapsed?: boolean; linkCss?: string } = {},
 ) => (
-  <Link to={url} key={url}>
+  <Link
+    to={url}
+    key={url}
+    className={classnames(opts.linkCss, { active: opts.active })}
+    aria-current={opts.active ? "page" : undefined}
+    title={opts.collapsed ? label : undefined}
+    aria-label={opts.collapsed ? label : undefined}
+  >
     <img className={css} src={icon} alt="" />
     <span>{label}</span>
   </Link>
 );
-const hDemos = sLink("My Apps", `/${evoPath}`, demoSVG);
-// - documentation (hidden for now)
-// const hDocs = sLink("Documentation", "/docs", docSVG);
-const hDesigner = sLink(
-  i18n_designer.title,
-  "/designer",
-  pixPath + "doc/model.svg",
-  "e-icon",
-);
-const hImport = sLink(
-  i18n_import.title,
-  "/import",
-  pixPath + "import.svg",
-  "e-icon",
-);
-const hUsers = sLink(
-  i18n_users.title,
-  "/users",
-  pixPath + "user.svg",
-  "e-icon",
-);
 //#endregion
 
 export interface SideBarProps {
+  /** Sidebar collapsed (icons only) */
+  collapsed?: boolean;
   onClickToggle?: () => void;
 }
 
-const SideBar = ({ onClickToggle }: SideBarProps) => {
-  // const { entity, view } = useParams(); // not  outside of evolutility routes
-  const [entity /*, view*/] = useLocation().pathname.slice(1).split("/");
+const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
+  // - url: /demos/{entity}/{view}, /designer, /import, /users...
+  const [page, sub] = useLocation().pathname.slice(1).split("/");
+  const entity = page === evoPath ? sub : undefined;
   useModelsVersion(); // - re-render when models change
-  // - worlds (apps) collapsed in the menu
-  const [closedWorlds, setClosedWorlds] = useState<string[]>([]);
+  // - worlds (apps) collapsed in the menu, kept in the browser
+  const [closedWorlds, setClosedWorlds] = useState(readClosedSections);
   const toggleWorld = (world: string) =>
-    setClosedWorlds((c) =>
-      c.includes(world) ? c.filter((w) => w !== world) : [...c, world],
-    );
+    setClosedWorlds((c) => {
+      const next = c.includes(world)
+        ? c.filter((w) => w !== world)
+        : [...c, world];
+      writeClosedSections(next);
+      return next;
+    });
   const canAdd = useCan("editor");
   const canDesign = useCan("admin");
   // - sections (worlds) w/o apps yet ("Add Section"), kept in the browser
@@ -107,10 +108,51 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     world: string;
     nbApps: number;
   } | null>(null);
-  const designer = canDesign ? hDesigner : null;
-  // - users: admins, when the server has logins
   const session = useSession();
-  const users = canDesign && session.authEnabled ? hUsers : null;
+  // - Designer: its pages and the models of the models (dataSource)
+  const inDesigner =
+    canDesign &&
+    (page === "designer" ||
+      page === "import" ||
+      !!(entity && getModel(entity)?.dataSource));
+
+  // - main links, always the same, at the top (active one highlighted)
+  const mainLink = (
+    label: string | undefined,
+    url: string,
+    icon: string,
+    active: boolean,
+    css?: string,
+  ) => sLink(label, url, icon, css, { active, collapsed });
+  const links = [
+    mainLink(
+      i18n_nav.myApps,
+      `/${evoPath}`,
+      demoSVG,
+      page === evoPath && !inDesigner,
+    ),
+    // - documentation (hidden for now)
+    // mainLink("Documentation", "/docs", docSVG, page === "docs"),
+    canDesign &&
+      mainLink(
+        i18n_designer.title,
+        "/designer",
+        pixPath + "doc/model.svg",
+        inDesigner,
+        "e-icon",
+      ),
+    // - users: admins, when the server has logins
+    canDesign &&
+      session.authEnabled &&
+      mainLink(
+        i18n_users.title,
+        "/users",
+        pixPath + "user.svg",
+        page === "users",
+        "e-icon",
+      ),
+  ];
+
   const menuLinkDemo = (menu: DemoMenuItem, closed = false) => (
     <li
       className={classnames({
@@ -124,6 +166,7 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
         `/${evoPath}/${menu.id}/${menu.defaultViewMany || "list"}`,
         pixPath + menu.icon,
         "e-icon",
+        { active: menu.id === entity, collapsed },
       )}
       <ShortCuts entity={menu.id} canAdd={canAdd} />
     </li>
@@ -203,33 +246,23 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
   //   </li>
   // );
 
-  let title, links, menus;
+  // - below the main links: the menu of the Designer, or the apps
+  // - (none on the Users page)
+  let menus;
   let allWorlds: string[] = [];
-  if (!entity) {
-    links = [hDemos, designer, users];
-    // - documentation (hidden for now)
-    // links = [hDemos, hDocs, designer, importCsv, users];
-    // } else if (entity === "docs") {
-    //   title = hDocs;
-    //   menus = docMenus.map(menuLinkDoc);
-    //   links = [hDemos, designer, importCsv, users];
-  } else if (
-    canDesign &&
-    (entity === "designer" ||
-      entity === "import" ||
-      getModel(entity)?.dataSource)
-  ) {
-    // - Designer first (Models JSON, Import CSV), link to My Apps below it
-    title = hDesigner;
+  if (page === "users") {
+    menus = null;
+  } else if (inDesigner) {
     menus = [
       ...getDesignerMenu().map((m) => menuLinkDemo(m)),
-      <li className={classnames({ active: entity === "import" })} key="import">
-        {hImport}
+      <li className={classnames({ active: page === "import" })} key="import">
+        {sLink(i18n_import.title, "/import", pixPath + "import.svg", "e-icon", {
+          active: page === "import",
+          collapsed,
+        })}
       </li>,
     ];
-    links = [hDemos, users];
   } else {
-    title = hDemos;
     // - w/ the empty sections (admins), before the apps w/o a section
     const groups = getDemosMenuByWorld();
     if (canDesign) {
@@ -241,12 +274,6 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
     }
     allWorlds = groups.map((g) => g.world);
     menus = groups.flatMap(menuGroup);
-    links = [designer, users];
-    // - documentation (hidden for now)
-    // links =
-    //   entity === "designer"
-    //     ? [hDocs, importCsv, users]
-    //     : [hDocs, designer, importCsv, users];
   }
 
   return (
@@ -254,17 +281,18 @@ const SideBar = ({ onClickToggle }: SideBarProps) => {
       <a className="skipNav" href="#afterNav">
         {i18n_nav.skip}
       </a>
-      <span className="nav-toggle">
-        <Icon name="chevron-down" theme="none" onClick={onClickToggle} />
-      </span>
-      {title && (
-        <>
-          <div className="sections-links">{title}</div>
-          <ul>{menus}</ul>
-          <br />
-        </>
-      )}
+      <button
+        type="button"
+        className="nav-toggle"
+        aria-label={collapsed ? i18n_nav.expandNav : i18n_nav.collapseNav}
+        title={collapsed ? i18n_nav.expandNav : i18n_nav.collapseNav}
+        aria-expanded={!collapsed}
+        onClick={onClickToggle}
+      >
+        <Icon name="chevron-down" theme="none" />
+      </button>
       <div className="sections-links">{links}</div>
+      {menus && <ul>{menus}</ul>}
       <div id="afterNav" />
       {sectionDialog && (
         <SectionDialog

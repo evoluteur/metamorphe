@@ -11,6 +11,9 @@ export const i18n_nav: Record<string, string> = {
   // fetchingModels: "Fetching models...",
   loading: "Fetching data...",
   skip: "Skip navigation",
+  myApps: "My Apps",
+  collapseNav: "Collapse menu",
+  expandNav: "Expand menu",
   // - menu group of the models w/o a world
   otherApps: "Other",
   // - menu (⋮) of the sections (worlds) of the menu
