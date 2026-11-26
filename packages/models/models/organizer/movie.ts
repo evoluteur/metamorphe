@@ -73,6 +73,14 @@ export const movie = {
       inSearch: true,
     },
     {
+      id: "pix",
+      type: FieldType.image,
+      label: "Poster",
+      column: "pix",
+      width: 50,
+      inMany: true,
+    },
+    {
       id: "imdb",
       type: FieldType.url,
       label: "IMDb",
