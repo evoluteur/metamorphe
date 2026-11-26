@@ -15,7 +15,7 @@ import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { i18n_msg, i18n_errors } from "i18n/i18n";
 import config from "config";
 import url from "utils/url";
-import { clearFilters, parseFilters } from "utils/filters";
+import { clearFilters, filterFields, parseFilters } from "utils/advancedFilter";
 import { capitalize } from "utils/format";
 import { getModel } from "utils/moMa";
 import { useMany } from "dao/queries";
@@ -89,7 +89,8 @@ const Many = () => {
       if (sortField === fid) {
         direc = sortDirection === "asc" ? "desc" : "asc";
       } else {
-        direc = "asc";
+        // - favorites: first click puts them first
+        direc = fid === "_favorite" ? "desc" : "asc";
       }
       const newQuery: ManyQueryOptions = {
         ...query,
@@ -151,7 +152,8 @@ const Many = () => {
         <EmptyState
           model={model}
           hasFilters={
-            !!query.search || parseFilters(query, model.fields).length > 0
+            !!query.search ||
+            parseFilters(query, filterFields(model)).length > 0
           }
           totalAll={totalAll}
           onClearFilters={() =>

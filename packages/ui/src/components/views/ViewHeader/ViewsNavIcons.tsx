@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import { getModel } from "utils/moMa";
+import { capitalize } from "utils/format";
+import { onClickNew } from "utils/newRecord";
 import { useCan } from "utils/session";
 import { i18n_actions } from "i18n/i18n";
 import ActionMenu, {
   type ActionMenuItem,
 } from "components/ui/ActionMenu/ActionMenu";
 import DeleteRecordModal from "./DeleteRecordModal";
-import JsonRecordModal from "./JsonRecordModal";
 import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
 
 export interface ViewsNavIconsProps {
@@ -31,7 +32,6 @@ const ViewsNavIcons = ({
   const canWrite = useCan("editor");
   const isAdmin = useCan("admin");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [showJson, setShowJson] = useState(false);
   const navigate = useNavigate();
   let iconViews: ViewInfo[] = [];
   // - menu (⋮) next to the views toggle
@@ -49,13 +49,14 @@ const ViewsNavIcons = ({
       {
         id: "json",
         label: i18n_actions.json,
-        onClick: () => setShowJson(true),
+        onClick: () => navigate({ search: "?json=1" }),
       },
     ];
     // - "Edit layout" mode: admins, not for the Designer models
     if (isAdmin && !getModel(entity)?.dataSource) {
       menu.push({
         id: "layout",
+        group: "design",
         label: i18n_actions.editLayout,
         onClick: () => navigate({ search: "?layout=1" }),
       });
@@ -63,6 +64,7 @@ const ViewsNavIcons = ({
       if (getModel("field")) {
         menu.push({
           id: "fields",
+          group: "design",
           label: i18n_actions.editFields,
           onClick: () => navigate({ search: "?fields=1" }),
         });
@@ -101,13 +103,6 @@ const ViewsNavIcons = ({
         {menu.length > 0 && (
           <ActionMenu label={i18n_actions.moreActions} items={menu} />
         )}
-        {showJson && (
-          <JsonRecordModal
-            entity={entity}
-            id={id}
-            onClose={() => setShowJson(false)}
-          />
-        )}
         {confirmDelete && (
           <DeleteRecordModal
             entity={entity}
@@ -124,19 +119,19 @@ const ViewsNavIcons = ({
     // - List and Cards in the toggle, other views in the menu
     const model = getModel(entity);
     iconViews = [views.list, views.cards];
+    if (!model?.noStats) {
+      viewsMenu.push({
+        id: views.stats.id,
+        label: views.stats.label,
+        onClick: () => navigate(`../${entity}/${views.stats.id}`),
+      });
+    }
     // - mass update: admins, on models stored in tables (keeps the filters)
     if (isAdmin && !model?.dataSource) {
       viewsMenu.push({
         id: views.massupdate.id,
         label: views.massupdate.label,
         onClick: () => navigate(`../${entity}/${views.massupdate.id}${params}`),
-      });
-    }
-    if (!model?.noStats) {
-      viewsMenu.push({
-        id: views.stats.id,
-        label: views.stats.label,
-        onClick: () => navigate(`../${entity}/${views.stats.id}`),
       });
     }
   }
@@ -156,9 +151,31 @@ const ViewsNavIcons = ({
     </Link>
   );
 
+  // - new record (+), left of the views toggle (List and Cards)
+  const newModel = getModel(entity);
+  const newLabel = capitalize(
+    i18n_actions.newEntity.replace("{0}", newModel?.name || ""),
+  );
+  const newButton =
+    (view === "list" || view === "cards") &&
+    canWrite &&
+    newModel &&
+    !newModel.readOnly ? (
+      <Link
+        to={`../${entity}/edit/0`}
+        className="new-record"
+        aria-label={newLabel}
+        title={newLabel}
+        onClick={onClickNew(entity)}
+      >
+        <Icon name="add" theme="light" />
+      </Link>
+    ) : null;
+
   if (viewsMenu.length) {
     return (
       <div className="title-icons record-actions">
+        {newButton}
         <div className="view-toggle" role="group">
           {iconViews.map(iconLink)}
         </div>
@@ -167,13 +184,26 @@ const ViewsNavIcons = ({
     );
   }
 
-  return (
+  const toggle = (
     <div
       className={"title-icons" + (isToggle ? " view-toggle" : "")}
       role={isToggle ? "group" : undefined}
     >
       {iconViews?.map(iconLink)}
     </div>
+  );
+  return newButton ? (
+    <div className="title-icons record-actions">
+      {newButton}
+      <div
+        className={isToggle ? "view-toggle" : undefined}
+        role={isToggle ? "group" : undefined}
+      >
+        {iconViews?.map(iconLink)}
+      </div>
+    </div>
+  ) : (
+    toggle
   );
 };
 

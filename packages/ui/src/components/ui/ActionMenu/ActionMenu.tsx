@@ -10,6 +10,8 @@ export interface ActionMenuItem {
   onClick: () => void;
   /** Destructive action (red) */
   danger?: boolean;
+  /** Items of the same group have no separator between them */
+  group?: string;
 }
 
 export interface ActionMenuProps {
@@ -60,9 +62,10 @@ const ActionMenu = ({ items, label }: ActionMenuProps) => {
         <div className="evo-action-menu-list" role="menu">
           {items.map((item, idx) => (
             <Fragment key={item.id}>
-              {idx > 0 && (
-                <div role="separator" className="evo-action-menu-sep" />
-              )}
+              {idx > 0 &&
+                !(item.group && item.group === items[idx - 1].group) && (
+                  <div role="separator" className="evo-action-menu-sep" />
+                )}
               <button
                 type="button"
                 role="menuitem"

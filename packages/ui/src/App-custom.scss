@@ -3,7 +3,9 @@
 .evol-many {
   &.model_contact,
   &.model_winetasting {
-    td:first-child {
+    // - the title column (after the favorite star, if any)
+    td:first-child:not(.td-favorite),
+    td.td-favorite + td {
       min-width: 130px;
     }
   }

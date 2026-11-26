@@ -1,0 +1,87 @@
+@import "variables";
+
+.evo-openapi {
+  .evo-openapi-intro {
+    color: $color-text-secondary;
+    max-width: 760px;
+  }
+  .evo-openapi-objects {
+    margin: 16px 0;
+    fieldset {
+      display: inline-block;
+      vertical-align: top;
+      min-width: 200px;
+      margin: 0 24px 28px 0;
+      padding: 0;
+      border: none;
+      > legend {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        // - the name of the section: label of its checkbox
+        > label {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0;
+          font-weight: inherit;
+          cursor: pointer;
+          > input {
+            margin: 0 4px 0 2px;
+            cursor: pointer;
+          }
+        }
+        font-size: $label-font-size;
+        font-weight: 600;
+        color: $color-text-secondary;
+        text-transform: uppercase;
+      }
+      > label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        // - indented under the checkbox of their section
+        padding: 3px 0 3px 20px;
+        font-weight: normal;
+        cursor: pointer;
+        > input {
+          margin: 0 4px 0 2px;
+        }
+        > img {
+          width: 18px;
+          height: 18px;
+        }
+      }
+    }
+  }
+  .evo-openapi-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    > button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: $color-link;
+      font: inherit;
+      cursor: pointer;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+  .evo-openapi-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+    > span {
+      flex: 1;
+      color: $color-text-secondary;
+    }
+  }
+}

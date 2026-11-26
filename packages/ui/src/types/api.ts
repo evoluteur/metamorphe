@@ -10,6 +10,13 @@ import type { RecordData, ChartDatum, LovListItem, ModelInput } from "./model";
 // - Query parameters accepted by the REST "list" end-point:
 //   pagination ("page", "pageSize"), sorting ("order" like "title.asc"),
 //   full text search ("search"), and one filter per field ("category=eq.3").
+// - number of records and comments of an object (page "My Apps")
+export interface ObjectCounts {
+  id: string;
+  records: number | null;
+  comments: number | null;
+}
+
 export interface ManyQueryOptions {
   page?: number;
   pageSize?: number;

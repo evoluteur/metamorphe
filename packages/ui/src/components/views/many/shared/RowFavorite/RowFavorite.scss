@@ -29,8 +29,28 @@
   }
 }
 
+// - narrow column: just the star
 td.td-favorite,
 th.td-favorite {
   width: 1%;
+  min-width: 0;
+  padding-left: 6px !important;
   padding-right: 0 !important;
+  white-space: nowrap;
+}
+
+// - header of the column: a star (click to sort)
+th.td-favorite {
+  .th-star {
+    width: 16px;
+    height: 16px;
+    top: 3px !important;
+    fill: none !important;
+    stroke: $color-text-secondary;
+    stroke-width: 1.8;
+  }
+  &[aria-sort] .th-star {
+    fill: #f5b301 !important;
+    stroke: #f5b301;
+  }
 }

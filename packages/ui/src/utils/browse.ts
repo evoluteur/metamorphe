@@ -1,18 +1,22 @@
 /*
   Evolutility-UI-React :: utils/browse.ts
 
-  Rules of the Browse view (generic, for every model):
-  - the first image field w/ a value is shown large, beside the details
-  - lov values w/ icons and booleans that are true are shown as chips
-  - the title field is already the title of the page
-  - empty fields are hidden (they can be shown)
+  Rules of the Browse view (generic, for every model). The view has the same
+  panels as the Edit view (groups, widths, order of the fields); empty fields
+  are hidden (they can be shown), and so are the panels w/o any value.
 
   https://github.com/evoluteur/evolutility-ui-react
   (c) 2026 Olivier Giulieri
 */
 
 import { fieldTypes as ft } from "utils/dico";
-import type { Field, LovValue, Model, RecordData } from "types/model";
+import type {
+  Field,
+  FieldGroup,
+  LovValue,
+  Model,
+  RecordData,
+} from "types/model";
 
 /** True when the field has no value to show */
 export const isEmptyValue = (f: Field, v: unknown): boolean => {
@@ -29,61 +33,37 @@ export const isEmptyValue = (f: Field, v: unknown): boolean => {
   return false;
 };
 
-/** Image field shown large (the first one w/ a value) */
-export const heroField = (model: Model, data: RecordData): Field | undefined =>
-  model.fields.find(
-    (f) => f.type === ft.image && !f.isArray && !isEmptyValue(f, data[f.id]),
-  );
-
-/** True when the image goes on the right: its group comes after another
- *  group in the model (as in the Edit view) */
-export const heroOnRight = (model: Model, hero: Field): boolean => {
-  const idx = (model.groups || []).findIndex((g) => g.fields.includes(hero.id));
-  return idx > 0;
-};
-
-/** Fields shown as chips: lov values w/ an icon, booleans that are true */
-export const chipFields = (model: Model, data: RecordData): Field[] =>
-  model.fields.filter((f) => {
-    const v = data[f.id];
-    if (f.isArray || isEmptyValue(f, v)) return false;
-    if (f.type === ft.bool) return true;
-    return f.type === ft.lov && !!f.lovIcon && !!(v as LovValue)?.icon;
-  });
-
-/** Fields which take the whole width of the details */
-export const isWideField = (f: Field): boolean =>
-  f.type === ft.textml || f.type === ft.json || (f.width ?? 100) >= 100;
+/** Width of a field in its panel (%), as in the Edit view: a field alone in
+ *  its group takes the whole width */
+export const browseFieldWidth = (f: Field, alone: boolean): number =>
+  alone ? 100 : Math.min(100, Number(f.width) || 100);
 
 export interface BrowseGroup {
-  label: string;
+  group: FieldGroup;
+  /** Fields shown (w/ a value, or all of them w/ showEmpty) */
   fields: Field[];
+  /** The group has a single field (it takes the whole width) */
+  alone: boolean;
 }
 
-/** Groups of fields of the details (w/o the hero, chips and title field) */
-export const detailGroups = (
+/** Panels of the view (the groups of the model) w/ the fields to show */
+export const browseGroups = (
   model: Model,
   data: RecordData,
   showEmpty: boolean,
 ): { groups: BrowseGroup[]; nbEmpty: number } => {
-  const hero = heroField(model, data);
-  const skip = new Set<string>([
-    ...chipFields(model, data).map((f) => f.id),
-    ...(hero ? [hero.id] : []),
-    ...(model.titleField ? [model.titleField] : []),
-  ]);
   let nbEmpty = 0;
   const groups = (model.groups || [])
     .map((g) => {
-      const fields = g.fields
+      const all = g.fields
         .map((fid) => model.fieldsH?.[fid])
-        .filter((f): f is Field => !!f && !skip.has(f.id))
-        .filter((f) => {
-          if (!isEmptyValue(f, data[f.id])) return true;
-          nbEmpty++;
-          return showEmpty;
-        });
-      return { label: g.label || g.title || "", fields };
+        .filter((f): f is Field => !!f);
+      const fields = all.filter((f) => {
+        if (!isEmptyValue(f, data[f.id])) return true;
+        nbEmpty++;
+        return showEmpty;
+      });
+      return { group: g, fields, alone: all.length === 1 };
     })
     .filter((g) => g.fields.length > 0);
   return { groups, nbEmpty };

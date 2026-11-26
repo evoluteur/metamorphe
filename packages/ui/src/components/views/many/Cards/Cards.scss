@@ -85,3 +85,15 @@
     fill: currentColor;
   }
 }
+
+// - favorite star and tags of a card
+.evol-many-cards .card-favorite {
+  margin-left: 6px;
+  vertical-align: middle;
+  .evo-row-favorite svg {
+    opacity: 0.6;
+  }
+}
+.evol-many-cards .card-tags {
+  margin: 0 0 4px;
+}

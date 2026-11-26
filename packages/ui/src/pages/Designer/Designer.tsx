@@ -5,7 +5,13 @@
 
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { i18n_designer as i18n, i18n_import, i18n_network } from "i18n/i18n";
+import {
+  i18n_designer as i18n,
+  i18n_import,
+  i18n_network,
+  i18n_openapi,
+  i18n_specs,
+} from "i18n/i18n";
 
 import "./Designer.scss";
 
@@ -24,6 +30,12 @@ const Designer = () => {
           </li>
           <li>
             <Link to="/designer/network">{i18n_network.page}</Link>
+          </li>
+          <li>
+            <Link to="/designer/specs">{i18n_specs.title}</Link>
+          </li>
+          <li>
+            <Link to="/designer/openapi">{i18n_openapi.title}</Link>
           </li>
         </ul>
         <ul>

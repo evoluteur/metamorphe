@@ -52,11 +52,38 @@ describe("FiltersBar tests", () => {
     expect(screen.getByText(i18n.clearAll)).toBeInTheDocument();
   });
 
-  it("opens the filter form", () => {
+  it("opens the filter popup: fields, then values or a condition", () => {
     renderBar();
     fireEvent.click(screen.getByRole("button", { name: i18n.addFilter }));
+    const popup = screen.getByTestId("filter-popup");
+    // - first: the list field, its values as checkboxes
+    expect(screen.getByRole("checkbox", { name: "High" })).toBeInTheDocument();
+    // - and the advanced filter (w/o "is any of": the checkboxes)
+    expect(screen.getByText(i18n.advanced)).toBeInTheDocument();
+    const ops = screen.getByRole("combobox", { name: i18n.operator });
+    expect(ops).toHaveValue("null");
+    expect(
+      Array.from((ops as HTMLSelectElement).options).map((o) => o.value),
+    ).not.toContain("in");
+    // - another field: a condition
+    fireEvent.click(screen.getByRole("button", { name: "Title" }));
     expect(screen.getByTestId("filterform")).toBeInTheDocument();
     expect(screen.getByText(i18n.apply)).toBeDisabled();
+    expect(popup).toBeInTheDocument();
+    // - a second click on the button hides it
+    fireEvent.click(screen.getByRole("button", { name: i18n.addFilter }));
+    expect(screen.queryByTestId("filter-popup")).toBeNull();
+  });
+
+  it("a click on a chip opens the popup on its field", () => {
+    renderBar({ title: "ct.abc" });
+    fireEvent.click(screen.getByText("abc", { exact: false }));
+    expect(screen.getByRole("button", { name: "Title" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.getByDisplayValue("abc")).toBeInTheDocument();
+    expect(screen.getByText(i18n.removeThis)).toBeInTheDocument();
   });
 });
 

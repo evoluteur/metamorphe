@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { validateField } from "utils/validation";
 import { recordToRest } from "dao/mapping";
-import { fieldOperators } from "utils/filters";
+import { fieldOperators } from "utils/advancedFilter";
 import { updatableFields } from "utils/massUpdate";
 import { fieldIsArray } from "utils/dico";
 import FieldValue from "components/Field/browse/FieldValue";

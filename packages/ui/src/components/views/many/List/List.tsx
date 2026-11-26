@@ -10,7 +10,7 @@ import { useMemo, type MouseEvent } from "react";
 import Icon from "components/ui/Icon/Icon";
 import Alert from "components/ui/Alert/Alert";
 import config from "config";
-import { i18n_visibility } from "i18n/i18n";
+import { i18n_favorites, i18n_visibility } from "i18n/i18n";
 import TableBody, { type ExtraColumn } from "../shared/TableBody/TableBody";
 import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
@@ -42,7 +42,32 @@ const tableHeader = (
 ) => (
   <thead>
     <tr>
-      {withFavorites && <th className="td-favorite" />}
+      {withFavorites && (
+        <th
+          id="_favorite"
+          className="td-favorite"
+          onClick={onClickSort}
+          title={i18n_favorites.sort}
+          aria-label={i18n_favorites.sort}
+          aria-sort={
+            sortFieldId === "_favorite"
+              ? sortDirection === "desc"
+                ? "descending"
+                : "ascending"
+              : undefined
+          }
+        >
+          <svg className="th-star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+          </svg>
+          {sortFieldId === "_favorite" && (
+            <Icon
+              theme="none"
+              name={sortDirection === "desc" ? "down" : "up"}
+            />
+          )}
+        </th>
+      )}
       {fields.map((f) => (
         <th id={f.id} key={f.id} onClick={onClickSort}>
           {f.labelShort || f.label}

@@ -14,6 +14,10 @@ import config from "config";
 import { i18n_comments } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import FieldValue from "components/Field/browse/FieldValue";
+import RowFavorite from "components/views/many/shared/RowFavorite/RowFavorite";
+import { useSession } from "utils/session";
+
+import "components/views/one/shared/Tags/Tags.scss";
 import type { Field, RecordData } from "types/model";
 
 export interface CardProps {
@@ -31,6 +35,11 @@ const Card = memo(({ entity, data, fields, actions }: CardProps) => {
   const d = data || {};
   const m = getModel(entity)!;
   const linkBrowse = `../${entity}/${m.defaultViewOne || "browse"}/`;
+  // - favorite (logged-in users) and tags, from the list
+  const session = useSession();
+  const withFavorite =
+    (!session.authEnabled || !!session.user) && d._favorite !== undefined;
+  const tags = Array.isArray(d._tags) ? (d._tags as string[]) : [];
 
   return (
     <div className="panel">
@@ -62,7 +71,30 @@ const Card = memo(({ entity, data, fields, actions }: CardProps) => {
                     {d._comment_count}
                   </Link>
                 )}
+                {withFavorite && d.id != null && (
+                  <span className="card-favorite">
+                    <RowFavorite
+                      entity={entity}
+                      id={d.id}
+                      value={!!d._favorite}
+                    />
+                  </span>
+                )}
               </h2>
+              {tags.length > 0 && (
+                <div className="evo-tags card-tags">
+                  {tags.map((t) => (
+                    <span key={t} className="evo-tag">
+                      <Link
+                        className="evo-tag-txt"
+                        to={`../${entity}/cards?_tag=${encodeURIComponent(t)}`}
+                      >
+                        {t}
+                      </Link>
+                    </span>
+                  ))}
+                </div>
+              )}
               {actions && <div className="card-actions noprint">{actions}</div>}
             </div>
           );

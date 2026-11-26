@@ -35,11 +35,26 @@ export interface DemoMenuGroup {
   items: DemoMenuItem[];
 }
 
+// - models of the Admin section (ex: groups of users), not in the apps
+export const adminWorld = "admin";
+// - the members of the groups are in the groups (collection)
+const hiddenInAdmin = new Set(["user_group_member"]);
+export const getAdminMenu = (): DemoMenuItem[] =>
+  modelsArray
+    .filter((m) => m.world === adminWorld && !hiddenInAdmin.has(m.id))
+    .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
+      id,
+      text,
+      icon,
+      defaultViewMany,
+      world: world || "",
+    }));
+
 // - computed on each call: models can change (loaded from the server, edited)
 // - not the Designer models (objects, fields): the Designer link opens them
 export const getDemosMenu = (): DemoMenuItem[] =>
   modelsArray
-    .filter((m) => !m.dataSource)
+    .filter((m) => !m.dataSource && m.world !== adminWorld)
     .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
       id,
       text,

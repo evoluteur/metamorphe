@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { resetSession, setSession } from "utils/session";
 import ViewsNavIcons from "./ViewsNavIcons";
 
 describe("ViewsNavIcons (List and Cards)", () => {
@@ -31,5 +32,37 @@ describe("ViewsNavIcons (List and Cards)", () => {
     expect(
       screen.getByRole("menuitem", { name: "Edit layout" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ViewsNavIcons: new record (+)", () => {
+  afterEach(resetSession);
+  const renderList = () =>
+    render(
+      <MemoryRouter>
+        <ViewsNavIcons entity="todo" view="list" />
+      </MemoryRouter>,
+    );
+  it("is left of the views toggle, for editors", () => {
+    setSession({
+      authEnabled: true,
+      user: { id: 1, email: "u@t.io", role: "editor" },
+      role: "editor",
+    });
+    renderList();
+    const plus = screen.getByRole("link", { name: "New task" });
+    const toggle = screen.getByRole("group");
+    expect(
+      plus.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+  it("is not there for viewers", () => {
+    setSession({
+      authEnabled: true,
+      user: { id: 1, email: "u@t.io", role: "viewer" },
+      role: "viewer",
+    });
+    renderList();
+    expect(screen.queryByRole("link", { name: "New task" })).toBeNull();
   });
 });

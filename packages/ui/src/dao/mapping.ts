@@ -70,7 +70,13 @@ export const valuesToRecord = (
   const record: RecordData = { ...values };
   fields?.forEach((f) => {
     if (f.type === ft.lov && f.id in values) {
-      const id = values[f.id];
+      let id = values[f.id];
+      // - an id w/ its name (ex: the parent of a new record of a collection)
+      let name: string | undefined;
+      if (id && typeof id === "object" && "id" in id) {
+        name = (id as { name?: string }).name;
+        id = (id as { id: unknown }).id;
+      }
       if (id === null || id === undefined || id === "") {
         record[f.id] = null;
       } else {
@@ -78,7 +84,7 @@ export const valuesToRecord = (
         const item = list?.find((i) => String(i.id) === String(id));
         record[f.id] = {
           id,
-          name: item?.text ?? "",
+          name: item?.text ?? name ?? "",
           ...(item?.icon ? { icon: item.icon } : {}),
         };
       }

@@ -6,7 +6,6 @@ import { getModel } from "utils/moMa";
 import { evoPath } from "utils/format";
 import config from "config";
 import { useSession } from "utils/session";
-import ViewActions from "./ViewActions";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
 
@@ -18,7 +17,7 @@ const TopBar = () => {
   const loc = useLocation();
   const { authEnabled, user } = useSession();
   const path = loc.pathname.split("/");
-  const [entity, view, id] = path.splice(2); // no access to useParams here
+  const [entity] = path.splice(2); // no access to useParams here
   const model = path[1] === evoPath ? getModel(entity) : null;
   const entityLink = `/${evoPath}/${entity}/`;
   return (
@@ -41,7 +40,6 @@ const TopBar = () => {
               </Link>
             ))}
           </div>
-          <ViewActions entity={entity} view={view} id={id} />
         </div>
       )}
       <UserMenu />

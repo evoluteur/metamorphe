@@ -62,3 +62,25 @@
   font-size: 12px;
   vertical-align: 2px;
 }
+
+// - buttons on the right of the title (ex: "Add track")
+.panel-heading .panel-actions {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+// - left of the collapse icon
+.panel-heading.collapsible .panel-actions {
+  right: 40px;
+}
+// - icons of the actions: not like the collapse icon
+.panel-heading .panel-actions svg {
+  position: static;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}

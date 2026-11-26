@@ -27,6 +27,11 @@
     &.collection {
       stroke-dasharray: 5 4;
     }
+    &.tag {
+      stroke: #f5b301;
+      stroke-dasharray: 2 3;
+      opacity: 0.6;
+    }
   }
   .net-node {
     cursor: pointer;
@@ -80,12 +85,24 @@
       stroke: $color-icon-hover;
       stroke-width: 4px;
     }
+    // - tags (checkbox "Tags")
+    &.tag {
+      cursor: default;
+      circle {
+        fill: #ffe9b0;
+        stroke: #f5b301;
+      }
+      text {
+        font-size: 11px;
+        fill: $color-text-secondary;
+      }
+    }
   }
   .net-legend {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 20px;
-    margin-bottom: 8px;
+    margin-top: 8px;
     color: $color-text-secondary;
     font-size: $label-font-size;
     > .lov,
@@ -125,8 +142,9 @@
 .evo-filters-bar.net-filters {
   position: static;
   margin: 0 0 10px;
-  box-shadow: none;
-  clip-path: none;
+  &::after {
+    display: none;
+  }
   .net-objects {
     margin-top: 8px;
   }
@@ -156,5 +174,40 @@
         width: auto;
       }
     }
+  }
+}
+
+// - checkbox "Tags" in the legend
+.net-legend .net-tags-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: normal;
+  color: $color-text;
+  cursor: pointer;
+  > input {
+    margin: 0 2px 0 0;
+  }
+}
+
+// - card of the record under the mouse
+.net-box {
+  position: relative;
+}
+.net-hover-card {
+  position: absolute;
+  z-index: 10;
+  width: 280px;
+  pointer-events: none;
+  .evol-cards > .panel {
+    width: 100%;
+    min-width: 0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    background-color: $bgcolor-main;
+  }
+  // - no menu or links to click in the card (it follows the mouse)
+  .card-actions {
+    display: none;
   }
 }

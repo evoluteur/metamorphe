@@ -35,9 +35,12 @@ describe("SideBar widget tests", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("shows no apps on the Users page", () => {
+  it("shows the Admin pages, no apps, on the Users page", () => {
     renderAt("/users");
-    expect(screen.getByTestId("sidebar").querySelector("ul")).toBeNull();
+    const links = [
+      ...screen.getByTestId("sidebar").querySelectorAll("ul a"),
+    ].map((a) => a.getAttribute("href"));
+    expect(links).toEqual(["/users"]);
   });
 
   it("highlights the current app and My Apps", () => {

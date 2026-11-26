@@ -43,6 +43,8 @@ import {
   getModelHistory,
   getModelSchema,
   getGoogleSheet,
+  getCounts,
+  getOpenApi,
   getSession,
   login,
   logout,
@@ -83,7 +85,9 @@ export const queryKeys = {
   one: (entity: string, id: RecordId) => ["evol", entity, "one", id] as const,
   collec: (entity: string, collecId: string, id: RecordId) =>
     ["evol", entity, "collec", collecId, id] as const,
-  lovs: (entity: string) => ["evol", entity, "lovs"] as const,
+  // - (w/ the fields: other views ask for other lists of the same model)
+  lovs: (entity: string, fieldIds: string[] = []) =>
+    ["evol", entity, "lovs", [...fieldIds].sort().join(",")] as const,
   lovSearch: (entity: string, search: string) =>
     ["evol", entity, "lov-search", search] as const,
   chart: (entity: string, fieldId: string, options?: ManyQueryOptions) =>
@@ -136,11 +140,16 @@ export const useWorldRecords = (
     }),
   });
   const records: Record<string, RecordData[]> = {};
+  // - number of all the records of each object (w/o search and filters)
+  const totals: Record<string, number> = {};
   entities.forEach((entity, i) => {
-    records[entity] = results[i]?.data?.rows || [];
+    const data = results[i]?.data;
+    records[entity] = data?.rows || [];
+    totals[entity] = data ? (data.totalAll ?? data.fullCount ?? 0) : 0;
   });
   return {
     records,
+    totals,
     isLoading: results.some((r) => r.isLoading),
     error: results.find((r) => r.error)?.error as Error | undefined,
   };
@@ -200,7 +209,7 @@ export const useCollec = (entity: string, collecId: string, id: RecordId) =>
 // - lists of values of the model fields missing a list (dropdowns)
 export const useLOVs = (entity: string, fieldIds: string[] | undefined) =>
   useQuery({
-    queryKey: queryKeys.lovs(entity),
+    queryKey: queryKeys.lovs(entity, fieldIds),
     queryFn: ({ signal }) => getLOVs(entity, fieldIds || [], signal),
     enabled: !!entity && !!fieldIds?.length,
     // - lists of values rarely change
@@ -819,4 +828,19 @@ export default queries;
 export const useGoogleSheet = () =>
   useMutation({
     mutationFn: (url: string) => getGoogleSheet(url),
+  });
+
+// - number of records and comments of each object (page "My Apps")
+export const useCounts = () =>
+  useQuery({
+    queryKey: ["evol-meta", "counts"],
+    queryFn: ({ signal }) => getCounts(signal),
+  });
+
+// - OpenAPI spec for some objects (Designer page "OpenAPI")
+export const useOpenApi = (models: string[], enabled = true) =>
+  useQuery({
+    queryKey: ["evol-meta", "openapi", models.join(",")],
+    queryFn: ({ signal }) => getOpenApi(models, signal),
+    enabled,
   });

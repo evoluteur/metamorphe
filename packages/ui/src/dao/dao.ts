@@ -57,6 +57,7 @@ import type {
   ManyResult,
   RecordId,
   StatsData,
+  ObjectCounts,
 } from "types/api";
 
 const { pageSize: defaultPageSize } = config;
@@ -558,6 +559,17 @@ export const getGoogleSheet = async (
   return text;
 };
 
+// - OpenAPI spec of the API, for some objects (default: all)
+export const getOpenApi = (models: string[] = [], signal?: AbortSignal) =>
+  apiGet<Record<string, unknown>>("openapi.json", {
+    params: models.length ? { models: models.join(",") } : undefined,
+    signal,
+  });
+
+// - number of records and comments of each object (page "My Apps")
+export const getCounts = (signal?: AbortSignal) =>
+  apiGet<ObjectCounts[]>("counts", { signal });
+
 // - JSON Schema of the metamodel (to check models in the Designer)
 export const getModelSchema = (signal?: AbortSignal) =>
   apiGet<JSONSchema7>("meta/schema", { signal });
@@ -634,6 +646,8 @@ const dao = {
   saveModelDef,
   deleteModelDef,
   getGoogleSheet,
+  getCounts,
+  getOpenApi,
 };
 
 export default dao;

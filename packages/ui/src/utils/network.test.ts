@@ -1,4 +1,9 @@
-import { buildNetwork, buildRecordsNetwork, worldModels } from "./network";
+import {
+  buildNetwork,
+  buildRecordsNetwork,
+  buildTagsNetwork,
+  worldModels,
+} from "./network";
 import type { Model } from "types/model";
 
 const m = (id: string, extra: Partial<Model> = {}) =>
@@ -69,5 +74,21 @@ describe("network", () => {
         label: "Artist",
       },
     ]);
+  });
+
+  it("links the records to their tags", () => {
+    const t = buildTagsNetwork([m("a"), m("b")], {
+      a: [
+        { id: 1, _tags: ["Urgent", "home"] },
+        { id: 2, _tags: ["urgent"] },
+      ],
+      b: [{ id: 5 }],
+    });
+    expect(t.nodes).toEqual([
+      { id: "tag:urgent", label: "Urgent", count: 2 },
+      { id: "tag:home", label: "home", count: 1 },
+    ]);
+    expect(t.links).toContainEqual({ source: "a:2", target: "tag:urgent" });
+    expect(t.links).toHaveLength(3);
   });
 });

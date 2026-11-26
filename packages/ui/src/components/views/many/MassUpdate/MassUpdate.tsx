@@ -273,7 +273,12 @@ const MassUpdate = () => {
       <ViewHeader
         entity={entity}
         title={title}
-        count={count}
+        count={
+          // - filtered: matching / all ("8 / 19"), as in the List
+          count !== null && total !== null && count !== total
+            ? `${count} / ${total}`
+            : count
+        }
         view="massupdate"
         params={search}
       />

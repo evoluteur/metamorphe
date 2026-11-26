@@ -46,6 +46,12 @@ describe("networkFilters", () => {
   it("search and clear all", () => {
     expect(setNetworkSearch(params, "").search).toBeUndefined();
     expect(clearNetworkFilters(params)).toEqual({ world: "organizer" });
+    // - "tags" is an option, not a filter
+    expect(clearNetworkFilters({ ...params, tags: "1" })).toEqual({
+      world: "organizer",
+      tags: "1",
+    });
+    expect(hasNetworkFilters({ world: "organizer", tags: "1" })).toBe(false);
     expect(hasNetworkFilters({ world: "organizer" })).toBe(false);
     expect(hasNetworkFilters(params)).toBe(true);
   });

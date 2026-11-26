@@ -28,7 +28,7 @@ describe("SideBar by role", () => {
     // - the model editor is reached from the Designer, not from each model
     expect(screen.queryAllByLabelText("Edit model")).toHaveLength(0);
     expect(screen.getByTestId("sidebar")).toHaveTextContent("Designer");
-    expect(screen.getByTestId("sidebar")).toHaveTextContent("Users");
+    expect(screen.getByTestId("sidebar")).toHaveTextContent("Admin");
   });
 
   it("hides them from viewers", () => {
@@ -41,6 +41,20 @@ describe("SideBar by role", () => {
     expect(screen.queryAllByLabelText("Add")).toHaveLength(0);
     expect(screen.queryAllByLabelText("Edit model")).toHaveLength(0);
     expect(screen.getByTestId("sidebar")).not.toHaveTextContent("Designer");
-    expect(screen.getByTestId("sidebar")).not.toHaveTextContent("Users");
+    expect(screen.getByTestId("sidebar")).not.toHaveTextContent("Admin");
+  });
+
+  it("Admin section: Users below the main links", () => {
+    setSession({
+      authEnabled: true,
+      user: { id: 1, email: "a@b.c", role: "admin" },
+      role: "admin",
+    });
+    renderAt("/users");
+    const sidebar = screen.getByTestId("sidebar");
+    expect(sidebar.querySelector("ul a[href='/users']")).toBeTruthy();
+    expect(
+      sidebar.querySelector(".sections-links a[href='/admin']"),
+    ).toBeTruthy();
   });
 });

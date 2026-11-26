@@ -6,25 +6,31 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useNavigate } from "react-router-dom";
-import { i18n_filters as i18n, i18n_actions, i18n_tags } from "i18n/i18n";
+import { i18n_filters as i18n, i18n_actions } from "i18n/i18n";
 import url from "utils/url";
 import { fieldTypes as ft } from "utils/dico";
 import {
   clearFilters,
-  fieldOperators,
-  filterableFields,
+  filterFields,
+  tagFilterId,
   filterValueText,
   parseFilters,
   removeFilter,
-  setFilter,
   setSearch,
-  type Filter,
-} from "utils/filters";
+} from "utils/advancedFilter";
 import { useLOVs } from "dao/queries";
 import Icon from "components/ui/Icon/Icon";
-import FilterForm from "./FilterForm";
+import classnames from "classnames";
+import FilterPopup from "../FilterPopup/FilterPopup";
 import type { Field, Model } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -57,13 +63,12 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
       root.style.removeProperty("--evo-filters-h");
     };
   }, []);
-  const fields = useMemo(() => filterableFields(model.fields), [model]);
+  // - fields of the model, then favorite, comments, tag
+  const fields = useMemo(() => filterFields(model), [model]);
   const filters = useMemo(() => parseFilters(query, fields), [query, fields]);
-  // - filter being edited (fieldId of the original filter, undefined if new)
-  const [editing, setEditing] = useState<{
-    fieldId?: string;
-    filter: Filter;
-  } | null>(null);
+  // - popup of the filters (w/ the field selected when opened)
+  const [popup, setPopup] = useState<{ fieldId?: string } | null>(null);
+  const closePopup = useCallback(() => setPopup(null), []);
 
   // - search text being typed, reset when the URL changes
   const urlSearch = query.search ? String(query.search) : "";
@@ -81,7 +86,7 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
     [fields],
   );
   const needLovs =
-    !!editing ||
+    !!popup ||
     filters.some(
       (flt) => lovIds.includes(flt.fieldId) && flt.operator === "in",
     );
@@ -89,46 +94,30 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
   const getList = (f: Field) =>
     f.list?.length ? f.list : lovsQuery.data?.[f.id] || [];
 
-  const go = (q: ManyQueryOptions) => {
-    setEditing(null);
+  // - new filters (the popup stays open: several can be changed)
+  const go = (q: ManyQueryOptions) =>
     navigate(`../${entity}/${view}?` + url.querySearch(q));
-  };
 
   const onSearch = (evt: FormEvent) => {
     evt.preventDefault();
     go(setSearch(query, searchText.trim()));
   };
 
+  const fieldOf = (fid: string) => fields.find((x) => x.id === fid);
   const fieldLabel = (fid: string) => {
-    const f = model.fieldsH?.[fid];
+    const f = fieldOf(fid);
     return f?.labelShort || f?.label || fid;
   };
 
-  const addFilter = () => {
-    const usedIds = filters.map((flt) => flt.fieldId);
-    const f = fields.find((f) => !usedIds.includes(f.id)) || fields[0];
-    if (f) {
-      setEditing({
-        filter: { fieldId: f.id, operator: fieldOperators(f)[0], value: "" },
-      });
-    }
-  };
-
-  // - fields available in the form (one filter per field)
-  const formFields = editing
-    ? fields.filter(
-        (f) =>
-          f.id === editing.fieldId ||
-          !filters.some((flt) => flt.fieldId === f.id),
-      )
-    : [];
-
-  // - records w/ a tag ("_tag", set by a click on a tag of a record)
-  const tag = query._tag ? String(query._tag) : "";
-  const hasCriteria = !!filters.length || !!urlSearch || !!tag;
+  // - (a tag, set by a click on a tag of a record, is one of the filters)
+  const hasCriteria = !!filters.length || !!urlSearch;
 
   return (
-    <div className="evo-filters-bar" data-testid="filtersbar" ref={barRef}>
+    <div
+      className={classnames("evo-filters-bar", { "popup-open": !!popup })}
+      data-testid="filtersbar"
+      ref={barRef}
+    >
       <div className="evo-filters-row">
         <form className="evo-filters-search" onSubmit={onSearch} role="search">
           <Icon name="search" theme="none" />
@@ -158,24 +147,27 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
           )}
         </form>
 
+        {/* - the filters: a chip each (a click opens the popup on it) */}
         {filters.map((flt) => {
-          const f = model.fieldsH?.[flt.fieldId];
+          const f = fieldOf(flt.fieldId);
           const label = fieldLabel(flt.fieldId);
           const valueText = f ? filterValueText(flt, getList(f)) : flt.value;
-          const isEdited = editing?.fieldId === flt.fieldId;
           return (
             <span
               key={flt.fieldId}
-              className={"evo-filter-chip" + (isEdited ? " active" : "")}
+              className={classnames("evo-filter-chip", {
+                active: popup?.fieldId === flt.fieldId,
+              })}
             >
               <button
                 type="button"
                 className="evo-filter-chip-txt"
-                onClick={() =>
-                  setEditing({ fieldId: flt.fieldId, filter: flt })
-                }
+                data-filter-toggle
+                onClick={() => setPopup({ fieldId: flt.fieldId })}
               >
-                <b>{label}</b> {i18n[flt.operator]} {valueText}
+                <b>{label}</b>{" "}
+                {flt.fieldId !== tagFilterId && i18n[flt.operator] + " "}
+                {valueText}
               </button>
               <button
                 type="button"
@@ -190,35 +182,18 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
           );
         })}
 
-        {tag && (
-          <span className="evo-filter-chip evo-filter-tag">
-            <span className="evo-filter-chip-txt">
-              <b>{i18n_tags.tag}</b> {tag}
-            </span>
-            <button
-              type="button"
-              className="evo-filters-x"
-              aria-label={i18n.removeFilter.replace("{0}", i18n_tags.tag)}
-              title={i18n.remove}
-              onClick={() => go(removeFilter(query, "_tag"))}
-            >
-              ×
-            </button>
-          </span>
-        )}
-
-        {filters.length < fields.length && (
-          <button
-            type="button"
-            className="evo-filters-add"
-            onClick={addFilter}
-            aria-label={i18n.addFilter}
-            title={i18n.addFilter}
-            aria-expanded={!!editing && !editing.fieldId}
-          >
-            <Icon name="filter" theme="none" />
-          </button>
-        )}
+        <button
+          type="button"
+          className="evo-filters-add"
+          data-filter-toggle
+          onClick={() => setPopup(popup ? null : {})}
+          aria-label={i18n.addFilter}
+          title={i18n.addFilter}
+          aria-expanded={!!popup}
+          aria-haspopup="dialog"
+        >
+          <Icon name="filter" theme="none" />
+        </button>
 
         {hasCriteria && (
           <button
@@ -231,14 +206,15 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
         )}
       </div>
 
-      {editing && formFields.length > 0 && (
-        <FilterForm
-          key={editing.fieldId || "new"}
-          fields={formFields}
-          filter={editing.filter}
+      {popup && fields.length > 0 && (
+        <FilterPopup
+          key={popup.fieldId || "all"}
+          fields={fields}
+          query={query}
           getList={getList}
-          onApply={(flt) => go(setFilter(query, flt, editing.fieldId))}
-          onCancel={() => setEditing(null)}
+          fieldId={popup.fieldId}
+          onChange={go}
+          onClose={closePopup}
         />
       )}
     </div>

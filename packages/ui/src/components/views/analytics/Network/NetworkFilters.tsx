@@ -14,13 +14,14 @@ import { capitalize, pixPath } from "utils/format";
 import { fieldTypes as ft } from "utils/dico";
 import {
   fieldOperators,
-  filterableFields,
+  filterFields,
+  tagFilterId,
   filterValueText,
   parseFilters,
   removeFilter,
   setFilter,
   type Filter,
-} from "utils/filters";
+} from "utils/advancedFilter";
 import {
   clearNetworkFilters,
   hasNetworkFilters,
@@ -71,19 +72,17 @@ const NetworkFilters = ({ models, params, onChange }: NetworkFiltersProps) => {
   const filters = useMemo(
     () =>
       models.flatMap((m) =>
-        parseFilters(objectQuery(params, m.id), filterableFields(m.fields)).map(
-          (flt) => ({ model: m, flt }),
-        ),
+        parseFilters(objectQuery(params, m.id), filterFields(m)).map((flt) => ({
+          model: m,
+          flt,
+        })),
       ),
     [models, params],
   );
 
   // - lists of values of the object being filtered (if not in the model)
   const editModel = models.find((m) => m.id === editing?.entity);
-  const editFields = useMemo(
-    () => filterableFields(editModel?.fields),
-    [editModel],
-  );
+  const editFields = useMemo(() => filterFields(editModel), [editModel]);
   const lovIds = editFields
     .filter((f) => f.type === ft.lov && !f.list?.length)
     .map((f) => f.id);
@@ -109,7 +108,7 @@ const NetworkFilters = ({ models, params, onChange }: NetworkFiltersProps) => {
     const used = filters
       .filter((x) => x.model.id === m.id)
       .map((x) => x.flt.fieldId);
-    const fields = filterableFields(m.fields);
+    const fields = filterFields(m);
     const f = fields.find((x) => !used.includes(x.id)) || fields[0];
     return f
       ? {
@@ -158,7 +157,7 @@ const NetworkFilters = ({ models, params, onChange }: NetworkFiltersProps) => {
         </form>
 
         {filters.map(({ model: m, flt }) => {
-          const f = m.fieldsH?.[flt.fieldId];
+          const f = filterFields(m).find((x) => x.id === flt.fieldId);
           const label = `${capitalize(m.name)} · ${fieldLabel(f, flt.fieldId)}`;
           const isEdited =
             editing?.entity === m.id && editing.fieldId === flt.fieldId;
@@ -178,7 +177,9 @@ const NetworkFilters = ({ models, params, onChange }: NetworkFiltersProps) => {
                   })
                 }
               >
-                <b>{label}</b> {i18n_filters[flt.operator]}{" "}
+                <b>{label}</b>{" "}
+                {flt.fieldId !== tagFilterId &&
+                  i18n_filters[flt.operator] + " "}
                 {f ? filterValueText(flt, getList(f)) : flt.value}
               </button>
               <button
@@ -206,7 +207,12 @@ const NetworkFilters = ({ models, params, onChange }: NetworkFiltersProps) => {
           <button
             type="button"
             className="evo-filters-add"
-            onClick={() => setEditing(newFilter(shown[0]))}
+            onClick={() =>
+              // - open: a click closes the form (toggle)
+              setEditing(
+                editing && !editing.fieldId ? null : newFilter(shown[0]),
+              )
+            }
             aria-label={i18n_filters.addFilter}
             title={i18n_filters.addFilter}
             aria-expanded={!!editing && !editing.fieldId}

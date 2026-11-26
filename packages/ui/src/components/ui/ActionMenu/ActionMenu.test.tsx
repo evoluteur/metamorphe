@@ -46,4 +46,20 @@ describe("ActionMenu", () => {
     fireEvent.click(screen.getByLabelText("More actions"));
     expect(screen.getAllByRole("separator")).toHaveLength(2);
   });
+
+  it("has no separator between items of the same group", () => {
+    render(
+      <ActionMenu
+        label="More actions"
+        items={[
+          { id: "a", label: "A", onClick: vi.fn() },
+          { id: "b", label: "B", onClick: vi.fn(), group: "g" },
+          { id: "c", label: "C", onClick: vi.fn(), group: "g" },
+          { id: "d", label: "D", onClick: vi.fn() },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.getAllByRole("separator")).toHaveLength(2);
+  });
 });

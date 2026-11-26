@@ -9,6 +9,8 @@ import {
   i18n_designer,
   i18n_import,
   i18n_network,
+  i18n_openapi,
+  i18n_specs,
   i18n_users,
 } from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
@@ -16,6 +18,8 @@ import { useCan, useSession } from "utils/session";
 import {
   getDemosMenuByWorld,
   getDesignerMenu,
+  getAdminMenu,
+  adminWorld,
   // docMenus, // - documentation (hidden for now)
   type DemoMenuGroup,
   type DemoMenuItem,
@@ -125,7 +129,13 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       page === "import" ||
       !!(entity && getModel(entity)?.dataSource));
 
-  const inApps = page !== "users" && !inDesigner;
+  // - Admin: its pages (users...)
+  const isAdminPage =
+    page === "admin" ||
+    page === "users" ||
+    (!!entity && getModel(entity)?.world === adminWorld);
+  const inAdmin = canDesign && isAdminPage;
+  const inApps = !isAdminPage && !inDesigner;
   const { favorites, total: nbFavorites } = useNavFavorites(inApps);
 
   // - main links, always the same, at the top (active one highlighted)
@@ -153,14 +163,14 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
         inDesigner,
         "e-icon",
       ),
-    // - users: admins, when the server has logins
+    // - admin (users...): admins, when the server has logins
     canDesign &&
       session.authEnabled &&
       mainLink(
-        i18n_users.title,
-        "/users",
-        pixPath + "user.svg",
-        page === "users",
+        i18n_nav.admin,
+        "/admin",
+        pixPath + "admin.svg",
+        isAdminPage,
         "e-icon",
       ),
   ];
@@ -316,7 +326,19 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
   // - (none on the Users page)
   let menus;
   let allWorlds: string[] = [];
-  if (page === "users") {
+  if (inAdmin) {
+    // - the pages of the Admin section
+    menus = [
+      <li className={classnames({ active: page === "users" })} key="users">
+        {sLink(i18n_users.title, "/users", pixPath + "user.svg", "e-icon", {
+          active: page === "users",
+          collapsed,
+        })}
+      </li>,
+      // - its models (ex: groups of users)
+      ...getAdminMenu().map((m) => menuLinkDemo(m)),
+    ];
+  } else if (isAdminPage) {
     menus = null;
   } else if (inDesigner) {
     menus = [
@@ -333,6 +355,34 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
           pixPath + "network.svg",
           "e-icon",
           { active: page === "designer" && sub === "network", collapsed },
+        )}
+      </li>,
+      <li
+        className={classnames({
+          active: page === "designer" && sub === "specs",
+        })}
+        key="specs"
+      >
+        {sLink(
+          i18n_specs.title,
+          "/designer/specs",
+          pixPath + "specs.svg",
+          "e-icon",
+          { active: page === "designer" && sub === "specs", collapsed },
+        )}
+      </li>,
+      <li
+        className={classnames({
+          active: page === "designer" && sub === "openapi",
+        })}
+        key="openapi"
+      >
+        {sLink(
+          i18n_openapi.title,
+          "/designer/openapi",
+          pixPath + "openapi.svg",
+          "e-icon",
+          { active: page === "designer" && sub === "openapi", collapsed },
         )}
       </li>,
       <li

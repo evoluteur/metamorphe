@@ -5,15 +5,16 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent } from "react";
 import { i18n_filters as i18n, i18n_actions } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import {
+  startsFilterGroup,
   fieldOperators,
   needsValue,
   type Filter,
   type FilterOperator,
-} from "utils/filters";
+} from "utils/advancedFilter";
 import type { Field, LovListItem } from "types/model";
 
 export interface FilterFormProps {
@@ -25,6 +26,10 @@ export interface FilterFormProps {
   getList: (f: Field) => LovListItem[];
   onApply: (flt: Filter) => void;
   onCancel: () => void;
+  /** A single field (no list of fields to choose from) */
+  fixedField?: boolean;
+  /** Operators not offered (ex: "in" when the values are shown elsewhere) */
+  excludeOperators?: FilterOperator[];
 }
 
 const inputType = (f: Field) => {
@@ -48,10 +53,14 @@ const FilterForm = ({
   getList,
   onApply,
   onCancel,
+  fixedField = false,
+  excludeOperators,
 }: FilterFormProps) => {
   const [flt, setFlt] = useState<Filter>(filter);
   const field = fields.find((f) => f.id === flt.fieldId) || fields[0];
-  const operators = field ? fieldOperators(field) : [];
+  const operators = field
+    ? fieldOperators(field).filter((op) => !excludeOperators?.includes(op))
+    : [];
   const hasValue = needsValue(flt.operator);
   const canApply = !!field && (!hasValue || flt.value !== "");
 
@@ -123,18 +132,22 @@ const FilterForm = ({
       onSubmit={onSubmit}
       data-testid="filterform"
     >
-      <select
-        className="form-control"
-        aria-label={i18n.field}
-        value={field?.id}
-        onChange={(evt) => changeField(evt.target.value)}
-      >
-        {fields.map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.labelShort || f.label}
-          </option>
-        ))}
-      </select>
+      {!fixedField && (
+        <select
+          className="form-control"
+          aria-label={i18n.field}
+          value={field?.id}
+          onChange={(evt) => changeField(evt.target.value)}
+        >
+          {fields.map((f, idx) => (
+            <Fragment key={f.id}>
+              {/* - separator before favorite... and before created, updated... */}
+              {startsFilterGroup(fields, idx) && <hr />}
+              <option value={f.id}>{f.labelShort || f.label}</option>
+            </Fragment>
+          ))}
+        </select>
+      )}
       <select
         className="form-control"
         aria-label={i18n.operator}

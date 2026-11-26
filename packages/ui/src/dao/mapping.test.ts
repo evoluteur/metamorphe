@@ -6,6 +6,7 @@ import {
   restToRecords,
   restToStats,
   templateToFunction,
+  valuesToRecord,
 } from "./mapping";
 import { prepModel } from "utils/moMaPrep";
 import type { Model, ModelInput } from "types/model";
@@ -180,5 +181,28 @@ describe("restToModel", () => {
       }),
     ).toBe("Chablis 2026");
     expect(m.titleFunction?.({})).toBe(" ");
+  });
+});
+
+describe("valuesToRecord", () => {
+  const fields = [
+    { id: "album", type: "lov", label: "Album", object: "album" },
+    {
+      id: "genre",
+      type: "lov",
+      label: "Genre",
+      list: [{ id: 2, text: "Jazz" }],
+    },
+  ] as Model["fields"];
+  it("lov values: from the list, or w/ the name given", () => {
+    expect(
+      valuesToRecord(fields, { album: { id: 3, name: "Beloved" }, genre: 2 }),
+    ).toEqual({
+      album: { id: 3, name: "Beloved" },
+      genre: { id: 2, name: "Jazz" },
+    });
+    expect(valuesToRecord(fields, { album: 3 })).toEqual({
+      album: { id: 3, name: "" },
+    });
   });
 });

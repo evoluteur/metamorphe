@@ -65,8 +65,13 @@ export const setNetworkSearch = (params: Params, search: string): Params => {
 };
 
 /** Only the world (no search, filters or hidden objects) */
+// - display options (not filters): kept by "Clear all"
+const options = ["world", "tags"];
+
 export const clearNetworkFilters = (params: Params): Params =>
-  params.world ? { world: params.world } : {};
+  Object.fromEntries(
+    Object.entries(params).filter(([k]) => options.includes(k)),
+  );
 
 export const hasNetworkFilters = (params: Params): boolean =>
-  Object.keys(params).some((k) => k !== "world");
+  Object.keys(params).some((k) => !options.includes(k));

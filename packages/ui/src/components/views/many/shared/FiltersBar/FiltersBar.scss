@@ -5,13 +5,26 @@
   position: sticky;
   top: 50px; // top bar height
   z-index: 3; // above the List's sticky column headers
+  // - its popup above the footer (z-index 50), below the top bar (101)
+  &.popup-open {
+    z-index: 60;
+  }
   margin: -20px 0 14px;
   padding: 6px 0;
   background-color: $bgcolor-main;
   // - background reaches the right edge of the window, even when the list
   // - is wider than the page (no gap next to the table's sticky headers)
-  box-shadow: 50vmax 0 0 50vmax $bgcolor-main;
-  clip-path: inset(0 -100vmax 0 0);
+  // - (not a clip-path: it would hide the filters popup below the bar)
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 100vmax;
+    background-color: $bgcolor-main;
+    pointer-events: none;
+  }
   .form-control {
     width: auto;
     display: inline-block;

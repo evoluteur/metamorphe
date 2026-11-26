@@ -20,6 +20,8 @@ vi.mock("./appMenus", () => {
       { world: "fun", items: items.slice(5) },
     ],
     getDesignerMenu: () => [],
+    getAdminMenu: () => [],
+    adminWorld: "admin",
   };
 });
 

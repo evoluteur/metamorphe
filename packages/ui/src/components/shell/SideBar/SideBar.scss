@@ -308,10 +308,21 @@ $topbar-height: 50px;
         transform: rotate(-90deg);
       }
     }
-    > ul > li {
-      > a > span {
-        display: none;
+    // - only the icons: the labels of the main links and of the apps
+    > .sections-links > a > span,
+    > ul > li > a > span {
+      display: none;
+    }
+    // - no space after the icons, and no "…" (the icon is all there is)
+    > .sections-links > a,
+    > ul > li > a {
+      text-overflow: clip;
+      > img {
+        margin-right: 0 !important;
       }
+    }
+    > ul > li.menu-empty {
+      display: none;
     }
     // - collapsed: the app names become separator lines
     > ul > li.menu-world {

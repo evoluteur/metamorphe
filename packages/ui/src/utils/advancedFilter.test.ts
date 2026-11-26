@@ -1,4 +1,6 @@
 import {
+  filterFields,
+  startsFilterGroup,
   parseFilters,
   filterParam,
   setFilter,
@@ -7,8 +9,9 @@ import {
   clearFilters,
   filterValueText,
   fieldOperators,
-} from "./filters";
-import type { Field } from "types/model";
+} from "./advancedFilter";
+import type { Field, Model } from "types/model";
+import { getModel } from "utils/moMa";
 
 const fields = [
   { id: "title", type: "text", label: "Title" },
@@ -78,5 +81,43 @@ describe("filters utils", () => {
     expect(fieldOperators(fields[2])).toEqual(["1", "0"]);
     expect(fieldOperators(fields[1])).toContain("in");
     expect(fieldOperators(fields[3])).toContain("gte");
+  });
+
+  it("adds favorite, comments, tag and visibility to the fields", () => {
+    const todo = getModel("todo") as Model;
+    const ids = filterFields(todo).map((f) => f.id);
+    expect(ids.slice(-8)).toEqual([
+      "_favorite",
+      "_comments",
+      "_tag",
+      "visibility",
+      "_created_at",
+      "_updated_at",
+      "_created_by",
+      "_updated_by",
+    ]);
+    // - separators before favorite and before created...
+    const all = filterFields(todo);
+    const starts = all
+      .map((f, idx) => (startsFilterGroup(all, idx) ? f.id : null))
+      .filter(Boolean);
+    expect(starts).toEqual(["_favorite", "_created_at"]);
+    expect(
+      filterFields({ ...todo, dataSource: "models" }).map((f) => f.id),
+    ).not.toContain("_favorite");
+    const fields = filterFields(todo);
+    const byId = (id: string) => fields.find((f) => f.id === id) as Field;
+    expect(fieldOperators(byId("_tag"))).toEqual(["eq"]);
+    expect(fieldOperators(byId("visibility"))).toEqual(["in"]);
+    // - a tag: its name only in the url
+    const q = setFilter(
+      {},
+      { fieldId: "_tag", operator: "eq", value: "urgent" },
+    );
+    expect(q._tag).toBe("urgent");
+    expect(parseFilters({ _tag: "urgent", _favorite: "1" }, fields)).toEqual([
+      { fieldId: "_tag", operator: "eq", value: "urgent" },
+      { fieldId: "_favorite", operator: "1", value: "" },
+    ]);
   });
 });

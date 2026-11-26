@@ -11,7 +11,12 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { keymap } from "@codemirror/view";
-import { Annotation, StateEffect, StateField } from "@codemirror/state";
+import {
+  Annotation,
+  EditorState,
+  StateEffect,
+  StateField,
+} from "@codemirror/state";
 import { linter, type Diagnostic } from "@codemirror/lint";
 import { indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
@@ -42,6 +47,8 @@ export interface CodeEditorProps {
   markers?: Marker[];
   /** Min. height of the text (CSS, default: 400px) */
   minHeight?: string;
+  /** The text can't be changed (ex: a generated document) */
+  readOnly?: boolean;
 }
 
 // - changes made by the "value" prop (not by the user)
@@ -148,6 +155,7 @@ const CodeEditor = ({
   ariaLabel,
   markers,
   minHeight,
+  readOnly = false,
 }: CodeEditorProps) => {
   const parentRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -170,6 +178,9 @@ const CodeEditor = ({
         markersLinter,
         syntaxHighlighting(highlightStyle),
         theme,
+        ...(readOnly
+          ? [EditorState.readOnly.of(true), EditorView.editable.of(false)]
+          : []),
         EditorView.contentAttributes.of(
           ariaLabel ? { "aria-label": ariaLabel } : {},
         ),

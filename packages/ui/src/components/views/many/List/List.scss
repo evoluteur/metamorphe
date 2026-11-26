@@ -17,7 +17,9 @@
       z-index: 2;
       white-space: nowrap;
       transition: border-color $ease-time;
-      &:first-child {
+      // - the title column (after the favorite star, if any)
+      &:first-child:not(.td-favorite),
+      &.td-favorite + th {
         min-width: 100px;
       }
       svg {

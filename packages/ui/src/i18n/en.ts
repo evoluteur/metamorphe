@@ -12,6 +12,8 @@ export const i18n_nav: Record<string, string> = {
   loading: "Fetching data...",
   skip: "Skip navigation",
   myApps: "My Apps",
+  admin: "Admin",
+  adminIntro: "Administration of Metamorphe.",
   favorites: "Favorites",
   allFavorites: "All favorites",
   filterApps: "Filter apps",
@@ -72,7 +74,7 @@ export const i18n_actions: Record<string, string> = {
   overview: "Overview",
   // print: 'Print',
   stats: "Stats",
-  network: "Network",
+  network: "Relationships",
   activity: "Activity",
   save: "Save",
   ok: "OK",
@@ -96,6 +98,17 @@ export const i18n_actions: Record<string, string> = {
 // --- filters bar (List & Cards views) ---
 export const i18n_filters: Record<string, string> = {
   addFilter: "Add filter",
+  title: "Filter",
+  fields: "Fields",
+  removeThis: "Remove filter",
+  // - filters which are not fields
+  favorite: "Favorite",
+  comments: "Comments",
+  createdAt: "Created",
+  updatedAt: "Updated",
+  createdBy: "Created by",
+  updatedBy: "Updated by",
+  clear: "Clear",
   clearAll: "Clear all",
   field: "Field",
   operator: "Condition",
@@ -105,6 +118,7 @@ export const i18n_filters: Record<string, string> = {
   removeFilter: "Remove filter on {0}",
   clearSearch: "Clear search",
   noValues: "No values available.",
+  advanced: "Advanced filter",
   // - operators
   eq: "=",
   ne: "≠",
@@ -225,6 +239,7 @@ export const i18n_comments: Record<string, string> = {
 export const i18n_favorites: Record<string, string> = {
   add: "Add to favorites",
   remove: "Remove from favorites",
+  sort: "Sort by favorites",
 };
 
 // --- chat w/ Claude ---
@@ -264,8 +279,8 @@ export const i18n_tags: Record<string, string> = {
 };
 
 export const i18n_network: Record<string, string> = {
-  page: "Network",
-  title: "{0} Network",
+  page: "Relationships",
+  title: "{0} Relationships",
   searchAll: "Search all objects...",
   objects: "Objects",
   object: "Object",
@@ -275,8 +290,10 @@ export const i18n_network: Record<string, string> = {
   world: "World",
   lov: "Field pointing to an object",
   collection: "Collection",
-  records: "{0} records",
-  recordsMax: "{0} records (max {1} per object)",
+  tags: "Tags (records linked to their tags)",
+  // - records shown / all the records of the objects shown
+  records: "{0} / {total} records",
+  recordsMax: "{0} / {total} records (max {1} per object)",
   help: "Dots are records. Drag to move, scroll to zoom, click to open.",
 };
 
@@ -540,6 +557,69 @@ export const i18n_prefs: Record<string, string> = {
   dark: "Dark",
 };
 
+// --- Designer page "OpenAPI" ---
+export const i18n_openapi: Record<string, string> = {
+  title: "OpenAPI",
+  intro:
+    "The OpenAPI spec of the REST API, generated from the models: the endpoints of each object (lists, records, charts, stats, comments...) and the schemas of their records. Choose the objects, then download the spec (openapi.json) or copy it.",
+  objects: "Objects",
+  all: "All",
+  none: "None",
+  other: "Other",
+  noObjects: "Select at least one object.",
+  summary: "{0} objects, {1} paths",
+  download: "Download openapi.json",
+  copy: "Copy",
+  copied: "OpenAPI spec copied to the clipboard.",
+  copyError: "Couldn't copy the spec.",
+  docs: "Swagger",
+};
+
+// --- Designer page "Specifications" ---
+export const i18n_specs: Record<string, string> = {
+  title: "Specifications",
+  intro:
+    "Documentation of the models and of the database, generated from the models: the objects, their tables and columns, the types of the fields, the lists of values, and the links between objects. The REST API is documented in OpenAPI.",
+  print: "Print / save as PDF",
+  contents: "Contents",
+  other: "Other",
+  database: "Database",
+  systemColumns: "Columns of every table",
+  sharedTables: "Tables shared by all the objects",
+  colId: "Key of the record",
+  colCreated: "When the record was created",
+  colUpdated: "When the record was last changed",
+  colCreatedBy: "Who created the record (user id)",
+  colUpdatedBy: "Who last changed the record (user id)",
+  colVisibility: "Who can see the record: private, managed (team), public",
+  sharedModel: "The models (one JSON document per object)",
+  sharedHistory: "The versions of the models",
+  sharedComment: "Comments on the records of any object",
+  sharedFavorite: "Favorites of the users",
+  sharedTag: "Tags on the records of any object",
+  object: "Object",
+  table: "table",
+  key: "key",
+  fields: "fields",
+  version: "version",
+  softDelete: "soft delete",
+  field: "Field",
+  id: "Id",
+  column: "Column",
+  type: "Type",
+  required: "Required",
+  details: "Details",
+  minLength: "min. length",
+  maxLength: "max. length",
+  unique: "unique",
+  pii: "personal info (anonymized)",
+  readOnly: "read only",
+  titleField: "title of the records",
+  linksTo: "Links to",
+  linkedFrom: "Linked from",
+  collection: "Collection",
+};
+
 // --- Browse view ---
 export const i18n_browse: Record<string, string> = {
   showEmpty: "Show empty fields ({0})",
@@ -615,6 +695,8 @@ const allStrings = {
   i18n_massUpdate,
   i18n_layout,
   i18n_browse,
+  i18n_openapi,
+  i18n_specs,
   i18n_fieldsMode,
   i18n_validation,
   i18n_charts,

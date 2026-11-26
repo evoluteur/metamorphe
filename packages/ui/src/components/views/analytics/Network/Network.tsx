@@ -27,13 +27,22 @@ import { i18n_network } from "i18n/i18n";
 import { evoPath, pixPath, capitalize } from "utils/format";
 import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
 import { useWorldRecords } from "dao/queries";
-import { buildNetwork, buildRecordsNetwork, worldModels } from "utils/network";
+import {
+  buildNetwork,
+  buildRecordsNetwork,
+  buildTagsNetwork,
+  worldModels,
+} from "utils/network";
 import Drawer from "components/ui/Drawer/Drawer";
 import One from "components/views/one/One";
 import Alert from "components/ui/Alert/Alert";
+import Card from "components/views/one/Card";
 import NetworkFilters from "./NetworkFilters";
 import { hiddenObjects, objectQuery } from "utils/networkFilters";
 
+// - styles of the card shown on hover (as in the Cards view)
+import "components/ui/Panel/Panel.scss";
+import "components/views/many/Cards/Cards.scss";
 import "./Network.scss";
 
 // - max number of records (dots) per object
@@ -43,7 +52,7 @@ const MAX_RECORDS = config.networkMaxRecords;
 interface GNode extends SimulationNodeDatum {
   id: string;
   label: string;
-  kind: "world" | "object" | "record";
+  kind: "world" | "object" | "record" | "tag";
   /** object (model id) the node is, or belongs to */
   entity: string;
   /** record id (records only) */
@@ -54,19 +63,26 @@ interface GNode extends SimulationNodeDatum {
   color: number;
 }
 interface GLink extends SimulationLinkDatum<GNode> {
-  kind: "lov" | "collection" | "member" | "relation" | "world";
+  kind: "lov" | "collection" | "member" | "relation" | "world" | "tag";
   label?: string;
 }
 
 const WIDTH = 900;
 const HEIGHT = 760;
 const WORLD_ID = "__world__";
+// - url param: show the tags of the records ("tags=1")
+const tagsParam = "tags";
+// - card of a record on hover (debounced, in ms)
+const HOVER_SHOW_DELAY = 250;
+const HOVER_HIDE_DELAY = 100;
 const radius = (n: GNode) =>
   n.kind === "record"
     ? 7
     : n.kind === "world"
       ? 16
-      : 22 + Math.min(n.degree, 8) * 2;
+      : n.kind === "tag"
+        ? 9 + Math.min(n.degree, 10)
+        : 22 + Math.min(n.degree, 8) * 2;
 
 // - worlds (apps) of the models stored in tables, in the order of the menu
 const allWorlds = (): string[] => [
@@ -82,6 +98,20 @@ const Network = () => {
   const navigate = useNavigate();
   const svgRef = useRef<SVGSVGElement>(null);
   // - record shown in the side panel (click on a dot)
+  // - record under the mouse: shown as a card (position in the graph box)
+  const [hovered, setHovered] = useState<{
+    entity: string;
+    id: string | number;
+    x: number;
+    y: number;
+    /** On the left / above the dot (more room there) */
+    left: boolean;
+    up: boolean;
+  } | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  // - no card shown after the page is left
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const [selected, setSelected] = useState<{
     entity: string;
     id: string;
@@ -118,7 +148,7 @@ const Network = () => {
       Object.fromEntries(models.map((m) => [m.id, objectQuery(params, m.id)])),
     [models, params],
   );
-  const { records } = useWorldRecords(
+  const { records, totals } = useWorldRecords(
     useMemo(() => models.map((m) => m.id), [models]),
     MAX_RECORDS,
     queries,
@@ -127,6 +157,26 @@ const Network = () => {
     () => buildRecordsNetwork(models, records),
     [models, records],
   );
+  // - record under the mouse (its data from the lists)
+  const hoveredModel = hovered ? getModel(hovered.entity) : undefined;
+  const hoveredRecord = hovered
+    ? records[hovered.entity]?.find((r) => String(r.id) === String(hovered.id))
+    : undefined;
+  // - tags of the records (checkbox "Tags"), linked to their records
+  const showTags = searchParams.get(tagsParam) === "1";
+  const tagsNetwork = useMemo(
+    () => (showTags ? buildTagsNetwork(models, records) : null),
+    [showTags, models, records],
+  );
+  const toggleTags = () =>
+    setSearchParams(
+      (sp) => {
+        if (showTags) sp.delete(tagsParam);
+        else sp.set(tagsParam, "1");
+        return sp;
+      },
+      { replace: true },
+    );
 
   // - some object has more records than shown
   const truncated = Object.values(records).some((r) => r.length >= MAX_RECORDS);
@@ -175,6 +225,14 @@ const Network = () => {
         degree: 0,
         color: colorOf(r.entity),
       })),
+      ...(tagsNetwork?.nodes || []).map<GNode>((t) => ({
+        id: t.id,
+        label: "#" + t.label,
+        kind: "tag",
+        entity: t.id,
+        degree: t.count,
+        color: 0,
+      })),
     ];
     const links: GLink[] = [
       ...network.nodes.map<GLink>((n) => ({
@@ -184,9 +242,10 @@ const Network = () => {
       })),
       ...network.links.map<GLink>((l) => ({ ...l })),
       ...recordsNetwork.links.map<GLink>((l) => ({ ...l })),
+      ...(tagsNetwork?.links || []).map<GLink>((l) => ({ ...l, kind: "tag" })),
     ];
     const open = (d: GNode) =>
-      d.kind === "world"
+      d.kind === "world" || d.kind === "tag"
         ? undefined
         : d.kind === "record"
           ? setSelected({
@@ -212,13 +271,50 @@ const Network = () => {
       .join("g")
       .attr("class", (d) => `net-node ${d.kind} c${d.color % 10}`)
       .attr("tabindex", 0)
-      .attr("role", (d) => (d.kind === "world" ? "img" : "link"))
+      .attr("role", (d) =>
+        d.kind === "world" || d.kind === "tag" ? "img" : "link",
+      )
       .attr("aria-label", (d) => d.label)
-      .on("click", (_e, d) => open(d))
+      .on("click", (_e, d) => {
+        window.clearTimeout(hoverTimer.current);
+        setHovered(null);
+        open(d);
+      })
       .on("keydown", (e: KeyboardEvent, d) => {
         if (e.key === "Enter") open(d);
+      })
+      // - records: a card on hover (the others: their name in a tooltip)
+      // - debounced: shown after a short stay on the dot, hidden a bit after
+      //   leaving it (no flashing when the mouse crosses the graph)
+      .on("mouseenter", (e: MouseEvent, d) => {
+        if (d.kind !== "record" || d.recordId == null) return;
+        const box = boxRef.current?.getBoundingClientRect();
+        if (!box) return;
+        const card = {
+          entity: d.entity,
+          id: d.recordId,
+          x: e.clientX - box.left,
+          y: e.clientY - box.top,
+          left: e.clientX - box.left > box.width / 2,
+          up: e.clientY - box.top > box.height / 2,
+        };
+        window.clearTimeout(hoverTimer.current);
+        hoverTimer.current = window.setTimeout(
+          () => setHovered(card),
+          HOVER_SHOW_DELAY,
+        );
+      })
+      .on("mouseleave", () => {
+        window.clearTimeout(hoverTimer.current);
+        hoverTimer.current = window.setTimeout(
+          () => setHovered(null),
+          HOVER_HIDE_DELAY,
+        );
       });
-    node.append("title").text((d) => d.label);
+    node
+      .filter((d) => d.kind !== "record")
+      .append("title")
+      .text((d) => d.label);
     node.append("circle").attr("r", radius);
     node
       .filter((d) => d.kind === "object" && !!d.icon)
@@ -243,11 +339,13 @@ const Network = () => {
           .distance((d) =>
             d.kind === "member"
               ? 45
-              : d.kind === "relation"
-                ? 70
-                : d.kind === "world"
-                  ? 75
-                  : 130,
+              : d.kind === "tag"
+                ? 60
+                : d.kind === "relation"
+                  ? 70
+                  : d.kind === "world"
+                    ? 75
+                    : 130,
           )
           .strength((d) =>
             d.kind === "member" ? 0.9 : d.kind === "world" ? 0.9 : 0.3,
@@ -301,7 +399,7 @@ const Network = () => {
     return () => {
       sim.stop();
     };
-  }, [network, recordsNetwork, navigate, world]);
+  }, [network, recordsNetwork, tagsNetwork, navigate, world]);
 
   return (
     <div className="evo-network">
@@ -313,7 +411,14 @@ const Network = () => {
             className="form-control"
             value={world || ""}
             onChange={(e) =>
-              setSearchParams({ world: e.target.value }, { replace: true })
+              // - another world: its filters are cleared (not the options)
+              setSearchParams(
+                {
+                  world: e.target.value,
+                  ...(showTags ? { [tagsParam]: "1" } : {}),
+                },
+                { replace: true },
+              )
             }
           >
             {worlds.map((w) => (
@@ -326,6 +431,10 @@ const Network = () => {
         <span className="net-count">
           {(truncated ? i18n_network.recordsMax : i18n_network.records)
             .replace("{0}", String(recordsNetwork.nodes.length))
+            .replace(
+              "{total}",
+              String(Object.values(totals).reduce((a, n) => a + n, 0)),
+            )
             .replace("{1}", String(MAX_RECORDS))}
         </span>
       </div>
@@ -340,18 +449,44 @@ const Network = () => {
         <Alert type="info" message={i18n_network.empty} />
       ) : (
         <>
+          <div className="net-box" ref={boxRef}>
+            <svg
+              ref={svgRef}
+              className="net-svg"
+              viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+              role="img"
+              aria-label={title}
+            />
+            {hoveredRecord && hoveredModel && (
+              <div
+                className="net-hover-card evol-many-cards"
+                style={{
+                  // - beside the dot, on the side w/ more room
+                  left: hovered!.x + 16,
+                  top: hovered!.y + 16,
+                  transform: `translate(${hovered!.left ? "calc(-100% - 32px)" : "0"}, ${hovered!.up ? "calc(-100% - 32px)" : "0"})`,
+                }}
+                role="tooltip"
+              >
+                <div className="evol-cards">
+                  <Card
+                    entity={hovered!.entity}
+                    fields={hoveredModel.fields.filter((f) => f.inMany)}
+                    data={hoveredRecord}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
           <div className="net-legend">
             <span className="lov">{i18n_network.lov}</span>
             <span className="collection">{i18n_network.collection}</span>
+            <label className="net-tags-check">
+              <input type="checkbox" checked={showTags} onChange={toggleTags} />
+              {i18n_network.tags}
+            </label>
             <span>{i18n_network.help}</span>
           </div>
-          <svg
-            ref={svgRef}
-            className="net-svg"
-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            role="img"
-            aria-label={title}
-          />
         </>
       )}
       <Drawer

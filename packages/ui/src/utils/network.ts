@@ -155,4 +155,46 @@ export const buildRecordsNetwork = (
   });
   return { nodes, links };
 };
+
+export interface TagsNetwork {
+  /** Tags (id: "tag:{name}") w/ their number of records */
+  nodes: { id: string; label: string; count: number }[];
+  /** Record ("{object}:{id}") -> tag */
+  links: { source: string; target: string }[];
+}
+
+/** Tags of the records (from "_tags" of the lists), linked to their records */
+export const buildTagsNetwork = (
+  models: Model[],
+  records: Record<string, RecordData[]>,
+): TagsNetwork => {
+  const counts = new Map<string, number>();
+  const links: TagsNetwork["links"] = [];
+  models.forEach((m) => {
+    (records[m.id] || []).forEach((d) => {
+      const tags = Array.isArray(d._tags) ? (d._tags as string[]) : [];
+      tags.forEach((t) => {
+        const id = "tag:" + t.toLowerCase();
+        counts.set(t.toLowerCase(), (counts.get(t.toLowerCase()) || 0) + 1);
+        links.push({ source: `${m.id}:${d.id}`, target: id });
+      });
+    });
+  });
+  const labels = new Map<string, string>();
+  models.forEach((m) =>
+    (records[m.id] || []).forEach((d) =>
+      ((d._tags as string[] | undefined) || []).forEach((t) => {
+        if (!labels.has(t.toLowerCase())) labels.set(t.toLowerCase(), t);
+      }),
+    ),
+  );
+  return {
+    nodes: [...counts.entries()].map(([k, count]) => ({
+      id: "tag:" + k,
+      label: labels.get(k) || k,
+      count,
+    })),
+    links,
+  };
+};
 // #endregion

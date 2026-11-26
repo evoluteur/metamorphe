@@ -1,0 +1,94 @@
+@import "variables";
+
+.evo-multiselect {
+  position: relative;
+  display: inline-block;
+  .evo-multiselect-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 280px;
+    padding: 5px 12px;
+    border: $border;
+    border-radius: 20px;
+    background-color: $bgcolor-main;
+    color: $color-text;
+    font: inherit;
+    font-size: $label-font-size;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    > b {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    &:hover,
+    &[aria-expanded="true"] {
+      border-color: $color-border-hover;
+    }
+  }
+  &.active .evo-multiselect-btn {
+    border-color: var(--evo-icon);
+    background-color: $bgcolor-badge;
+  }
+  .evo-multiselect-caret {
+    margin-left: 6px;
+    border: 4px solid transparent;
+    border-top-color: currentColor;
+    border-bottom: 0;
+  }
+  .evo-multiselect-list {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 4px);
+    z-index: 20;
+    min-width: 200px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 6px 0;
+    border: $border;
+    border-radius: $radius;
+    background-color: $bgcolor-main;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    > label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 6px 14px;
+      font-weight: normal;
+      white-space: nowrap;
+      cursor: pointer;
+      > input {
+        margin: 0 4px 0 0;
+      }
+      > img {
+        width: 18px;
+        height: 18px;
+      }
+      &:hover {
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+    }
+  }
+  .evo-multiselect-none {
+    padding: 6px 14px;
+    color: $color-text-secondary;
+  }
+  .evo-multiselect-clear {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px 14px;
+    border: none;
+    border-top: $border;
+    background: none;
+    color: $color-link;
+    font: inherit;
+    font-size: $label-font-size;
+    text-align: left;
+    cursor: pointer;
+  }
+}

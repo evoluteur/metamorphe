@@ -47,6 +47,7 @@ const DesignerRoutes = lazy(() => import("routes/DesignerRoutes"));
 const Chat = lazy(() => import("pages/Chat/Chat"));
 const Import = lazy(() => import("pages/Import/Import"));
 const Users = lazy(() => import("pages/Users/Users"));
+const Admin = lazy(() => import("pages/Admin/Admin"));
 const Preferences = lazy(() => import("pages/Preferences/Preferences"));
 
 // - login page for anonymous visitors (when the server allows them)
@@ -82,6 +83,16 @@ const AppRoutes = () => (
         <Suspense fallback={<Spinner />}>
           <Preferences />
         </Suspense>
+      }
+    />
+    <Route
+      path="/admin"
+      element={
+        <RequireRole role="admin">
+          <Suspense fallback={<Spinner />}>
+            <Admin />
+          </Suspense>
+        </RequireRole>
       }
     />
     <Route

@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { evoPath } from "utils/format";
 import { getModel } from "utils/moMa";
 import Icon from "components/ui/Icon/Icon";
+import Panel, { type PanelProps } from "components/ui/Panel/Panel";
 import { i18n_actions } from "i18n/i18n";
 import TableBody from "components/views/many/shared/TableBody/TableBody";
 import { useRowActions } from "components/views/many/shared/RowActions/useRowActions";
@@ -56,6 +57,10 @@ export interface CollectionProps {
   withActions?: boolean;
   /** Id of the record the collection belongs to (to add records to it) */
   parentId?: string | number;
+  /** Title of that record (shown in the field of the new record) */
+  parentTitle?: string;
+  /** The collection in its own panel w/ "Add {name}" in its header */
+  panel?: Omit<PanelProps, "children" | "actions">;
 }
 
 const Collection = ({
@@ -64,6 +69,8 @@ const Collection = ({
   parentEntity,
   withActions = false,
   parentId,
+  parentTitle,
+  panel,
 }: CollectionProps) => {
   const childEntity = collecModel.object || collecModel.id;
   const childModel = getModel(childEntity);
@@ -85,7 +92,11 @@ const Collection = ({
         type="button"
         className="evo-collec-add"
         onClick={() =>
-          add(linkField ? { [linkField.id]: parentId } : undefined)
+          add(
+            linkField
+              ? { [linkField.id]: { id: parentId, name: parentTitle ?? "" } }
+              : undefined,
+          )
         }
       >
         <Icon name="add" theme="none" />
@@ -117,17 +128,27 @@ const Collection = ({
     collecData &&
     collecData?.length > 0
   );
+  // - in its own panel: "Add {name}" in the header of the panel
+  const wrap = (content: ReactNode) =>
+    panel ? (
+      <Panel {...panel} actions={addButton}>
+        {content}
+      </Panel>
+    ) : (
+      content
+    );
+  const inside = panel ? null : addButton;
   if (isEmpty) {
-    return (
+    return wrap(
       <div className="evo-collec">
         {childModel ? (
           <EmptyState model={childModel} compact />
         ) : (
           <div className="empty-collec">No data yet.</div>
         )}
-        {addButton}
+        {inside}
         {dialogs}
-      </div>
+      </div>,
     );
   }
   const link = `/${evoPath}/${childEntity}/browse/`;
@@ -159,7 +180,7 @@ const Collection = ({
     </thead>
   );
 
-  return (
+  return wrap(
     <div className="evo-collec">
       <table className="table">
         {tableHeader}
@@ -171,9 +192,9 @@ const Collection = ({
           rowActions={showActions ? menu : undefined}
         />
       </table>
-      {addButton}
+      {inside}
       {dialogs}
-    </div>
+    </div>,
   );
 };
 

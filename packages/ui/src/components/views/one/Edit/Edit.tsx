@@ -16,11 +16,11 @@ import { fieldTypes as ft } from "utils/dico";
 import { validate, validateField } from "utils/validation";
 import Button from "components/ui/Button/Button";
 import Field from "components/Field/Field";
-import Panel from "components/ui/Panel/Panel";
 import config from "config";
 import Collection from "../shared/Collection/Collection";
 import FormGroups, { useDesignMode } from "../shared/FormGroups/FormGroups";
 import Comments from "../shared/Comments/Comments";
+import JsonView, { useJsonMode } from "../shared/JsonView/JsonView";
 import type {
   Field as FieldDef,
   FieldChangeArg,
@@ -106,6 +106,7 @@ const Edit = ({
 
   const linkCancel = `../${entity}/${isNew ? "list" : "browse/" + id}`;
   const layoutMode = useDesignMode() && !model.dataSource;
+  const jsonMode = useJsonMode();
   const fnField = (f: FieldDef | undefined) => {
     if (f) {
       const invalidMsg = invalids ? invalids[f.id] : null;
@@ -143,6 +144,20 @@ const Edit = ({
     </div>
   );
 
+  // - title of the record (the parent of the new records of its collections)
+  const titleValue = model.titleField ? data?.[model.titleField] : null;
+  const parentTitle =
+    titleValue && typeof titleValue === "object"
+      ? (titleValue as { name?: string }).name
+      : titleValue != null
+        ? String(titleValue)
+        : undefined;
+
+  // - "JSON" mode (menu ⋮): the record as JSON, instead of the form
+  if (jsonMode) {
+    return <JsonView data={data} />;
+  }
+
   return (
     <div className="evo-one-edit" role="form">
       <div className="evol-pnls">
@@ -152,22 +167,22 @@ const Edit = ({
           model.collections?.map((c) => {
             const cData = data[c.id];
             return c.hideIfEmpty && (!cData || cData.length === 0) ? null : (
-              <Panel
+              <Collection
                 key={c.id || c.object}
-                title={c.title}
-                count={cData?.length}
-                collapsible
-                header={c.header}
-                footer={c.footer}
-              >
-                <Collection
-                  collecModel={c}
-                  collecData={cData}
-                  parentEntity={model.id}
-                  parentId={id}
-                  withActions={!onCancel}
-                />
-              </Panel>
+                collecModel={c}
+                collecData={cData}
+                parentEntity={model.id}
+                parentId={id}
+                parentTitle={parentTitle}
+                withActions={!onCancel}
+                panel={{
+                  title: c.title,
+                  count: cData?.length,
+                  collapsible: true,
+                  header: c.header,
+                  footer: c.footer,
+                }}
+              />
             );
           })}
         {!layoutMode && panelActionButtons}

@@ -42,9 +42,15 @@
   .evo-drawer-close {
     position: absolute;
     top: 6px;
-    right: 12px;
-    padding: 0 6px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0 0 2px;
     border: 0;
+    border-radius: 50%;
     background: none;
     color: $color-icon;
     font-size: 26px;
@@ -52,6 +58,14 @@
     cursor: pointer;
     &:hover {
       color: $color-icon-hover;
+      background-color: rgba(128, 128, 128, 0.12);
+    }
+    &:focus {
+      outline: none;
+    }
+    &:focus-visible {
+      outline: 2px solid $color-link;
+      outline-offset: 2px;
     }
   }
   .evo-drawer-body {

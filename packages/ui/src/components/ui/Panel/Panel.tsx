@@ -29,6 +29,8 @@ export interface PanelProps {
   children?: ReactNode;
   /** Optional additional CSS class name */
   className?: string | null;
+  /** Buttons on the right of the title (ex: "Add track") */
+  actions?: ReactNode;
 }
 
 const Panel = ({
@@ -40,6 +42,7 @@ const Panel = ({
   children = null,
   footer = null,
   className = null,
+  actions = null,
 }: PanelProps) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -56,7 +59,12 @@ const Panel = ({
     >
       <div className={classnames("panel", { collapsed: isCollapsed })}>
         {title && (
-          <div className="panel-heading">
+          <div
+            className={classnames("panel-heading", {
+              "with-actions": !!actions,
+              collapsible,
+            })}
+          >
             {collapsible && (
               <Icon
                 name={isCollapsed ? "chevron-down" : "chevron-up"}
@@ -67,6 +75,7 @@ const Panel = ({
             )}
             <h2 className="panel-title">{title}</h2>
             {!!count && <Badge text={count} />}
+            {actions && <div className="panel-actions">{actions}</div>}
           </div>
         )}
         {header && <div className="panel-header">{header}</div>}

@@ -20,10 +20,11 @@ const renderBrowse = (data: Record<string, unknown>, onClose?: () => void) =>
   );
 
 describe("Browse", () => {
-  it("shows the fields w/ values, not the title field, hides the empty ones", () => {
+  it("shows the fields w/ values in their panels, hides the empty ones", () => {
     renderBrowse({ title: "Buy milk", duedate: "2026-01-01" });
     expect(screen.getByText("Due Date")).toBeInTheDocument();
-    expect(screen.queryByText("Buy milk")).toBeNull();
+    expect(screen.getByText("Buy milk")).toBeInTheDocument();
+    expect(screen.getAllByTestId("panel").length).toBeGreaterThan(0);
     expect(screen.queryByText("Category")).toBeNull();
     fireEvent.click(screen.getByText(/Show empty fields/));
     expect(screen.getByText("Category")).toBeInTheDocument();
@@ -35,5 +36,16 @@ describe("Browse", () => {
     renderBrowse({ title: "x" }, onClose);
     fireEvent.click(screen.getByText("Close"));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('remembers "Show empty fields" (localStorage)', () => {
+    localStorage.clear();
+    const { unmount } = renderBrowse({ title: "x" });
+    fireEvent.click(screen.getByText(/Show empty fields/));
+    unmount();
+    renderBrowse({ title: "y" });
+    expect(screen.getByText("Hide empty fields")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Hide empty fields"));
+    expect(localStorage.getItem("evol-browse-show-empty")).toBeNull();
   });
 });
