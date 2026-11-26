@@ -22,6 +22,34 @@ confirm.
 Built on [Evolutility](#about-evolutility), a metadata-driven app framework
 started in 2008.
 
+### One model instead of a code base
+
+How much there is to write for a small business app, for example a mini CRM
+with 3 objects (contacts, companies, deals), about 35 fields, a few lists of
+values, 2 links between objects and a sub-list (the deals of a company):
+
+| | With Metamorphe | From scratch (basic CRUD) |
+|---|---|---|
+| Models / database schema | ~450 lines (3 models) | ~150 lines (SQL) |
+| API (routes, queries, validation, auth) | 0 | ~1,300 |
+| UI (lists, forms, details, search, pagination) | 0 | ~2,700 |
+| Tests | 0 (the engine is tested) | ~1,000 |
+| **Total** | **~450 lines of data** | **~5,000 lines of code** |
+
+About **10× less**, and what is left is a description, not code: the server
+validates it, and you can change it later in the Designer. The gap is wider
+than that: the Metamorphe app also has Cards, Charts, Stats, comments, tags,
+favorites, imports (CSV, JSON, Google Sheets), mass update, roles and the
+Designer. Matching those from scratch means writing something like the engine
+itself, about 28,000 lines: **~50× more** than the models. Each new object is
+~150 more lines of model, vs. ~1,500 lines of code.
+
+For an AI, it is the difference between a few tool calls (one model, checked
+right away) and hours of code across dozens of files.
+
+*Estimates. The model sizes come from the models in this repo (about 10 lines
+per field).*
+
 > [!NOTE]
 > **The name:** from the Greek *meta* (beyond) and *morphē* (form). In French, a
 > *métamorphe* is a **shapeshifter**, a being that can take any form.
