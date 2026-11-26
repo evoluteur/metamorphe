@@ -33,6 +33,11 @@
     background-color: $bgcolor-main;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     text-align: left;
+    > .evo-action-menu-sep {
+      height: 1px;
+      margin: 4px 0;
+      background-color: $color-border;
+    }
     > button {
       display: block;
       width: 100%;

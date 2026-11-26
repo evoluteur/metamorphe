@@ -1,5 +1,5 @@
 // Vertical ellipsis button (⋮) w/ a menu of actions
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import classnames from "classnames";
 
 import "./ActionMenu.scss";
@@ -58,19 +58,23 @@ const ActionMenu = ({ items, label }: ActionMenuProps) => {
       </button>
       {open && (
         <div className="evo-action-menu-list" role="menu">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              className={classnames({ danger: item.danger })}
-              onClick={() => {
-                setOpen(false);
-                item.onClick();
-              }}
-            >
-              {item.label}
-            </button>
+          {items.map((item, idx) => (
+            <Fragment key={item.id}>
+              {idx > 0 && (
+                <div role="separator" className="evo-action-menu-sep" />
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                className={classnames({ danger: item.danger })}
+                onClick={() => {
+                  setOpen(false);
+                  item.onClick();
+                }}
+              >
+                {item.label}
+              </button>
+            </Fragment>
           ))}
         </div>
       )}

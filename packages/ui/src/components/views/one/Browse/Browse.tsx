@@ -14,7 +14,7 @@ import Field from "components/Field/Field";
 import Panel from "components/ui/Panel/Panel";
 import config from "config";
 import Collection from "../shared/Collection/Collection";
-import FormGroups, { useLayoutMode } from "../shared/FormGroups/FormGroups";
+import FormGroups, { useDesignMode } from "../shared/FormGroups/FormGroups";
 import Comments from "../shared/Comments/Comments";
 import type { Field as FieldDef, Model, RecordData } from "types/model";
 // #endregion
@@ -35,7 +35,7 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
   const { id: idParam = 0 } = useParams<{ id: string }>();
   const id = idProp ?? idParam;
   const canWrite = useCan("editor");
-  const layoutMode = useLayoutMode() && !model.dataSource;
+  const layoutMode = useDesignMode() && !model.dataSource;
   const showComments = config.withComments && !!Number(id) && !model.dataSource;
 
   const fnFieldReadOnly = (f: FieldDef) => (

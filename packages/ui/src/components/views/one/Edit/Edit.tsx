@@ -19,7 +19,7 @@ import Field from "components/Field/Field";
 import Panel from "components/ui/Panel/Panel";
 import config from "config";
 import Collection from "../shared/Collection/Collection";
-import FormGroups, { useLayoutMode } from "../shared/FormGroups/FormGroups";
+import FormGroups, { useDesignMode } from "../shared/FormGroups/FormGroups";
 import Comments from "../shared/Comments/Comments";
 import type {
   Field as FieldDef,
@@ -105,7 +105,7 @@ const Edit = ({
   );
 
   const linkCancel = `../${entity}/${isNew ? "list" : "browse/" + id}`;
-  const layoutMode = useLayoutMode() && !model.dataSource;
+  const layoutMode = useDesignMode() && !model.dataSource;
   const fnField = (f: FieldDef | undefined) => {
     if (f) {
       const invalidMsg = invalids ? invalids[f.id] : null;

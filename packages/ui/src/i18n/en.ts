@@ -46,6 +46,7 @@ export const i18n_actions: Record<string, string> = {
   massUpdate: "Mass update",
   addValue: "Add",
   editLayout: "Edit layout",
+  editFields: "Edit fields",
   removeValue: "Remove value",
   expend: "Expend",
   collapse: "Collapse",
@@ -367,7 +368,7 @@ export const i18n_import: Record<string, string> = {
 
 export const i18n_designer: Record<string, string> = {
   title: "Designer",
-  wip: "Work in progress: the Designer page is coming soon.",
+  models: "Models",
   importCsv: "Upload a CSV file",
   intro:
     "Models stored on the server. Changes apply right away: new fields add columns to the tables (nothing is ever dropped).",
@@ -491,6 +492,14 @@ export const i18n_layout: Record<string, string> = {
   saved: "Layout saved.",
 };
 
+// --- "Edit fields" mode of Browse and Edit ---
+export const i18n_fieldsMode: Record<string, string> = {
+  help: "Click a field to edit its definition.",
+  done: "Done",
+  editField: "Edit the field {0}",
+  title: "Field: {0}",
+};
+
 // --- mass update view ---
 export const i18n_massUpdate: Record<string, string> = {
   field: "Field to change",
@@ -542,6 +551,7 @@ const allStrings = {
   i18n_filters,
   i18n_massUpdate,
   i18n_layout,
+  i18n_fieldsMode,
   i18n_validation,
   i18n_charts,
   i18n_comments,

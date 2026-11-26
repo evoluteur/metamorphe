@@ -1,9 +1,12 @@
 // Evolutility-UI-React :: /views/one/shared/FormGroups/FormGroups.tsx
 
 // Groups (panels) of fields of the Browse and Edit views.
-// In "Edit layout" mode (url "?layout=1"), fields can be moved (drag and
-// drop, also to another group) and resized (drag their right edge), then the
-// layout is saved in the model (admins).
+// In "Edit layout" mode (url "?layout=1"), fields are shown on a grid of 12
+// columns. They can be moved (drag and drop, also to another group) and
+// resized (drag their right edge, by column), then the layout is saved in the
+// model (admins) w/ widths in % (standard model).
+// In "Edit fields" mode (url "?fields=1"), a click on a field opens its
+// definition (record of the Designer model "field") in a side panel.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
@@ -20,14 +23,17 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import classnames from "classnames";
 import { useSaveLayout } from "dao/queries";
-import { i18n_actions, i18n_layout as i18n } from "i18n/i18n";
+import { i18n_actions, i18n_fieldsMode, i18n_layout as i18n } from "i18n/i18n";
 import Button from "components/ui/Button/Button";
+import Drawer from "components/ui/Drawer/Drawer";
 import Panel from "components/ui/Panel/Panel";
+import One from "components/views/one/One";
 import {
   layoutFromModel,
   moveField,
   sameLayout,
-  setFieldWidth,
+  gridCols,
+  setFieldCols,
   type LayoutDraft,
 } from "utils/layout";
 import type { Field, Model } from "types/model";
@@ -35,11 +41,27 @@ import type { Field, Model } from "types/model";
 import "./FormGroups.scss";
 
 export const layoutParam = "layout";
+export const fieldsParam = "fields";
 
 // - true when the view is in "Edit layout" mode
 export const useLayoutMode = (): boolean => {
   const [searchParams] = useSearchParams();
   return searchParams.get(layoutParam) === "1";
+};
+
+// - true when the view is in "Edit fields" mode
+export const useFieldsMode = (): boolean => {
+  const [searchParams] = useSearchParams();
+  return searchParams.get(fieldsParam) === "1";
+};
+
+// - true in "Edit layout" or "Edit fields" mode (no form buttons, comments)
+export const useDesignMode = (): boolean => {
+  const [searchParams] = useSearchParams();
+  return (
+    searchParams.get(layoutParam) === "1" ||
+    searchParams.get(fieldsParam) === "1"
+  );
 };
 
 export interface FormGroupsProps {
@@ -146,15 +168,12 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
     const fsetWidth = fset?.getBoundingClientRect().width || 0;
     if (!fsetWidth) return;
     const startX = e.clientX;
-    const startWidth = draft.widths[fid] ?? 100;
+    const startCols = draft.cols[fid] ?? gridCols;
+    const colWidth = fsetWidth / gridCols;
     resizing.current = true;
     const onMove = (ev: PointerEvent) =>
       setDraft(
-        setFieldWidth(
-          draft,
-          fid,
-          startWidth + ((ev.clientX - startX) / fsetWidth) * 100,
-        ),
+        setFieldCols(draft, fid, startCols + (ev.clientX - startX) / colWidth),
       );
     const onUp = () => {
       resizing.current = false;
@@ -166,17 +185,17 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
   };
   // - keyboard: arrows left/right on the handle
   const onResizeKey = (e: KeyboardEvent, fid: string) => {
-    const delta = e.key === "ArrowLeft" ? -5 : e.key === "ArrowRight" ? 5 : 0;
+    const delta = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
     if (delta) {
       e.preventDefault();
-      setDraft(setFieldWidth(draft, fid, (draft.widths[fid] ?? 100) + delta));
+      setDraft(setFieldCols(draft, fid, (draft.cols[fid] ?? gridCols) + delta));
     }
   };
 
   const fieldBox = (fid: string, group: number, index: number) => {
     const f = model.fieldsH?.[fid];
     if (!f) return null;
-    const width = draft.widths[fid] ?? 100;
+    const cols = draft.cols[fid] ?? gridCols;
     const isTarget = dropTarget?.group === group;
     return (
       <div
@@ -189,7 +208,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
             dropTarget?.index === index + 1 &&
             index === draft.groups[group].length - 1,
         })}
-        style={{ width: `${width}%` }}
+        style={{ gridColumn: `span ${cols}` }}
         draggable
         onDragStart={(e) => onDragStart(e, fid)}
         onDragEnd={onDragEnd}
@@ -200,15 +219,17 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
         <div className="evo-layout-fld-content" aria-hidden="true">
           {renderField({ ...f, width: 100 })}
         </div>
-        <span className="evo-layout-width">{width}%</span>
+        <span className="evo-layout-width">
+          {cols}/{gridCols}
+        </span>
         <div
           className="evo-layout-resize"
           role="slider"
           tabIndex={0}
           aria-label={i18n.width.replace("{0}", f.label)}
-          aria-valuemin={10}
-          aria-valuemax={100}
-          aria-valuenow={width}
+          aria-valuemin={1}
+          aria-valuemax={gridCols}
+          aria-valuenow={cols}
           onPointerDown={(e) => onResizeStart(e, fid)}
           onKeyDown={(e) => onResizeKey(e, fid)}
         />
@@ -254,10 +275,101 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
   );
 };
 
+const FieldsEditor = ({ model, renderField }: FormGroupsProps) => {
+  const [, setSearchParams] = useSearchParams();
+  const [fid, setFid] = useState<string | null>(null);
+  const f = fid ? model.fieldsH?.[fid] : undefined;
+
+  const exitMode = () =>
+    setSearchParams(
+      (sp) => {
+        sp.delete(fieldsParam);
+        return sp;
+      },
+      { replace: true },
+    );
+
+  const fieldBox = (id: string) => {
+    const fd = model.fieldsH?.[id];
+    if (!fd) return null;
+    const label = i18n_fieldsMode.editField.replace("{0}", fd.label);
+    return (
+      <div
+        key={id}
+        className={classnames("evo-layout-fld evo-fields-fld", {
+          active: fid === id,
+        })}
+        style={{ width: `${fd.width ?? 100}%` }}
+        role="button"
+        tabIndex={0}
+        aria-label={label}
+        title={label}
+        onClick={() => setFid(id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setFid(id);
+          }
+        }}
+        data-testid={"fields-" + id}
+      >
+        <div className="evo-layout-fld-content" aria-hidden="true">
+          {renderField({ ...fd, width: 100 })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <div className="evo-layout-bar noprint" role="toolbar">
+        <span>{i18n_fieldsMode.help}</span>
+        <Button
+          type="primary"
+          label={i18n_fieldsMode.done}
+          onClick={exitMode}
+        />
+      </div>
+      {model.groups?.map((g, gIdx) => (
+        <Panel
+          key={g.id || "g" + gIdx}
+          title={g.label || g.title || ""}
+          header={g.header}
+          footer={g.footer}
+          width={g.width}
+          className="evo-layout-pnl"
+        >
+          <div className="evol-fset">{g.fields.map(fieldBox)}</div>
+        </Panel>
+      ))}
+      <Drawer
+        isOpen={!!f}
+        onClose={() => setFid(null)}
+        title={f ? i18n_fieldsMode.title.replace("{0}", f.label) : ""}
+      >
+        {f && (
+          <One
+            key={fid}
+            entity="field"
+            id={`${model.id}.${fid}`}
+            view="edit"
+            onSaved={() => setFid(null)}
+            onCancel={() => setFid(null)}
+          />
+        )}
+      </Drawer>
+    </>
+  );
+};
+
 const FormGroups = ({ model, renderField }: FormGroupsProps) => {
   const layoutMode = useLayoutMode();
+  const fieldsMode = useFieldsMode();
   if (layoutMode && !model.dataSource) {
     return <LayoutEditor model={model} renderField={renderField} />;
+  }
+  if (fieldsMode && !model.dataSource) {
+    return <FieldsEditor model={model} renderField={renderField} />;
   }
   return (
     <>

@@ -1,12 +1,11 @@
 // Evolutility-UI-React :: pages/Designer/Designer.tsx
-// Home page of the Designer (work in progress).
+// Home page of the Designer.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { i18n_designer as i18n, i18n_import } from "i18n/i18n";
-import Alert from "components/ui/Alert/Alert";
 
 import "./Designer.scss";
 
@@ -18,8 +17,10 @@ const Designer = () => {
   return (
     <div className="evo-designer evo-designer-home">
       <h1 className="page-title">{i18n.title}</h1>
-      <Alert type="info" message={i18n.wip} />
       <ul>
+        <li>
+          <Link to="/demos/evol_model/list">{i18n.models}</Link>
+        </li>
         <li>
           <Link to="/import" title={i18n_import.title}>
             {i18n.importCsv}

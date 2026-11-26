@@ -3,6 +3,8 @@
 
   Layout of the Browse and Edit views (fields order in groups, fields width),
   edited in "Edit layout" mode and saved in the model.
+  While editing, the fields are on a grid of 12 columns (smoother drag and
+  drop and resize); once saved, widths are back to % (standard model).
 
   https://github.com/evoluteur/evolutility-ui-react
   (c) 2026 Olivier Giulieri
@@ -14,16 +16,23 @@ import type { ModelDef } from "types/api";
 export interface LayoutDraft {
   /** Field ids of each group (same order as model.groups) */
   groups: string[][];
-  /** Width of each field (% of its group) */
-  widths: Record<string, number>;
+  /** Width of each field (columns of the grid, 1 to gridCols) */
+  cols: Record<string, number>;
 }
 
-export const minWidth = 10;
-const widthStep = 5;
+export const gridCols = 12;
 
-// - width in % (multiple of 5, between 10 and 100)
-export const snapWidth = (w: number): number =>
-  Math.min(100, Math.max(minWidth, Math.round(w / widthStep) * widthStep));
+// - number of columns, between 1 and gridCols
+export const snapCols = (c: number): number =>
+  Math.min(gridCols, Math.max(1, Math.round(c)));
+
+// - width in % -> columns of the grid
+export const widthToCols = (w: number): number =>
+  snapCols((w / 100) * gridCols);
+
+// - columns of the grid -> width in % (integer)
+export const colsToWidth = (c: number): number =>
+  Math.round((snapCols(c) / gridCols) * 100);
 
 const fieldWidth = (f: Field | undefined): number => {
   const w = Number(f?.width);
@@ -33,11 +42,11 @@ const fieldWidth = (f: Field | undefined): number => {
 // - layout of a (prepared) model
 export const layoutFromModel = (model: Model): LayoutDraft => {
   const groups = (model.groups || []).map((g) => [...(g.fields || [])]);
-  const widths: Record<string, number> = {};
+  const cols: Record<string, number> = {};
   groups.flat().forEach((fid) => {
-    widths[fid] = fieldWidth(model.fieldsH?.[fid]);
+    cols[fid] = widthToCols(fieldWidth(model.fieldsH?.[fid]));
   });
-  return { groups, widths };
+  return { groups, cols };
 };
 
 // - move a field to a group, before the field at "index" (or at the end)
@@ -65,13 +74,13 @@ export const moveField = (
   return { ...draft, groups };
 };
 
-export const setFieldWidth = (
+export const setFieldCols = (
   draft: LayoutDraft,
   fid: string,
-  width: number,
+  cols: number,
 ): LayoutDraft => ({
   ...draft,
-  widths: { ...draft.widths, [fid]: snapWidth(width) },
+  cols: { ...draft.cols, [fid]: snapCols(cols) },
 });
 
 export const sameLayout = (a: LayoutDraft, b: LayoutDraft): boolean =>
@@ -92,8 +101,10 @@ export const applyLayout = (
     fields: fids,
   }));
   const fields = (def.fields || []).map((f) => {
-    const w = draft.widths[f.id];
-    if (w === undefined || w === fieldWidth(f)) return f;
+    const c = draft.cols[f.id];
+    // - fields not resized keep their width
+    if (c === undefined || c === widthToCols(fieldWidth(f))) return f;
+    const w = colsToWidth(c);
     const nf: Record<string, unknown> = { ...f, width: w };
     if (w === 100) delete nf.width;
     return nf as unknown as typeof f;

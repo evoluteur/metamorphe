@@ -31,4 +31,19 @@ describe("ActionMenu", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
   });
+
+  it("has separators between the items", () => {
+    render(
+      <ActionMenu
+        label="More actions"
+        items={[
+          { id: "a", label: "A", onClick: vi.fn() },
+          { id: "b", label: "B", onClick: vi.fn() },
+          { id: "c", label: "C", onClick: vi.fn() },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.getAllByRole("separator")).toHaveLength(2);
+  });
 });

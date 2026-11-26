@@ -59,6 +59,14 @@ const ViewsNavIcons = ({
         label: i18n_actions.editLayout,
         onClick: () => navigate({ search: "?layout=1" }),
       });
+      // - "Edit fields" mode: field definitions in a side panel
+      if (getModel("field")) {
+        menu.push({
+          id: "fields",
+          label: i18n_actions.editFields,
+          onClick: () => navigate({ search: "?fields=1" }),
+        });
+      }
     }
     if (!getModel(entity)?.readOnly) {
       menu.push({
