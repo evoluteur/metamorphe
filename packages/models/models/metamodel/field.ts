@@ -64,6 +64,12 @@ export const field = {
     },
     {
       type: "panel",
+      label: "JSON",
+      width: 100,
+      fields: ["schema"],
+    },
+    {
+      type: "panel",
       label: "Help",
       width: 100,
       fields: ["help"],
@@ -218,6 +224,14 @@ export const field = {
       height: 5,
       width: 100,
       help: 'For type "lov" or "list": the values, e.g. [{ "id": 1, "text": "Work" }].',
+    },
+    {
+      id: "schema",
+      label: "JSON Schema",
+      type: FieldType.json,
+      height: 8,
+      width: 100,
+      help: 'For type "json": JSON Schema of the value. The Edit view shows a form generated from it, e.g. { "type": "object", "properties": { "color": { "type": "string" } } }.',
     },
     {
       id: "help",
