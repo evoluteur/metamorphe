@@ -340,6 +340,17 @@ function SQLgetMany(
       " AS _comment_count";
   }
 
+  // ---- FAVORITE OF THE USER (for the list view, table evol_favorite)
+  if (!isCSV && !m.dataSource) {
+    sqlParams.push(m.id, viewerOf(req).id);
+    const pEntity = sqlParams.length - 1;
+    sqlSel +=
+      `, EXISTS (SELECT 1 FROM ${schema}.evol_favorite AS fv` +
+      ` WHERE fv.entity=$${pEntity} AND fv.record_id=t1.${pKey}` +
+      ` AND fv.created_by IS NOT DISTINCT FROM $${sqlParams.length})` +
+      " AS _favorite";
+  }
+
   // ---- RECORD COUNT (added to selection)
   // - number of records matching the filters and search (before pagination)
   if (wCount) {
