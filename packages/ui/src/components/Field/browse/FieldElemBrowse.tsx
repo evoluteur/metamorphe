@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { fieldTypes as ft } from "utils/dico";
 import { evoPath, image, pixPath, jsonString } from "utils/format";
 import FieldValue from "./FieldValue";
+import FieldJsonForm from "components/Field/edit/FieldJsonForm";
+import { hasSchemaForm } from "utils/jsonSchema";
 import config from "config";
 import type { Field, LovValue } from "types/model";
 
@@ -98,6 +100,9 @@ const FieldElemBrowse = memo(
         fw = <FieldValue fieldDef={f} value={value} />;
       }
     } else if (fType === ft.json) {
+      if (hasSchemaForm(f)) {
+        return <FieldJsonForm fieldDef={f} value={value} readOnly />;
+      }
       fw = <pre>{jsonString(value)}</pre>;
     } else {
       fw = <FieldValue fieldDef={f} value={value} />;

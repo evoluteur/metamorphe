@@ -13,6 +13,7 @@
 
 import { fieldTypes as ft, fieldIsText, fieldIsArray } from "utils/dico";
 import { dateString, decimalString } from "utils/format";
+import { parseJsonProps } from "utils/jsonSchema";
 import type {
   ChartDatum,
   Field,
@@ -157,7 +158,9 @@ export const recordToRest = (
         payload[f.id] = value || null;
         break;
       case ft.json:
-        payload[f.id] = toJsonValue(value);
+        payload[f.id] = f.schema
+          ? parseJsonProps(toJsonValue(value), f.schema)
+          : toJsonValue(value);
         break;
       case ft.int:
       case ft.dec:

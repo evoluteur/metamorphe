@@ -42,6 +42,25 @@ export interface LovListItem {
 // - Generic record data (record shape is driven by the model, not known statically)
 export type RecordData = Record<string, any> & { id?: number };
 
+// - JSON Schema of the value of a field of type "json" (the subset used to
+//   generate a form: see utils/jsonSchema.ts)
+export interface JsonSchema {
+  type?: string | string[];
+  title?: string;
+  description?: string;
+  properties?: Record<string, JsonSchema>;
+  required?: string[];
+  enum?: (string | number)[];
+  items?: JsonSchema;
+  format?: string;
+  minimum?: number;
+  maximum?: number;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  default?: unknown;
+}
+
 export interface Field {
   id: string;
   type: FieldType;
@@ -72,6 +91,8 @@ export interface Field {
   noStats?: boolean;
   chartType?: "bars" | "pie" | "table";
   list?: LovListItem[];
+  // - JSON Schema of the value (type "json"): shown as a form
+  schema?: JsonSchema;
   lovIcon?: boolean;
   lovColumn?: string;
   object?: string;
