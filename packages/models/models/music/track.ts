@@ -80,4 +80,16 @@ export const track = {
       inSearch: true,
     },
   ],
+  // - playlists w/ this track
+  collections: [
+    {
+      id: "playlists",
+      label: "Playlists",
+      icon: "playlist.svg",
+      column: "track_id",
+      orderBy: "playlist_id",
+      object: "playlist_track",
+      fields: ["playlist", "position"],
+    },
+  ],
 } satisfies Model;

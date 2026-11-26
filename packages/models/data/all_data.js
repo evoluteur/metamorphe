@@ -25,6 +25,8 @@ export { recipe_ingredient } from "./cooking/recipe-ingredient-data.js";
 export { album } from "./music/album-data.js";
 export { artist } from "./music/artist-data.js";
 export { track } from "./music/track-data.js";
+export { playlist } from "./music/playlist-data.js";
+export { playlist_track } from "./music/playlist-track-data.js";
 
 // - Test
 export { test } from "./tests/test-data.js";

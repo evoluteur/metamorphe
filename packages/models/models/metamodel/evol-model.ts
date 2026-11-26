@@ -14,7 +14,7 @@ export const evol_model = {
   dataSource: "json",
   active: true,
   position: 902,
-  label: "Models (JSON)",
+  label: "Models",
   name: "model",
   namePlural: "models",
   icon: "doc/model.svg",

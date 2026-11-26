@@ -23,6 +23,7 @@ const S = `${schemaDot}evol_session`;
 const C = `${schemaDot}evol_comment`;
 const F = `${schemaDot}evol_favorite`;
 const TG = `${schemaDot}evol_tag`;
+const GM = `${schemaDot}evol_user_group_member`;
 const noTZ = " without time zone";
 const now = "timezone('utc', now())";
 
@@ -75,6 +76,20 @@ BEGIN
   IF to_regclass('${TG}') IS NOT NULL THEN
     CREATE UNIQUE INDEX IF NOT EXISTS evol_tag_record_name ON ${TG} (entity, record_id, lower(name));
     CREATE INDEX IF NOT EXISTS evol_tag_name ON ${TG} (entity, lower(name));
+  END IF;
+END $$;
+
+-- - members of the groups of users (the table "evol_user_group_member" comes
+-- - from the model "user_group_member"): once per user and group, removed w/
+-- - the user
+DO $$
+BEGIN
+  IF to_regclass('${GM}') IS NOT NULL THEN
+    CREATE UNIQUE INDEX IF NOT EXISTS evol_user_group_member_user ON ${GM} (group_id, user_id);
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'evol_user_group_member_user_fk') THEN
+      ALTER TABLE ${GM} ADD CONSTRAINT evol_user_group_member_user_fk
+        FOREIGN KEY (user_id) REFERENCES ${U}(id) ON DELETE CASCADE;
+    END IF;
   END IF;
 END $$;
 `;

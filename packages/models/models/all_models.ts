@@ -25,7 +25,8 @@ export { recipe_ingredient } from "./cooking/recipe-ingredient.ts";
 export { album } from "./music/album.ts";
 export { artist } from "./music/artist.ts";
 export { track } from "./music/track.ts";
-// export { playlist } from "./music/playlist.ts";
+export { playlist } from "./music/playlist.ts";
+export { playlist_track } from "./music/playlist-track.ts";
 
 // - Comments on records of any object
 export { comment } from "./social/comment.ts";
@@ -46,6 +47,10 @@ export { evol_model } from "./metamodel/evol-model.ts";
 // - "evol_dashboard_graph")
 export { dashboard } from "./metamodel/dashboard.ts";
 export { dashboard_graph } from "./metamodel/dashboard-graph.ts";
+
+// - Admin: groups of users (users <-> groups, many-to-many)
+export { user_group } from "./metamodel/user-group.ts";
+export { user_group_member } from "./metamodel/user-group-member.ts";
 
 // // - Collaboration features
 // export { user } from "./social/user.ts";
