@@ -16,6 +16,7 @@ import { sqlVisibility, viewerOf, type Viewer } from "./visibility.ts";
 import { anonymizeText, lovTextIsPii } from "./pii.ts";
 import { sqlNotDeleted } from "./soft-delete.ts";
 import type { Field } from "./types.ts";
+import { sqlUsersLov, sysFilterField } from "./sys-filters.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   lovSize = config.lovSize || 100;
@@ -63,6 +64,22 @@ export const lovOne = async (
 
   if (!m) {
     throw new CoreError(`Model not found: "${mid}".`, 404);
+  }
+
+  // - users who created (or last updated) records ("_created_by")
+  const sys = m.fieldsH![fid] ? undefined : sysFilterField(m, fid);
+  if (sys?.type === "lov") {
+    const params: unknown[] = [];
+    const ws: string[] = [];
+    const sqlDel = sqlNotDeleted(m);
+    if (sqlDel) ws.push(sqlDel);
+    const sqlVis = sqlVisibility(viewerOf(req), params);
+    if (sqlVis) ws.push(sqlVis);
+    const sql = sqlUsersLov(m, sys.column as string, ws, lovSize);
+    return ((await promiseQuery(sql, params, false)) || []) as {
+      id: unknown;
+      text: unknown;
+    }[];
   }
 
   let f: Partial<Field> | undefined = m.fieldsH![fid as string];

@@ -286,14 +286,19 @@ function namedValues(
 }
 
 // - returns sql (obj) ORDER BY clause for many fields
-function sqlOrderFields(m: Model, fullOrder: string) {
+// - aliases: columns of the selection allowed too (ex: "_favorite")
+function sqlOrderFields(m: Model, fullOrder: string, aliases: string[] = []) {
   const qos = fullOrder.split(",");
 
   return qos
     .map(function (qo) {
       const ows = qo.split(".");
       const f = m.fieldsH![ows[0]];
-      const col = f ? columnName.order(f) : "id"; // -- sort by id if invalid param
+      const col = f
+        ? columnName.order(f)
+        : aliases.includes(ows[0])
+          ? ows[0]
+          : "id"; // -- sort by id if invalid param
 
       if (ows.length === 1) {
         return col;

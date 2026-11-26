@@ -17,10 +17,17 @@ import sqls, {
 import { promiseQuery } from "./db.ts";
 import { CoreError } from "./errors.ts";
 import config from "./config.ts";
-import { sqlVisibility, viewerOf } from "./visibility.ts";
+import {
+  isVisibility,
+  sqlVisibility,
+  viewerOf,
+  withVisibility,
+  type Viewer,
+} from "./visibility.ts";
 import { anonymizeRecords } from "./pii.ts";
 import { sqlNotDeleted } from "./soft-delete.ts";
 import { sqlTagFilter } from "./tags.ts";
+import { sysFilterField } from "./sys-filters.ts";
 import type { Field, Model } from "./types.ts";
 import type { Role } from "./roles.ts";
 
@@ -117,6 +124,8 @@ export function sqlFilters(
   m: Model,
   query: Record<string, string | undefined>,
   sqlParams: unknown[],
+  // - who asks (filter "_favorite": the favorites of this user)
+  viewer?: Viewer,
 ): string[] {
   const pKey = m.pKey!;
   // ---- FILTERING
@@ -128,11 +137,64 @@ export function sqlFilters(
   if (query._tag && !m.dataSource) {
     sqlWs.push(sqlTagFilter(m, String(query._tag), sqlParams));
   }
+  if (!m.dataSource) {
+    // - favorites of the user ("_favorite=1") or not ("_favorite=0")
+    const fav = query._favorite;
+    if (fav === "1" || fav === "0") {
+      sqlParams.push(m.id, viewer?.id ?? null);
+      const n = sqlParams.length;
+      sqlWs.push(
+        (fav === "0" ? "NOT " : "") +
+          `EXISTS (SELECT 1 FROM ${schema}.evol_favorite AS fvf` +
+          ` WHERE fvf.entity=$${n - 1} AND fvf.record_id=t1.${pKey}` +
+          ` AND fvf.created_by IS NOT DISTINCT FROM $${n})`,
+      );
+    }
+    // - visibility of the records ("visibility=in.private,public")
+    const vis = query.visibility;
+    if (vis && withVisibility()) {
+      const dot = vis.indexOf(".");
+      const op = dot > -1 ? vis.slice(0, dot) : "";
+      const values = (dot > -1 ? vis.slice(dot + 1) : "")
+        .split(",")
+        .filter(isVisibility);
+      if ((op === "in" || op === "eq") && values.length) {
+        sqlParams.push(values);
+        sqlWs.push(`t1.visibility = ANY($${sqlParams.length}::text[])`);
+      }
+    }
+    // - number of comments ("_comments=gt.2", "_comments=null": none)
+    const com = query._comments;
+    if (com) {
+      const dot = com.indexOf(".");
+      const op = dot > -1 ? com.slice(0, dot) : com;
+      const v = Number(dot > -1 ? com.slice(dot + 1) : "");
+      const count = (): string => {
+        sqlParams.push(m.id);
+        return (
+          `(SELECT count(*) FROM ${schema}.evol_comment AS cmf` +
+          ` WHERE cmf.entity=$${sqlParams.length} AND cmf.record_id=t1.${pKey})`
+        );
+      };
+      if (op === "null" || op === "nn") {
+        sqlWs.push(count() + (op === "null" ? "=0" : ">0"));
+      } else if (
+        ["eq", "ne", "gt", "gte", "lt", "lte"].includes(op) &&
+        Number.isInteger(v)
+      ) {
+        const c = count();
+        sqlParams.push(v);
+        sqlWs.push(`${c}${sqlOperators[op]}$${sqlParams.length}`);
+      }
+    }
+  }
   for (const n in query) {
     const qVal = query[n];
     if (qVal && qVal !== "") {
       const f =
-        n === pKey ? ({ column: pKey } as Field) : m.fieldsH![n as string];
+        n === pKey
+          ? ({ column: pKey } as Field)
+          : m.fieldsH![n as string] || sysFilterField(m, n);
       // - no filters on personal information (pii): they would tell the values
       if (
         f &&
@@ -309,7 +371,7 @@ function SQLgetMany(
   const sqlFrom = m.schemaTable + " AS t1" + sqls.sqlFromLOVs(fs, schema);
 
   // ---- FILTERING & SEARCHING
-  const sqlWs = sqlFilters(m, query, sqlParams);
+  const sqlWs = sqlFilters(m, query, sqlParams, viewerOf(req));
   // - only the records the user can see
   const sqlVis = sqlVisibility(viewerOf(req), sqlParams);
   if (sqlVis) sqlWs.push(sqlVis);
@@ -351,6 +413,15 @@ function SQLgetMany(
       " AS _favorite";
   }
 
+  // ---- TAGS OF THE RECORDS (for the Cards view, table evol_tag)
+  if (!isCSV && !m.dataSource) {
+    sqlParams.push(m.id);
+    sqlSel +=
+      `, ARRAY(SELECT tg.name FROM ${schema}.evol_tag AS tg` +
+      ` WHERE tg.entity=$${sqlParams.length} AND tg.record_id=t1.${pKey}` +
+      " ORDER BY lower(tg.name)) AS _tags";
+  }
+
   // ---- RECORD COUNT (added to selection)
   // - number of records matching the filters and search (before pagination)
   if (wCount) {
@@ -358,16 +429,20 @@ function SQLgetMany(
   }
 
   // ---- ORDERING
+  // - favorites first or last ("_favorite.desc"), when in the selection
+  const orderAliases = !isCSV && !m.dataSource ? ["_favorite"] : [];
   let sqlOrder = "";
   const qOrder = query.order || null;
   if (qOrder) {
     if (qOrder.indexOf(",") > -1) {
       const qOs = qOrder.split(",");
       if (qOs) {
-        sqlOrder += qOs.map((qo) => sqls.sqlOrderFields(m, qo)).join(",");
+        sqlOrder += qOs
+          .map((qo) => sqls.sqlOrderFields(m, qo, orderAliases))
+          .join(",");
       }
     } else {
-      sqlOrder += sqls.sqlOrderFields(m, qOrder);
+      sqlOrder += sqls.sqlOrderFields(m, qOrder, orderAliases);
     }
   } else if (fs.length) {
     sqlOrder = "2 ASC";
@@ -424,7 +499,7 @@ export async function countRecords(
   query: Record<string, string | undefined> = {},
 ): Promise<number> {
   const params: unknown[] = [];
-  const ws = sqlFilters(m, query, params);
+  const ws = sqlFilters(m, query, params, viewerOf(req));
   const sqlVis = sqlVisibility(viewerOf(req), params);
   if (sqlVis) ws.push(sqlVis);
   const sql =

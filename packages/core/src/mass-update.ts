@@ -186,7 +186,7 @@ export function sqlMassUpdate(
   }
 
   // - records to change: filters, search and visibility
-  const where = sqlFilters(m, query, params);
+  const where = sqlFilters(m, query, params, viewer);
   const sqlVis = sqlVisibility(viewer, params, "t1", true);
   if (sqlVis) where.push(sqlVis);
   const sqlWhere = where.length ? " WHERE " + where.join(" AND ") : "";

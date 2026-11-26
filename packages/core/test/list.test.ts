@@ -71,9 +71,65 @@ describe("SQLgetMany", () => {
     const q = listModule.SQLgetMany(m, { ...req(), user: { id: 7 } } as never, false, true);
     assert.ok(q.select.includes("evol_favorite AS fv"));
     assert.ok(q.select.includes("AS _favorite"));
+    assert.ok(q.select.includes("evol_tag AS tg") && q.select.includes("AS _tags"));
     assert.ok(q.params.includes(7));
     const csv = listModule.SQLgetMany(m, req(), true, false);
     assert.ok(!csv.select.includes("_favorite"));
+  });
+  it("sorts by favorite (not in CSV)", () => {
+    const q = listModule.SQLgetMany(m, req({ order: "_favorite.desc" }), false, true);
+    assert.equal(q.order, "_favorite DESC");
+    // - CSV: no favorites in the selection, sorted by id
+    const csv = listModule.SQLgetMany(m, req({ order: "_favorite.desc" }), true, false);
+    assert.equal(csv.order, "id DESC");
+  });
+  it("filters the favorites of the user, and by number of comments", () => {
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(m, { _favorite: "1", _comments: "gte.2" }, p, {
+      id: 7,
+      role: "editor",
+    });
+    assert.ok(ws.some((w) => w.startsWith("EXISTS (SELECT 1 FROM") && w.includes("evol_favorite")));
+    assert.ok(ws.some((w) => w.includes("evol_comment") && w.includes(">=")));
+    assert.ok(p.includes(7) && p.includes(2));
+    const p2: unknown[] = [];
+    const ws2 = listModule.sqlFilters(m, { _favorite: "0", _comments: "null" }, p2);
+    assert.ok(ws2.some((w) => w.startsWith("NOT EXISTS")));
+    assert.ok(ws2.some((w) => w.endsWith("=0")));
+    // - invalid: ignored
+    assert.equal(
+      listModule.sqlFilters(m, { _comments: "gt.x" }, []).length,
+      listModule.sqlFilters(m, {}, []).length,
+    );
+  });
+  it("filters by visibility (known values only)", async () => {
+    const { withVisibility } = await import("../src/visibility.ts");
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(m, { visibility: "in.private,bad,public" }, p);
+    if (withVisibility()) {
+      assert.ok(ws.some((w) => w.includes("t1.visibility = ANY(")));
+      assert.ok(p.some((v) => JSON.stringify(v) === '["private","public"]'));
+    }
+    assert.equal(
+      listModule.sqlFilters(m, { visibility: "in.bad" }, []).length,
+      listModule.sqlFilters(m, {}, []).length,
+    );
+  });
+  it("filters by creation date and creator (system columns)", () => {
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(
+      m,
+      { _created_at: "gt.2026-01-01", _updated_by: "in.1,2" },
+      p,
+    );
+    if (config.wTimestamp) {
+      assert.ok(ws.some((w) => w.includes(`t1."${config.createdDateColumn}">$`)));
+      assert.ok(p.includes("2026-01-01"));
+    }
+    if (config.wWhoIs) {
+      assert.ok(ws.some((w) => w.includes('t1."updated_by" IN ($')));
+      assert.ok(p.includes("1") && p.includes("2"));
+    }
   });
   it("omits count when wCount is false", () => {
     const q = listModule.SQLgetMany(m, req(), false, false);
@@ -128,23 +184,24 @@ describe("SQLgetMany - input limits and filters", () => {
     const q = listModule.SQLgetMany(todo, req({ search: "100%_off" }), false, false);
     assert.ok(q.params.includes("%100\\%\\_off%"));
   });
-  // - the last 3 params: the object (comments), the object and the user (favorites)
+  // - the last 4 params: the object (comments), the object and the user
+  //   (favorites), the object (tags)
   it("escapes wildcards in ct / sw / fw filters", () => {
     // - (the last parameter is the object, for the count of comments)
     const ct = listModule.SQLgetMany(todo, req({ title: "ct.50%" }), false, false);
-    assert.deepEqual(ct.params.slice(0, -3), ["%50\\%%"]);
+    assert.deepEqual(ct.params.slice(0, -4), ["%50\\%%"]);
     const sw = listModule.SQLgetMany(todo, req({ title: "sw.a_b" }), false, false);
-    assert.deepEqual(sw.params.slice(0, -3), ["a\\_b%"]);
+    assert.deepEqual(sw.params.slice(0, -4), ["a\\_b%"]);
     const fw = listModule.SQLgetMany(todo, req({ title: "fw.a_b" }), false, false);
-    assert.deepEqual(fw.params.slice(0, -3), ["%a\\_b"]);
+    assert.deepEqual(fw.params.slice(0, -4), ["%a\\_b"]);
   });
   it("keeps dots in filter values", () => {
     const q = listModule.SQLgetMany(todo, req({ title: "ct.v1.2.3" }), false, false);
-    assert.deepEqual(q.params.slice(0, -3), ["%v1.2.3%"]);
+    assert.deepEqual(q.params.slice(0, -4), ["%v1.2.3%"]);
   });
   it("supports the nct (does not contain) filter", () => {
     const q = listModule.SQLgetMany(todo, req({ title: "nct.draft" }), false, false);
-    assert.deepEqual(q.params.slice(0, -3), ["%draft%"]);
+    assert.deepEqual(q.params.slice(0, -4), ["%draft%"]);
     assert.ok(q.where.some((w) => w.includes("NOT") && w.includes("ILIKE")));
   });
 });

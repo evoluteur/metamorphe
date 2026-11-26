@@ -83,7 +83,7 @@ export function SQLchartField(
 
   // - filters and search (values are parameterized)
   const params: unknown[] = [];
-  const sqlWs = sqlFilters(m, query, params);
+  const sqlWs = sqlFilters(m, query, params, viewer);
   const sqlVis = sqlVisibility(viewer, params);
   if (sqlVis) sqlWs.push(sqlVis);
   const sqlWhere = sqlWs.length ? " WHERE " + sqlWs.join(" AND ") : "";
