@@ -4,6 +4,7 @@
 // (c) 2026 Olivier Giulieri
 
 // TODO: use Yup instead of this code
+import JSON5 from "json5";
 import { locale, i18n_validation as i18n } from "i18n/i18n";
 import { fieldTypes as ft, fieldIsNumber, fieldIsArray } from "./dico";
 import type { Field, Model, RecordData, LovValue } from "types/model";
@@ -87,7 +88,7 @@ export const validateField = (f: Field, v: unknown): string => {
                 obj = v;
               } else {
                 try {
-                  obj = JSON.parse(v as string);
+                  obj = JSON5.parse(v as string);
                 } catch {
                   // - leave obj undefined
                 }

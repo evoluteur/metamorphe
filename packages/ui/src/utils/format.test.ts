@@ -4,6 +4,7 @@ import {
   moneyString,
   capitalize,
   xItemsCount,
+  jsonString,
 } from "./format";
 
 test("check Integer formatting", () => {
@@ -57,4 +58,12 @@ test("check xItemsCount", () => {
   expect(xItemsCount(0, "a", "as")).toEqual("No as");
   expect(xItemsCount(1, "a", "as")).toEqual("1 a");
   expect(xItemsCount(2, "a", "as")).toEqual("2 as");
+});
+
+test("check jsonString (JSON5)", () => {
+  expect(jsonString({ a: 1, "b-c": "x" })).toEqual(
+    '{\n  a: 1,\n  "b-c": "x",\n}',
+  );
+  expect(jsonString("{ a: ")).toEqual("{ a: ");
+  expect(jsonString(null)).toEqual("");
 });

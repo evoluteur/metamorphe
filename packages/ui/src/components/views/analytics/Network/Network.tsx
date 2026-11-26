@@ -1,13 +1,15 @@
 // Evolutility-UI-React :: /views/analytics/Network/Network.tsx
 
-// Network view: graph of all the objects of a world and their relations
-// (lov fields and collections). Layout and interactions (drag, zoom) by d3.
+// Network page (Designer): graph of all the objects of a world and their
+// relations (lov fields and collections), w/ their first records.
+// The world is in the url ("/designer/network?world=organizer"), default:
+// the first one. Layout and interactions (drag, zoom) by d3.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   forceCenter,
   forceCollide,
@@ -26,10 +28,11 @@ import { evoPath, pixPath, capitalize } from "utils/format";
 import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
 import { useWorldRecords } from "dao/queries";
 import { buildNetwork, buildRecordsNetwork, worldModels } from "utils/network";
-import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Drawer from "components/ui/Drawer/Drawer";
 import One from "components/views/one/One";
 import Alert from "components/ui/Alert/Alert";
+import NetworkFilters from "./NetworkFilters";
+import { hiddenObjects, objectQuery } from "utils/networkFilters";
 
 import "./Network.scss";
 
@@ -60,13 +63,22 @@ const HEIGHT = 760;
 const WORLD_ID = "__world__";
 const radius = (n: GNode) =>
   n.kind === "record"
-    ? 5
+    ? 7
     : n.kind === "world"
-      ? 38
+      ? 16
       : 22 + Math.min(n.degree, 8) * 2;
 
+// - worlds (apps) of the models stored in tables, in the order of the menu
+const allWorlds = (): string[] => [
+  ...new Set(
+    modelsArray
+      .filter((m) => !m.dataSource && m.active !== false && m.world)
+      .map((m) => m.world as string),
+  ),
+];
+
 const Network = () => {
-  const { entity } = useParams<{ entity: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const svgRef = useRef<SVGSVGElement>(null);
   // - record shown in the side panel (click on a dot)
@@ -76,27 +88,46 @@ const Network = () => {
     title: string;
   } | null>(null);
   const version = useModelsVersion();
-  const model = getModel(entity);
-  const world = model?.world;
-
-  const network = useMemo(
-    () => buildNetwork(worldModels(modelsArray, world)),
+  const worlds = useMemo(
+    () => allWorlds(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [world, version],
+    [version],
   );
-  const models = useMemo(
+  const world = searchParams.get("world") || worlds[0];
+  const params = useMemo(
+    () => Object.fromEntries(searchParams.entries()),
+    [searchParams],
+  );
+  const hidden = hiddenObjects(params);
+  const hiddenKey = hidden.join(",");
+
+  // - all the objects of the world (filter chips), and the ones shown
+  const allModels = useMemo(
     () => worldModels(modelsArray, world),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [world, version],
   );
+  const models = useMemo(
+    () => allModels.filter((m) => !hiddenKey.split(",").includes(m.id)),
+    [allModels, hiddenKey],
+  );
+  const network = useMemo(() => buildNetwork(models), [models]);
+  // - search and filters of each object
+  const queries = useMemo(
+    () =>
+      Object.fromEntries(models.map((m) => [m.id, objectQuery(params, m.id)])),
+    [models, params],
+  );
   const { records } = useWorldRecords(
     useMemo(() => models.map((m) => m.id), [models]),
     MAX_RECORDS,
+    queries,
   );
   const recordsNetwork = useMemo(
     () => buildRecordsNetwork(models, records),
     [models, records],
   );
+
   // - some object has more records than shown
   const truncated = Object.values(records).some((r) => r.length >= MAX_RECORDS);
   const title = i18n_network.title.replace("{0}", capitalize(world || ""));
@@ -179,12 +210,7 @@ const Network = () => {
       .selectAll<SVGGElement, GNode>("g")
       .data(nodes)
       .join("g")
-      .attr(
-        "class",
-        (d) =>
-          `net-node ${d.kind} c${d.color % 10}` +
-          (d.id === entity ? " current" : ""),
-      )
+      .attr("class", (d) => `net-node ${d.kind} c${d.color % 10}`)
       .attr("tabindex", 0)
       .attr("role", (d) => (d.kind === "world" ? "img" : "link"))
       .attr("aria-label", (d) => d.label)
@@ -275,19 +301,41 @@ const Network = () => {
     return () => {
       sim.stop();
     };
-  }, [network, recordsNetwork, entity, navigate, world]);
+  }, [network, recordsNetwork, navigate, world]);
 
   return (
     <div className="evo-network">
-      <ViewHeader
-        entity={entity as string}
-        title={title}
-        view="network"
-        count={network.nodes.length}
-        text={(truncated ? i18n_network.recordsMax : i18n_network.records)
-          .replace("{0}", String(recordsNetwork.nodes.length))
-          .replace("{1}", String(MAX_RECORDS))}
-      />
+      <div className="evo-page-header net-header">
+        <h1 className="page-title">{i18n_network.page}</h1>
+        <label>
+          {i18n_network.world}{" "}
+          <select
+            className="form-control"
+            value={world || ""}
+            onChange={(e) =>
+              setSearchParams({ world: e.target.value }, { replace: true })
+            }
+          >
+            {worlds.map((w) => (
+              <option key={w} value={w}>
+                {capitalize(w)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="net-count">
+          {(truncated ? i18n_network.recordsMax : i18n_network.records)
+            .replace("{0}", String(recordsNetwork.nodes.length))
+            .replace("{1}", String(MAX_RECORDS))}
+        </span>
+      </div>
+      {allModels.length > 0 && (
+        <NetworkFilters
+          models={allModels}
+          params={params}
+          onChange={(p) => setSearchParams(p, { replace: true })}
+        />
+      )}
       {network.nodes.length === 0 ? (
         <Alert type="info" message={i18n_network.empty} />
       ) : (

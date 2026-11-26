@@ -117,7 +117,7 @@ const ViewsNavIcons = ({
         )}
       </div>
     );
-  } else if (view === "stats" || view === "charts" || view === "network") {
+  } else if (view === "stats" || view === "charts") {
     const model = getModel(entity);
     iconViews = modelViewsAnalytics(model);
   } else {

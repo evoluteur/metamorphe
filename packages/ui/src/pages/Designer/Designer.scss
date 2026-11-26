@@ -1,3 +1,5 @@
+@import "variables";
+
 .evo-designer {
   padding: 0 20px 20px;
   .page-title a {
@@ -52,5 +54,16 @@
   ul {
     margin: 4px 0 0;
     padding-left: 20px;
+  }
+}
+
+// - home page of the Designer: links on 2 columns (1 on small screens)
+.evo-designer-home .evo-designer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 30px;
+  max-width: 700px;
+  @media (max-width: $media-small) {
+    grid-template-columns: 1fr;
   }
 }

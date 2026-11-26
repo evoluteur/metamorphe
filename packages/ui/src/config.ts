@@ -20,6 +20,10 @@ interface Config {
   //   (the server's maxPageSize must be at least as big)
   networkMaxRecords: number;
 
+  // - Upload file (CSV or JSON import): max number of records in a file
+  //   (records are added one request at a time)
+  importMaxRows: number;
+
   // - Language
   locale: string;
 
@@ -61,6 +65,9 @@ const config: Config = {
 
   // - Network view: max number of records (dots) shown for each object
   networkMaxRecords: 100,
+
+  // - Upload file (CSV or JSON import): max number of records in a file
+  importMaxRows: 10000,
 
   // - Language
   locale: "en",

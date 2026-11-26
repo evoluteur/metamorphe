@@ -30,6 +30,8 @@ export interface TableBodyProps {
   extraColumns?: ExtraColumn[];
   /** Actions of a row (extra cell on the right) */
   rowActions?: (d: RecordData) => ReactNode;
+  /** Cell at the beginning of a row (ex: favorite star) */
+  rowLead?: (d: RecordData) => ReactNode;
 }
 
 const TableBody = ({
@@ -39,6 +41,7 @@ const TableBody = ({
   link,
   extraColumns,
   rowActions,
+  rowLead,
 }: TableBodyProps) => {
   const icon = iconPath && (
     <img className="e-icon" src={pixPath + iconPath} alt="" />
@@ -125,6 +128,7 @@ const TableBody = ({
     <tbody data-testid="tbody">
       {data?.map((d) => (
         <tr key={d.id}>
+          {rowLead && <td className="td-favorite">{rowLead(d)}</td>}
           {fields.map((f, idx) => tableCell(d, f, idx))}
           {extraColumns?.map((c) => (
             <td key={c.id} className={c.className}>

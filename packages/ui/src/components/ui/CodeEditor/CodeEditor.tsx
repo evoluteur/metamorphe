@@ -8,7 +8,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { keymap } from "@codemirror/view";
 import { Annotation, StateEffect, StateField } from "@codemirror/state";
@@ -40,6 +40,8 @@ export interface CodeEditorProps {
   ariaLabel?: string;
   /** Errors to underline at properties (ex: errors from the server) */
   markers?: Marker[];
+  /** Min. height of the text (CSS, default: 400px) */
+  minHeight?: string;
 }
 
 // - changes made by the "value" prop (not by the user)
@@ -145,6 +147,7 @@ const CodeEditor = ({
   schema,
   ariaLabel,
   markers,
+  minHeight,
 }: CodeEditorProps) => {
   const parentRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -214,6 +217,11 @@ const CodeEditor = ({
     <div
       className="evo-code-editor"
       ref={parentRef}
+      style={
+        minHeight
+          ? ({ "--evo-code-min-height": minHeight } as CSSProperties)
+          : undefined
+      }
       data-testid="code-editor"
     />
   );

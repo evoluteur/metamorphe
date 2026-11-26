@@ -82,3 +82,18 @@ export const parseCsv = (input: string, delimiter?: string): CsvData => {
   );
   return { headers, rows, delimiter: sep };
 };
+
+/** Without the columns w/ no name and no values, and the empty rows (ex:
+ *  the unused columns and rows of a Google Sheet or an Excel export) */
+export const dropEmptyColumns = (csv: CsvData): CsvData => {
+  const filled = (v: string | undefined) => (v ?? "").trim() !== "";
+  const rows = csv.rows.filter((r) => r.some(filled));
+  const keep = csv.headers
+    .map((_, i) => i)
+    .filter((i) => filled(csv.headers[i]) || rows.some((r) => filled(r[i])));
+  return {
+    ...csv,
+    headers: keep.map((i) => csv.headers[i]),
+    rows: rows.map((r) => keep.map((i) => r[i] ?? "")),
+  };
+};

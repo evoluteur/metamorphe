@@ -74,22 +74,15 @@ describe("hidden for viewers, shown to editors", () => {
     ]);
   });
 
-  it("Edit button in Browse", () => {
-    as("viewer");
-    const { unmount } = render(
-      <MemoryRouter>
-        <Browse entity="todo" model={todo} data={record} />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByText("Edit")).toBeNull();
-    unmount();
+  it("no Edit/Cancel buttons in Browse (the pencil is in the header)", () => {
     as("editor");
     render(
       <MemoryRouter>
         <Browse entity="todo" model={todo} data={record} />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Edit")).toBeTruthy();
+    expect(screen.queryByText("Edit")).toBeNull();
+    expect(screen.queryByText("Cancel")).toBeNull();
   });
 });
 

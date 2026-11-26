@@ -43,9 +43,15 @@ const fieldWidth = (f: Field | undefined): number => {
 export const layoutFromModel = (model: Model): LayoutDraft => {
   const groups = (model.groups || []).map((g) => [...(g.fields || [])]);
   const cols: Record<string, number> = {};
-  groups.flat().forEach((fid) => {
-    cols[fid] = widthToCols(fieldWidth(model.fieldsH?.[fid]));
-  });
+  groups.forEach((fids) =>
+    fids.forEach((fid) => {
+      // - alone in its group: the whole width (as in the views)
+      cols[fid] =
+        fids.length === 1
+          ? gridCols
+          : widthToCols(fieldWidth(model.fieldsH?.[fid]));
+    }),
+  );
   return { groups, cols };
 };
 

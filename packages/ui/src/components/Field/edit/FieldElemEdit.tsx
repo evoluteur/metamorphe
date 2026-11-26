@@ -10,9 +10,8 @@ import { memo, type ReactNode } from "react";
 import FieldDate from "./FieldDate";
 import FieldUpload from "./FieldUpload";
 import Typeahead from "./FieldObject";
-import FieldJsonForm from "./FieldJsonForm";
-import { hasSchemaForm } from "utils/jsonSchema";
-import { jsonString, urlHref } from "utils/format";
+import FieldJsonEdit from "./FieldJsonEdit";
+import { urlHref } from "utils/format";
 import { i18n_actions } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import type { Field, FieldOnChange, LovValue } from "types/model";
@@ -126,17 +125,7 @@ const FieldElemEdit = memo(
       );
     }
     if (fType === ft.json) {
-      // - w/ a JSON Schema: a form generated from it
-      if (hasSchemaForm(f)) {
-        return <FieldJsonForm fieldDef={f} value={value} onChange={onChange} />;
-      }
-      return (
-        <textarea
-          {...sharedFieldProps}
-          rows={f.height || 4}
-          value={jsonString(value)}
-        />
-      );
+      return <FieldJsonEdit fieldDef={f} value={value} onChange={onChange} />;
     }
     if (fType === ft.image || fType === ft.doc) {
       return (

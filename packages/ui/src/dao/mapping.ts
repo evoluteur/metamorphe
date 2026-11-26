@@ -13,6 +13,7 @@
 
 import { fieldTypes as ft, fieldIsText, fieldIsArray } from "utils/dico";
 import { dateString, decimalString } from "utils/format";
+import JSON5 from "json5";
 import { parseJsonProps } from "utils/jsonSchema";
 import type {
   ChartDatum,
@@ -95,9 +96,10 @@ const toJsonValue = (value: unknown): unknown => {
   if (value === null || value === "") {
     return null;
   }
+  // - JSON5 (the editor of json fields allows comments, trailing commas...)
   if (typeof value === "string") {
     try {
-      return JSON.parse(value);
+      return JSON5.parse(value);
     } catch {
       return value;
     }

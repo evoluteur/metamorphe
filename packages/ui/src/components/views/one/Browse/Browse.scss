@@ -1,0 +1,117 @@
+@import "variables";
+
+// - Browse view: image beside the details, chips, list of labels and values
+.evo-browse {
+  display: flex;
+  gap: 28px;
+  // - image on the right (its group is not the first one)
+  &.hero-right {
+    flex-direction: row-reverse;
+  }
+  align-items: flex-start;
+  margin-bottom: 20px;
+  .evo-browse-image {
+    flex: 0 0 auto;
+    width: 280px;
+    max-width: 40%;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  }
+  .evo-browse-main {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.evo-browse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  .evo-browse-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: $border;
+    border-radius: 20px;
+    background-color: $bgcolor-badge;
+    > img {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.evo-browse-group {
+  & + .evo-browse-group {
+    margin-top: 26px;
+  }
+  > h3 {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: $border;
+    font-size: 1em;
+    font-weight: 600;
+    color: $color-text-secondary;
+  }
+}
+
+.evo-browse-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px 28px;
+  margin: 0;
+  > div {
+    min-width: 0;
+    &.wide {
+      grid-column: 1 / -1;
+    }
+  }
+  dt {
+    margin-bottom: 3px;
+    font-size: $label-font-size;
+    color: $color-text-secondary;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    // - values shown like in the form (lov links, images, JSON): no box
+    .evo-rdonly {
+      border: none;
+      padding: 0;
+      background: none;
+      min-height: 0;
+    }
+  }
+  .evo-browse-text {
+    margin: 0;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+}
+
+.evo-browse-empty {
+  margin-top: 18px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: $color-link;
+  font: inherit;
+  font-size: $label-font-size;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: $media-small) {
+  .evo-browse,
+  .evo-browse.hero-right {
+    flex-direction: column;
+    .evo-browse-image {
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+}

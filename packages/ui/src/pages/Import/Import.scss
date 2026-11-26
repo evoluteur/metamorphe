@@ -36,6 +36,22 @@
       }
     }
   }
+  .evo-import-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 0 16px;
+    > div {
+      display: flex;
+      gap: 8px;
+      > input {
+        flex: 1;
+      }
+    }
+    small {
+      color: $color-text-secondary;
+    }
+  }
   .evo-import-object {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

@@ -73,4 +73,64 @@
   .w100 {
     width: 100%;
   }
+  // - comparison w/ an app written from scratch
+  .home-less {
+    max-width: 640px;
+    margin: 50px auto 0;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th,
+    td {
+      padding: 6px 10px;
+      border-bottom: $border;
+      text-align: left;
+    }
+    thead th {
+      color: $color-text-secondary;
+      font-weight: normal;
+    }
+    tbody th {
+      font-weight: normal;
+    }
+    tfoot {
+      th,
+      td {
+        font-weight: bold;
+        border-bottom: 0;
+      }
+      td:nth-child(2) {
+        color: #2e9ec9;
+      }
+    }
+    .home-less-note {
+      margin-top: 14px;
+      color: $color-text-secondary;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+  }
+  // - the 3 pillars under the tagline
+  .home-pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 860px;
+    margin: 30px auto 0;
+    > div {
+      padding: 14px 16px;
+      border: $border;
+      border-radius: $radius;
+      > h3 {
+        margin: 0 0 6px;
+        color: #2e9ec9;
+      }
+      > p {
+        margin: 0;
+        line-height: 1.5;
+        color: $color-text-secondary;
+      }
+    }
+  }
 }

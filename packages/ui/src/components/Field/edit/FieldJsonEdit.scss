@@ -1,0 +1,28 @@
+@import "variables";
+
+.evo-json-edit {
+  .evo-json-modes {
+    display: inline-flex;
+    margin-bottom: 4px;
+    border: $border;
+    border-radius: $radius;
+    overflow: hidden;
+    > button {
+      padding: 2px 10px;
+      border: 0;
+      background: none;
+      color: $color-text-secondary;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      &.active {
+        background-color: rgba(128, 128, 128, 0.2);
+        color: $color-text;
+      }
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+    }
+  }
+}

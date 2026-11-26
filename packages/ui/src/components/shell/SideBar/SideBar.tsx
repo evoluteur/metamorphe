@@ -4,7 +4,13 @@ import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
 import ActionMenu from "components/ui/ActionMenu/ActionMenu";
 import { onClickNew } from "utils/newRecord";
-import { i18n_nav, i18n_designer, i18n_import, i18n_users } from "i18n/i18n";
+import {
+  i18n_nav,
+  i18n_designer,
+  i18n_import,
+  i18n_network,
+  i18n_users,
+} from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
 import {
@@ -315,11 +321,42 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
   } else if (inDesigner) {
     menus = [
       ...getDesignerMenu().map((m) => menuLinkDemo(m)),
-      <li className={classnames({ active: page === "import" })} key="import">
+      <li
+        className={classnames({
+          active: page === "designer" && sub === "network",
+        })}
+        key="network"
+      >
+        {sLink(
+          i18n_network.page,
+          "/designer/network",
+          pixPath + "network.svg",
+          "e-icon",
+          { active: page === "designer" && sub === "network", collapsed },
+        )}
+      </li>,
+      <li
+        className={classnames("evo-nav-gap", {
+          active: page === "import" && !sub,
+        })}
+        key="import"
+      >
         {sLink(i18n_import.title, "/import", pixPath + "import.svg", "e-icon", {
-          active: page === "import",
+          active: page === "import" && !sub,
           collapsed,
         })}
+      </li>,
+      <li
+        className={classnames({ active: page === "import" && sub === "sheet" })}
+        key="import-sheet"
+      >
+        {sLink(
+          i18n_import.sheetTitle,
+          "/import/sheet",
+          pixPath + "sheet.svg",
+          "e-icon",
+          { active: page === "import" && sub === "sheet", collapsed },
+        )}
       </li>,
     ];
   } else {

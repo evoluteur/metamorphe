@@ -35,11 +35,19 @@
 }
 
 .btn-remove {
+  // - icon and label on the same line
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
   margin: 5px 5px 0 $gap;
+  padding: 5px 14px;
+  > i {
+    display: inline-flex;
+    line-height: 0;
+  }
   svg {
-    position: relative;
-    top: 2px;
     height: $icon-size;
-    margin-right: 5px;
+    width: $icon-size;
   }
 }

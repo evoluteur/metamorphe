@@ -6,6 +6,7 @@
 // (c) 2026 Olivier Giulieri
 
 import dayjs from "dayjs";
+import JSON5 from "json5";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -159,9 +160,11 @@ export const urlHref = (v: unknown): string | null => {
 export const image = (d: string | null): React.ReactElement | null =>
   d === null ? null : <img src={d} className="img-thumbnail" alt="" />;
 
+// - JSON values are shown as JSON5 (keys w/o quotes when possible, strings
+//   in double quotes); text (typed, not parsed yet) is shown as is
 export const jsonString = (value: unknown): string =>
   value !== null && typeof value === "object"
-    ? JSON.stringify(value, null, 2)
+    ? JSON5.stringify(value, { space: 2, quote: '"' })
     : ((value as string) ?? "");
 
 export const numFieldValue = (f: Field, value: unknown): string =>

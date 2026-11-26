@@ -384,7 +384,10 @@ const FormGroups = ({ model, renderField }: FormGroupsProps) => {
           <div className="evol-fset">
             {g.fields.map((fid) => {
               const f = model.fieldsH?.[fid];
-              return f ? renderField(f) : null;
+              // - alone in its group: the whole width (ex: an image)
+              return f
+                ? renderField(g.fields.length === 1 ? { ...f, width: 100 } : f)
+                : null;
             })}
           </div>
         </Panel>

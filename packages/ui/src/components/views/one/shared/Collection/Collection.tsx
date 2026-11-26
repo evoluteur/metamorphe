@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { evoPath } from "utils/format";
 import { getModel } from "utils/moMa";
 import Icon from "components/ui/Icon/Icon";
+import { i18n_actions } from "i18n/i18n";
 import TableBody from "components/views/many/shared/TableBody/TableBody";
 import { useRowActions } from "components/views/many/shared/RowActions/useRowActions";
 import EmptyState from "components/views/many/shared/EmptyState/EmptyState";
@@ -53,6 +54,8 @@ export interface CollectionProps {
   parentEntity?: string;
   /** Rows have a menu (edit, duplicate, delete), in the Edit view */
   withActions?: boolean;
+  /** Id of the record the collection belongs to (to add records to it) */
+  parentId?: string | number;
 }
 
 const Collection = ({
@@ -60,6 +63,7 @@ const Collection = ({
   collecData,
   parentEntity,
   withActions = false,
+  parentId,
 }: CollectionProps) => {
   const childEntity = collecModel.object || collecModel.id;
   const childModel = getModel(childEntity);
@@ -67,7 +71,27 @@ const Collection = ({
     show: showActions,
     menu,
     dialogs,
+    add,
   } = useRowActions(childEntity, parentEntity, withActions && !!parentEntity);
+
+  // - "Add {name}": a new record linked to the parent (the field of the
+  //   child pointing to the parent is filled in)
+  const linkField = childModel?.fields.find(
+    (f) => (f.column || f.id) === collecModel.column,
+  );
+  const addButton =
+    showActions && parentId ? (
+      <button
+        type="button"
+        className="evo-collec-add"
+        onClick={() =>
+          add(linkField ? { [linkField.id]: parentId } : undefined)
+        }
+      >
+        <Icon name="add" theme="none" />
+        {i18n_actions.addEntity.replace("{0}", childModel?.name || "")}
+      </button>
+    ) : null;
   // - sort (click on column headers), applied on the client
   const [sort, setSort] = useState<{ id: string; dir: "asc" | "desc" } | null>(
     null,
@@ -101,6 +125,8 @@ const Collection = ({
         ) : (
           <div className="empty-collec">No data yet.</div>
         )}
+        {addButton}
+        {dialogs}
       </div>
     );
   }
@@ -145,6 +171,7 @@ const Collection = ({
           rowActions={showActions ? menu : undefined}
         />
       </table>
+      {addButton}
       {dialogs}
     </div>
   );

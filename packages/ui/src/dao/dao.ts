@@ -11,6 +11,7 @@
   (c) 2026 Olivier Giulieri
 */
 
+import { parseSheetUrl, sheetCsvUrl } from "utils/googleSheet";
 import config from "config";
 import { i18n_errors } from "i18n/i18n";
 import { getModel } from "utils/moMa";
@@ -540,6 +541,23 @@ export const deleteUser = (id: number) =>
   apiDelete<{ id: number }>(`auth/users/${id}`);
 //#endregion
 
+// - content of a Google Sheet as CSV (not the API: the sheet must be shared
+//   as "Anyone with the link can view"). Throws if it can't be read.
+export const getGoogleSheet = async (
+  url: string,
+  signal?: AbortSignal,
+): Promise<string> => {
+  const ref = parseSheetUrl(url);
+  if (!ref) throw new Error("Not a Google Sheets link");
+  const response = await fetch(sheetCsvUrl(ref), { signal });
+  const text = response.ok ? await response.text() : "";
+  // - private sheets answer w/ a sign-in page (HTML)
+  if (!response.ok || /^\s*</.test(text)) {
+    throw new Error("The sheet could not be read");
+  }
+  return text;
+};
+
 // - JSON Schema of the metamodel (to check models in the Designer)
 export const getModelSchema = (signal?: AbortSignal) =>
   apiGet<JSONSchema7>("meta/schema", { signal });
@@ -615,6 +633,7 @@ const dao = {
   getModelVersion,
   saveModelDef,
   deleteModelDef,
+  getGoogleSheet,
 };
 
 export default dao;

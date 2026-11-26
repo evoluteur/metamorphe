@@ -10,6 +10,7 @@
   (c) 2026 Olivier Giulieri
 */
 
+import JSON5 from "json5";
 import { arrayTypes, fieldTypes as ft } from "utils/dico";
 import type { Field, FieldChangeArg, FieldType, JsonSchema } from "types/model";
 
@@ -126,12 +127,26 @@ export const schemaFields = (
     return { key, field };
   });
 
-// - JSON value of a field (an object, or JSON text not parsed yet)
+// - JSON value of a field (an object, or JSON5 text not parsed yet)
+// - true when the text (or value) is JSON5 for an object (can show the form)
+export const isJsonObject = (value: unknown): boolean => {
+  if (value === null || value === undefined || value === "") return true;
+  if (typeof value !== "string") {
+    return typeof value === "object" && !Array.isArray(value);
+  }
+  try {
+    const v = JSON5.parse(value);
+    return !!v && typeof v === "object" && !Array.isArray(v);
+  } catch {
+    return false;
+  }
+};
+
 export const jsonObject = (value: unknown): Record<string, unknown> => {
   let v = value;
   if (typeof v === "string") {
     try {
-      v = JSON.parse(v);
+      v = JSON5.parse(v);
     } catch {
       v = null;
     }
@@ -197,7 +212,7 @@ export const parseJsonProps = (value: unknown, schema: JsonSchema): unknown => {
       out[key] = parseJsonProps(v, field.schema);
     } else if (typeof v === "string") {
       try {
-        out[key] = JSON.parse(v);
+        out[key] = JSON5.parse(v);
       } catch {
         // - left as text (the API answers w/ an error if it is not JSON)
       }

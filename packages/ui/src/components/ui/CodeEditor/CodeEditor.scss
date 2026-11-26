@@ -8,7 +8,7 @@
   }
   .cm-content,
   .cm-gutter {
-    min-height: 400px;
+    min-height: var(--evo-code-min-height, 400px);
   }
   .cm-scroller {
     font-family: Menlo, Consolas, "Courier New", monospace;

@@ -42,6 +42,7 @@ import {
   getModelDefs,
   getModelHistory,
   getModelSchema,
+  getGoogleSheet,
   getSession,
   login,
   logout,
@@ -118,13 +119,21 @@ export const useMany = (entity: string, options?: ManyQueryOptions) =>
   });
 
 // - first records of several entities (Network view)
-export const useWorldRecords = (entities: string[], limit = 50) => {
+export const useWorldRecords = (
+  entities: string[],
+  limit = 50,
+  // - search and filters of each object (Network page)
+  queries: Record<string, ManyQueryOptions> = {},
+) => {
   const results = useQueries({
-    queries: entities.map((entity) => ({
-      queryKey: queryKeys.many(entity, { pageSize: limit }),
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        getMany(entity, { pageSize: limit }, signal),
-    })),
+    queries: entities.map((entity) => {
+      const q = { ...queries[entity], pageSize: limit };
+      return {
+        queryKey: queryKeys.many(entity, q),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          getMany(entity, q, signal),
+      };
+    }),
   });
   const records: Record<string, RecordData[]> = {};
   entities.forEach((entity, i) => {
@@ -641,6 +650,10 @@ export const useSetFavorite = (entity: string, id: RecordId) => {
     mutationFn: (favorite: boolean) => setFavorite(entity, id, favorite),
     onSuccess: (favorite) => {
       queryClient.setQueryData(queryKeys.favorite(entity, id), favorite);
+      // - the lists of the object (stars of their rows)
+      queryClient.invalidateQueries({
+        queryKey: ["evol", entity, "many"],
+      });
       // - the list of favorites (model "favorite")
       queryClient.invalidateQueries({ queryKey: queryKeys.entity("favorite") });
     },
@@ -801,3 +814,9 @@ const queries = {
 };
 
 export default queries;
+
+// - content of a Google Sheet as CSV (import page)
+export const useGoogleSheet = () =>
+  useMutation({
+    mutationFn: (url: string) => getGoogleSheet(url),
+  });

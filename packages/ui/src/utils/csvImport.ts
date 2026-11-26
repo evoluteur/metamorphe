@@ -1,7 +1,7 @@
 // Evolutility-UI-React :: utils/csvImport.ts
 
-// Builds a model (object and fields) from the content of a CSV file and
-// converts the CSV rows into records of this model.
+// Builds a model (object and fields) from the content of a CSV (or JSON)
+// file and converts its rows into records of this model.
 // A "lov" column becomes a dropdown: the server creates an (empty) table of
 // values w/ the model, the values are added to it, and the records get the
 // ids the database gave them.
@@ -18,7 +18,8 @@ export type ImportFieldType =
   | "date"
   | "email"
   | "url"
-  | "lov";
+  | "lov"
+  | "json";
 
 export const importFieldTypes: ImportFieldType[] = [
   "text",
@@ -30,6 +31,7 @@ export const importFieldTypes: ImportFieldType[] = [
   "email",
   "url",
   "lov",
+  "json",
 ];
 
 export interface ImportField {
@@ -85,11 +87,23 @@ const reSlashDate = /^\d{1,2}[/.-]\d{1,2}[/.-]\d{4}$/;
 const reEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const reUrl = /^https?:\/\/\S+$/i;
 
+const isJsonText = (v: string): boolean => {
+  if (!/^[[{]/.test(v)) return false;
+  try {
+    const o = JSON.parse(v);
+    return !!o && typeof o === "object";
+  } catch {
+    return false;
+  }
+};
+
 /** Type that fits all the (non empty) values of a column */
 export const inferType = (values: string[]): ImportFieldType => {
   const vals = values.map((v) => v.trim()).filter((v) => v !== "");
   if (vals.length === 0) return "text";
   const all = (re: RegExp) => vals.every((v) => re.test(v));
+  // - nested objects and lists (from JSON files)
+  if (vals.every(isJsonText)) return "json";
   // - only 0/1 is a number (a boolean needs true/false, yes/no...)
   if (all(reBool) && vals.some((v) => !/^[01]$/.test(v))) return "boolean";
   // - zero padded numbers ("007", zip codes...) are text
@@ -219,7 +233,7 @@ export const buildModel = (c: ImportConfig): ModelDef => {
       label: f.label,
       inMany: i < 6,
       ...(f.type === "text" || f.type === "email" ? { inSearch: true } : {}),
-      ...(f.type === "textmultiline" ? { height: 4 } : {}),
+      ...(f.type === "textmultiline" || f.type === "json" ? { height: 4 } : {}),
     })),
   } as ModelDef;
 };
@@ -227,6 +241,9 @@ export const buildModel = (c: ImportConfig): ModelDef => {
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // #region ---------------- Values ----------------
+/** Value of a record (json fields: objects or lists) */
+export type ImportValue = string | number | boolean | object | null;
+
 const bools: Record<string, boolean> = {
   true: true,
   yes: true,
@@ -261,10 +278,7 @@ const toIsoDate = (v: string): string | null => {
 };
 
 /** Value of the CSV cell for a field of this type (empty or invalid: null) */
-export const convertValue = (
-  v: string,
-  type: ImportFieldType,
-): string | number | boolean | null => {
+export const convertValue = (v: string, type: ImportFieldType): ImportValue => {
   const t = v.trim();
   if (t === "") return null;
   switch (type) {
@@ -278,6 +292,8 @@ export const convertValue = (
       return t.toLowerCase() in bools ? bools[t.toLowerCase()] : null;
     case "date":
       return toIsoDate(t);
+    case "json":
+      return isJsonText(t) ? (JSON.parse(t) as object) : null;
     default:
       return t;
   }
@@ -289,10 +305,10 @@ export const buildRecords = (
   c: ImportConfig,
   // - lov fields: ids of their values (from the database)
   lovIds: LovIds = {},
-): Record<string, string | number | boolean | null>[] => {
+): Record<string, ImportValue>[] => {
   const fields = c.fields.filter((f) => f.include);
   return csv.rows.map((row) => {
-    const rec: Record<string, string | number | boolean | null> = {};
+    const rec: Record<string, ImportValue> = {};
     fields.forEach((f) => {
       const v = row[f.column] ?? "";
       rec[f.id] =

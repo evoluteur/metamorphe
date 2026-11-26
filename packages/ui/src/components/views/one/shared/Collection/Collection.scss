@@ -2,6 +2,29 @@
 
 .evo-collec {
   padding: 0 10px 6px 10px;
+  // - "Add {name}" (Edit view)
+  > .evo-collec-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 6px 0 4px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: $radius;
+    background: none;
+    color: $color-link;
+    font: inherit;
+    cursor: pointer;
+    > svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    &:hover {
+      background-color: rgba(128, 128, 128, 0.12);
+      color: $color-link-hover;
+    }
+  }
   > .empty-collec {
     margin: 10px 10px 20px;
   }

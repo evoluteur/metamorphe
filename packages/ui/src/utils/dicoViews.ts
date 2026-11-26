@@ -57,7 +57,6 @@ export const modelViewsAnalytics = (
   if (!model?.noCharts) {
     vs.push(views.charts);
   }
-  vs.push(views.network);
   if (!model?.noStats) {
     vs.push(views.stats);
   }

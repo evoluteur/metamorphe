@@ -1,0 +1,36 @@
+@import "variables";
+
+// - star at the beginning of the rows (List view)
+.evo-row-favorite {
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  svg {
+    fill: none;
+    stroke: $color-text-secondary;
+    stroke-width: 1.5;
+    opacity: 0.5;
+    transition:
+      fill $ease-time,
+      opacity $ease-time;
+  }
+  &:hover svg,
+  &:focus-visible svg {
+    stroke: #f5b301;
+    opacity: 1;
+  }
+  &.active svg {
+    fill: #f5b301;
+    stroke: #f5b301;
+    opacity: 1;
+  }
+}
+
+td.td-favorite,
+th.td-favorite {
+  width: 1%;
+  padding-right: 0 !important;
+}

@@ -41,6 +41,7 @@ export const i18n_actions: Record<string, string> = {
   edit: "Edit",
   new: "New",
   newEntity: "New {0}", // 'New Item',
+  addEntity: "Add {0}",
   // export1: "Export",
   // import: 'Import',
   massUpdate: "Mass update",
@@ -56,6 +57,9 @@ export const i18n_actions: Record<string, string> = {
   duplicated: "{0} duplicated.",
   moreActions: "More actions",
   json: "JSON",
+  form: "Form",
+  jsonView: "Edit as",
+  jsonInvalid: "Fix the JSON to see the form.",
   copy: "Copy",
   copied: "Copied to the clipboard.",
   // bAll: 'All',
@@ -260,7 +264,13 @@ export const i18n_tags: Record<string, string> = {
 };
 
 export const i18n_network: Record<string, string> = {
+  page: "Network",
   title: "{0} Network",
+  searchAll: "Search all objects...",
+  objects: "Objects",
+  object: "Object",
+  hideObject: "Hide {0}",
+  showObject: "Show {0}",
   empty: "No objects to show.",
   world: "World",
   lov: "Field pointing to an object",
@@ -326,15 +336,16 @@ export const i18n_errors: Record<string, string> = {
 
 // --- Designer (models stored on the server) ---
 export const i18n_import: Record<string, string> = {
-  title: "Import a CSV file",
+  title: "Upload file",
   intro:
-    "Creates an object (model and table) from the columns of a CSV file, then adds its rows as records. The first line must have the column names.",
-  chooseFile: "Choose a CSV file",
+    "Creates an object (model and table) from a CSV or JSON file, then adds its records (up to {0}). CSV: the first line has the column names. JSON: a list of objects, their keys become the fields.",
+  chooseFile: "Choose a CSV or JSON file",
   dropHint: "or drop it here",
-  readError: "This file could not be read.",
+  readError: "This file could not be read (CSV, or JSON w/ a list of records).",
   empty: "This file has no data rows.",
   tooMany: "This file has {0} rows, the limit is {1}.",
   summary: "{0} rows, {1} columns, separated by {2}",
+  summaryJson: "{0} records, {1} keys (JSON)",
   object: "Object",
   id: "Id",
   idHelp: "Letters, digits and _ (also the name of the table)",
@@ -344,7 +355,7 @@ export const i18n_import: Record<string, string> = {
   worldHelp: "Optional",
   fields: "Fields",
   include: "Import",
-  column: "CSV column",
+  column: "Column",
   label: "Label",
   fieldId: "Field id",
   type: "Type",
@@ -364,12 +375,26 @@ export const i18n_import: Record<string, string> = {
   open: "Open {0}",
   another: "Import another file",
   saveError: "The object could not be created.",
+  // - Google Sheet
+  sheetTitle: "Google Sheet",
+  sheetIntro:
+    "Creates an object (model and table) from a Google Sheet, then adds its rows as records (up to {0}). The first row has the column names.",
+  sheetUrl: "Link of the sheet",
+  sheetLoad: "Load",
+  sheetLoading: "Loading...",
+  sheetHelp:
+    'The sheet must be shared as "Anyone with the link can view". The tab in the link is imported (default: the first one).',
+  sheetInvalid: "This is not a link to a Google Sheet.",
+  sheetError:
+    'The sheet could not be read. Is it shared as "Anyone with the link can view"?',
+  sheetAnother: "Import another sheet",
 };
 
 export const i18n_designer: Record<string, string> = {
   title: "Designer",
   models: "Models",
-  importCsv: "Upload a CSV file",
+  importCsv: "Upload a CSV or JSON file",
+  importSheet: "Import a Google Sheet",
   intro:
     "Models stored on the server. Changes apply right away: new fields add columns to the tables (nothing is ever dropped).",
   notFromServer: "Models could not be loaded from the server.",
@@ -412,6 +437,36 @@ export const i18n_home: Record<string, string> = {
   tagline: "Your database. Any AI. Any shape.",
   intro:
     "Describe what you want to track, and Claude builds the app (database, forms, charts and API) in your own PostgreSQL. Use it from the built-in chat or any MCP client, and nothing changes until you confirm.",
+  // - the 3 pillars (under the tagline)
+  shapeTitle: "Shape",
+  shape:
+    'Describe an app and Claude builds it: database, forms, charts and API. Change it anytime by asking ("add a rating to my books") or in the Designer.',
+  socializeTitle: "Share",
+  socialize:
+    "Invite users with roles, choose who sees each record (private, team or public), and comment, tag or star any record.",
+  exploreTitle: "Explore",
+  explore:
+    "Search, charts and stats on your data, and the network of how your apps link to each other.",
+  // - comparison w/ an app written from scratch
+  lessTitle: "One model instead of a code base",
+  lessIntro:
+    "To write for a mini CRM (3 objects, 35 fields, 2 links between objects):",
+  lessWith: "With Metamorphe",
+  lessWithout: "From scratch",
+  lessModels: "Models / database",
+  lessApi: "API",
+  lessUi: "UI",
+  lessTests: "Tests",
+  lessTotal: "Total",
+  lessWithModels: "~450 lines",
+  lessWithoutModels: "~150 lines",
+  lessWithoutApi: "~1,300 lines",
+  lessWithoutUi: "~2,700 lines",
+  lessWithoutTests: "~1,000 lines",
+  lessWithTotal: "~450 lines of data",
+  lessWithoutTotal: "~5,000 lines of code",
+  lessNote:
+    "About 10× less, and it is a description, not code: checked by the server, editable in the Designer. Matching everything Metamorphe adds (Cards, Charts, Stats, comments, tags, imports, roles...) means ~50× more code. Estimates.",
 };
 
 export const i18n_404: Record<string, string> = {
@@ -485,6 +540,14 @@ export const i18n_prefs: Record<string, string> = {
   dark: "Dark",
 };
 
+// --- Browse view ---
+export const i18n_browse: Record<string, string> = {
+  showEmpty: "Show empty fields ({0})",
+  hideEmpty: "Hide empty fields",
+  yes: "Yes",
+  no: "No",
+};
+
 // --- "Edit layout" mode of Browse and Edit ---
 export const i18n_layout: Record<string, string> = {
   help: "Drag fields to move them, drag their right edge to resize them.",
@@ -551,6 +614,7 @@ const allStrings = {
   i18n_filters,
   i18n_massUpdate,
   i18n_layout,
+  i18n_browse,
   i18n_fieldsMode,
   i18n_validation,
   i18n_charts,

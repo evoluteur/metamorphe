@@ -164,6 +164,7 @@ const Edit = ({
                   collecModel={c}
                   collecData={cData}
                   parentEntity={model.id}
+                  parentId={id}
                   withActions={!onCancel}
                 />
               </Panel>

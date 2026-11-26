@@ -61,12 +61,12 @@
         stroke: hsl($i * 36 + 200, 65%, 35%);
       }
     }
-    // - central node (the world)
+    // - central node (the world): the color of the left nav bar
     &.world {
       cursor: default;
       circle {
-        fill: $color-icon-hover;
-        stroke: $color-icon-hover;
+        fill: $bgcolor-sidebar;
+        stroke: $bgcolor-sidebar;
       }
       &:hover circle,
       &:focus circle {
@@ -101,6 +101,60 @@
     }
     > .collection::before {
       border-top-style: dashed;
+    }
+  }
+}
+
+// - header of the page (Designer): title, world, number of records
+.net-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .net-count {
+    color: var(--evo-text-secondary);
+  }
+}
+
+// - filters (search, objects shown, filters of fields)
+.evo-filters-bar.net-filters {
+  position: static;
+  margin: 0 0 10px;
+  box-shadow: none;
+  clip-path: none;
+  .net-objects {
+    margin-top: 8px;
+  }
+  .net-object {
+    gap: 6px;
+    padding: 3px 12px;
+    color: var(--evo-text);
+    cursor: pointer;
+    > img {
+      width: 16px;
+      height: 16px;
+    }
+    &.off {
+      opacity: 0.45;
+      text-decoration: line-through;
+      background-color: transparent;
+    }
+  }
+  .net-filter-edit {
+    margin-top: 10px;
+    > label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: -4px;
+      .form-control {
+        width: auto;
+      }
     }
   }
 }

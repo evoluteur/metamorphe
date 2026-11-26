@@ -9,6 +9,9 @@ label {
 }
 input[type="radio"],
 input[type="checkbox"] {
+  // - the color of the app (checked), instead of the browser's
+  accent-color: var(--evo-icon);
+  cursor: pointer;
   margin: 4px 0 0 3px;
   margin-top: 1px \9;
   line-height: normal;

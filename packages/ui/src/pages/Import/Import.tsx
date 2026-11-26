@@ -1,6 +1,8 @@
 // Evolutility-UI-React :: pages/Import/Import.tsx
-// Import a CSV file: creates an object (model + table) from its columns and
-// adds its rows as records (admin role).
+// Import a CSV or JSON file: creates an object (model + table) from its
+// columns (JSON: the keys of its records) and adds its rows as records
+// (admin role). The format is detected from the file (name or content).
+// w/ source "sheet": the same from a Google Sheet (its link).
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
@@ -8,14 +10,18 @@ import { useEffect, useMemo, useState, type DragEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   useAddLovValues,
+  useGoogleSheet,
   useInsertRecords,
   useSaveModelDef,
 } from "dao/queries";
 import { ApiError } from "dao/api";
 import { i18n_import as i18n } from "i18n/i18n";
+import appConfig from "config";
 import { evoPath } from "utils/format";
 import { modelsArray, useModelsVersion } from "utils/moMa";
-import { parseCsv, type CsvData } from "utils/csv";
+import { dropEmptyColumns, parseCsv, type CsvData } from "utils/csv";
+import { isJsonFile, jsonDelimiter, parseJsonRecords } from "utils/jsonData";
+import { parseSheetUrl } from "utils/googleSheet";
 import {
   buildModel,
   buildRecords,
@@ -34,9 +40,6 @@ import type { InsertRecordsResult } from "dao/queries";
 
 import "./Import.scss";
 
-/** Max number of rows in a file (records are added one request at a time) */
-export const MAX_ROWS = 5000;
-
 const fill = (txt: string, ...values: (string | number)[]) =>
   values.reduce<string>((t, v, i) => t.replace(`{${i}}`, String(v)), txt);
 
@@ -48,8 +51,17 @@ interface Loaded {
   csv: CsvData;
 }
 
-const Import = () => {
+export interface ImportProps {
+  /** Where the data comes from: a file (CSV or JSON) or a Google Sheet */
+  source?: "file" | "sheet";
+}
+
+const Import = ({ source = "file" }: ImportProps) => {
+  const isSheet = source === "sheet";
+  const title = isSheet ? i18n.sheetTitle : i18n.title;
   useModelsVersion();
+  const googleSheet = useGoogleSheet();
+  const [sheetUrl, setSheetUrl] = useState("");
   const saveModel = useSaveModelDef();
   const insertRecords = useInsertRecords();
   const addLovValues = useAddLovValues();
@@ -67,8 +79,8 @@ const Import = () => {
   const [result, setResult] = useState<InsertRecordsResult | null>(null);
 
   useEffect(() => {
-    document.title = i18n.title;
-  }, []);
+    document.title = title;
+  }, [title]);
 
   const config = useMemo(
     () =>
@@ -102,27 +114,62 @@ const Import = () => {
       fields: config.fields.map((f, i) => (i === idx ? { ...f, ...patch } : f)),
     });
 
-  const readFile = async (file: File | undefined) => {
-    if (!file) return;
+  const startLoad = () => {
     setFileError(null);
     setResult(null);
     setPhase("edit");
     setSaveError(null);
+  };
+
+  // - rows of the text (CSV or JSON), checked
+  const loadText = (text: string, fileName: string, json: boolean) => {
     try {
-      const csv = parseCsv(await file.text());
+      const csv = dropEmptyColumns(
+        json ? parseJsonRecords(text) : parseCsv(text),
+      );
       if (csv.headers.length === 0 || csv.rows.length === 0) {
         setFileError(i18n.empty);
         setLoaded(null);
-      } else if (csv.rows.length > MAX_ROWS) {
-        setFileError(fill(i18n.tooMany, csv.rows.length, MAX_ROWS));
+      } else if (csv.rows.length > appConfig.importMaxRows) {
+        setFileError(
+          fill(i18n.tooMany, csv.rows.length, appConfig.importMaxRows),
+        );
         setLoaded(null);
       } else {
-        setLoaded({ fileName: file.name, csv });
+        setLoaded({ fileName, csv });
       }
     } catch {
       setFileError(i18n.readError);
       setLoaded(null);
     }
+  };
+
+  const readFile = async (file: File | undefined) => {
+    if (!file) return;
+    startLoad();
+    try {
+      const text = await file.text();
+      loadText(text, file.name, isJsonFile(file.name, text));
+    } catch {
+      setFileError(i18n.readError);
+      setLoaded(null);
+    }
+  };
+
+  const readSheet = () => {
+    if (!parseSheetUrl(sheetUrl)) {
+      setFileError(i18n.sheetInvalid);
+      setLoaded(null);
+      return;
+    }
+    startLoad();
+    googleSheet.mutate(sheetUrl, {
+      onSuccess: (text) => loadText(text, "sheet", false),
+      onError: () => {
+        setFileError(i18n.sheetError);
+        setLoaded(null);
+      },
+    });
   };
 
   const onDrop = (e: DragEvent) => {
@@ -198,9 +245,11 @@ const Import = () => {
   return (
     <div className="evo-import" data-testid="import">
       <div className="evo-page-header">
-        <h1 className="page-title">{i18n.title}</h1>
+        <h1 className="page-title">{title}</h1>
       </div>
-      <p className="evo-import-intro">{i18n.intro}</p>
+      <p className="evo-import-intro">
+        {fill(isSheet ? i18n.sheetIntro : i18n.intro, appConfig.importMaxRows)}
+      </p>
 
       {phase === "done" && result && config ? (
         <div className="evo-import-done">
@@ -240,44 +289,81 @@ const Import = () => {
               {fill(i18n.open, config.namePlural)}
             </Link>
             <button type="button" className="btn btn-default" onClick={reset}>
-              {i18n.another}
+              {isSheet ? i18n.sheetAnother : i18n.another}
             </button>
           </div>
         </div>
       ) : (
         <>
-          <label
-            className={"evo-import-drop" + (dragging ? " dragging" : "")}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
-          >
-            <input
-              type="file"
-              accept=".csv,.tsv,.txt,text/csv,text/plain"
-              disabled={phase === "running"}
-              onChange={(e) => {
-                readFile(e.target.files?.[0]);
-                e.target.value = "";
+          {isSheet ? (
+            <form
+              className="evo-import-sheet"
+              onSubmit={(e) => {
+                e.preventDefault();
+                readSheet();
               }}
-            />
-            <strong>{loaded ? loaded.fileName : i18n.chooseFile}</strong>
-            <span>{!loaded && i18n.dropHint}</span>
-          </label>
+            >
+              <label htmlFor="evo-sheet-url">{i18n.sheetUrl}</label>
+              <div>
+                <input
+                  id="evo-sheet-url"
+                  className="form-control"
+                  type="url"
+                  value={sheetUrl}
+                  placeholder="https://docs.google.com/spreadsheets/d/..."
+                  disabled={phase === "running"}
+                  onChange={(e) => setSheetUrl(e.target.value)}
+                />
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={
+                    !sheetUrl.trim() ||
+                    phase === "running" ||
+                    googleSheet.isPending
+                  }
+                >
+                  {googleSheet.isPending ? i18n.sheetLoading : i18n.sheetLoad}
+                </button>
+              </div>
+              <small>{i18n.sheetHelp}</small>
+            </form>
+          ) : (
+            <label
+              className={"evo-import-drop" + (dragging ? " dragging" : "")}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={onDrop}
+            >
+              <input
+                type="file"
+                accept=".csv,.tsv,.txt,.json,.json5,text/csv,text/plain,application/json"
+                disabled={phase === "running"}
+                onChange={(e) => {
+                  readFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              <strong>{loaded ? loaded.fileName : i18n.chooseFile}</strong>
+              <span>{!loaded && i18n.dropHint}</span>
+            </label>
+          )}
           {fileError && <Alert type="danger" message={fileError} />}
 
           {loaded && config && (
             <>
               <p className="evo-import-summary">
-                {fill(
-                  i18n.summary,
-                  nbRows,
-                  loaded.csv.headers.length,
-                  delimiterName(loaded.csv.delimiter),
-                )}
+                {loaded.csv.delimiter === jsonDelimiter
+                  ? fill(i18n.summaryJson, nbRows, loaded.csv.headers.length)
+                  : fill(
+                      i18n.summary,
+                      nbRows,
+                      loaded.csv.headers.length,
+                      delimiterName(loaded.csv.delimiter),
+                    )}
               </p>
               <Panel title={i18n.object}>
                 <div className="evo-import-object">

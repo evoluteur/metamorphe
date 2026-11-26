@@ -14,6 +14,8 @@ import { i18n_visibility } from "i18n/i18n";
 import TableBody, { type ExtraColumn } from "../shared/TableBody/TableBody";
 import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
+import RowFavorite from "../shared/RowFavorite/RowFavorite";
+import { useSession } from "utils/session";
 import type {
   Field,
   Model,
@@ -36,9 +38,11 @@ const tableHeader = (
   sortDirection: string | undefined,
   extraHeaders: ExtraHeader[] = [],
   withActions = false,
+  withFavorites = false,
 ) => (
   <thead>
     <tr>
+      {withFavorites && <th className="td-favorite" />}
       {fields.map((f) => (
         <th id={f.id} key={f.id} onClick={onClickSort}>
           {f.labelShort || f.label}
@@ -111,6 +115,11 @@ const List = ({
     }
     return { headers, columns };
   }, [listData, collec]);
+  // - favorites: the list tells which records are (logged-in users)
+  const session = useSession();
+  const withFavorites =
+    (!session.authEnabled || !!session.user) &&
+    !!listData?.some((d) => d._favorite !== undefined);
   if (!fields.length) {
     body = (
       <Alert
@@ -129,6 +138,7 @@ const List = ({
           sortDirection,
           headers,
           rowMenu.show,
+          withFavorites,
         )}
         <TableBody
           fields={fields}
@@ -137,6 +147,17 @@ const List = ({
           link={link}
           extraColumns={columns}
           rowActions={rowMenu.show ? rowMenu.menu : undefined}
+          rowLead={
+            withFavorites
+              ? (d) => (
+                  <RowFavorite
+                    entity={entity}
+                    id={d.id!}
+                    value={!!d._favorite}
+                  />
+                )
+              : undefined
+          }
         />
       </table>
     );

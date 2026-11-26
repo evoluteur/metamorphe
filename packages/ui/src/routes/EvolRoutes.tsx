@@ -14,9 +14,6 @@ const MassUpdate = lazy(
 );
 const Stats = lazy(() => import("components/views/analytics/Stats/Stats"));
 const Charts = lazy(() => import("components/views/analytics/Charts/Charts"));
-const Network = lazy(
-  () => import("components/views/analytics/Network/Network"),
-);
 const Overview = lazy(
   () => import("components/views/comfort/Overview/Overview"),
 );
@@ -73,7 +70,6 @@ const EvolRoutes = () => (
       element={<RequireAdmin>{later(<MassUpdate />)}</RequireAdmin>}
     />
     <Route path="/:entity/charts" element={later(<Charts />)} />
-    <Route path="/:entity/network" element={later(<Network />)} />
     <Route path="/:entity/stats" element={later(<Stats />)} />
     {config.withActivity && (
       <Route path="/:entity/activity" element={later(<Activity />)} />

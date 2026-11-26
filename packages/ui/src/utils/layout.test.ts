@@ -1,5 +1,6 @@
 import {
   applyLayout,
+  layoutFromModel,
   moveField,
   colsToWidth,
   setFieldCols,
@@ -101,5 +102,16 @@ describe("layout", () => {
       cols: { a: widthToCols(35) },
     });
     expect(out.fields[0].width).toBe(35);
+  });
+  it("gives the whole width to a field alone in its group", () => {
+    const model = {
+      groups: [{ fields: ["a", "b"] }, { fields: ["pix"] }],
+      fieldsH: {
+        a: { id: "a", width: 50 },
+        b: { id: "b", width: 50 },
+        pix: { id: "pix", width: 30 },
+      },
+    } as unknown as Model;
+    expect(layoutFromModel(model).cols).toEqual({ a: 6, b: 6, pix: 12 });
   });
 });

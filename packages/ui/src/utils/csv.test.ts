@@ -1,4 +1,4 @@
-import { detectDelimiter, parseCsv } from "./csv";
+import { dropEmptyColumns, detectDelimiter, parseCsv } from "./csv";
 import {
   buildModel,
   buildRecords,
@@ -116,6 +116,25 @@ describe("csvImport", () => {
       7,
       null,
       12,
+    ]);
+  });
+});
+
+describe("dropEmptyColumns", () => {
+  it("drops the columns w/ no name and no values, and the empty rows", () => {
+    const d = dropEmptyColumns({
+      headers: ["a", "", "b", "", ""],
+      rows: [
+        ["1", "", "x", "y", ""],
+        ["", "", "", "", ""],
+        ["2", "", "", "", ""],
+      ],
+      delimiter: ",",
+    });
+    expect(d.headers).toEqual(["a", "b", ""]);
+    expect(d.rows).toEqual([
+      ["1", "x", "y"],
+      ["2", "", ""],
     ]);
   });
 });

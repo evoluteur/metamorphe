@@ -38,6 +38,8 @@ export const useRowActions = (
   const refresh = useRefreshEntity();
   const [toDelete, setToDelete] = useState<RecordData | null>(null);
   const [toEdit, setToEdit] = useState<RecordData | null>(null);
+  // - new record (collections): its values filled in (ex: the parent)
+  const [toAdd, setToAdd] = useState<{ prefill?: RecordData } | null>(null);
   const name = capitalize(model?.name || "");
 
   const onDuplicate = (d: RecordData) =>
@@ -82,9 +84,32 @@ export const useRowActions = (
     />
   );
 
+  /** Opens the side panel w/ an empty form (values: by field id, for the API) */
+  const add = (prefill?: RecordData) => setToAdd({ prefill });
+
   /** Side panel (edit) and confirmation (delete): to render once, anywhere */
   const dialogs = show ? (
     <>
+      <Drawer
+        isOpen={!!toAdd}
+        onClose={() => setToAdd(null)}
+        title={capitalize(
+          i18n_actions.newEntity.replace("{0}", model?.name || ""),
+        )}
+      >
+        {toAdd && (
+          <One
+            entity={entity}
+            id="0"
+            prefill={toAdd.prefill}
+            onCancel={() => setToAdd(null)}
+            onSaved={() => {
+              setToAdd(null);
+              refresh(parent);
+            }}
+          />
+        )}
+      </Drawer>
       <Drawer isOpen={!!toEdit} onClose={() => setToEdit(null)} title={name}>
         {toEdit && (
           <One
@@ -118,5 +143,5 @@ export const useRowActions = (
     </>
   ) : null;
 
-  return { show, menu, dialogs };
+  return { show, menu, dialogs, add };
 };

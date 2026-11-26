@@ -1,6 +1,7 @@
 import {
   fieldChangeToProp,
   hasSchemaForm,
+  isJsonObject,
   jsonObject,
   keyToLabel,
   parseJsonProps,
@@ -79,6 +80,11 @@ describe("jsonSchema", () => {
     const f = byKey();
     expect(jsonObject('{"a":1}')).toEqual({ a: 1 });
     expect(jsonObject("[1]")).toEqual({});
+    expect(jsonObject("{ a: 1, }")).toEqual({ a: 1 });
+    expect(isJsonObject("{ a: 1 }")).toBe(true);
+    expect(isJsonObject("{ a: ")).toBe(false);
+    expect(isJsonObject("[1]")).toBe(false);
+    expect(isJsonObject("")).toBe(true);
     expect(propToFieldValue(f.size, 2)).toEqual({ id: 2, name: "2" });
     const t = (value: unknown, checked?: boolean) => ({
       target: { id: "x", value, checked },
