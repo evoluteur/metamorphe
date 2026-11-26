@@ -236,6 +236,17 @@ export function validateModel(
         }
       }
     }
+    if (f.schema !== undefined) {
+      if (f.type !== "json") {
+        bad(`${pf}.schema`, f.schema, 'only for fields of type "json"');
+      } else if (
+        !f.schema ||
+        typeof f.schema !== "object" ||
+        Array.isArray(f.schema)
+      ) {
+        bad(`${pf}.schema`, f.schema, "must be a JSON Schema (an object)");
+      }
+    }
     if (f.pii !== undefined && typeof f.pii !== "boolean") {
       bad(`${pf}.pii`, f.pii, "must be true or false");
     }

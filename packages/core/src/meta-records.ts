@@ -70,6 +70,7 @@ export const fieldProps = [
   "lovTable",
   "lovColumn",
   "list",
+  "schema",
   "help",
 ];
 

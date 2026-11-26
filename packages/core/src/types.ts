@@ -73,6 +73,8 @@ export interface FieldBase {
   noStats?: boolean;
   noFilters?: boolean;
   list?: unknown;
+  // - JSON Schema of the value (fields of type "json")
+  schema?: Record<string, unknown>;
   object?: string;
   entity?: string;
   onlyDB?: boolean;

@@ -117,6 +117,11 @@ const field = {
       "Display format (dayjs for dates, Intl.NumberFormat for numbers).",
     ),
     help: str("Help on the field."),
+    schema: {
+      type: "object",
+      description:
+        'JSON Schema of the value (fields of type "json"). The Edit view shows a form generated from its properties.',
+    },
     css: str("CSS class for the field."),
     placeholder: str("Placeholder text in the Edit view."),
     mini: str("Show the field in a smaller size."),

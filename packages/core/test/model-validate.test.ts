@@ -105,6 +105,26 @@ describe("validateModel", () => {
     assert.ok(ids.includes("fields[2] (genre).list[0].text"));
   });
 
+  it("checks the JSON Schema of json fields", () => {
+    const m = base();
+    m.fields.push(
+      ...([
+        {
+          id: "specs",
+        type: "json",
+        label: "Specs",
+          schema: { type: "object", properties: { color: { type: "string" } } },
+        },
+        { id: "bad", type: "json", label: "Bad", schema: "x" },
+        { id: "notjson", type: "text", label: "Not json", schema: {} },
+      ] as unknown as Model["fields"]),
+    );
+    const ids = conditions(m);
+    assert.ok(!ids.includes("fields[2] (specs).schema"));
+    assert.ok(ids.includes("fields[3] (bad).schema"));
+    assert.ok(ids.includes("fields[4] (notjson).schema"));
+  });
+
   it("checks references to other models", () => {
     const m = base();
     m.fields.push({ id: "author", type: "lov", label: "Author", object: "author" });
