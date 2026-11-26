@@ -63,6 +63,18 @@ describe("route order", () => {
     assert.ok(JSON.parse(r.text).openapi);
   });
 
+  it("GET openapi.json for some objects only (?models=)", async () => {
+    const all = JSON.parse((await get("openapi.json")).text);
+    const ids = Object.keys(all.components.schemas).filter((k) => k !== "Error");
+    const one = JSON.parse((await get("openapi.json?models=" + ids[0])).text);
+    assert.deepEqual(
+      Object.keys(one.components.schemas).filter((k) => k !== "Error"),
+      [ids[0]],
+    );
+    assert.ok(Object.keys(one.paths).length > 0);
+    assert.ok(Object.keys(one.paths).length < Object.keys(all.paths).length || ids.length === 1);
+  });
+
   it("API discovery answers on the API root, with and without trailing slash", async () => {
     const r1 = await get("");
     assert.equal(r1.status, 200);

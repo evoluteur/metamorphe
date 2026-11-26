@@ -432,7 +432,14 @@ function modelToPaths(m: Model, apiBase: string) {
 // ---- spec generator -------------------------------------------------------------
 
 export function generateSpec(req: Request) {
-  const activeModels = Object.values(models).filter((m) => m.active);
+  // - only some objects ("?models=todo,contact"), default: all
+  const only = String(req.query?.models || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const activeModels = Object.values(models).filter(
+    (m) => m.active && (!only.length || only.includes(m.id)),
+  );
   const apiBase = config.apiPath.replace(/^\//, ""); // strip leading slash for path keys
 
   const schemas: Record<string, unknown> = {

@@ -161,6 +161,8 @@ export function requiredRole(method: string, path: string): Role | null {
   // - favorites: of the user, any logged-in user
   if (/^[^/]+\/\d+\/favorite$/.test(p)) return "viewer";
   if (p.startsWith("db/")) return "admin";
+  // - Admin section (world "admin", ex: groups of users): admins only
+  if (getModel(p.split("/")[0])?.world === "admin") return "admin";
   // - mass update changes many records at once
   if (/^[^/]+\/massupdate$/.test(p)) return "admin";
   if (p.startsWith("meta/") && !read) return "admin";

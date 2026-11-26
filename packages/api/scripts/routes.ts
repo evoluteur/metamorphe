@@ -25,6 +25,7 @@ import favorites from "./favorites.ts";
 import tags from "./tags.ts";
 import { chat } from "./chat.ts";
 import { massUpdate } from "./mass-update.ts";
+import counts from "./counts.ts";
 import { authenticate, authorize } from "./utils/auth.ts";
 import dbStructure from "./utils/db-structure.ts";
 
@@ -95,6 +96,11 @@ if (config.apiDesigner) {
 // #region ===== CHAT w/ Claude ====================================
 // - before the ":entity" routes ("chat" is not an object)
 router.post(apiPath + "chat", chat);
+// #endregion
+
+// #region ===== COUNTS of all the objects (page "My Apps") ==========
+// - before the ":entity" routes ("counts" is not an object)
+router.get(apiPath + "counts", counts.getCounts);
 // #endregion
 
 // #region ===== TAGS of an object ====================================

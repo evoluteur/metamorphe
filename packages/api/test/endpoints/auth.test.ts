@@ -2,6 +2,8 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { Server } from "http";
 import config from "../../config.ts";
+import { setModel } from "@metamorphe/core/model-manager";
+import type { Model } from "@metamorphe/core/types";
 import {
   hashPassword,
   verifyPassword,
@@ -67,6 +69,24 @@ describe("roles", () => {
     assert.equal(requiredRole("PUT", p + "meta/models/todo"), "admin");
     assert.equal(requiredRole("DELETE", p + "meta/models/todo"), "admin");
     assert.equal(requiredRole("GET", p + "db/tables"), "admin");
+  });
+
+  it("restricts the Admin section (groups of users) to admins", () => {
+    setModel({
+      id: "user_group",
+      world: "admin",
+      table: "evol_user_group",
+      fields: [{ id: "name", type: "text", column: "name" }],
+    } as unknown as Model);
+    setModel({
+      id: "user_group_member",
+      world: "admin",
+      table: "evol_user_group_member",
+      fields: [{ id: "user", type: "lov", column: "user_id", lovTable: "evol_user" }],
+    } as unknown as Model);
+    assert.equal(requiredRole("GET", p + "user_group"), "admin");
+    assert.equal(requiredRole("GET", p + "user_group_member/lov/user"), "admin");
+    assert.equal(requiredRole("POST", p + "user_group"), "admin");
   });
 
   it("restricts mass update to admins", () => {
