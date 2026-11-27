@@ -86,6 +86,9 @@
   .title-icons {
     position: sticky;
     right: 30px; // right padding of .page-content
+    // - its menu (⋮) above the filters bar of lists (z-index 3), below the
+    //   filters popup (60) and the top bar (101)
+    z-index: 10;
     pointer-events: auto;
     display: inline-block;
     background-color: $bgcolor-background;
