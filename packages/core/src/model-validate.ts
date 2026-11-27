@@ -1,12 +1,9 @@
 /*!
- * evolutility-server-node :: utils/model-validate.ts
+ * @metamorphe/core :: utils/model-validate.ts
  * Checks models before they are saved in the database.
  *
  * Models used to be trusted code. Now that they can be edited in the app,
  * every name that ends up in SQL (table, column, lovTable...) is checked here.
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
  */
 
 import type { Field, Model, Collection } from "./types.ts";

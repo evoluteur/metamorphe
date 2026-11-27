@@ -1,5 +1,5 @@
 /*!
- * metamorphe core :: favorites.ts
+ * @metamorphe/core :: favorites.ts
  * Favorites: each user flags records of any object as favorite, in the
  * shared table "evol_favorite" (model "favorite").
  *
@@ -11,8 +11,6 @@
  * it a favorite (viewers included, logged-in). The favorites of a user are
  * private: listing the model "favorite" ("/favorite") gives "my favorites".
  * The table is created by evolutility-models (model "favorite").
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

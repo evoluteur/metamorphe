@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: chat.ts
+ * @metamorphe/api :: chat.ts
  * Chat w/ Claude in the UI: POST /chat { messages }
  *
  * The UI sends the conversation (messages in the format of the Claude API)

@@ -1,8 +1,8 @@
 /*!
- * evolutility :: utils/db-structure.ts
+ * @metamorphe/api :: utils/db-structure.ts
  * Helper functions for getting the list of tables and columns
  *
- * https://github.com/evoluteur/evolutility
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

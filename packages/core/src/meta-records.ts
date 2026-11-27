@@ -1,13 +1,11 @@
 /*!
- * metamorphe core :: meta-records.ts
+ * @metamorphe/core :: meta-records.ts
  * Records of the Designer models: their records are the models themselves.
  *  - dataSource "models": one record per model ("object"), id = model id
  *  - dataSource "fields": one record per field ("field"), id = "{model}.{field}"
  * Reads come from the stored models (table "evol_model"), writes go through
  * the model store: validation, table changes, history and hot reload.
  * Mapping and queries here, the end-points are in the API.
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import { getModel } from "./model-manager.ts";

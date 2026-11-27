@@ -1,9 +1,9 @@
 /*!
- * evolutility-server-node :: designer.ts
+ * @metamorphe/api :: designer.ts
  * REST end-points to read and edit the models stored in the database
  * (enabled by config.apiDesigner).
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

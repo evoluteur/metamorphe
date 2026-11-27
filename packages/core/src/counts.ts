@@ -1,9 +1,7 @@
 /*!
- * metamorphe core :: counts.ts
+ * @metamorphe/core :: counts.ts
  * Number of records and of comments of each object (page "My Apps"), as the
  * user sees them: only the records they can see (visibility), not deleted.
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

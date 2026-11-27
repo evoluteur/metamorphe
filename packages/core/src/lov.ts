@@ -1,9 +1,6 @@
 /*!
- * metamorphe core :: lov.ts
- * Lists of values
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
+ * @metamorphe/core :: lov.ts
+ * Lists of value
  */
 
 import { getModel } from "./model-manager.ts";

@@ -1,7 +1,7 @@
 /*!
- *  evolutility-server-node :: types.ts
+ *  @metamorphe/core :: types.ts
  *  Types for the metamodel (models are stored in the database as JSON).
- *  https://github.com/evoluteur/evolutility-server-node
+ *  https://github.com/evoluteur/metamorphe
  *  (c) 2026 Olivier Giulieri
  */
 

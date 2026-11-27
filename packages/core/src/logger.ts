@@ -1,10 +1,8 @@
 /*!
- * metamorphe core :: logger.ts
+ * @metamorphe/core :: logger.ts
  * Logs (pino): to the console and/or a file (config logToConsole, logToFile).
  * Created at the first log, so that the settings of the API (or the MCP
- * server) apply.
- *
- * (c) 2026 Olivier Giulieri
+ * server) apply
  */
 
 import pino from "pino";

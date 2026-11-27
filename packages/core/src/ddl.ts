@@ -1,9 +1,6 @@
 /*!
- * evolutility-server-node :: utils/ddl.ts
+ * @metamorphe/core :: utils/ddl.ts
  * SQL to create tables from models, and to update them when a model changes.
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

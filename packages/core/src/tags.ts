@@ -1,10 +1,8 @@
 /*!
- * metamorphe core :: tags.ts
+ * @metamorphe/core :: tags.ts
  * Tags on records of any object, in the shared table "evol_tag" (model
  * "tag"): one row per tag and record. SQL and checks (the end-points are in
  * the API, packages/api/scripts/tags.ts).
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

@@ -1,5 +1,5 @@
 /*!
- * metamorphe core :: mass-update.ts
+ * @metamorphe/core :: mass-update.ts
  * Change fields of many records at once: POST /:entity/massupdate?<filters>
  * body = { changes: [{ field, op, value?, value2? }], dryRun?, preview? }
  * (a single change can also be given as { field, op, value?, value2? }).
@@ -7,8 +7,6 @@
  * (query string) and the visibility rules apply. dryRun only counts them,
  * preview returns the first records w/ the current and new values of the
  * fields.
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import dico, { fieldTypes as ft } from "./dico.ts";

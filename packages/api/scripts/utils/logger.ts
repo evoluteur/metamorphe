@@ -1,8 +1,7 @@
-/* eslint-disable no-useless-escape */
 /*!
- * evolutility-server-node :: utils/logger.ts
+ * @metamorphe/api :: utils/logger.ts
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 
@@ -45,7 +44,7 @@ const evoLogger = {
     const swaggerUI = `${rootPath}/api-docs.html`;
     log.info(
       { restPath, swaggerUI, db: pubConnection, dbSchema: config.schema },
-      `evolutility-server-node started`,
+      `metamorphe started`,
     );
   },
 };

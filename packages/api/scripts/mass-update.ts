@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: mass-update.ts
+ * @metamorphe/api :: mass-update.ts
  * POST /:entity/massupdate?<filters> — change fields of many records at
  * once (see core/mass-update.ts).
  *

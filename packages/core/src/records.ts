@@ -1,10 +1,8 @@
 /*!
- * metamorphe core :: records.ts
+ * @metamorphe/core :: records.ts
  * One record (w/ its collections), the records of a collection, and
  * writes: insert, update, delete (soft delete, and the comments, favorites
  * and tags of deleted records).
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import { getModel } from "./model-manager.ts";

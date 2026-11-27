@@ -1,9 +1,7 @@
 /*!
- * metamorphe core :: users.ts
+ * @metamorphe/core :: users.ts
  * Users (table "evol_user"): passwords (scrypt), creating and finding users.
  * Sessions and cookies are in the API (packages/api/scripts/utils/auth.ts).
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import crypto from "crypto";

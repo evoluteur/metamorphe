@@ -1,11 +1,9 @@
 /*!
- * metamorphe api :: utils/soft-delete.ts
+ * @metamorphe/core :: utils/soft-delete.ts
  * Models w/ "softDelete: true": deleting a record sets its "deleted_at"
  * column (the record stays in the database), and the deleted records are
  * left out everywhere (lists, records, charts, stats, lov, collections,
  * updates, comments).
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import { getModel } from "./model-manager.ts";

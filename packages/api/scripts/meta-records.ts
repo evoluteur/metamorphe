@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: meta-records.ts
+ * @metamorphe/api :: meta-records.ts
  * End-points of the records of the Designer models (their records are the
  * models): mapping and queries in core/meta-records.ts, saving in
  * core/model-store.ts.

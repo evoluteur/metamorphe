@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: stats.ts
+ * @metamorphe/api :: stats.ts
  * GET /:entity/stats — min, max, average... of the fields (see core/stats.ts).
  *
  * (c) 2026 Olivier Giulieri

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*!
- * metamorphe mcp :: server.ts
+ * @metamorphe/mcp :: server.ts
  * MCP server (stdio) for Claude desktop, Claude Code and other MCP clients:
  * the objects, their records and the models, through core.
  *

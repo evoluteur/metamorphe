@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: utils/pii.ts
+ * @metamorphe/core :: utils/pii.ts
  * Fields w/ personally identifiable information (pii: true): their values
  * are anonymized before they are sent (records, lists, CSV, collections,
  * lists of values). The database keeps the real values.
@@ -10,8 +10,6 @@
  * Anonymizing is idempotent ("J***" stays "J***"): a value sent back as it
  * was received (still anonymized) is not saved over the real one.
  * pii fields are left out of search, filters, charts and stats.
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import { getModel } from "./model-manager.ts";

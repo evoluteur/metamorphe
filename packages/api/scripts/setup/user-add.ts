@@ -1,11 +1,11 @@
 /*!
- * evolutility-server-node :: setup/user-add.ts
+ * @metamorphe/api :: setup/user-add.ts
  * Create a user, or set a new password (and role) for an existing one.
  *
  * Usage: npm run user:add -- <email> <viewer|editor|admin> [--name="Full Name"] [--password=...]
  * Without --password, a password is generated and shown once.
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

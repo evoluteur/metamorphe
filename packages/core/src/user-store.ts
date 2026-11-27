@@ -1,13 +1,10 @@
 /*!
- * metamorphe core :: user-store.ts
+ * @metamorphe/core :: user-store.ts
  * Users management (for admins): list, create, update, delete.
  *
  * Guards: an admin can't delete or deactivate themselves or remove their own
  * admin role, and the last active admin can't be removed. A new password
  * (or deactivating a user) ends the user's sessions.
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
  */
 
 import crypto from "crypto";

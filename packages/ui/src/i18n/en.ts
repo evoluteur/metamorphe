@@ -1,7 +1,7 @@
 /*
-    Evolutility-UI-React Localized strings in ENGLISH
+    Metamorphe UI :: Localized strings in ENGLISH
     (c) 2026 Olivier Giulieri
-    https://github.com/evoluteur/evolutility-ui-react
+    https://github.com/evoluteur/metamorphe
 */
 
 export const locale = "en-US";

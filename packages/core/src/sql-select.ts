@@ -1,8 +1,5 @@
 /*!
- * evolutility-server-node :: utils/sql-select.ts
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
+ * @metamorphe/core :: utils/sql-select.t
  */
 
 import { fieldIsArray, fieldIsNumber, fieldTypes as ft } from "@metamorphe/core/dico";

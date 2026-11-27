@@ -1,14 +1,11 @@
 /*
-  Evolutility-UI-React :: dao/mapping.ts
+  @metamorphe/ui :: dao/mapping.ts
 
   Conversion between the REST payloads and the shapes expected by the views.
 
   Records: the API returns fields of type "lov" as 3 flat columns
   ("category", "category_txt", "category_icon") while the UI expects
-  a single object value ({ id, name, icon }).
-
-  https://github.com/evoluteur/evolutility-ui-react
-  (c) 2026 Olivier Giulieri
+  a single object value ({ id, name, icon })
 */
 
 import { fieldTypes as ft, fieldIsText, fieldIsArray } from "utils/dico";

@@ -1,9 +1,6 @@
 /*!
- * evolutility :: utils/dico.ts
+ * @metamorphe/core :: utils/dico.ts
  * Helper functions for metadata
- *
- * https://github.com/evoluteur/evolutility
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

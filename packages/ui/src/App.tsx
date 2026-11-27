@@ -1,5 +1,5 @@
-// Evolutility-UI-React
-// https://github.com/evoluteur/evolutility-ui-react
+// Metamorphe
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { lazy, Suspense, useState } from "react";

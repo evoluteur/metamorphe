@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: charts.ts
+ * @metamorphe/api :: charts.ts
  * GET /:entity/chart/:field — data of a chart (see core/charts.ts).
  *
  * (c) 2026 Olivier Giulieri

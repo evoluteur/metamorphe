@@ -1,8 +1,8 @@
 /*!
- * evolutility-server-node :: auth-api.ts
+ * @metamorphe/api :: auth-api.ts
  * REST end-points to log in and out: auth/login, auth/logout, auth/me.
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

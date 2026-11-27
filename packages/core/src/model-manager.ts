@@ -1,9 +1,6 @@
 /*!
- * evolutility :: utils/model-manager.ts
+ * @metamorphe/core :: utils/model-manager.ts
  * Helper functions for metadata
- *
- * https://github.com/evoluteur/evolutility
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

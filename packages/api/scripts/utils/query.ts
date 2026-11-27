@@ -1,7 +1,7 @@
 /*!
- * evolutility-server-node :: utils/query.ts
+ * @metamorphe/api :: utils/query.ts
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

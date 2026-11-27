@@ -1,5 +1,5 @@
 /*!
- * evolutility-server-node :: utils/auth.ts
+ * @metamorphe/api :: utils/auth.ts
  * Users, passwords, sessions, and roles.
  *
  * - Passwords are hashed w/ scrypt (Node's crypto, no dependency).
@@ -7,9 +7,9 @@
  *   only a hash of it (table "evol_session"), so it can be revoked.
  * - Roles: viewer (read), editor (+ write records), admin (+ edit models).
  *
- * The tables are created by evolutility-models ("005_create_evol").
+ * The tables are created by @metamorphe/models ("005_create_metamorphe").
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

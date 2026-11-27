@@ -1,10 +1,7 @@
 /*
-  Evolutility-UI-React :: dao/queries.ts
+  @metamorphe/ui :: dao/queries.ts
 
   TanStack Query hooks for the REST API (see "src/dao/dao.ts").
-
-  https://github.com/evoluteur/evolutility-ui-react
-  (c) 2026 Olivier Giulieri
 */
 
 import {

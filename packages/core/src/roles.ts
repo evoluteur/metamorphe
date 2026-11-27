@@ -1,9 +1,7 @@
 /*!
- * metamorphe core :: roles.ts
+ * @metamorphe/core :: roles.ts
  * Roles of the users, from the least to the most allowed:
  * viewer (read), editor (+ edit records), admin (+ edit models, users).
- *
- * (c) 2026 Olivier Giulieri
  */
 
 export const roles = ["viewer", "editor", "admin"] as const;

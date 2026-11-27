@@ -1,9 +1,9 @@
 /*!
- * evolutility-server-node :: openapi.ts
- * Generates an OpenAPI 3.1 spec from loaded models.
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
+  @metamorphe/api :: openapi.ts
+  Generates an OpenAPI 3.1 spec from loaded models.
+
+  https://github.com/evoluteur/metamorphe
+  (c) 2026 Olivier Giulieri
  */
 
 import type { Request, Response } from "express";

@@ -1,14 +1,11 @@
 /*!
- * evolutility-server-node :: utils/model-schema.ts
+ * @metamorphe/core :: utils/model-schema.ts
  * JSON Schema of the metamodel (what a model can contain), served at
- * "meta/schema". The Designer of evolutility-ui-react uses it to check
+ * "meta/schema". The Designer of metamorphe uses it to check
  * models while they are edited, suggest properties, and describe them.
  *
  * Names, patterns and field types come from model-validate.ts, which does the
  * checks when a model is saved (including those a schema can't express).
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
  */
 
 import {

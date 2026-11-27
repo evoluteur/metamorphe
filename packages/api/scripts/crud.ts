@@ -1,8 +1,8 @@
 /*!
- * evolutility-server-node :: crud.ts
+ * @metamorphe/api :: crud.ts
  * CRUD (Create, Read, Update, Delete) end-points
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

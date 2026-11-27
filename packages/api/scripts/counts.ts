@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: counts.ts
+ * @metamorphe/api :: counts.ts
  * GET /counts — number of records and comments of each object (see
  * core/counts.ts), for the page "My Apps".
  *

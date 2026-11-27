@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: utils/handler.ts
+ * @metamorphe/api :: utils/handler.ts
  * End-point that calls a function of core w/ what it needs from the request
  * (entity, ids, body, user and role), and answers its result as JSON, or
  * its error (CoreError: its status; else a database error).

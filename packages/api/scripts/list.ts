@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: list.ts
+ * @metamorphe/api :: list.ts
  * GET /:entity — lists of records (JSON or CSV), see core/list.ts.
  * JSON: { rows, total, totalAll } — total: records matching the filters and
  * search (for the pagination), totalAll: all of them (only w/ filters).

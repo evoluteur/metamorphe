@@ -1,8 +1,8 @@
 /*!
- * evolutility-server-node :: users-api.ts
+ * @metamorphe/api :: users-api.ts
  * REST end-points to manage users (admin role): auth/users
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

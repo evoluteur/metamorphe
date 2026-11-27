@@ -1,10 +1,7 @@
 /*
-  Evolutility-UI-React :: dao/api.ts
+  @metamorphe/ui :: dao/api.ts
 
   Low level access to the REST API (see "src/dao/openapi.json").
-
-  https://github.com/evoluteur/evolutility-ui-react
-  (c) 2026 Olivier Giulieri
 */
 
 import config from "config";

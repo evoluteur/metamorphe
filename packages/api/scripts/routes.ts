@@ -1,7 +1,7 @@
 /*!
- * evolutility-server-node :: routes.ts
+ * @metamorphe/api :: routes.ts
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

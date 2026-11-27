@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: chat-ui.ts
+ * @metamorphe/api :: chat-ui.ts
  * The chat w/ Claude and the UI beside it:
  * - context: the page the user is looking at (sent by the UI w/ each message)
  * - UI tools: Claude opens a view (ui_show) or a form filled in for the user

@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: tags.ts
+ * @metamorphe/api :: tags.ts
  * Tags on records of any object (see core/tags.ts).
  *
  *   GET    /:entity/tags              tags of the object w/ their number of records

@@ -1,14 +1,11 @@
 /*
-  Evolutility-UI-React :: dao/dao.ts
+  @metamorphe/ui :: dao/dao.ts
 
-  Access to data via the Evolutility REST API.
+  Access to data via the Metamorphe REST API.
   End-points are described in "src/dao/openapi.json".
 
   All functions return the data ready for the views, or throw an ApiError.
   They are consumed through the TanStack Query hooks in "src/dao/queries.ts".
-
-  https://github.com/evoluteur/evolutility-ui-react
-  (c) 2026 Olivier Giulieri
 */
 
 import { parseSheetUrl, sheetCsvUrl } from "utils/googleSheet";

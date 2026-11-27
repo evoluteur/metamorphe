@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: utils/visibility.ts
+ * @metamorphe/core :: utils/visibility.ts
  * Who can see and change a record, from its "visibility" column:
  *
  *              | who can see               | who can change
@@ -9,9 +9,7 @@
  *
  * The owner is the user in "created_by". Only the owner and admins can
  * change the visibility. New records are private.
- * Needs config.wVisibility and config.wWhoIs (the tables need the columns).
- *
- * (c) 2026 Olivier Giulieri
+ * Needs config.wVisibility and config.wWhoIs (the tables need the columns)
  */
 
 import config from "./config.ts";

@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: lov.ts
+ * @metamorphe/api :: lov.ts
  * GET /:entity/lov/:field — list of values of a field (see core/lov.ts).
  * POST /:entity/lov/:field { names } — adds the missing values, returns
  * the ids of all of them (import of a CSV).

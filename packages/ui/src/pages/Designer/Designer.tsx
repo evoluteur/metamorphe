@@ -1,6 +1,5 @@
-// Evolutility-UI-React :: pages/Designer/Designer.tsx
+// Metamorphe :: pages/Designer/Designer.tsx
 // Home page of the Designer.
-// https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 import { useEffect } from "react";

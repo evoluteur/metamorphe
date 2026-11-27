@@ -1,5 +1,5 @@
 /*!
- * metamorphe core :: tools.ts
+ * @metamorphe/core :: tools.ts
  * The tools of Claude: for the MCP server (packages/mcp) and the chat of the
  * UI (packages/api, chat.ts). On core (same rules as the REST API: roles,
  * visibility, personal information, soft delete).
@@ -10,8 +10,6 @@
  * Writes are proposed first: w/o "confirm: true" a write tool only checks
  * the change and describes it. Claude shows it to the user, and calls the
  * tool again w/ "confirm: true" once the user agrees.
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import { z } from "zod";

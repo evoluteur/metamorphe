@@ -1,10 +1,10 @@
 /*!
- * evolutility-server-node :: utils/shutdown.ts
+ * @metamorphe/api :: utils/shutdown.ts
  * Clean shutdown: on stop (SIGINT, SIGTERM) or crash, stop accepting
  * requests, let the requests in progress finish, close the connections to
  * the database, then exit.
  *
- * https://github.com/evoluteur/evolutility-server-node
+ * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
  */
 

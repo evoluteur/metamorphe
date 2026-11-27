@@ -1,11 +1,8 @@
 /*
-  Evolutility-UI-React :: dao/queryClient.ts
+  @metamorphe/ui :: dao/queryClient.ts
 
   TanStack Query client (replaces the home made cache).
   Caching is configured w/ "useCache" and "cacheDuration" in "src/config.ts".
-
-  https://github.com/evoluteur/evolutility-ui-react
-  (c) 2026 Olivier Giulieri
 */
 
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";

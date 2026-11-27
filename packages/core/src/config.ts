@@ -1,5 +1,5 @@
 /*!
- * metamorphe core :: config.ts
+ * @metamorphe/core :: config.ts
  * Settings used by core: the database settings shared w/ "models"
  * (packages/shared/db-config.ts), page sizes, logs and logins.
  *

@@ -1,5 +1,5 @@
 /*
-  Evolutility-Server-Node configuration file
+  @metamorphe/api :: configuration file
 */
 
 import { config as coreConfig, type CoreConfig } from "@metamorphe/core/config";

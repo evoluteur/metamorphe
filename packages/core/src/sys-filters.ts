@@ -1,11 +1,9 @@
 /*!
- * metamorphe core :: sys-filters.ts
+ * @metamorphe/core :: sys-filters.ts
  * Filters on the columns added to the tables (not fields of the models):
  * dates of creation and last update, users who created and last updated.
  * Ids w/ a "_" so they never clash w/ the fields: "_created_at=gt.2026-01-01",
  * "_created_by=in.1,2".
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

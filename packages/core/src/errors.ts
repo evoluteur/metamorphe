@@ -1,10 +1,8 @@
 /*!
- * metamorphe core :: errors.ts
+ * @metamorphe/core :: errors.ts
  * Errors of core operations: a message for the user, an HTTP-like status
  * (400 bad request, 401, 403, 404 not found, 500), and the invalid fields
  * when a record can't be saved. The API answers them as { error, invalids }.
- *
- * (c) 2026 Olivier Giulieri
  */
 
 export interface Invalid {

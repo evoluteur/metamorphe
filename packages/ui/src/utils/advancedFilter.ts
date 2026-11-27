@@ -1,11 +1,11 @@
 /*
-  Evolutility-UI-React :: utils/advancedFilter.ts
+  Metamorphe :: utils/advancedFilter.ts
 
   Helpers for the filters of the List and Cards views.
   Filters live in the URL query string, one condition per field,
   using the REST API syntax: "{fieldId}={operator}.{value}" (ex: "title=ct.abc").
 
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
   (c) 2026 Olivier Giulieri
 */
 

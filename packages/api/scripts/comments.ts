@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: comments.ts
+ * @metamorphe/api :: comments.ts
  * Comments on records of any object (see core/comments.ts).
  *
  *   GET    /:entity/:id/comments        comments of the record

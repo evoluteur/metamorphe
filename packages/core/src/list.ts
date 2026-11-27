@@ -1,9 +1,6 @@
 /*!
- * metamorphe core :: list.ts
+ * @metamorphe/core :: list.ts
  * Lists of records w/ filters, search, sort and pagination...
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
  */
 
 import dico, { fieldTypes as ft } from "./dico.ts";

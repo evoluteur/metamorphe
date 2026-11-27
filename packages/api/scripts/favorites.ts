@@ -1,5 +1,5 @@
 /*!
- * metamorphe api :: favorites.ts
+ * @metamorphe/api :: favorites.ts
  * Favorites of the user (see core/favorites.ts).
  *
  *   GET    /:entity/:id/favorite   is the record a favorite of the user?

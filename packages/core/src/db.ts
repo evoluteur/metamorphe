@@ -1,8 +1,6 @@
 /*!
- * metamorphe core :: db.ts
- * Connection to the database (pg-promise), and queries.
- *
- * (c) 2026 Olivier Giulieri
+ * @metamorphe/core :: db.ts
+ * Connection to the database (pg-promise), and queries
  */
 
 import pgPromise from "pg-promise";

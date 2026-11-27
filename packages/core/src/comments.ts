@@ -1,5 +1,5 @@
 /*!
- * metamorphe core :: comments.ts
+ * @metamorphe/core :: comments.ts
  * Comments on records of any object, in the shared table "evol_comment".
  *
  *   GET    /:entity/:id/comments        comments of the record
@@ -10,8 +10,6 @@
  * Whoever can see a record can read and write comments on it (visibility is
  * the one of the record). Needs a logged-in user to add a comment (viewers
  * included). The table is created by evolutility-models ("005_create_evol").
- *
- * (c) 2026 Olivier Giulieri
  */
 
 import config from "./config.ts";

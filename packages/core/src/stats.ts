@@ -1,10 +1,7 @@
 /*!
- * metamorphe core :: stats.ts
+ * @metamorphe/core :: stats.ts
  * Some data on the object like the min, max, average, and total for numeric fields,
- * and min/max length for string fields.
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
+ * and min/max length for string fields
  */
 
 import { getModel } from "./model-manager.ts";

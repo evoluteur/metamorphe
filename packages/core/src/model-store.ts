@@ -1,10 +1,7 @@
 /*!
- * metamorphe core :: model-store.ts
+ * @metamorphe/core :: model-store.ts
  * Models stored in the database: one JSON document per model (table
  * "evol_model") and every saved version (table "evol_model_history").
- *
- * https://github.com/evoluteur/evolutility-server-node
- * (c) 2026 Olivier Giulieri
  */
 
 import { db } from "./db.ts";
