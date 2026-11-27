@@ -21,36 +21,10 @@ $app-icon-box: 24px;
       text-overflow: ellipsis;
       margin: 6px 10px 12px;
       vertical-align: top;
-      // - icon of the app: a fixed size, so that the counts below line up
-      //   w/ the title ($app-icon-box: icon + space after it)
       > a > .e-icon {
         width: 18px;
         height: 18px;
         margin-right: $app-icon-box - 18px !important;
-      }
-      // - number of records and comments, below the link (aligned w/ the
-      //   title)
-      > .evo-model-counts {
-        margin: 0 0 4px $app-icon-box;
-        font-size: $label-font-size;
-        color: $color-text-secondary;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        // - comments icon and their number
-        > .evo-model-comments {
-          display: inline-flex;
-          align-items: center;
-          gap: 2px;
-          margin-left: 12px;
-          // - on the line of the text (a little lower)
-          position: relative;
-          top: 4px;
-          svg {
-            width: 16px;
-            height: 16px;
-            fill: currentColor;
-          }
-        }
       }
     }
   }
