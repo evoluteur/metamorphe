@@ -1,7 +1,7 @@
 // Text of the answers of Claude in the chat: a small part of Markdown
 // (paragraphs, lists, tables, **bold**, *italic*, `code`, links), as React
 // elements: no HTML from the text is ever rendered.
-// Links to the app ("/demos/todo/browse/3") open in the app, others in a tab.
+// Links to the app ("/apps/todo/browse/3") open in the app, others in a tab.
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 

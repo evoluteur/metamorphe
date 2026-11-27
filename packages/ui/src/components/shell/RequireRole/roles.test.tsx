@@ -99,7 +99,7 @@ const openAt = (path: string) =>
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route
-          path="/demos/*"
+          path="/apps/*"
           element={
             <>
               <EvolRoutes />
@@ -114,20 +114,20 @@ const openAt = (path: string) =>
 describe("Edit url", () => {
   it("sends viewers to Browse (or the list for a new record)", async () => {
     as("viewer");
-    const { unmount } = openAt("/demos/todo/edit/5");
+    const { unmount } = openAt("/apps/todo/edit/5");
     expect(await screen.findByText("ONE VIEW")).toBeTruthy();
     expect(screen.getByTestId("where")).toHaveTextContent(
-      "/demos/todo/browse/5",
+      "/apps/todo/browse/5",
     );
     unmount();
-    openAt("/demos/todo/edit/0");
-    expect(screen.getByTestId("where")).toHaveTextContent("/demos/todo/list");
+    openAt("/apps/todo/edit/0");
+    expect(screen.getByTestId("where")).toHaveTextContent("/apps/todo/list");
   });
 
   it("opens Edit for editors", () => {
     as("editor");
-    openAt("/demos/todo/edit/5");
-    expect(screen.getByTestId("where")).toHaveTextContent("/demos/todo/edit/5");
+    openAt("/apps/todo/edit/5");
+    expect(screen.getByTestId("where")).toHaveTextContent("/apps/todo/edit/5");
   });
 });
 

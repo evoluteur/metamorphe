@@ -26,7 +26,7 @@ const Designer = () => {
       <div className="evo-designer-links">
         <ul>
           <li>
-            <Link to="/demos/evol_model/list">{i18n.models}</Link>
+            <Link to="/apps/evol_model/list">{i18n.models}</Link>
           </li>
           <li>
             <Link to="/designer/network">{i18n_network.page}</Link>

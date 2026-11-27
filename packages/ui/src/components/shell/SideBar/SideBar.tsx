@@ -89,7 +89,7 @@ export interface SideBarProps {
 }
 
 const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
-  // - url: /demos/{entity}/{view}, /designer, /import, /users...
+  // - url: /apps/{entity}/{view}, /designer, /import, /users...
   const [page, sub, , recordId] = useLocation().pathname.slice(1).split("/");
   const entity = page === evoPath ? sub : undefined;
   useModelsVersion(); // - re-render when models change

@@ -23,7 +23,7 @@ describe("SideBar by role", () => {
       user: { id: 1, email: "a@b.c", role: "admin" },
       role: "admin",
     });
-    renderAt("/demos/todo/list");
+    renderAt("/apps/todo/list");
     expect(screen.getAllByLabelText("Add").length).toBeGreaterThan(0);
     // - the model editor is reached from the Designer, not from each model
     expect(screen.queryAllByLabelText("Edit model")).toHaveLength(0);
@@ -37,7 +37,7 @@ describe("SideBar by role", () => {
       user: { id: 2, email: "v@b.c", role: "viewer" },
       role: "viewer",
     });
-    renderAt("/demos/todo/list");
+    renderAt("/apps/todo/list");
     expect(screen.queryAllByLabelText("Add")).toHaveLength(0);
     expect(screen.queryAllByLabelText("Edit model")).toHaveLength(0);
     expect(screen.getByTestId("sidebar")).not.toHaveTextContent("Designer");

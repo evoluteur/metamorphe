@@ -23,7 +23,7 @@ const renderAs = (role: "admin" | "viewer") => {
   });
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter initialEntries={["/demos/todo/list"]}>
+      <MemoryRouter initialEntries={["/apps/todo/list"]}>
         <SideBar />
       </MemoryRouter>
     </QueryClientProvider>,

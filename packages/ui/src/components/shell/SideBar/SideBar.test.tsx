@@ -44,13 +44,13 @@ describe("SideBar widget tests", () => {
   });
 
   it("highlights the current app and My Apps", () => {
-    renderAt("/demos/todo/list");
+    renderAt("/apps/todo/list");
     const current = screen
       .getByTestId("sidebar")
       .querySelectorAll('[aria-current="page"]');
     const hrefs = [...current].map((a) => a.getAttribute("href"));
-    expect(hrefs).toContain("/demos");
-    expect(hrefs).toContain("/demos/todo/list");
+    expect(hrefs).toContain("/apps");
+    expect(hrefs).toContain("/apps/todo/list");
   });
 
   it("has a toggle button w/ a label", () => {
@@ -61,7 +61,7 @@ describe("SideBar widget tests", () => {
   });
 
   it("gives the links a tooltip when collapsed", () => {
-    renderAt("/demos/todo/list", true);
+    renderAt("/apps/todo/list", true);
     expect(screen.getByRole("button", { name: "Expand menu" })).toBeTruthy();
     expect(screen.getByTitle("My Apps")).toBeTruthy();
   });
@@ -72,7 +72,7 @@ describe("SideBar widget tests", () => {
       user: { id: 1, email: "a@b.c", role: "admin" },
       role: "admin",
     });
-    renderAt("/demos/todo/list");
+    renderAt("/apps/todo/list");
     const header = screen
       .getByTestId("sidebar")
       .querySelector("li.menu-world > button") as HTMLButtonElement;

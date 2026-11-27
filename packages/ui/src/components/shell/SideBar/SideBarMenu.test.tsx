@@ -55,10 +55,10 @@ const renderAt = (path: string) =>
 
 describe("SideBar favorites", () => {
   it("shows the favorites first, w/ a link to all", () => {
-    renderAt("/demos/app1/browse/5");
+    renderAt("/apps/app1/browse/5");
     const sidebar = screen.getByTestId("sidebar");
     const fav = screen.getByText("Château Margaux").closest("a");
-    expect(fav?.getAttribute("href")).toBe("/demos/app1/browse/5");
+    expect(fav?.getAttribute("href")).toBe("/apps/app1/browse/5");
     expect(fav?.getAttribute("aria-current")).toBe("page");
     expect(sidebar.querySelector("ul > li")).toHaveTextContent("Favorites");
     expect(screen.getByText("All favorites")).toBeTruthy();
@@ -72,7 +72,7 @@ describe("SideBar favorites", () => {
 
 describe("SideBar filter", () => {
   it("filters the apps and the favorites", () => {
-    renderAt("/demos");
+    renderAt("/apps");
     const input = screen.getByLabelText("Filter apps");
     fireEvent.change(input, { target: { value: "wine" } });
     const sidebar = screen.getByTestId("sidebar");
@@ -88,7 +88,7 @@ describe("SideBar filter", () => {
   });
 
   it("opens the closed sections while filtering", () => {
-    renderAt("/demos");
+    renderAt("/apps");
     const header = screen.getByText("Drinks").closest("button")!;
     fireEvent.click(header);
     expect(header.getAttribute("aria-expanded")).toBe("false");

@@ -62,7 +62,7 @@ Configurations options are specified in the file [/src/config.ts](https://github
 | Option     | Description      | Example             |
 |------------|------------------|---------------------|
 | apiPath    | Path to the REST API. | "http://localhost:2000/api/v1/" |
-| entityRoot | View shown at the object root url (ex: "/demos/todo/"): "list" (default) redirects to the List view, "overview" shows the Overview page. The Overview icon in the top bar is only shown with "overview". | "list" |
+| entityRoot | View shown at the object root url (ex: "/apps/todo/"): "list" (default) redirects to the List view, "overview" shows the Overview page. The Overview icon in the top bar is only shown with "overview". | "list" |
 | useCache   | Enable/disable data caching (TanStack Query staleTime). | true |
 | cacheDuration | Cache duration in seconds. | 120 (for 2 minutes) |
 | filesUrl   | Path to upload files to. | "/pix/" |

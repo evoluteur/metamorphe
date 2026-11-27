@@ -20,7 +20,7 @@ import type { Ctx } from "@metamorphe/core/tools";
 import type { Model } from "@metamorphe/core/types";
 
 // - path of the views in the UI
-export const uiPath = "/demos";
+export const uiPath = "/apps";
 
 const manyViews = ["list", "cards", "charts", "stats"];
 const oneViews = ["browse", "edit"];
@@ -30,7 +30,7 @@ const listParams = ["order", "search", "page"];
 // #region ----- Context (page of the user) ------------------------------
 
 export interface ChatContext {
-  // - path of the page, w/ its query string ("/demos/todo/list?complete=0")
+  // - path of the page, w/ its query string ("/apps/todo/list?complete=0")
   path?: string;
 }
 

@@ -13,11 +13,11 @@ const show = (text: string) =>
 describe("chatText", () => {
   it("renders paragraphs, bold, code and links", () => {
     show(
-      "You have **3** to-dos: see [the list](/demos/todo/list).\n\nRun `npm test`.",
+      "You have **3** to-dos: see [the list](/apps/todo/list).\n\nRun `npm test`.",
     );
     expect(screen.getByText("3").tagName).toBe("STRONG");
     expect(screen.getByText("the list").getAttribute("href")).toBe(
-      "/demos/todo/list",
+      "/apps/todo/list",
     );
     expect(screen.getByText("npm test").tagName).toBe("CODE");
   });

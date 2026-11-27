@@ -32,7 +32,7 @@ export { baseName };
 
 export const pixPath = baseName + "pix/";
 
-export const evoPath = "demos";
+export const evoPath = "apps";
 
 // - record id from the url: a number, or a text (Designer objects and fields)
 export const toRecordId = (id: string): number | string =>

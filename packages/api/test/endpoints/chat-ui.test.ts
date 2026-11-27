@@ -39,21 +39,21 @@ after(() => setChatClient(null));
 
 describe("chat context", () => {
   it("describes the page of the user", () => {
-    const d = describeContext({ path: "/demos/todo/list?complete=0&search=milk&x=1" });
+    const d = describeContext({ path: "/apps/todo/list?complete=0&search=milk&x=1" });
     assert.match(d!, /list view of todo/);
     assert.match(d!, /search "milk"/);
     assert.doesNotMatch(d!, /x=1 \(|, x=1/);
-    assert.match(describeContext({ path: "/demos/todo/browse/3" })!, /record id 3/);
+    assert.match(describeContext({ path: "/apps/todo/browse/3" })!, /record id 3/);
     assert.equal(describeContext({ path: "/designer" }), null);
-    assert.equal(describeContext({ path: "/demos/nope/list" }), null);
+    assert.equal(describeContext({ path: "/apps/nope/list" }), null);
     assert.equal(describeContext(null), null);
   });
 
   it("goes in the prompt, and the UI tools are given to Claude", async () => {
-    assert.match(systemPrompt(reqOf({}), { path: "/demos/todo/list" }), /looking at the list view of todo/);
+    assert.match(systemPrompt(reqOf({}), { path: "/apps/todo/list" }), /looking at the list view of todo/);
     replies = [{ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }] }];
     const { res } = { res: { json: () => res, status: () => res } as unknown as Response };
-    await chat(reqOf({ messages: [{ role: "user", content: "hi" }], context: { path: "/demos/todo/browse/3" } }), res);
+    await chat(reqOf({ messages: [{ role: "user", content: "hi" }], context: { path: "/apps/todo/browse/3" } }), res);
     assert.match(calls[0].system, /record id 3/);
     assert.ok(calls[0].tools.some((t) => t.name === "ui_show"));
     assert.ok(calls[0].tools.some((t) => t.name === "ui_form"));
@@ -69,12 +69,12 @@ describe("ui_show", () => {
       order: "title.desc",
     });
     assert.equal(r.ui, "show");
-    assert.equal(r.path, "/demos/todo/list?priority=eq.1&search=milk&order=title.desc");
+    assert.equal(r.path, "/apps/todo/list?priority=eq.1&search=milk&order=title.desc");
   });
 
   it("gives the path of a record (which must exist)", async () => {
     const r = await runUiTool(viewer, "ui_show", { object: "todo", view: "browse", id: 3 });
-    assert.equal(r.path, "/demos/todo/browse/3");
+    assert.equal(r.path, "/apps/todo/browse/3");
     rows = [];
     await assert.rejects(runUiTool(viewer, "ui_show", { object: "todo", view: "browse", id: 9 }), /not found/);
   });

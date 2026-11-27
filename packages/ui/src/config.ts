@@ -10,7 +10,7 @@ interface Config {
   // - Path to uploaded files
   filesUrl: string;
 
-  // - View shown at the object root url (ex: "/demos/todo/")
+  // - View shown at the object root url (ex: "/apps/todo/")
   entityRoot: "list" | "overview";
 
   // - Pagination
@@ -57,7 +57,7 @@ const config: Config = {
   // - Path to uploaded files
   filesUrl: "/pix/",
 
-  // - View shown at the object root url (ex: "/demos/todo/"): "list" or "overview"
+  // - View shown at the object root url (ex: "/apps/todo/"): "list" or "overview"
   entityRoot: "list",
 
   // - Pagination

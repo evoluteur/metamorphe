@@ -29,11 +29,11 @@ afterEach(() => {
 describe("chatUiActions", () => {
   it("finds the UI actions in the tool results (from an index)", () => {
     const msgs: ChatMessage[] = [
-      result({ ui: "show", path: "/demos/todo/list" }),
+      result({ ui: "show", path: "/apps/todo/list" }),
       { role: "user", content: "hi" },
       result({ total: 3 }),
       result({ ui: "form", object: "todo", id: null, values: {} }),
-      result({ ui: "show", path: "/demos/x/list" }, true),
+      result({ ui: "show", path: "/apps/x/list" }, true),
     ];
     expect(chatUiActions(msgs, 1)).toEqual([
       { ui: "form", object: "todo", id: null, values: {} },
@@ -45,10 +45,10 @@ describe("chatUiActions", () => {
 describe("runChatUiAction", () => {
   it("shows views of the app only", () => {
     const navigate = vi.fn();
-    runChatUiAction({ ui: "show", path: "/demos/todo/list?a=1" }, navigate);
+    runChatUiAction({ ui: "show", path: "/apps/todo/list?a=1" }, navigate);
     runChatUiAction({ ui: "show", path: "https://evil.com" }, navigate);
     expect(navigate).toHaveBeenCalledTimes(1);
-    expect(navigate).toHaveBeenCalledWith("/demos/todo/list?a=1");
+    expect(navigate).toHaveBeenCalledWith("/apps/todo/list?a=1");
   });
 
   it("opens the new record panel w/ the values", () => {
@@ -77,7 +77,7 @@ describe("runChatUiAction", () => {
       navigate,
     );
     const [path, options] = navigate.mock.calls[0];
-    expect(path).toBe("/demos/todo/edit/3");
+    expect(path).toBe("/apps/todo/edit/3");
     expect(options.state.prefill).toEqual({ title: "b" });
   });
 });
