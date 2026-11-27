@@ -50,5 +50,10 @@
       border-style: solid;
       outline: none;
     }
+    // - arrow of the list of tags (datalist): centered on the text
+    &::-webkit-calendar-picker-indicator {
+      position: relative;
+      top: -4px;
+    }
   }
 }

@@ -71,7 +71,7 @@ const ViewHeader = memo(
           )}
           {text && <span className="h-txt">{text}</span>}
         </h1>
-        <div>
+        <div className="title-icons-row">
           <ViewsNavIcons id={id} view={view} entity={entity} params={params} />
         </div>
       </div>

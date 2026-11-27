@@ -44,6 +44,10 @@ $topbar-height: 50px;
 @media (min-width: 901px) {
   .app.chat-inline > .page-content {
     margin-right: $chat-width;
+    // - icons of the page header: left of the chat (sticky to the right)
+    .evo-page-header .title-icons {
+      right: 30px + $chat-width;
+    }
   }
 }
 

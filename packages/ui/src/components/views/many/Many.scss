@@ -1,6 +1,9 @@
 @import "variables";
 
 .evol-many {
+  // - as wide as the list when it's wider than the page: the page scrolls
+  //   sideways and the filters bar spans the whole table
+  min-width: fit-content;
   .evol-loading {
     margin: 10% auto 20% auto;
   }

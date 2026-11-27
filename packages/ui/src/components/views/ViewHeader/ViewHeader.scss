@@ -71,10 +71,22 @@
       color: $color-text-secondary;
     }
   }
-  .title-icons {
+  // - row of the icons, across the header: when the header is wider than the
+  //   window (list wider than the page), the icons stay in view
+  //   (sticky to the right edge of the window)
+  .title-icons-row {
     position: absolute;
     top: 0;
+    left: 0;
     right: 0;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none; // - clicks go to the title below
+  }
+  .title-icons {
+    position: sticky;
+    right: 30px; // right padding of .page-content
+    pointer-events: auto;
     display: inline-block;
     background-color: $bgcolor-background;
     a {

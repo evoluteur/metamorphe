@@ -12,8 +12,8 @@
   margin: -20px 0 14px;
   padding: 6px 0;
   background-color: $bgcolor-main;
-  // - background reaches the right edge of the window, even when the list
-  // - is wider than the page (no gap next to the table's sticky headers)
+  // - background over the right padding of the page too (no gap next to
+  // - the table's sticky headers), w/o making the page wider
   // - (not a clip-path: it would hide the filters popup below the bar)
   &::after {
     content: "";
@@ -21,7 +21,7 @@
     top: 0;
     bottom: 0;
     left: 100%;
-    width: 100vmax;
+    width: 30px; // right padding of .page-content
     background-color: $bgcolor-main;
     pointer-events: none;
   }
