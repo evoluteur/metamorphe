@@ -84,6 +84,21 @@ export interface SaveModelResult {
   dryRun: boolean;
 }
 
+// - Table of the database (Designer page "Map a table")
+export interface DbTable {
+  table: string;
+  type: "table" | "view";
+  readOnly: boolean;
+  // - models using this table
+  models: string[];
+}
+
+// - Model proposed for a table of the database (not saved)
+export interface TableModel {
+  model: ModelDef;
+  warnings: string[];
+}
+
 // - Login
 export type Role = "viewer" | "editor" | "admin";
 

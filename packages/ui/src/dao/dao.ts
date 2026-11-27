@@ -55,6 +55,8 @@ import type {
   RecordId,
   StatsData,
   ObjectCounts,
+  DbTable,
+  TableModel,
 } from "types/api";
 
 const { pageSize: defaultPageSize } = config;
@@ -607,6 +609,15 @@ export const saveModelDef = (
       });
 };
 
+// - tables of the database, and the model proposed for one of them
+export const getDbTables = (signal?: AbortSignal) =>
+  apiGet<DbTable[]>("meta/db/tables", { signal });
+
+export const getTableModel = (table: string, signal?: AbortSignal) =>
+  apiGet<TableModel>(`meta/db/tables/${encodeURIComponent(table)}/model`, {
+    signal,
+  });
+
 // - delete a model (the server keeps its table and data)
 export const deleteModelDef = (id: string) =>
   apiDelete<{ id: string }>(`meta/models/${encodeURIComponent(id)}`);
@@ -645,6 +656,8 @@ const dao = {
   getGoogleSheet,
   getCounts,
   getOpenApi,
+  getDbTables,
+  getTableModel,
 };
 
 export default dao;

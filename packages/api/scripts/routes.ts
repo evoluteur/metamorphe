@@ -17,6 +17,7 @@ import { getChart } from "./charts.ts";
 import { getAPIs, getVersion } from "./info.ts";
 import { getOpenAPISpec } from "./openapi.ts";
 import designer from "./designer.ts";
+import dbTables from "./db-tables.ts";
 import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
@@ -90,6 +91,9 @@ if (config.apiDesigner) {
   router.post(apiPath + "meta/models", designer.createModel);
   router.put(apiPath + "meta/models/:id", designer.updateModel);
   router.delete(apiPath + "meta/models/:id", designer.deleteModel);
+  // - tables of the database, and a model for one of them (admins)
+  router.get(apiPath + "meta/db/tables", dbTables.getTables);
+  router.get(apiPath + "meta/db/tables/:table/model", dbTables.getTableModel);
 }
 // #endregion
 

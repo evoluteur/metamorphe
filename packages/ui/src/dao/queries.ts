@@ -42,6 +42,8 @@ import {
   getGoogleSheet,
   getCounts,
   getOpenApi,
+  getDbTables,
+  getTableModel,
   getSession,
   login,
   logout,
@@ -832,6 +834,24 @@ export const useCounts = () =>
   useQuery({
     queryKey: ["evol-meta", "counts"],
     queryFn: ({ signal }) => getCounts(signal),
+  });
+
+// - tables of the database (Designer page "Map a table")
+export const useDbTables = () =>
+  useQuery({
+    queryKey: ["evol-meta", "db-tables"],
+    queryFn: ({ signal }) => getDbTables(signal),
+  });
+
+// - model proposed for a table of the database
+export const useTableModel = (table: string | null) =>
+  useQuery({
+    queryKey: ["evol-meta", "db-tables", table],
+    queryFn: ({ signal }) => getTableModel(table!, signal),
+    enabled: !!table,
+    // - always the latest columns of the table
+    staleTime: 0,
+    gcTime: 0,
   });
 
 // - OpenAPI spec for some objects (Designer page "OpenAPI")

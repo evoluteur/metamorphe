@@ -13,6 +13,8 @@ const ModelEdit = lazy(() => import("pages/Designer/ModelEdit/ModelEdit"));
 const Specs = lazy(() => import("pages/Designer/Specs/Specs"));
 // - OpenAPI spec generated from the models
 const OpenApi = lazy(() => import("pages/Designer/OpenApi/OpenApi"));
+// - model for a table that is already in the database
+const MapTable = lazy(() => import("pages/Designer/MapTable/MapTable"));
 // - graph of the objects of a world (d3)
 const Network = lazy(
   () => import("components/views/analytics/Network/Network"),
@@ -34,6 +36,14 @@ const DesignerRoutes = () => (
       element={
         <Suspense fallback={<Spinner />}>
           <OpenApi />
+        </Suspense>
+      }
+    />
+    <Route
+      path="/map-table"
+      element={
+        <Suspense fallback={<Spinner />}>
+          <MapTable />
         </Suspense>
       }
     />

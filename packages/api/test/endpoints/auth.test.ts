@@ -69,6 +69,11 @@ describe("roles", () => {
     assert.equal(requiredRole("PUT", p + "meta/models/todo"), "admin");
     assert.equal(requiredRole("DELETE", p + "meta/models/todo"), "admin");
     assert.equal(requiredRole("GET", p + "db/tables"), "admin");
+    assert.equal(requiredRole("GET", p + "meta/db/tables"), "admin");
+    assert.equal(
+      requiredRole("GET", p + "meta/db/tables/customers/model"),
+      "admin",
+    );
   });
 
   it("restricts the Admin section (groups of users) to admins", () => {

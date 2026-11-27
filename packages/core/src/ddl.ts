@@ -284,6 +284,38 @@ export function sqlCreateTable(m: Model, ifNotExists = false): string {
   return sql;
 }
 
+// - SQL to add the system columns (dates, owner, visibility, comments...) to
+// - a table that may already exist (model for an existing table). Rows that
+// - were already there are public: they were seen by everyone before.
+export function sqlAddSysColumns(m: Model): string {
+  const t = tableWithSchema(tableName(m));
+  const add = (def: string) =>
+    `ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS ${def.trim()};\n`;
+  let sql = "";
+  if (config.wTimestamp) {
+    sql += add(nowColumn(createdDateCol));
+    sql += add(nowColumn(updatedDateCol));
+  }
+  if (config.wWhoIs) {
+    sql += add("created_by integer");
+    sql += add("updated_by integer");
+  }
+  if (config.wVisibility && config.wWhoIs) {
+    sql += add(
+      "visibility text NOT NULL DEFAULT 'public' CHECK (visibility IN ('private', 'managed', 'public'))",
+    );
+    sql += `ALTER TABLE ${t} ALTER COLUMN visibility SET DEFAULT 'private';\n`;
+  }
+  if (config.wComments) {
+    sql += add("nb_comments integer DEFAULT 0");
+  }
+  if (config.wRating) {
+    sql += add("nb_ratings integer DEFAULT 0");
+    sql += add("avg_ratings integer DEFAULT NULL");
+  }
+  return sql;
+}
+
 // - SQL to add the column of soft delete ("deleted_at")
 export const sqlAddDeletedColumn = (m: Model) =>
   `ALTER TABLE ${tableWithSchema(tableName(m))} ADD COLUMN IF NOT EXISTS deleted_at timestamp without time zone;\n`;
@@ -323,6 +355,8 @@ export function diffModels(oldM: Model | undefined, newM: Model): ModelDiff {
     diff.sql.push(sqlCreateTable(newM, true));
     // - the table may already exist (model for an existing table)
     newFields.forEach((f) => diff.sql.push(sqlAddColumn(newM, f)));
+    const sysSql = sqlAddSysColumns(newM);
+    if (sysSql) diff.sql.push(sysSql);
     if (newM.softDelete) diff.sql.push(sqlAddDeletedColumn(newM));
     diff.warnings.push(
       `Table "${tName}" will be created (or completed if it already exists).`,
@@ -395,6 +429,7 @@ export function diffModels(oldM: Model | undefined, newM: Model): ModelDiff {
 
 export default {
   sqlCreateTable,
+  sqlAddSysColumns,
   sqlAddColumn,
   sqlAddDeletedColumn,
   sqlCreatePopulateLOV,

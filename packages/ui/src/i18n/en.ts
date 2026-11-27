@@ -352,6 +352,31 @@ export const i18n_errors: Record<string, string> = {
 };
 
 // --- Designer (models stored on the server) ---
+export const i18n_mapTable: Record<string, string> = {
+  title: "Map a table",
+  intro:
+    "Creates a model for a table that is already in the database. Its columns become fields, its foreign keys lists of values. The data is kept: the columns the app needs (dates, owner, visibility) are added, existing rows are public.",
+  table: "Table",
+  choose: "Choose a table...",
+  notMapped: "Not mapped yet",
+  mapped: "Already used by a model",
+  usedBy: "used by {0}",
+  view: "view",
+  noTables: "No tables in the database (besides the tables of the app).",
+  alreadyMapped:
+    "This table is already used by: {0}. A second model on it is possible.",
+  pKey: "Primary key",
+  refers: "list of {0}",
+  check: "Check",
+  create: "Create the model",
+  created: 'Model "{0}" created.',
+  open: "Open {0}",
+  edit: "Edit the model",
+  another: "Map another table",
+  titleField: "Title",
+  noFields: "Select at least one field",
+};
+
 export const i18n_import: Record<string, string> = {
   title: "Upload file",
   intro:
@@ -713,6 +738,7 @@ const allStrings = {
   i18n_404,
   i18n_import,
   i18n_designer,
+  i18n_mapTable,
   i18n_login,
   i18n_prefs,
   i18n_users,

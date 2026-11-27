@@ -34,6 +34,7 @@ export const i18n_errors = allStrings.i18n_errors;
 export const i18n_home = allStrings.i18n_home;
 export const i18n_404 = allStrings.i18n_404;
 export const i18n_designer = allStrings.i18n_designer;
+export const i18n_mapTable = allStrings.i18n_mapTable;
 export const i18n_login = allStrings.i18n_login;
 export const i18n_prefs = allStrings.i18n_prefs;
 export const i18n_users = allStrings.i18n_users;

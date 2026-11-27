@@ -11,6 +11,7 @@ import {
   i18n_network,
   i18n_openapi,
   i18n_specs,
+  i18n_mapTable,
   i18n_users,
 } from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
@@ -406,6 +407,20 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
           pixPath + "sheet.svg",
           "e-icon",
           { active: page === "import" && sub === "sheet", collapsed },
+        )}
+      </li>,
+      <li
+        className={classnames({
+          active: page === "designer" && sub === "map-table",
+        })}
+        key="map-table"
+      >
+        {sLink(
+          i18n_mapTable.title,
+          "/designer/map-table",
+          pixPath + "db-table.svg",
+          "e-icon",
+          { active: page === "designer" && sub === "map-table", collapsed },
         )}
       </li>,
     ];

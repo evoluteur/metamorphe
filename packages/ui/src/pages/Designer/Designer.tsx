@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import {
   i18n_designer as i18n,
   i18n_import,
+  i18n_mapTable,
   i18n_network,
   i18n_openapi,
   i18n_specs,
@@ -47,6 +48,9 @@ const Designer = () => {
             <Link to="/import/sheet" title={i18n_import.sheetTitle}>
               {i18n.importSheet}
             </Link>
+          </li>
+          <li>
+            <Link to="/designer/map-table">{i18n_mapTable.title}</Link>
           </li>
         </ul>
       </div>

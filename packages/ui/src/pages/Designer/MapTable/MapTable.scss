@@ -1,0 +1,15 @@
+@import "variables";
+
+// - Designer page "Map a table" (layout of the Import page, see Import.scss)
+.evo-map-table {
+  // - under the name of a column: title, table of a list of values
+  .evo-map-hint {
+    display: block;
+    font-size: $label-font-size;
+    color: $color-text-secondary;
+  }
+  // - SQL of the changes to the database (styles of the Designer)
+  .evo-designer {
+    padding: 0;
+  }
+}
