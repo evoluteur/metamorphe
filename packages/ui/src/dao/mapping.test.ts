@@ -9,7 +9,7 @@ import {
   valuesToRecord,
 } from "./mapping";
 import { prepModel } from "utils/moMaPrep";
-import type { Model, ModelInput } from "types/model";
+import type { Field, Model, ModelInput } from "types/model";
 
 const model: Model = prepModel({
   id: "test",
@@ -204,5 +204,50 @@ describe("valuesToRecord", () => {
     expect(valuesToRecord(fields, { album: 3 })).toEqual({
       album: { id: 3, name: "" },
     });
+  });
+});
+
+describe("lov w/ many records (isArray + object)", () => {
+  const actors = {
+    id: "actors",
+    type: "lov",
+    label: "Actors",
+    object: "actor",
+    isArray: true,
+  } as Field;
+
+  it("reads the ids and names of the API as [{ id, name }]", () => {
+    const r = restToRecord([actors], {
+      id: 1,
+      actors: [3, 5],
+      actors_txt: ["Juliette Binoche", "Jean Reno"],
+    });
+    expect(r.actors).toEqual([
+      { id: 3, name: "Juliette Binoche" },
+      { id: 5, name: "Jean Reno" },
+    ]);
+    expect(r).not.toHaveProperty("actors_txt");
+    expect(restToRecord([actors], { id: 2, actors: null }).actors).toBeNull();
+  });
+
+  it("sends the ids to the API", () => {
+    const m = { id: "film", fields: [actors] } as unknown as Model;
+    expect(
+      recordToRest(m, {
+        actors: [
+          { id: 3, name: "x" },
+          { id: 5, name: "y" },
+        ],
+      }),
+    ).toEqual({ actors: [3, 5] });
+  });
+
+  it("fills in the new record (parent of a collection, chat)", () => {
+    expect(
+      valuesToRecord([actors], { actors: [{ id: 3, name: "A" }, 7] }).actors,
+    ).toEqual([
+      { id: 3, name: "A" },
+      { id: 7, name: "" },
+    ]);
   });
 });

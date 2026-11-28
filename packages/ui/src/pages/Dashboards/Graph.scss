@@ -18,10 +18,22 @@
       }
     }
   }
-  // - "Add to Dashboard" (menu of the dashboards), at the end of the row
-  .evo-graph-add {
-    align-self: flex-end;
-    margin-left: auto;
+  // - title, and "Add to Dashboard" (menu of the dashboards) on the right
+  .evo-graph-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    max-width: 900px;
+    .page-title {
+      margin-right: auto;
+    }
+  }
+  .evo-graph-add .evo-action-menu-list {
+    // - the menu opens below the button, aligned on its right
+    left: auto !important;
+    right: 0;
   }
   .evo-graph-preview {
     max-width: 900px;

@@ -12,6 +12,7 @@ import {
   i18n_openapi,
   i18n_specs,
   i18n_mapTable,
+  i18n_setup,
   i18n_users,
   i18n_graph,
 } from "i18n/i18n";
@@ -40,6 +41,7 @@ import {
 } from "./navSections";
 import SectionDialog, { type SectionAction } from "./SectionDialog";
 import { maxFavorites, useNavFavorites } from "./navFavorites";
+import { sortedQuery, useNavHandpicks, useNavSelections } from "./navPicks";
 
 import demoSVG from "./svg/eye.svg";
 // import docSVG from "./svg/book.svg";
@@ -96,7 +98,8 @@ export interface SideBarProps {
 
 const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
   // - url: /apps/{entity}/{view}, /designer, /import, /users...
-  const [page, sub, , recordId] = useLocation().pathname.slice(1).split("/");
+  const location = useLocation();
+  const [page, sub, , recordId] = location.pathname.slice(1).split("/");
   const entity = page === evoPath ? sub : undefined;
   useModelsVersion(); // - re-render when models change
   // - worlds (apps) collapsed in the menu, kept in the browser
@@ -133,6 +136,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     canDesign &&
     (page === "designer" ||
       page === "import" ||
+      page === "setup" ||
       !!(entity && getModel(entity)?.dataSource) ||
       (!!entity &&
         getModel(entity)?.world === designerWorld &&
@@ -155,6 +159,10 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     { order: "position.asc", pageSize: 100 },
   );
   const { favorites, total: nbFavorites } = useNavFavorites(inApps);
+  const { picks: selections, total: nbSelections } = useNavSelections(inApps);
+  // - page of the selections (list, browse, edit: model "selection")
+  const canSelect = inApps && !!getModel("selection");
+  const { picks: handpicks, total: nbHandpicks } = useNavHandpicks(inApps);
 
   // - main links, always the same, at the top (active one highlighted)
   const mainLink = (
@@ -285,57 +293,132 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     ),
   ];
 
-  // - favorites of the user, first (collapsible like a section)
-  const favoritesKey = "*favorites";
-  const favoritesGroup = (search: string) => {
+  // - favorites, selections and handpicks of the user, first (each one
+  // - collapsible like a section)
+  const pickGroup = (opts: {
+    key: string;
+    title: string;
+    items: {
+      id: string;
+      title: string;
+      url: string;
+      icon?: string;
+      active: boolean;
+    }[];
+    defaultIcon: string;
+    total: number;
+    allLabel: string;
+    allUrl: string;
+    first: boolean;
+    search: string;
+    // - link to the page of all of them, even when few (or none)
+    alwaysAll?: boolean;
+  }) => {
+    const { key, search } = opts;
     const list = search
-      ? favorites.filter((f) => f.title.toLowerCase().includes(search))
-      : favorites;
-    if (!list.length) return [];
-    const closed = !search && closedWorlds.includes(favoritesKey);
+      ? opts.items.filter((f) => f.title.toLowerCase().includes(search))
+      : opts.items;
+    if (!list.length && (search || !opts.alwaysAll)) return [];
+    const closed = !search && closedWorlds.includes(key);
     return [
-      <li className="menu-world first" key="world-favorites">
+      <li
+        className={classnames("menu-world", { first: opts.first })}
+        key={"world-" + key}
+      >
         <button
           type="button"
           aria-expanded={!closed}
-          onClick={() => toggleWorld(favoritesKey)}
+          onClick={() => toggleWorld(key)}
         >
-          <span>{i18n_nav.favorites}</span>
+          <span>{opts.title}</span>
           <Icon name="chevron-down" theme="none" className="world-chevron" />
         </button>
       </li>,
-      ...list.map((f) => {
-        const active = f.entity === entity && f.recordId === recordId;
-        return (
-          <li
-            className={classnames("menu-favorite", {
-              active,
-              "world-closed": closed,
-            })}
-            key={"fav-" + f.id}
-          >
-            {sLink(
-              f.title,
-              `/${evoPath}/${f.entity}/browse/${f.recordId}`,
-              pixPath + (f.icon || "star.svg"),
-              "e-icon",
-              { active, collapsed },
-            )}
-          </li>
-        );
-      }),
-      // - link to all the favorites when there are more
-      nbFavorites > maxFavorites && !search && (
+      ...list.map((f) => (
+        <li
+          className={classnames("menu-favorite", {
+            active: f.active,
+            "world-closed": closed,
+          })}
+          key={key + "-" + f.id}
+        >
+          {sLink(
+            f.title,
+            f.url,
+            pixPath + (f.icon || opts.defaultIcon),
+            "e-icon",
+            { active: f.active, collapsed },
+          )}
+        </li>
+      )),
+      // - link to all of them when there are more
+      (opts.total > maxFavorites || opts.alwaysAll) && !search && (
         <li
           className={classnames("menu-favorite menu-more", {
             "world-closed": closed,
           })}
-          key="fav-all"
+          key={key + "-all"}
         >
-          <Link to={`/${evoPath}/favorite/list`}>{i18n_nav.allFavorites}</Link>
+          <Link to={opts.allUrl}>{opts.allLabel}</Link>
         </li>
       ),
     ];
+  };
+  const picksGroups = (search: string) => {
+    const favs = pickGroup({
+      key: "*favorites",
+      title: i18n_nav.favorites,
+      items: favorites.map((f) => ({
+        id: f.id,
+        title: f.title,
+        url: `/${evoPath}/${f.entity}/browse/${f.recordId}`,
+        icon: f.icon,
+        active: f.entity === entity && f.recordId === recordId,
+      })),
+      defaultIcon: "star.svg",
+      total: nbFavorites,
+      allLabel: i18n_nav.allFavorites,
+      allUrl: `/${evoPath}/favorite/list`,
+      first: true,
+      search,
+    });
+    const sels = pickGroup({
+      key: "*selections",
+      title: i18n_nav.selections,
+      items: selections.map((s) => ({
+        ...s,
+        active:
+          s.entity === entity &&
+          !recordId &&
+          s.query === sortedQuery(location.search),
+      })),
+      defaultIcon: "selection.svg",
+      total: nbSelections,
+      allLabel: i18n_nav.allSelections,
+      allUrl: `/${evoPath}/selection/list`,
+      first: !favs.length,
+      search,
+      alwaysAll: canSelect,
+    });
+    const picks = pickGroup({
+      key: "*handpicks",
+      title: i18n_nav.handpicked,
+      items: handpicks.map((h) => ({
+        ...h,
+        active:
+          h.entity === entity &&
+          (h.recordId
+            ? h.recordId === recordId
+            : !recordId && h.query === sortedQuery(location.search)),
+      })),
+      defaultIcon: "handpick.svg",
+      total: nbHandpicks,
+      allLabel: i18n_nav.allHandpicked,
+      allUrl: `/${evoPath}/handpick/list`,
+      first: !favs.length && !sels.length,
+      search,
+    });
+    return [...favs, ...sels, ...picks];
   };
 
   // - documentation (hidden for now)
@@ -403,6 +486,18 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     menus = null;
   } else if (inDesigner) {
     menus = [
+      <li className={classnames({ active: page === "setup" })} key="setup">
+        {sLink(
+          i18n_setup.title,
+          "/setup",
+          pixPath + "blueprint.svg",
+          "e-icon",
+          {
+            active: page === "setup",
+            collapsed,
+          },
+        )}
+      </li>,
       ...getDesignerMenu().map((m) => menuLinkDemo(m)),
       <li
         className={classnames({
@@ -507,7 +602,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
           }))
           .filter((g) => g.items.length)
       : groups;
-    const favs = favoritesGroup(search);
+    const favs = picksGroups(search);
     menus = [
       ...favs,
       ...shown.flatMap((g, idx, list) =>

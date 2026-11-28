@@ -25,7 +25,14 @@ export type MassOp =
   | "round"
   | "shiftDays";
 
-const textTypes: string[] = [ft.text, ft.textml, ft.email, ft.url, "html"];
+const textTypes: string[] = [
+  ft.text,
+  ft.textml,
+  ft.md,
+  ft.email,
+  ft.url,
+  "html",
+];
 const numTypes: string[] = [ft.int, ft.dec, ft.money];
 const otherTypes: string[] = [ft.json, "list", ft.image, "hidden"];
 

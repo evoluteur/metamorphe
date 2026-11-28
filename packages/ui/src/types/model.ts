@@ -8,6 +8,7 @@
 export type FieldType =
   | "text"
   | "textmultiline"
+  | "markdown"
   | "boolean"
   | "integer"
   | "decimal"
@@ -85,6 +86,8 @@ export interface Field {
   height?: number;
   width?: number;
   format?: string;
+  /** Input of the field in Edit ("slider": a number w/ min and max) */
+  widget?: "slider";
   help?: string;
   noFilters?: boolean;
   noCharts?: boolean;
@@ -109,7 +112,8 @@ export interface Field {
 
 export interface FieldGroup {
   id?: string;
-  type?: "panel";
+  /** "panel": fields; "tab": starts a tab (w/ the panels after it) */
+  type?: "panel" | "tab";
   label?: string;
   title?: string;
   width?: number;

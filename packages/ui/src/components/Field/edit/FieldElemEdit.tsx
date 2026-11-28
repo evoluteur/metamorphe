@@ -11,6 +11,8 @@ import FieldDate from "./FieldDate";
 import FieldUpload from "./FieldUpload";
 import Typeahead from "./FieldObject";
 import FieldJsonEdit from "./FieldJsonEdit";
+import FieldMarkdownEdit from "./FieldMarkdownEdit";
+import FieldSlider from "./FieldSlider";
 import { urlHref } from "utils/format";
 import { i18n_actions } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
@@ -69,6 +71,11 @@ const FieldElemEdit = memo(
           rows={f.height || 4}
           value={(value as string) || ""}
         />
+      );
+    }
+    if (fType === ft.md) {
+      return (
+        <FieldMarkdownEdit fieldDef={f} value={value} onChange={onChange} />
       );
     }
     if (fType === ft.lov) {
@@ -172,6 +179,10 @@ const FieldElemEdit = memo(
           />
         </div>
       );
+    }
+    // - number between min and max as a slider
+    if (f.widget === "slider" && (fType === ft.int || fType === ft.dec)) {
+      return <FieldSlider fieldDef={f} value={value} onChange={onChange} />;
     }
     let inputType = "text";
     if (fType === ft.int || fType === ft.dec) {

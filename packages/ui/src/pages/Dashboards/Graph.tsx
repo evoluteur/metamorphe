@@ -169,7 +169,18 @@ const Graph = () => {
 
   return (
     <div className="evo-graph-page">
-      <h1 className="page-title">{i18n.title}</h1>
+      {/* - title, and "Add to Dashboard" on the right */}
+      <div className="evo-graph-header">
+        <h1 className="page-title">{i18n.title}</h1>
+        {m && f && (
+          <AddToDashboard
+            model={m}
+            field={f}
+            title={graphTitle}
+            query={query}
+          />
+        )}
+      </div>
       <p>{i18n.intro}</p>
       <div className="evo-graph-choices">
         <label>
@@ -216,14 +227,6 @@ const Graph = () => {
             <option value={networkChoice}>{i18n.network}</option>
           </select>
         </label>
-        {m && f && (
-          <AddToDashboard
-            model={m}
-            field={f}
-            title={graphTitle}
-            query={query}
-          />
-        )}
       </div>
       {m && !isNetwork && (
         <FiltersBar

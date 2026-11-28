@@ -67,3 +67,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+// - "Export models": a button that looks like the links
+.evo-designer-export {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $color-link;
+  font: inherit;
+  cursor: pointer;
+  &:hover {
+    color: $color-link-hover;
+    text-decoration: underline;
+  }
+}

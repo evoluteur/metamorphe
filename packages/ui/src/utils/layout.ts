@@ -13,12 +13,91 @@
 import type { Field, FieldGroup, Model } from "types/model";
 import type { ModelDef } from "types/api";
 
+// - a panel of the layout: a group of the model ("src": its index in
+//   model.groups) or a new panel; "label": its new title
+export interface PanelDraft {
+  src?: number;
+  label?: string;
+  width?: number;
+}
+
 export interface LayoutDraft {
-  /** Field ids of each group (same order as model.groups) */
+  /** Field ids of each group */
   groups: string[][];
   /** Width of each field (columns of the grid, 1 to gridCols) */
   cols: Record<string, number>;
+  /** Panels of the groups (default: the groups of the model, in order) */
+  panels?: PanelDraft[];
 }
+
+// - panels of a layout (the groups of the model if not set)
+export const panelsOf = (draft: LayoutDraft): PanelDraft[] =>
+  draft.panels || draft.groups.map((_, src) => ({ src }));
+
+// - add an empty panel after the panel at "after"
+export const addPanel = (
+  draft: LayoutDraft,
+  after: number,
+  label: string,
+): LayoutDraft => {
+  const panels = [...panelsOf(draft)];
+  const groups = [...draft.groups];
+  panels.splice(after + 1, 0, { label, width: 100 });
+  groups.splice(after + 1, 0, []);
+  return { ...draft, groups, panels };
+};
+
+// - move a panel (w/ its fields) before the panel at "to" (or at the end)
+export const movePanel = (
+  draft: LayoutDraft,
+  from: number,
+  to: number,
+): LayoutDraft => {
+  const n = draft.groups.length;
+  if (from < 0 || from >= n) return draft;
+  let pos = Math.min(Math.max(to, 0), n);
+  if (from < pos) pos--;
+  if (pos === from) return draft;
+  const groups = [...draft.groups];
+  const panels = [...panelsOf(draft)];
+  const [g] = groups.splice(from, 1);
+  const [p] = panels.splice(from, 1);
+  groups.splice(pos, 0, g);
+  panels.splice(pos, 0, p);
+  return { ...draft, groups, panels };
+};
+
+// - remove a panel (only an empty one: fields are never lost)
+export const removePanel = (draft: LayoutDraft, idx: number): LayoutDraft => {
+  if (draft.groups[idx]?.length) return draft;
+  return {
+    ...draft,
+    groups: draft.groups.filter((_, i) => i !== idx),
+    panels: panelsOf(draft).filter((_, i) => i !== idx),
+  };
+};
+
+// - width of a panel (in %, by columns of the grid)
+export const setPanelWidth = (
+  draft: LayoutDraft,
+  idx: number,
+  cols: number,
+): LayoutDraft => ({
+  ...draft,
+  panels: panelsOf(draft).map((p, i) =>
+    i === idx ? { ...p, width: colsToWidth(cols) } : p,
+  ),
+});
+
+// - new title of a panel
+export const setPanelLabel = (
+  draft: LayoutDraft,
+  idx: number,
+  label: string,
+): LayoutDraft => ({
+  ...draft,
+  panels: panelsOf(draft).map((p, i) => (i === idx ? { ...p, label } : p)),
+});
 
 export const gridCols = 12;
 
@@ -52,7 +131,7 @@ export const layoutFromModel = (model: Model): LayoutDraft => {
           : widthToCols(fieldWidth(model.fieldsH?.[fid]));
     }),
   );
-  return { groups, cols };
+  return { groups, cols, panels: groups.map((_, src) => ({ src })) };
 };
 
 // - move a field to a group, before the field at "index" (or at the end)
@@ -100,12 +179,27 @@ export const applyLayout = (
   draft: LayoutDraft,
 ): ModelDef => {
   const defGroups = (def.groups as FieldGroup[] | undefined) || [];
-  const baseGroups =
-    defGroups.length === draft.groups.length ? defGroups : model.groups || [];
-  const groups: FieldGroup[] = draft.groups.map((fids, idx) => ({
-    ...(baseGroups[idx] || { type: "panel" }),
-    fields: fids,
-  }));
+  const panels = panelsOf(draft);
+  const nSrc = panels.filter((p) => p.src !== undefined).length;
+  const baseGroups = defGroups.length === nSrc ? defGroups : model.groups || [];
+  const groups: FieldGroup[] = draft.groups
+    .map((fids, idx) => {
+      const p = panels[idx] || { src: idx };
+      const base: Partial<FieldGroup> =
+        p.src !== undefined
+          ? baseGroups[p.src] || { type: "panel" }
+          : { type: "panel", width: p.width ?? 100 };
+      const g: FieldGroup = { ...base, fields: fids };
+      if (p.src !== undefined && p.width !== undefined) g.width = p.width;
+      if (p.label !== undefined && p.label.trim()) {
+        g.label = p.label.trim();
+        delete g.title;
+      }
+      return { g, empty: p.src === undefined && !fids.length };
+    })
+    // - new panels left empty are not kept
+    .filter((x) => !x.empty)
+    .map((x) => x.g);
   const fields = (def.fields || []).map((f) => {
     const c = draft.cols[f.id];
     // - fields not resized keep their width

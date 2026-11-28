@@ -1,4 +1,9 @@
 import {
+  addPanel,
+  setPanelWidth,
+  movePanel,
+  removePanel,
+  setPanelLabel,
   applyLayout,
   layoutFromModel,
   moveField,
@@ -113,5 +118,76 @@ describe("layout", () => {
       },
     } as unknown as Model;
     expect(layoutFromModel(model).cols).toEqual({ a: 6, b: 6, pix: 12 });
+  });
+
+  it("adds, names and removes panels", () => {
+    let d = addPanel(draft(), 0, "New panel");
+    expect(d.groups).toEqual([["a", "b", "c"], [], ["d", "e"]]);
+    expect(d.panels).toEqual([
+      { src: 0 },
+      { label: "New panel", width: 100 },
+      { src: 1 },
+    ]);
+    d = setPanelLabel(d, 1, "Notes");
+    expect(d.panels![1].label).toBe("Notes");
+    // - only empty panels are removed
+    expect(removePanel(d, 0)).toBe(d);
+    expect(removePanel(d, 1).groups).toEqual(draft().groups);
+  });
+  it("saves the new panels (not the empty ones)", () => {
+    const def = {
+      id: "m",
+      fields: ["a", "b", "c", "d", "e"].map((id) => ({
+        id,
+        type: "text",
+        label: id,
+      })),
+      groups: [
+        { id: "g1", type: "panel", label: "One", fields: ["a", "b", "c"] },
+        { id: "g2", type: "panel", label: "Two", fields: ["d", "e"] },
+      ],
+    } as unknown as ModelDef;
+    let d = addPanel(draft(), 0, "Notes");
+    d = addPanel(d, 1, "Empty");
+    d = moveField(d, "c", 1);
+    const out = applyLayout(def, {} as Model, d);
+    expect(out.groups).toEqual([
+      { id: "g1", type: "panel", label: "One", fields: ["a", "b"] },
+      { type: "panel", width: 100, label: "Notes", fields: ["c"] },
+      { id: "g2", type: "panel", label: "Two", fields: ["d", "e"] },
+    ]);
+  });
+
+  it("moves panels w/ their fields", () => {
+    const d = addPanel(draft(), 1, "Notes");
+    // - groups: [abc], [de], [] -> last first
+    const m = movePanel(d, 2, 0);
+    expect(m.groups).toEqual([[], ["a", "b", "c"], ["d", "e"]]);
+    expect(m.panels!.map((p) => p.src ?? p.label)).toEqual(["Notes", 0, 1]);
+    // - first to the end
+    expect(movePanel(draft(), 0, 2).groups).toEqual([
+      ["d", "e"],
+      ["a", "b", "c"],
+    ]);
+    // - same place
+    const same = draft();
+    expect(movePanel(same, 0, 1)).toBe(same);
+  });
+
+  it("resizes panels (by columns of the grid)", () => {
+    const def = {
+      id: "m",
+      fields: [],
+      groups: [
+        { id: "g1", type: "panel", width: 62, fields: ["a", "b", "c"] },
+        { id: "g2", type: "panel", width: 38, fields: ["d", "e"] },
+      ],
+    } as unknown as ModelDef;
+    const d = setPanelWidth(draft(), 0, 6);
+    expect(d.panels![0].width).toBe(50);
+    const out = applyLayout(def, {} as Model, d);
+    expect(out.groups!.map((g) => (g as { width?: number }).width)).toEqual([
+      50, 38,
+    ]);
   });
 });

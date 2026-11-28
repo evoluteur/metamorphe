@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { fieldTypes as ft } from "utils/dico";
 import { evoPath, image, pixPath, jsonString } from "utils/format";
 import FieldValue from "./FieldValue";
+import FieldMarkdown from "./FieldMarkdown";
 import FieldJsonForm from "components/Field/edit/FieldJsonForm";
 import { hasSchemaForm } from "utils/jsonSchema";
 import config from "config";
@@ -56,6 +57,13 @@ const FieldElemBrowse = memo(
     const fType = f.type;
     let fw;
 
+    if (fType === ft.md) {
+      return (
+        <div className="disabled evo-rdonly">
+          <FieldMarkdown value={value} />
+        </div>
+      );
+    }
     if (fType === ft.textml) {
       const height = `${emHeight(f)}em`;
       return (

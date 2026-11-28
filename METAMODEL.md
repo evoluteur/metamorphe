@@ -168,6 +168,7 @@ The API returns a lov field as three flat columns (`category`,
 | `width` | Width in Browse and Edit, in % of the group. Default: 100. | X | |
 | `height` | Number of lines (`textmultiline`). | X | |
 | `format` | Display format (e.g. `"0000"`). | X | |
+| `widget` | Input in Edit: `slider` (integer and decimal fields w/ `min` and `max`; shown w/ a bar in Browse, List and Cards). | X | |
 | `placeholder` | Placeholder text in Edit. | X | |
 | `help` | Help text. | X | |
 | `hideIfEmpty` | Hidden in Browse when empty. | X | |
@@ -231,12 +232,33 @@ Groups lay out fields in Browse and Edit. Optional, UI only.
 | Property | Meaning |
 |---|---|
 | `id` | Key of the group (optional). |
-| `type` | `panel` (only type implemented). |
-| `label` | Group title. |
-| `fields` | Array of field ids. |
+| `type` | `panel` (default) or `tab`. |
+| `label` | Group title (title of the tab). |
+| `fields` | Array of field ids (panels only). |
 | `width` | Width in % of the page. |
 | `header` / `footer` | Text above / below the fields. |
 | `help` | Help text. |
+
+### Tabs
+
+A group of type `tab` starts a tab: the panels after it, until the next
+tab, are in it. The panels before the first tab are shown above the tabs.
+Tabs w/o panels are not shown. In "Edit layout" and "Edit fields" modes,
+all the panels are shown (the tabs as headings).
+
+```ts
+groups: [
+  { type: "panel", label: "Contact", fields: ["firstname", "lastname"] },
+  { type: "tab", label: "Details" },
+  { type: "panel", label: "Address", fields: ["address", "city"] },
+  { type: "panel", label: "Phones", fields: ["phone", "mobile"] },
+  { type: "tab", label: "Notes" },
+  { type: "panel", label: "Notes", fields: ["notes"] },
+]
+```
+
+In Edit, a tab w/ invalid fields gets a red dot, and the first one is shown
+when the record can't be saved.
 
 ## Collection
 

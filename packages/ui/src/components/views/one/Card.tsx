@@ -16,6 +16,7 @@ import { fieldTypes as ft } from "utils/dico";
 import FieldValue from "components/Field/browse/FieldValue";
 import RowFavorite from "components/views/many/shared/RowFavorite/RowFavorite";
 import { useSession } from "utils/session";
+import { pickUrl } from "components/shell/SideBar/navPicks";
 
 import "components/views/one/shared/Tags/Tags.scss";
 import type { Field, RecordData } from "types/model";
@@ -49,7 +50,7 @@ const Card = memo(({ entity, data, fields, actions }: CardProps) => {
           return (
             <div key={f.id} className="card-title">
               <h2>
-                <Link to={linkBrowse + d.id}>
+                <Link to={pickUrl(entity, d) || linkBrowse + d.id}>
                   {m.icon && (
                     <img className="e-icon" src={pixPath + m.icon} alt="" />
                   )}

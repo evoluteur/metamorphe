@@ -193,3 +193,27 @@ export type ChatUiAction =
       id: string | null;
       values: Record<string, unknown>;
     };
+
+// - blueprint (app template) of the Setup page
+export interface BlueprintInfo {
+  id: string;
+  name: string;
+  description: string;
+  icon?: string;
+  category?: string;
+  models: { id: string; title: string; installed: boolean }[];
+  sampleRows: number;
+  requires: string[];
+  installed: boolean;
+}
+
+// - result of the creation of apps from blueprints
+export interface BlueprintReport {
+  blueprint: string;
+  models: {
+    id: string;
+    status: "created" | "exists" | "error";
+    rows?: number;
+    error?: string;
+  }[];
+}

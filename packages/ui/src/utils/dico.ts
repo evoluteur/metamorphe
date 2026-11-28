@@ -12,6 +12,7 @@ import type { Field, FieldType } from "types/model";
 const ft = {
   text: "text",
   textml: "textmultiline",
+  md: "markdown",
   bool: "boolean",
   int: "integer",
   dec: "decimal",
@@ -39,7 +40,8 @@ export const fieldTypeStrings: FieldType[] = Object.keys(ft).map(
   (k) => ft[k as keyof typeof ft],
 );
 
-// - types which can hold many values (isArray: true)
+// - types which can hold many values (isArray: true); lov: records of
+// - another object (w/ "object")
 export const arrayTypes: FieldType[] = [
   ft.text,
   ft.int,
@@ -47,6 +49,7 @@ export const arrayTypes: FieldType[] = [
   ft.date,
   ft.email,
   ft.url,
+  ft.lov,
 ];
 // - many values (a list of values of the field type)
 export const fieldIsArray = (f: Field): boolean =>
@@ -73,7 +76,9 @@ export const fieldInSearch = (f: Field): boolean | undefined => f.inSearch;
 // export const fieldInSearch = (f) => f.inSearch || (f.inMany && fieldIsText(f));
 
 export const fieldIsText = (f: Field): boolean =>
-  ([ft.text, ft.textml, ft.url, ft.email] as FieldType[]).includes(f.type);
+  ([ft.text, ft.textml, ft.md, ft.url, ft.email] as FieldType[]).includes(
+    f.type,
+  );
 
 export const fieldId2Field = (
   fieldIds: string[] | undefined,

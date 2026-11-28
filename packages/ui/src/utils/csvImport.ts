@@ -12,6 +12,7 @@ import type { CsvData } from "./csv";
 export type ImportFieldType =
   | "text"
   | "textmultiline"
+  | "markdown"
   | "integer"
   | "decimal"
   | "boolean"
@@ -24,6 +25,7 @@ export type ImportFieldType =
 export const importFieldTypes: ImportFieldType[] = [
   "text",
   "textmultiline",
+  "markdown",
   "integer",
   "decimal",
   "boolean",
@@ -233,7 +235,11 @@ export const buildModel = (c: ImportConfig): ModelDef => {
       label: f.label,
       inMany: i < 6,
       ...(f.type === "text" || f.type === "email" ? { inSearch: true } : {}),
-      ...(f.type === "textmultiline" || f.type === "json" ? { height: 4 } : {}),
+      ...(f.type === "textmultiline" ||
+      f.type === "markdown" ||
+      f.type === "json"
+        ? { height: 4 }
+        : {}),
     })),
   } as ModelDef;
 };

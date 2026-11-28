@@ -18,6 +18,10 @@ export const i18n_nav: Record<string, string> = {
   dashboardsIntro: "Dashboards: graphs of the apps on one page.",
   favorites: "Favorites",
   allFavorites: "All favorites",
+  selections: "Selections",
+  allSelections: "All selections",
+  handpicked: "Handpicked",
+  allHandpicked: "All handpicked",
   filterApps: "Filter apps",
   noMatch: "No match",
   collapseNav: "Collapse menu",
@@ -102,6 +106,13 @@ export const i18n_actions: Record<string, string> = {
 // --- filters bar (List & Cards views) ---
 export const i18n_filters: Record<string, string> = {
   addFilter: "Add filter",
+  filtersMenu: "More actions on the filters",
+  pickedRecords: "Records",
+  addToSelections: "New Selection",
+  selectionOf: "Filters of {0}",
+  selectionName: "Name",
+  selectionDesc: "Description",
+  selectionAdded: 'Selection "{0}" added.',
   title: "Filter",
   fields: "Fields",
   removeThis: "Remove filter",
@@ -285,6 +296,7 @@ export const i18n_chat: Record<string, string> = {
   intro: "Ask Claude about your data, change it, or create apps.",
   placeholder: "Ask anything about your data...",
   send: "Send",
+  resize: "Drag to resize the message box",
   newChat: "New chat",
   inline: "Dock beside the page",
   floating: "Float over the page",
@@ -388,7 +400,50 @@ export const i18n_errors: Record<string, string> = {
     "Could not get the models from the server. Check that evolutility-server-node is running and its database has the models.",
 };
 
+// --- "Add to handpicked list" (Browse and Edit views) ---
+export const i18n_handpick: Record<string, string> = {
+  addTo: "Add to handpicked list",
+  newList: "New handpicked list",
+  name: "Name",
+  description: "Description",
+  added: 'Added to "{0}".',
+  already: 'Already in "{0}".',
+};
+
 // --- Designer (models stored on the server) ---
+export const i18n_setup: Record<string, string> = {
+  title: "Create apps",
+  intro:
+    "Pick the apps to build from the library of templates. Their objects and tables are created in the database, w/ sample data if you want it.",
+  sampleData: "Add sample data",
+  create: "Create {0} apps",
+  createOne: "Create 1 app",
+  creating: "Creating the apps...",
+  pickOne: "Pick at least one app.",
+  installed: "Installed",
+  partly: "Partly installed",
+  objects: "Objects",
+  rows: "{0} sample records",
+  needs: "Also creates: {0}",
+  empty: "No templates in the library. Run \"npm run codegen:blueprints\" in packages/models.",
+  done: "Done",
+  created: "{0} created",
+  exists: "{0} already there",
+  failed: "{0}: {1}",
+  withRows: "{0} created w/ {1} records",
+  open: "Open",
+  more: "Create more apps",
+  welcome: "Welcome to Metamorphe",
+  welcomeText: "No apps yet. Start by picking a few apps from the templates.",
+  start: "Create apps",
+  all: "All",
+  appName: "App name (optional)",
+  newName: "Name of the new app",
+  newTables: "New tables (its own data)",
+  sameTables: "Same tables (shared data)",
+  nameNeeded: '"{0}" is already installed: give the new app a name.',
+};
+
 export const i18n_mapTable: Record<string, string> = {
   title: "Map a table",
   intro:
@@ -472,6 +527,8 @@ export const i18n_import: Record<string, string> = {
 export const i18n_designer: Record<string, string> = {
   title: "Designer",
   models: "Models",
+  exportModels: "Export models (JSON)",
+  exported: "{0} models exported.",
   importCsv: "Upload a CSV or JSON file",
   importSheet: "Import a Google Sheet",
   intro:
@@ -607,6 +664,9 @@ export const i18n_login: Record<string, string> = {
   logout: "Log out",
   login: "Log in",
   required: "Email (or name) and password are required.",
+  invalid: "Invalid login or password.",
+  noServer: "Can't reach the server",
+  serverError: "Server error ({0})",
   userMenu: "Account menu",
   preferences: "Preferences",
 };
@@ -690,9 +750,19 @@ export const i18n_browse: Record<string, string> = {
 
 // --- "Edit layout" mode of Browse and Edit ---
 export const i18n_layout: Record<string, string> = {
-  help: "Drag fields to move them, drag their right edge to resize them.",
+  help: "Drag fields to move them, drag their right edge to resize them. Drag panels to move them, their right edge to resize them.",
   width: "Width of {0}",
   saved: "Layout saved.",
+  addPanel: "Add a panel",
+  movePanel: "Drag to move the panel",
+  panelWidth: "Width of the panel {0}",
+  removePanel: "Remove this panel (empty)",
+  newPanel: "New panel",
+  panelAdded: "Panel added. Drag fields into it, then save the layout.",
+  panelName: "Name of the panel",
+  renamePanel: "Click to rename the panel",
+  untitled: "(no title)",
+  dropHere: "Drop fields here",
 };
 
 // --- "Edit fields" mode of Browse and Edit ---
@@ -776,6 +846,8 @@ const allStrings = {
   i18n_import,
   i18n_designer,
   i18n_mapTable,
+  i18n_setup,
+  i18n_handpick,
   i18n_login,
   i18n_prefs,
   i18n_users,

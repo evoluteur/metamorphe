@@ -2,7 +2,14 @@
 // confirmed), new apps. The API calls Claude w/ the tools of the MCP
 // server, as the logged-in user. The conversation stays in the browser
 // (sessionStorage) until "New chat".
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import { lcRead, lcWrite } from "utils/localStorage";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useChat } from "dao/queries";
 import { i18n_chat as i18n } from "i18n/i18n";
@@ -275,6 +282,26 @@ export interface ChatProps {
   panel?: boolean;
 }
 
+// - height of the message box (drag its top edge), kept in the browser
+const boxHeightKey = "chat-box-height";
+const minBoxHeight = 44;
+const maxBoxHeight = () => Math.round(window.innerHeight * 0.6);
+const readBoxHeight = (): number | null => {
+  try {
+    const h = Number(lcRead(boxHeightKey));
+    return h >= minBoxHeight ? h : null;
+  } catch {
+    return null;
+  }
+};
+const saveBoxHeight = (h: number) => {
+  try {
+    lcWrite(boxHeightKey, String(h));
+  } catch {
+    // - no localStorage: not kept
+  }
+};
+
 const Chat = ({ panel = false }: ChatProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>(loadChat);
   const [text, setText] = useState("");
@@ -282,6 +309,40 @@ const Chat = ({ panel = false }: ChatProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const endRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+  const [boxHeight, setBoxHeight] = useState<number | null>(readBoxHeight);
+  const clampHeight = (h: number) =>
+    Math.round(Math.min(maxBoxHeight(), Math.max(minBoxHeight, h)));
+  // - drag the top edge of the box: up for more height (the box is at the
+  //   bottom of the page: no room to drag its bottom edge down)
+  const onResizeStart = (e: ReactPointerEvent) => {
+    e.preventDefault();
+    const startY = e.clientY;
+    const startH = boxRef.current?.offsetHeight || minBoxHeight;
+    let h = startH;
+    const onMove = (ev: PointerEvent) => {
+      h = clampHeight(startH + (startY - ev.clientY));
+      setBoxHeight(h);
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      saveBoxHeight(h);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+  // - keyboard: arrows up/down on the edge
+  const onResizeKey = (e: KeyboardEvent) => {
+    const delta = e.key === "ArrowUp" ? 24 : e.key === "ArrowDown" ? -24 : 0;
+    if (!delta) return;
+    e.preventDefault();
+    const h = clampHeight(
+      (boxRef.current?.offsetHeight || minBoxHeight) + delta,
+    );
+    setBoxHeight(h);
+    saveBoxHeight(h);
+  };
 
   useEffect(() => {
     if (!panel) document.title = "Metamorphe - " + i18n.title;
@@ -440,11 +501,23 @@ const Chat = ({ panel = false }: ChatProps) => {
           send(text);
         }}
       >
+        <div
+          className="evo-chat-resize"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label={i18n.resize}
+          title={i18n.resize}
+          tabIndex={0}
+          onPointerDown={onResizeStart}
+          onKeyDown={onResizeKey}
+        />
         <textarea
+          ref={boxRef}
           className="form-control"
           aria-label={i18n.placeholder}
           placeholder={i18n.placeholder}
           rows={2}
+          style={boxHeight ? { height: boxHeight } : undefined}
           value={text}
           onChange={(evt) => setText(evt.target.value)}
           onKeyDown={onKey}

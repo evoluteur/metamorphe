@@ -39,7 +39,16 @@ export interface MapConfig {
 
 // - types that can replace one another (same kind of column in the table)
 const typeGroups: string[][] = [
-  ["text", "textmultiline", "email", "url", "image", "color", "html"],
+  [
+    "text",
+    "textmultiline",
+    "markdown",
+    "email",
+    "url",
+    "image",
+    "color",
+    "html",
+  ],
   ["lov", "integer"],
   ["integer"],
   ["decimal"],

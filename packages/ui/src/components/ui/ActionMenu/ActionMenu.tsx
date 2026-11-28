@@ -23,9 +23,16 @@ export interface ActionMenuProps {
   label: string;
   /** Text button (w/ this text and a chevron) instead of the ⋮ icon */
   buttonText?: string;
+  /** Icon ⋯ (horizontal) instead of ⋮ */
+  horizontal?: boolean;
 }
 
-const ActionMenu = ({ items, label, buttonText }: ActionMenuProps) => {
+const ActionMenu = ({
+  items,
+  label,
+  buttonText,
+  horizontal = false,
+}: ActionMenuProps) => {
   const [open, setOpen] = useState(false);
   // - id of the open sub-menu
   const [sub, setSub] = useState<string | null>(null);
@@ -85,9 +92,13 @@ const ActionMenu = ({ items, label, buttonText }: ActionMenuProps) => {
           onClick={() => (open ? close() : setOpen(true))}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="5" r="2" />
-            <circle cx="12" cy="12" r="2" />
-            <circle cx="12" cy="19" r="2" />
+            {[5, 12, 19].map((p) =>
+              horizontal ? (
+                <circle key={p} cx={p} cy="12" r="2" />
+              ) : (
+                <circle key={p} cx="12" cy={p} r="2" />
+              ),
+            )}
           </svg>
         </button>
       )}

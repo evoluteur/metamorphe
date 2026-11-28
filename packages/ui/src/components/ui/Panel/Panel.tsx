@@ -5,7 +5,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useState, type ReactNode } from "react";
+import { useState, type HTMLAttributes, type ReactNode } from "react";
 import Badge from "components/ui/Badge/Badge";
 import Icon from "components/ui/Icon/Icon";
 import classnames from "classnames";
@@ -13,8 +13,8 @@ import classnames from "classnames";
 import "./Panel.scss";
 
 export interface PanelProps {
-  /** Panel title */
-  title?: string | null;
+  /** Panel title (text, or an element: ex: in-place edit) */
+  title?: ReactNode;
   /** Number shown in a pill beside the title (hidden when 0 or missing) */
   count?: number | null;
   /** Panel width (% width of parent) */
@@ -31,6 +31,10 @@ export interface PanelProps {
   className?: string | null;
   /** Buttons on the right of the title (ex: "Add track") */
   actions?: ReactNode;
+  /** Elements over the panel (ex: resize handle in "Edit layout" mode) */
+  overlay?: ReactNode;
+  /** Events of the panel (ex: drag and drop in "Edit layout" mode) */
+  rootProps?: Omit<HTMLAttributes<HTMLDivElement>, "className" | "style">;
 }
 
 const Panel = ({
@@ -43,6 +47,8 @@ const Panel = ({
   footer = null,
   className = null,
   actions = null,
+  rootProps,
+  overlay = null,
 }: PanelProps) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -56,6 +62,7 @@ const Panel = ({
       style={{ width: width + "%" }}
       role="group"
       data-testid="panel"
+      {...rootProps}
     >
       <div className={classnames("panel", { collapsed: isCollapsed })}>
         {title && (
@@ -82,6 +89,7 @@ const Panel = ({
         {children}
         {footer && <div className="panel-footer">{footer}</div>}
       </div>
+      {overlay}
     </div>
   );
 };

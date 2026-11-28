@@ -1,0 +1,58 @@
+@import "variables";
+
+// - number between min and max (widget "slider")
+.evo-fld-slider {
+  max-width: 420px;
+  .evo-fld-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    > input[type="range"] {
+      flex: 1;
+      accent-color: $color-btn-primary;
+      cursor: pointer;
+    }
+  }
+  .evo-fld-slider-value {
+    min-width: 2.5em;
+    padding: 2px 8px;
+    border: $border;
+    border-radius: 6px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .evo-fld-slider-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-right: calc(2.5em + 28px);
+    font-size: 12px;
+    color: $color-text-secondary;
+  }
+  // - no value yet: faded until moved
+  &.empty input[type="range"] {
+    opacity: 0.45;
+  }
+}
+
+// - Browse, List, Cards: the value w/ a bar (where it is between min and max)
+.evo-slider-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  .evo-slider-bar {
+    position: relative;
+    display: inline-block;
+    width: 80px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgba(128, 128, 128, 0.25);
+    overflow: hidden;
+    > span {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      background-color: $color-btn-primary;
+    }
+  }
+}

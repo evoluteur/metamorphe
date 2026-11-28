@@ -28,8 +28,17 @@ import Button from "components/ui/Button/Button";
 import Drawer from "components/ui/Drawer/Drawer";
 import Panel from "components/ui/Panel/Panel";
 import One from "components/views/one/One";
+import TabbedGroups from "../TabbedGroups/TabbedGroups";
+import { isTab } from "utils/tabs";
 import {
   layoutFromModel,
+  addPanel,
+  movePanel,
+  setPanelWidth,
+  widthToCols,
+  panelsOf,
+  removePanel,
+  setPanelLabel,
   moveField,
   sameLayout,
   gridCols,
@@ -68,7 +77,17 @@ export interface FormGroupsProps {
   model: Model;
   /** Field in the view (Browse: read only, Edit: input) */
   renderField: (f: Field) => ReactNode;
+  /** Invalid fields (Edit): their tab is flagged, the first one shown */
+  invalids?: Record<string, string> | null;
 }
+
+// - "Edit layout" and "Edit fields" modes: a tab is a heading (all the
+// - panels are shown, fields can move to any of them)
+const tabHeading = (label: string | undefined, idx: number) => (
+  <div key={"tab" + idx} className="evo-tab-heading">
+    {label}
+  </div>
+);
 
 interface DropTarget {
   group: number;
@@ -86,6 +105,105 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
   } | null>(null);
   const draft = edited?.source === model ? edited.draft : initial;
   const setDraft = (d: LayoutDraft) => setEdited({ source: model, draft: d });
+  // - drag and drop of the panels (by their handle)
+  const [draggedPanel, setDraggedPanel] = useState<number | null>(null);
+  const [panelTarget, setPanelTarget] = useState<number | null>(null);
+  const onPanelDragStart = (e: DragEvent, idx: number) => {
+    // - a field dragged (in the panel): the field moves, not the panel
+    const t = e.target as HTMLElement;
+    if (t.closest?.(".evo-layout-fld") || resizing.current) return;
+    e.stopPropagation();
+    e.dataTransfer?.setData("text/plain", "panel-" + idx);
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      const pnl = (e.currentTarget as HTMLElement).closest(".evol-pnl");
+      if (pnl) {
+        const r = pnl.getBoundingClientRect();
+        e.dataTransfer.setDragImage(pnl, e.clientX - r.left, e.clientY - r.top);
+      }
+    }
+    setDraggedPanel(idx);
+  };
+  const onPanelDragEnd = () => {
+    setDraggedPanel(null);
+    setPanelTarget(null);
+  };
+  const onPanelDragOver = (e: DragEvent, idx: number) => {
+    if (draggedPanel === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    // - before or after the panel: by the side of the pointer (left/right
+    //   for panels side by side, top/bottom for full width ones)
+    const el = e.currentTarget as HTMLElement;
+    const rect = el.getBoundingClientRect();
+    const parentW = el.parentElement?.getBoundingClientRect().width || 0;
+    const sideBySide = parentW > 0 && rect.width < parentW * 0.9;
+    const after = sideBySide
+      ? e.clientX > rect.left + rect.width / 2
+      : e.clientY > rect.top + rect.height / 2;
+    const target = after ? idx + 1 : idx;
+    if (target !== panelTarget) setPanelTarget(target);
+  };
+  const onPanelDrop = (e: DragEvent) => {
+    if (draggedPanel === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (panelTarget !== null) {
+      setDraft(movePanel(draft, draggedPanel, panelTarget));
+    }
+    onPanelDragEnd();
+  };
+
+  // - resize a panel (drag its right edge, by columns of the grid)
+  const onPanelResizeStart = (
+    e: ReactPointerEvent,
+    idx: number,
+    width: number,
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const pnl = (e.currentTarget as HTMLElement).closest(".evol-pnl");
+    const parentW = pnl?.parentElement?.getBoundingClientRect().width || 0;
+    if (!parentW) return;
+    const startX = e.clientX;
+    const startCols = (width / 100) * gridCols;
+    const colWidth = parentW / gridCols;
+    resizing.current = true;
+    const onMove = (ev: PointerEvent) => {
+      const d = setPanelWidth(
+        draft,
+        idx,
+        startCols + (ev.clientX - startX) / colWidth,
+      );
+      setDraft(d);
+    };
+    const onUp = () => {
+      resizing.current = false;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+  const onPanelResizeKey = (e: KeyboardEvent, idx: number, width: number) => {
+    const delta = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+    if (delta) {
+      e.preventDefault();
+      setDraft(setPanelWidth(draft, idx, widthToCols(width) + delta));
+    }
+  };
+
+  // - title of a panel being edited (in place)
+  const [editing, setEditing] = useState<{ idx: number; text: string } | null>(
+    null,
+  );
+  const commitTitle = () => {
+    if (!editing) return;
+    if (editing.text.trim()) {
+      setDraft(setPanelLabel(draft, editing.idx, editing.text));
+    }
+    setEditing(null);
+  };
   const [dragged, setDragged] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const resizing = useRef(false);
@@ -249,28 +367,143 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
           onClick={saveLayout.isPending ? null : onSave}
         />
       </div>
-      {model.groups?.map((g, gIdx) => (
-        <Panel
-          key={g.id || "g" + gIdx}
-          title={g.label || g.title || ""}
-          header={g.header}
-          footer={g.footer}
-          width={g.width}
-          className="evo-layout-pnl"
-        >
-          <div
-            className={classnames("evol-fset evo-layout-fset", {
-              "drop-end":
-                dropTarget?.group === gIdx && dropTarget.index === undefined,
+      {panelsOf(draft).map((p, gIdx) => {
+        const g = p.src !== undefined ? model.groups?.[p.src] : undefined;
+        if (g && isTab(g)) return tabHeading(g.label || g.title, gIdx);
+        const isNew = p.src === undefined;
+        const label = p.label ?? (g?.label || g?.title || "");
+        const empty = !draft.groups[gIdx]?.length;
+        const width = p.width ?? g?.width ?? 100;
+        const wCols = Math.round((width / 100) * gridCols);
+        return (
+          <Panel
+            key={isNew ? "new" + gIdx : g?.id || "g" + p.src}
+            title={
+              editing?.idx === gIdx ? (
+                <input
+                  type="text"
+                  className="form-control evo-layout-pnl-name"
+                  value={editing.text}
+                  autoFocus
+                  aria-label={i18n.panelName}
+                  onChange={(e) =>
+                    setEditing({ idx: gIdx, text: e.target.value })
+                  }
+                  onBlur={commitTitle}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitTitle();
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setEditing(null);
+                    }
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="evo-layout-pnl-title"
+                  title={i18n.renamePanel}
+                  onClick={() => setEditing({ idx: gIdx, text: label })}
+                >
+                  {label || i18n.untitled}
+                </button>
+              )
+            }
+            header={g?.header}
+            footer={g?.footer}
+            width={width}
+            overlay={
+              <>
+                <span className="evo-layout-pnl-width">
+                  {wCols}/{gridCols}
+                </span>
+                <div
+                  className="evo-layout-pnl-resize"
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={i18n.panelWidth.replace("{0}", label)}
+                  aria-valuemin={1}
+                  aria-valuemax={gridCols}
+                  aria-valuenow={wCols}
+                  onPointerDown={(e) => onPanelResizeStart(e, gIdx, width)}
+                  onKeyDown={(e) => onPanelResizeKey(e, gIdx, width)}
+                />
+              </>
+            }
+            className={classnames("evo-layout-pnl", {
+              "evo-layout-new": isNew,
+              dragged: draggedPanel === gIdx,
+              "drop-before": draggedPanel !== null && panelTarget === gIdx,
+              "drop-after":
+                draggedPanel !== null &&
+                panelTarget === gIdx + 1 &&
+                gIdx === draft.groups.length - 1,
             })}
-            onDragOver={(e) => onDragOverGroup(e, gIdx)}
-            onDrop={onDrop}
-            data-testid={"layout-group-" + gIdx}
+            rootProps={{
+              // - the whole panel can be dragged (not while its title is
+              //   edited); fields in it are dragged on their own
+              draggable: editing?.idx !== gIdx,
+              onDragStart: (e) => onPanelDragStart(e, gIdx),
+              onDragEnd: onPanelDragEnd,
+              onDragOver: (e) => onPanelDragOver(e, gIdx),
+              onDrop: onPanelDrop,
+            }}
+            actions={
+              <>
+                <span
+                  className="evo-layout-pnl-btn evo-layout-pnl-grip"
+                  title={i18n.movePanel}
+                  aria-hidden="true"
+                >
+                  ⠿
+                </span>
+                {empty && (
+                  <button
+                    type="button"
+                    className="evo-layout-pnl-btn"
+                    title={i18n.removePanel}
+                    aria-label={i18n.removePanel}
+                    onClick={() => setDraft(removePanel(draft, gIdx))}
+                  >
+                    ×
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="evo-layout-pnl-btn"
+                  title={i18n.addPanel}
+                  aria-label={i18n.addPanel}
+                  onClick={() => {
+                    setDraft(addPanel(draft, gIdx, i18n.newPanel));
+                    // - name the new panel right away
+                    setEditing({ idx: gIdx + 1, text: i18n.newPanel });
+                    toast.info(i18n.panelAdded);
+                  }}
+                >
+                  +
+                </button>
+              </>
+            }
           >
-            {draft.groups[gIdx]?.map((fid, idx) => fieldBox(fid, gIdx, idx))}
-          </div>
-        </Panel>
-      ))}
+            <div
+              className={classnames("evol-fset evo-layout-fset", {
+                "drop-end":
+                  dropTarget?.group === gIdx && dropTarget.index === undefined,
+                empty,
+              })}
+              onDragOver={(e) => onDragOverGroup(e, gIdx)}
+              onDrop={onDrop}
+              data-testid={"layout-group-" + gIdx}
+            >
+              {draft.groups[gIdx]?.map((fid, idx) => fieldBox(fid, gIdx, idx))}
+              {empty && <div className="evo-layout-empty">{i18n.dropHere}</div>}
+            </div>
+          </Panel>
+        );
+      })}
     </>
   );
 };
@@ -330,18 +563,22 @@ const FieldsEditor = ({ model, renderField }: FormGroupsProps) => {
           onClick={exitMode}
         />
       </div>
-      {model.groups?.map((g, gIdx) => (
-        <Panel
-          key={g.id || "g" + gIdx}
-          title={g.label || g.title || ""}
-          header={g.header}
-          footer={g.footer}
-          width={g.width}
-          className="evo-layout-pnl"
-        >
-          <div className="evol-fset">{g.fields.map(fieldBox)}</div>
-        </Panel>
-      ))}
+      {model.groups?.map((g, gIdx) =>
+        isTab(g) ? (
+          tabHeading(g.label || g.title, gIdx)
+        ) : (
+          <Panel
+            key={g.id || "g" + gIdx}
+            title={g.label || g.title || ""}
+            header={g.header}
+            footer={g.footer}
+            width={g.width}
+            className="evo-layout-pnl"
+          >
+            <div className="evol-fset">{g.fields.map(fieldBox)}</div>
+          </Panel>
+        ),
+      )}
       <Drawer
         isOpen={!!f}
         onClose={() => setFid(null)}
@@ -362,7 +599,7 @@ const FieldsEditor = ({ model, renderField }: FormGroupsProps) => {
   );
 };
 
-const FormGroups = ({ model, renderField }: FormGroupsProps) => {
+const FormGroups = ({ model, renderField, invalids }: FormGroupsProps) => {
   const layoutMode = useLayoutMode();
   const fieldsMode = useFieldsMode();
   if (layoutMode && !model.dataSource) {
@@ -371,9 +608,18 @@ const FormGroups = ({ model, renderField }: FormGroupsProps) => {
   if (fieldsMode && !model.dataSource) {
     return <FieldsEditor model={model} renderField={renderField} />;
   }
+  const groups = model.groups || [];
+  // - panels w/ invalid fields (their tab is flagged)
+  const flagged = invalids
+    ? groups
+        .map((g, idx) => (g.fields?.some((fid) => invalids[fid]) ? idx : -1))
+        .filter((idx) => idx > -1)
+    : undefined;
   return (
-    <>
-      {model.groups?.map((g, idx) => (
+    <TabbedGroups
+      groups={groups}
+      flagged={flagged}
+      renderPanel={(g, idx) => (
         <Panel
           key={g.id || "g" + idx}
           title={g.label || g.title || ""}
@@ -391,8 +637,8 @@ const FormGroups = ({ model, renderField }: FormGroupsProps) => {
             })}
           </div>
         </Panel>
-      ))}
-    </>
+      )}
+    />
   );
 };
 

@@ -1,0 +1,131 @@
+@import "variables";
+
+// - Setup page: app templates to pick (cards by category)
+.evo-setup {
+  padding: 0 20px 20px;
+  max-width: 1100px;
+
+  .evo-setup-intro {
+    color: $color-text-secondary;
+  }
+  .evo-setup-category h3 {
+    margin: 24px 0 10px;
+    font-size: 1.1em;
+  }
+  .evo-setup-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .evo-setup-card {
+    padding: 12px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background-color: $bgcolor-main;
+    transition: border-color $ease-time;
+    &:hover {
+      border-color: $color-border-hover;
+    }
+    &.picked {
+      border-color: $color-btn-primary;
+      box-shadow: 0 0 0 1px $color-btn-primary;
+    }
+    &.installed:not(.picked) {
+      opacity: 0.7;
+    }
+  }
+  .evo-setup-pick {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 0;
+    font-weight: normal;
+    cursor: pointer;
+    > input {
+      margin-top: 4px;
+    }
+  }
+  .evo-setup-options {
+    margin: 10px 0 0 24px;
+    font-size: $label-font-size;
+    label {
+      display: block;
+      font-weight: normal;
+      margin: 0 0 4px;
+    }
+    .form-control {
+      margin-top: 2px;
+    }
+    .evo-setup-tables {
+      margin-top: 14px;
+      label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      input {
+        margin: 0;
+      }
+    }
+  }
+  .evo-setup-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .evo-setup-body {
+    min-width: 0;
+  }
+  .evo-setup-name {
+    font-weight: bold;
+  }
+  .evo-setup-badge {
+    margin-left: 8px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: $label-font-size;
+    font-weight: normal;
+    background-color: $bgcolor-badge;
+  }
+  .evo-setup-desc {
+    margin: 2px 0 4px;
+  }
+  .evo-setup-meta,
+  .evo-setup-extra {
+    font-size: $label-font-size;
+    color: $color-text-secondary;
+  }
+  .evo-setup-footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    margin-top: 24px;
+    padding: 12px 0;
+    border-top: 1px solid $color-border;
+    background-color: $bgcolor-background;
+    .evo-setup-sample {
+      font-weight: normal;
+      margin: 0;
+    }
+  }
+  .evo-setup-done {
+    margin: 12px 0;
+    padding: 10px 16px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .evo-setup-danger {
+      color: $color-red;
+    }
+    .evo-setup-info {
+      color: $color-text-secondary;
+    }
+  }
+}

@@ -5,6 +5,7 @@
 
 import FieldValue from "components/Field/browse/FieldValue";
 import FieldElemBrowse from "components/Field/browse/FieldElemBrowse";
+import FieldMarkdown from "components/Field/browse/FieldMarkdown";
 import { fieldTypes as ft } from "utils/dico";
 import { urlHref } from "utils/format";
 import { urlDomain } from "utils/browse";
@@ -17,6 +18,20 @@ export interface BrowseValueProps {
 }
 
 const BrowseValue = ({ fieldDef: f, value }: BrowseValueProps) => {
+  if (f.isArray && f.type === ft.lov && f.object) {
+    // - many records: links to them
+    const items = Array.isArray(value) ? value : [];
+    const itemDef = { ...f, isArray: false };
+    return (
+      <span className="evo-array-values">
+        {items.map((item, idx) => (
+          <span className="evo-array-value" key={idx}>
+            <FieldElemBrowse fieldDef={itemDef} value={item} />
+          </span>
+        ))}
+      </span>
+    );
+  }
   if (f.isArray) {
     return <FieldValue fieldDef={f} value={value} />;
   }
@@ -34,6 +49,8 @@ const BrowseValue = ({ fieldDef: f, value }: BrowseValueProps) => {
     }
     case ft.textml:
       return <p className="evo-browse-text">{(value as string) ?? ""}</p>;
+    case ft.md:
+      return <FieldMarkdown value={value} />;
     // - links to records, images, documents, JSON: as in the form
     case ft.lov:
     case ft.image:

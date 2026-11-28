@@ -46,12 +46,13 @@ export const prepModel = (m: ModelInput): Model => {
       model.fields?.slice(0, 5)?.forEach((f) => (f.inMany = true));
     }
     if (!fsSearch) {
-      console.error('No field w/ "inSearch" in model "' + model.id + '".');
-      // - default to first 3 text fields
-      model.fields
-        ?.filter(fieldIsText)
-        .slice(0, 3)
-        ?.forEach((f) => (f.inSearch = true));
+      // - default to first 3 text fields (none: nothing to search, ex: the
+      //   models of many-to-many links)
+      const texts = model.fields?.filter(fieldIsText).slice(0, 3) || [];
+      if (texts.length) {
+        console.warn('No field w/ "inSearch" in model "' + model.id + '".');
+        texts.forEach((f) => (f.inSearch = true));
+      }
     }
     // - Groups ---------------------------
     if (!model.groups || model?.groups.length === 0) {

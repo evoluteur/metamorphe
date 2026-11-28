@@ -6,7 +6,10 @@
 
 import { useEffect } from "react";
 import pkg from "../../../package.json";
-import { i18n_home as i18n } from "i18n/i18n";
+import { Link } from "react-router-dom";
+import { i18n_home as i18n, i18n_setup } from "i18n/i18n";
+import { useBlueprints } from "dao/queries";
+import { useCan } from "utils/session";
 
 import "./Home.scss";
 
@@ -20,6 +23,25 @@ const rows: [string, string | null, string][] = [
   ["lessUi", null, "lessWithoutUi"],
   ["lessTests", null, "lessWithoutTests"],
 ];
+
+// - first time (admins): no app yet, a link to the Setup page
+const Welcome = () => {
+  const canDesign = useCan("admin");
+  const blueprints = useBlueprints(canDesign);
+  const list = blueprints.data || [];
+  const noApps =
+    list.length > 0 && list.every((b) => b.models.every((m) => !m.installed));
+  if (!canDesign || !noApps) return null;
+  return (
+    <section className="home-welcome text-center" data-testid="home-welcome">
+      <h3>{i18n_setup.welcome}</h3>
+      <p>{i18n_setup.welcomeText}</p>
+      <Link className="btn btn-primary" to="/setup">
+        {i18n_setup.start}
+      </Link>
+    </section>
+  );
+};
 
 const Home = () => {
   useEffect(() => {
@@ -48,6 +70,7 @@ const Home = () => {
           ))}
         </div>
       </section>
+      <Welcome />
       <section className="home-less">
         <h3 className="text-center">{i18n.lessTitle}</h3>
         <p className="text-center">{i18n.lessIntro}</p>

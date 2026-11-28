@@ -90,3 +90,101 @@
     outline: solid 2px $color-btn-primary;
   }
 }
+
+// - panels: buttons "+" (add a panel after) and "×" (remove an empty panel)
+.evo-layout-pnl {
+  position: relative;
+  // - resize: drag the right edge (by columns of the grid)
+  .evo-layout-pnl-resize {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 100%;
+    cursor: ew-resize;
+    border-radius: 0 6px 6px 0;
+    z-index: 2;
+    &:hover,
+    &:focus-visible {
+      background-color: $color-btn-primary;
+      opacity: 0.6;
+      outline: none;
+    }
+  }
+  .evo-layout-pnl-width {
+    position: absolute;
+    right: 14px;
+    bottom: 4px;
+    font-size: 11px;
+    color: $color-text-secondary;
+    pointer-events: none;
+  }
+  > .panel > .panel-heading {
+    cursor: grab;
+  }
+  .evo-layout-pnl-btn {
+    width: 24px;
+    height: 24px;
+    margin-left: 4px;
+    padding: 0;
+    border: 1px solid $color-border;
+    border-radius: 50%;
+    background: $bgcolor-main;
+    color: $color-text-secondary;
+    font-size: 16px;
+    line-height: 20px;
+    cursor: pointer;
+    &:hover {
+      border-color: $color-btn-primary;
+      color: $color-btn-primary;
+    }
+  }
+  .evo-layout-pnl-grip {
+    display: inline-block;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+  }
+  &.dragged {
+    opacity: 0.4;
+  }
+  &.drop-before > .panel {
+    box-shadow: -4px -4px 0 $color-btn-primary;
+  }
+  &.drop-after > .panel {
+    box-shadow: 4px 4px 0 $color-btn-primary;
+  }
+  // - title: click to edit it in place
+  .evo-layout-pnl-title {
+    padding: 0 4px;
+    margin: 0 -4px;
+    border: 1px dashed transparent;
+    border-radius: 4px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: text;
+    &:hover,
+    &:focus-visible {
+      border-color: $color-btn-primary;
+    }
+  }
+  .evo-layout-pnl-name {
+    display: inline-block;
+    width: auto;
+    min-width: 240px;
+    height: auto;
+    padding: 0 6px;
+    font: inherit;
+  }
+  .evo-layout-fset.empty {
+    min-height: 60px;
+  }
+  .evo-layout-empty {
+    grid-column: 1 / -1;
+    align-self: center;
+    text-align: center;
+    color: $color-text-secondary;
+    font-size: $label-font-size;
+  }
+}

@@ -44,6 +44,8 @@ import {
   getOpenApi,
   getDbTables,
   getTableModel,
+  getBlueprints,
+  installBlueprints,
   getSession,
   login,
   logout,
@@ -639,15 +641,28 @@ export const useMassUpdatePreview = (
     placeholderData: keepPreviousData,
   });
 
+// - after a comment is added, changed or deleted: the comments of the
+//   record, the lists of the object (number of comments of the rows, filter
+//   "with comments"), and the list of all the comments (model "comment")
+const invalidateComments = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  entity: string,
+  id: RecordId,
+  countChanged = true,
+) => {
+  queryClient.invalidateQueries({ queryKey: queryKeys.comments(entity, id) });
+  if (countChanged) {
+    queryClient.invalidateQueries({ queryKey: ["evol", entity, "many"] });
+  }
+  queryClient.invalidateQueries({ queryKey: queryKeys.entity("comment") });
+};
+
 // - add a comment to a record
 export const useAddComment = (entity: string, id: RecordId) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: string) => addComment(entity, id, body),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.comments(entity, id),
-      }),
+    onSuccess: () => invalidateComments(queryClient, entity, id),
   });
 };
 
@@ -715,10 +730,7 @@ export const useUpdateComment = (entity: string, id: RecordId) => {
   return useMutation({
     mutationFn: ({ commentId, body }: { commentId: number; body: string }) =>
       updateComment(entity, id, commentId, body),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.comments(entity, id),
-      }),
+    onSuccess: () => invalidateComments(queryClient, entity, id, false),
   });
 };
 
@@ -727,10 +739,7 @@ export const useDeleteComment = (entity: string, id: RecordId) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (commentId: number) => deleteComment(entity, id, commentId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.comments(entity, id),
-      }),
+    onSuccess: () => invalidateComments(queryClient, entity, id),
   });
 };
 
@@ -861,3 +870,36 @@ export const useOpenApi = (models: string[], enabled = true) =>
     queryFn: ({ signal }) => getOpenApi(models, signal),
     enabled,
   });
+
+// - blueprint library (app templates) of the Setup page (admins)
+export const useBlueprints = (enabled = true) =>
+  useQuery({
+    queryKey: ["evol-meta", "blueprints"],
+    queryFn: ({ signal }) => getBlueprints(signal),
+    enabled,
+  });
+
+// - create apps from blueprints, then reload the models (new apps)
+export const useInstallBlueprints = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      ids,
+      sampleData,
+      copies = {},
+    }: {
+      ids: string[];
+      sampleData: boolean;
+      copies?: Record<string, { name: string; newTables: boolean }>;
+    }) => installBlueprints(ids, sampleData, copies),
+    onSuccess: async () => {
+      try {
+        setModels(((await getModelDefs()) || []).map(restToModel));
+      } catch (err) {
+        console.error("Could not reload the models.", err);
+      }
+      queryClient.invalidateQueries({ queryKey: ["evol"] });
+      queryClient.invalidateQueries({ queryKey: ["evol-meta"] });
+    },
+  });
+};

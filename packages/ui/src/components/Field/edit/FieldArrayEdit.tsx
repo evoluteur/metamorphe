@@ -8,6 +8,7 @@
 import { memo, useCallback, useMemo } from "react";
 import Icon from "components/ui/Icon/Icon";
 import { i18n_actions } from "i18n/i18n";
+import { fieldTypes as ft } from "utils/dico";
 import type { Field, FieldChangeArg, FieldOnChange } from "types/model";
 import FieldElemEdit from "./FieldElemEdit";
 
@@ -38,7 +39,12 @@ const FieldArrayEdit = memo(
       [f.id, onChange],
     );
     const itemValue = (evt: FieldChangeArg) =>
-      "target" in evt ? evt.target.value : evt.value;
+      "target" in evt
+        ? evt.target.value
+        : // - a record picked in the typeahead (lov w/ an object): { id, name }
+          f.type === ft.lov && "label" in evt
+          ? { id: evt.value, name: (evt as { label?: string }).label ?? "" }
+          : evt.value;
 
     return (
       <div className="evo-fld-array" data-testid={"field-array-" + f.type}>

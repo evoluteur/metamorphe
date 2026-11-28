@@ -57,6 +57,8 @@ import type {
   ObjectCounts,
   DbTable,
   TableModel,
+  BlueprintInfo,
+  BlueprintReport,
 } from "types/api";
 
 const { pageSize: defaultPageSize } = config;
@@ -660,6 +662,20 @@ export const getDbTables = (signal?: AbortSignal) =>
 export const getTableModel = (table: string, signal?: AbortSignal) =>
   apiGet<TableModel>(`meta/db/tables/${encodeURIComponent(table)}/model`, {
     signal,
+  });
+
+// - blueprint library (app templates) of the Setup page
+export const getBlueprints = (signal?: AbortSignal) =>
+  apiGet<BlueprintInfo[]>("meta/blueprints", { signal });
+
+// - create apps from blueprints (models, tables and sample data)
+export const installBlueprints = (
+  ids: string[],
+  sampleData = true,
+  copies: Record<string, { name: string; newTables: boolean }> = {},
+) =>
+  apiPost<BlueprintReport[]>("meta/blueprints/install", {
+    body: { ids, sampleData, copies },
   });
 
 // - delete a model (the server keeps its table and data)

@@ -176,3 +176,37 @@
     width: 100%;
   }
 }
+
+// - menu ⋯ of the filters (Add to Selections)
+.evo-filters-menu {
+  display: inline-flex;
+  align-items: center;
+}
+
+// - right panel "Add to selection"
+.evo-add-selection {
+  .evo-add-selection-field {
+    margin-bottom: 16px;
+    .form-control {
+      width: 100%;
+      max-width: none;
+    }
+    label,
+    .evo-add-selection-label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+  }
+  .evo-add-selection-filters {
+    margin: 0;
+    padding-left: 18px;
+    color: $color-text-secondary;
+    word-break: break-word;
+  }
+  .evo-add-selection-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

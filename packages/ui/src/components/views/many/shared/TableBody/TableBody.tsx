@@ -24,6 +24,8 @@ export interface TableBodyProps {
   data: RecordData[];
   /** Link for first column (rowid added at the end of it)  */
   link: string;
+  /** Page a record opens instead (ex: a selection opens its filtered list) */
+  recordUrl?: (d: RecordData) => string | null;
   /** Path to images (image value added at the end of it) */
   iconPath?: string;
   /** Extra cells after the fields (ex: visibility, count of collection records) */
@@ -39,6 +41,7 @@ const TableBody = ({
   data,
   iconPath,
   link,
+  recordUrl,
   extraColumns,
   rowActions,
   rowLead,
@@ -49,11 +52,12 @@ const TableBody = ({
 
   const tableCell = (d: RecordData, f: Field, idx: number) => {
     const value = d[f.id];
+    const to = recordUrl?.(d) || link + d.id;
     if (idx === 0) {
       // - First column is a link
       return (
         <td key={f.id}>
-          <Link to={link + d.id}>
+          <Link to={to}>
             {icon}
             {value ? <FieldValue fieldDef={f} value={value} /> : `(${d.id})`}
           </Link>
@@ -78,7 +82,7 @@ const TableBody = ({
       return (
         <td key={f.id}>
           {value && (
-            <Link to={link + d.id}>
+            <Link to={to}>
               <FieldValue fieldDef={f} value={value} compact={true} />
             </Link>
           )}

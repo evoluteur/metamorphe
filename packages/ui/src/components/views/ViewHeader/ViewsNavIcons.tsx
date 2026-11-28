@@ -14,6 +14,8 @@ import ActionMenu, {
   type ActionMenuItem,
 } from "components/ui/ActionMenu/ActionMenu";
 import DeleteRecordModal from "./DeleteRecordModal";
+import { useHandpickMenu } from "./useHandpickMenu";
+import "components/views/many/shared/FiltersBar/FiltersBar.scss";
 import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
 
 export interface ViewsNavIconsProps {
@@ -36,6 +38,12 @@ const ViewsNavIcons = ({
   const canWrite = useCan("editor");
   const isAdmin = useCan("admin");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // - "Add to handpicked list" (Browse and Edit)
+  const handpick = useHandpickMenu(
+    entity,
+    id,
+    canWrite && (view === "edit" || view === "browse"),
+  );
   const navigate = useNavigate();
   const { search } = useLocation();
   let iconViews: ViewInfo[] = [];
@@ -57,6 +65,10 @@ const ViewsNavIcons = ({
         onClick: () => navigate({ search: "?json=1" }),
       },
     ];
+    // - "handpick"
+    if (handpick.item) {
+      menu.push({ ...handpick.item, group: "picks" });
+    }
     // - "Edit layout" mode: admins, not for the Designer models
     if (isAdmin && !getModel(entity)?.dataSource) {
       menu.push({
@@ -108,6 +120,7 @@ const ViewsNavIcons = ({
         {menu.length > 0 && (
           <ActionMenu label={i18n_actions.moreActions} items={menu} />
         )}
+        {handpick.dialog}
         {confirmDelete && (
           <DeleteRecordModal
             entity={entity}

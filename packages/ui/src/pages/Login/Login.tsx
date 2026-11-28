@@ -6,6 +6,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLogin } from "dao/queries";
 import { i18n_login as i18n } from "i18n/i18n";
+import { ApiError } from "dao/api";
 import Alert from "components/ui/Alert/Alert";
 
 import "./Login.scss";
@@ -32,6 +33,22 @@ export const rememberPassword = (
   }
 };
 
+// - message of a failed login: wrong login or password (401), too many tries
+//   (429), or a problem of the server (not reachable, error)
+export const loginError = (
+  err: unknown,
+): { title?: string; message: string } => {
+  const status = err instanceof ApiError ? err.status : 0;
+  const msg = err instanceof Error ? err.message : String(err);
+  if (status === 401) return { message: i18n.invalid };
+  if (status === 429) return { message: msg };
+  if (!status) return { title: i18n.noServer, message: msg };
+  return {
+    title: i18n.serverError.replace("{0}", String(status)),
+    message: msg,
+  };
+};
+
 export interface LoginProps {
   /** Called after a successful login */
   onLogin?: () => void;
@@ -40,7 +57,10 @@ export interface LoginProps {
 const Login = ({ onLogin }: LoginProps) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{
+    title?: string;
+    message: string;
+  } | null>(null);
   const login = useLogin();
 
   useEffect(() => {
@@ -50,7 +70,7 @@ const Login = ({ onLogin }: LoginProps) => {
   const onSubmit = (evt: FormEvent) => {
     evt.preventDefault();
     if (!email || !password) {
-      setError(i18n.required);
+      setError({ message: i18n.required });
       return;
     }
     setError(null);
@@ -61,7 +81,7 @@ const Login = ({ onLogin }: LoginProps) => {
           rememberPassword(email, password, user.name);
           onLogin?.();
         },
-        onError: (err) => setError(err.message),
+        onError: (err) => setError(loginError(err)),
       },
     );
   };
@@ -71,7 +91,7 @@ const Login = ({ onLogin }: LoginProps) => {
       <form method="post" action="#" onSubmit={onSubmit} noValidate>
         <h1>{i18n.title}</h1>
         <p>{i18n.intro}</p>
-        {error && <Alert message={error} />}
+        {error && <Alert title={error.title} message={error.message} />}
         <label htmlFor="evo-login-email">{i18n.email}</label>
         <input
           id="evo-login-email"

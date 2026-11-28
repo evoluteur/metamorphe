@@ -161,7 +161,7 @@ const Edit = ({
   return (
     <div className="evo-one-edit" role="form">
       <div className="evol-pnls">
-        <FormGroups model={model} renderField={fnField} />
+        <FormGroups model={model} renderField={fnField} invalids={invalids} />
         {!isNew &&
           model.collections &&
           model.collections?.map((c) => {

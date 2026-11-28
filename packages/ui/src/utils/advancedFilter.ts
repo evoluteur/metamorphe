@@ -85,11 +85,13 @@ export const fieldOperators = (f: Field): FilterOperator[] => {
     return ["in"];
   }
   if (fieldIsArray(f)) {
-    return arrayOps;
+    // - many records (lov w/ an object): "is any of", empty, not empty
+    return f.type === ft.lov ? lovOps : arrayOps;
   }
   switch (f.type) {
     case ft.text:
     case ft.textml:
+    case ft.md:
     case ft.email:
     case ft.url:
       return textOps;
@@ -273,7 +275,7 @@ export const parseFilters = (
     const operator = dot > -1 ? s.slice(0, dot) : s;
     // - list of values: one value ("2") or "eq.2" is "is any of" ("in.2")
     const f = fields.find((x) => x.id === key);
-    if (f?.type === ft.lov && !f.isArray) {
+    if (f?.type === ft.lov && (!f.isArray || !!f.object)) {
       if (
         operator === "eq" ||
         (dot < 0 && operator !== "null" && operator !== "nn")

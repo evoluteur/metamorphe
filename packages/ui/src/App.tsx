@@ -52,6 +52,7 @@ const Dashboards = lazy(() => import("pages/Dashboards/Dashboards"));
 const Graph = lazy(() => import("pages/Dashboards/Graph"));
 const Dashboard = lazy(() => import("pages/Dashboards/Dashboard"));
 const Preferences = lazy(() => import("pages/Preferences/Preferences"));
+const Setup = lazy(() => import("pages/Setup/Setup"));
 
 // - login page for anonymous visitors (when the server allows them)
 const LoginRoute = () => {
@@ -148,6 +149,16 @@ const AppRoutes = () => (
         <RequireRole role="admin">
           <Suspense fallback={<Spinner />}>
             <Import key="sheet" source="sheet" />
+          </Suspense>
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/setup"
+      element={
+        <RequireRole role="admin">
+          <Suspense fallback={<Spinner />}>
+            <Setup />
           </Suspense>
         </RequireRole>
       }

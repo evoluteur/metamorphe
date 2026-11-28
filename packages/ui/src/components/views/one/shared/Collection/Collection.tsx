@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { evoPath } from "utils/format";
 import { getModel } from "utils/moMa";
+import { fieldIsArray } from "utils/dico";
 import Icon from "components/ui/Icon/Icon";
 import Panel, { type PanelProps } from "components/ui/Panel/Panel";
 import { i18n_actions } from "i18n/i18n";
@@ -91,13 +92,17 @@ const Collection = ({
       <button
         type="button"
         className="evo-collec-add"
-        onClick={() =>
+        onClick={() => {
+          const parent = { id: parentId, name: parentTitle ?? "" };
           add(
             linkField
-              ? { [linkField.id]: { id: parentId, name: parentTitle ?? "" } }
+              ? {
+                  // - a list of records (ex: the actors of a movie): [parent]
+                  [linkField.id]: fieldIsArray(linkField) ? [parent] : parent,
+                }
               : undefined,
-          )
-        }
+          );
+        }}
       >
         <Icon name="add" theme="none" />
         {i18n_actions.addEntity.replace("{0}", childModel?.name || "")}

@@ -21,6 +21,8 @@ describe("Editable field tests", () => {
   // TODO: all field types w/ more complex use-cases
   simpleTest("text", "abc");
   simpleTest("textmultiline", "abc");
+  // - (the Markdown editor loads lazily: a text area meanwhile)
+  simpleTest("markdown", "# Title");
   simpleTest("lov");
   simpleTest("boolean");
   simpleTest("email", "olivier@evolutility.com");

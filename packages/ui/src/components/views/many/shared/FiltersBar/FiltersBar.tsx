@@ -31,6 +31,10 @@ import { useLOVs } from "dao/queries";
 import Icon from "components/ui/Icon/Icon";
 import classnames from "classnames";
 import FilterPopup from "../FilterPopup/FilterPopup";
+import ActionMenu from "components/ui/ActionMenu/ActionMenu";
+import AddToSelections from "./AddToSelections";
+import { getModel } from "utils/moMa";
+import { useCan } from "utils/session";
 import type { Field, Model } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -73,7 +77,21 @@ const FiltersBar = ({
   }, []);
   // - fields of the model, then favorite, comments, tag
   const fields = useMemo(() => filterFields(model), [model]);
-  const filters = useMemo(() => parseFilters(query, fields), [query, fields]);
+  // - records by their ids (ex: the records of a handpick): a chip too
+  const chipFields = useMemo(
+    () =>
+      query.id
+        ? [
+            ...fields,
+            { id: "id", type: ft.int, label: i18n.pickedRecords } as Field,
+          ]
+        : fields,
+    [query.id, fields],
+  );
+  const filters = useMemo(
+    () => parseFilters(query, chipFields),
+    [query, chipFields],
+  );
   // - popup of the filters (w/ the field selected when opened)
   const [popup, setPopup] = useState<{ fieldId?: string } | null>(null);
   const closePopup = useCallback(() => setPopup(null), []);
@@ -113,7 +131,7 @@ const FiltersBar = ({
     go(setSearch(query, searchText.trim()));
   };
 
-  const fieldOf = (fid: string) => fields.find((x) => x.id === fid);
+  const fieldOf = (fid: string) => chipFields.find((x) => x.id === fid);
   const fieldLabel = (fid: string) => {
     const f = fieldOf(fid);
     return f?.labelShort || f?.label || fid;
@@ -121,6 +139,12 @@ const FiltersBar = ({
 
   // - (a tag, set by a click on a tag of a record, is one of the filters)
   const hasCriteria = !!filters.length || !!urlSearch;
+
+  // - menu ⋯ of the filters: save them as a selection (editors)
+  const canEdit = useCan("editor");
+  const [addSelection, setAddSelection] = useState(false);
+  const canSelect =
+    canEdit && entity !== "selection" && !!getModel("selection");
 
   return (
     <div
@@ -173,7 +197,9 @@ const FiltersBar = ({
                 type="button"
                 className="evo-filter-chip-txt"
                 data-filter-toggle
-                onClick={() => setPopup({ fieldId: flt.fieldId })}
+                onClick={() =>
+                  flt.fieldId !== "id" && setPopup({ fieldId: flt.fieldId })
+                }
               >
                 <b>{label}</b>{" "}
                 {flt.fieldId !== tagFilterId && i18n[flt.operator] + " "}
@@ -205,6 +231,22 @@ const FiltersBar = ({
           <Icon name="filter" theme="none" />
         </button>
 
+        {hasCriteria && canSelect && (
+          <span className="evo-filters-menu">
+            <ActionMenu
+              horizontal
+              label={i18n.filtersMenu}
+              items={[
+                {
+                  id: "selection",
+                  label: i18n.addToSelections,
+                  onClick: () => setAddSelection(true),
+                },
+              ]}
+            />
+          </span>
+        )}
+
         {hasCriteria && (
           <button
             type="button"
@@ -215,6 +257,14 @@ const FiltersBar = ({
           </button>
         )}
       </div>
+
+      {addSelection && (
+        <AddToSelections
+          entity={entity}
+          query={query}
+          onClose={() => setAddSelection(false)}
+        />
+      )}
 
       {popup && fields.length > 0 && (
         <FilterPopup

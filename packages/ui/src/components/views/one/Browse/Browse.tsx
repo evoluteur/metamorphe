@@ -19,6 +19,7 @@ import config from "config";
 import { useCan } from "utils/session";
 import Collection from "../shared/Collection/Collection";
 import FormGroups, { useDesignMode } from "../shared/FormGroups/FormGroups";
+import TabbedGroups from "../shared/TabbedGroups/TabbedGroups";
 import Comments from "../shared/Comments/Comments";
 import JsonView, { useJsonMode } from "../shared/JsonView/JsonView";
 import BrowseValue from "./BrowseValue";
@@ -66,30 +67,37 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
         {designMode ? (
           <FormGroups model={model} renderField={fnFieldReadOnly} />
         ) : (
-          groups.map(({ group: g, fields, alone }, idx) => (
-            <Panel
-              key={g.id || "g" + idx}
-              title={g.label || g.title || ""}
-              header={g.header}
-              footer={g.footer}
-              width={g.width}
-            >
-              <div className="evol-fset">
-                {fields.map((f) => (
-                  <div
-                    key={f.id}
-                    className="evol-fld evo-browse-fld"
-                    style={{ width: `${browseFieldWidth(f, alone)}%` }}
-                  >
-                    <FieldLabel field={f} readOnly />
-                    <div className="evo-browse-value">
-                      <BrowseValue fieldDef={f} value={data[f.id]} />
-                    </div>
+          // - panels (in tabs if the model has groups of type "tab")
+          <TabbedGroups
+            groups={groups.map((x) => x.group)}
+            renderPanel={(g, idx) => {
+              const { fields, alone } = groups[idx];
+              return (
+                <Panel
+                  key={g.id || "g" + idx}
+                  title={g.label || g.title || ""}
+                  header={g.header}
+                  footer={g.footer}
+                  width={g.width}
+                >
+                  <div className="evol-fset">
+                    {fields.map((f) => (
+                      <div
+                        key={f.id}
+                        className="evol-fld evo-browse-fld"
+                        style={{ width: `${browseFieldWidth(f, alone)}%` }}
+                      >
+                        <FieldLabel field={f} readOnly />
+                        <div className="evo-browse-value">
+                          <BrowseValue fieldDef={f} value={data[f.id]} />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </Panel>
-          ))
+                </Panel>
+              );
+            }}
+          />
         )}
         {model.collections?.map((c) => {
           const cData = data[c.id];

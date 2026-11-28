@@ -16,6 +16,7 @@ import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
 import RowFavorite from "../shared/RowFavorite/RowFavorite";
 import { useSession } from "utils/session";
+import { pickUrl } from "components/shell/SideBar/navPicks";
 import type {
   Field,
   Model,
@@ -170,6 +171,7 @@ const List = ({
           data={listData}
           iconPath={model?.icon}
           link={link}
+          recordUrl={(d) => pickUrl(entity, d)}
           extraColumns={columns}
           rowActions={rowMenu.show ? rowMenu.menu : undefined}
           rowLead={

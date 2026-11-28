@@ -9,6 +9,7 @@
   (c) 2026 Olivier Giulieri
 */
 
+import { isTab } from "utils/tabs";
 import { fieldTypes as ft } from "utils/dico";
 import type {
   Field,
@@ -65,7 +66,8 @@ export const browseGroups = (
       });
       return { group: g, fields, alone: all.length === 1 };
     })
-    .filter((g) => g.fields.length > 0);
+    // - the tabs are kept (w/ their panels after them)
+    .filter((g) => isTab(g.group) || g.fields.length > 0);
   return { groups, nbEmpty };
 };
 

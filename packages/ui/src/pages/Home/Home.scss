@@ -134,3 +134,12 @@
     }
   }
 }
+
+// - first time (admins): link to the Setup page
+.home-welcome {
+  margin: 0 auto 30px;
+  max-width: 560px;
+  padding: 16px 20px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+}

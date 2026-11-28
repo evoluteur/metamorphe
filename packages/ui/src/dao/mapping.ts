@@ -47,7 +47,15 @@ export const restToRecord = (
 ): RecordData => {
   const record: RecordData = { ...row };
   (fields as Field[])?.forEach((f) => {
-    if (f?.type === ft.lov) {
+    if (f?.type === ft.lov && fieldIsArray(f)) {
+      // - many records: ids and names (in the same order) -> [{ id, name }]
+      const ids = row[f.id];
+      const names = (row[f.id + "_txt"] as unknown[] | null) || [];
+      record[f.id] = Array.isArray(ids)
+        ? ids.map((id, i) => ({ id, name: names[i] ?? "" }))
+        : null;
+      delete record[f.id + "_txt"];
+    } else if (f?.type === ft.lov) {
       record[f.id] = lovValue(row, f);
       delete record[f.id + "_txt"];
       delete record[f.id + "_icon"];
@@ -66,6 +74,21 @@ export const valuesToRecord = (
 ): RecordData => {
   const record: RecordData = { ...values };
   fields?.forEach((f) => {
+    if (f.type === ft.lov && fieldIsArray(f) && f.id in values) {
+      // - many records: ids (or { id, name }) -> [{ id, name }]
+      const items = values[f.id];
+      record[f.id] = Array.isArray(items)
+        ? items.map((v) =>
+            v && typeof v === "object" && "id" in v
+              ? {
+                  id: (v as { id: unknown }).id,
+                  name: (v as { name?: string }).name ?? "",
+                }
+              : { id: v, name: "" },
+          )
+        : null;
+      return;
+    }
     if (f.type === ft.lov && f.id in values) {
       let id = values[f.id];
       // - an id w/ its name (ex: the parent of a new record of a collection)

@@ -1,0 +1,69 @@
+@import "variables";
+
+// - tabs of the Edit and Browse views: a whole row of the panels
+.evo-tabs {
+  flex: 0 0 100%;
+  width: 100%;
+  padding-left: 10px;
+  box-sizing: border-box;
+}
+.evo-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 14px;
+  border-bottom: $border;
+}
+.evo-tab {
+  position: relative;
+  margin-bottom: -1px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  color: $color-text-secondary;
+  font: inherit;
+  cursor: pointer;
+  &:hover {
+    color: $color-text;
+  }
+  &.active {
+    border-color: $color-border;
+    border-bottom-color: var(--evo-bg-main, #fff);
+    background-color: var(--evo-bg-main, #fff);
+    color: $color-text;
+    font-weight: 600;
+  }
+  &:focus-visible {
+    outline: 2px solid $color-btn-primary;
+    outline-offset: -2px;
+  }
+  // - a problem (ex: invalid field) in one of its panels
+  &.flagged::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: $color-red;
+  }
+}
+// - the panes of the other tabs are hidden (not removed: values kept)
+.evo-tab-pane[hidden] {
+  display: none !important;
+}
+
+// - "Edit layout" and "Edit fields" modes: the tabs as headings (all the
+// - panels shown)
+.evo-tab-heading {
+  flex: 0 0 100%;
+  margin: 10px 0 8px 10px;
+  padding: 4px 10px;
+  border-left: 4px solid $color-btn-primary;
+  font-weight: 600;
+  color: $color-text-secondary;
+  text-transform: uppercase;
+  font-size: $label-font-size;
+}

@@ -11,10 +11,12 @@ import {
   urlHref,
 } from "utils/format";
 import { fieldTypes as ft, fieldIsArray } from "utils/dico";
+import { markdownToText } from "utils/markdown";
 import type { Field, LovValue } from "types/model";
 
 import "../Field.scss";
 import "../edit/FieldArrayEdit.scss";
+import "../edit/FieldSlider.scss";
 
 export interface FieldValueProps {
   fieldDef: Field;
@@ -46,6 +48,29 @@ const FieldValue = memo(({ fieldDef, value, compact }: FieldValueProps) => {
   if (fType === ft.bool) {
     return value ? <Icon className="checkbox" name="check" theme="none" /> : "";
   }
+  if (
+    f.widget === "slider" &&
+    (fType === ft.int || fType === ft.dec) &&
+    value !== null &&
+    value !== undefined &&
+    value !== ""
+  ) {
+    // - the value, and where it is between min and max
+    const min = f.min ?? 0;
+    const max = f.max ?? 100;
+    const pct = Math.max(
+      0,
+      Math.min(100, ((Number(value) - min) / (max - min || 1)) * 100),
+    );
+    return (
+      <span className="evo-slider-value">
+        <span className="evo-slider-bar" aria-hidden="true">
+          <span style={{ width: pct + "%" }} />
+        </span>
+        {numFieldValue(f, value)}
+      </span>
+    );
+  }
   if (fType === ft.int || fType === ft.dec || fType === ft.money) {
     return numFieldValue(f, value);
   }
@@ -54,6 +79,9 @@ const FieldValue = memo(({ fieldDef, value, compact }: FieldValueProps) => {
   }
   if (fType === ft.json && value) {
     return jsonString(value);
+  }
+  if (fType === ft.md) {
+    return markdownToText(value);
   }
   if (fType === ft.lov) {
     const lovValue = value as LovValue | undefined;
