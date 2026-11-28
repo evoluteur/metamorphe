@@ -34,6 +34,8 @@ export { comment } from "./social/comment.ts";
 export { favorite } from "./social/favorite.ts";
 // - Tags on records of any object
 export { tag } from "./social/tag.ts";
+// - Handpicks: records of any object picked by hand (name, description)
+export { handpick } from "./social/handpick.ts";
 
 // - Tests
 export { test } from "./tests/test.ts";
