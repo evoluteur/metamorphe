@@ -58,8 +58,13 @@ describe("FiltersBar tests", () => {
     const popup = screen.getByTestId("filter-popup");
     // - first: the list field, its values as checkboxes
     expect(screen.getByRole("checkbox", { name: "High" })).toBeInTheDocument();
-    // - and the advanced filter (w/o "is any of": the checkboxes)
-    expect(screen.getByText(i18n.advanced)).toBeInTheDocument();
+    // - and the advanced filter (w/o "is any of": the checkboxes),
+    // - collapsed until opened
+    const advanced = screen.getByRole("button", { name: i18n.advanced });
+    expect(advanced).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("combobox", { name: i18n.operator })).toBeNull();
+    fireEvent.click(advanced);
+    expect(advanced).toHaveAttribute("aria-expanded", "true");
     const ops = screen.getByRole("combobox", { name: i18n.operator });
     expect(ops).toHaveValue("null");
     expect(
@@ -73,6 +78,18 @@ describe("FiltersBar tests", () => {
     // - a second click on the button hides it
     fireEvent.click(screen.getByRole("button", { name: i18n.addFilter }));
     expect(screen.queryByTestId("filter-popup")).toBeNull();
+  });
+
+  it("opens the advanced filter of a list field when it is used", () => {
+    renderBar({ priority: "null" });
+    fireEvent.click(screen.getByRole("button", { name: i18n.addFilter }));
+    expect(screen.getByRole("button", { name: i18n.advanced })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(screen.getByRole("combobox", { name: i18n.operator })).toHaveValue(
+      "null",
+    );
   });
 
   it("a click on a chip opens the popup on its field", () => {

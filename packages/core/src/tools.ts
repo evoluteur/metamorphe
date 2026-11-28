@@ -85,7 +85,7 @@ const filtersArg = z
   .record(z.string(), z.string())
   .optional()
   .describe(
-    'Filters by field id, as in the url of a list (ex: { "category": "eq.2", "title": "ct.milk", "complete": "0" }). Operators: eq, ne, gt, lt, gte, lte, ct (contains), nct, sw (starts with), fw (finishes with), in (ex: "in.1,2"), null, nn (not null), 1 / 0 (booleans)',
+    'Filters by field id, as in the url of a list (ex: { "category": "eq.2", "title": "ct.milk", "complete": "0" }). Operators: eq, ne, gt, lt, gte, lte, ct (contains), nct, sw (starts with), fw (finishes with), in (ex: "in.1,2"), null, nn (not null), 1 / 0 (booleans). Filters on the fields of the rows of a collection (see model_describe) as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" })',
   );
 
 // - the fields of a record as the user sees them (lov: "x" and "x_txt")
@@ -577,10 +577,9 @@ export async function runTool(
 // - the tools for the Claude API (JSON Schema of their input)
 export const toolsForClaude = () =>
   tools.map((t) => {
-    const { $schema: _s, ...schema } = z.toJSONSchema(z.object(t.input)) as Record<
-      string,
-      unknown
-    >;
+    const { $schema: _s, ...schema } = z.toJSONSchema(
+      z.object(t.input),
+    ) as Record<string, unknown>;
     return { name: t.name, description: t.description, input_schema: schema };
   });
 

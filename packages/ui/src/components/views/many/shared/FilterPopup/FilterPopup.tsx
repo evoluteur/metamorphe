@@ -10,6 +10,7 @@
 // (c) 2026 Olivier Giulieri
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import Icon from "components/ui/Icon/Icon";
 import classnames from "classnames";
 import { i18n_filters as i18n } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
@@ -68,6 +69,11 @@ const FilterPopup = ({
   const advancedOps = field
     ? fieldOperators(field).filter((op) => !listOnlyOps?.includes(op))
     : [];
+  // - list fields: the advanced filter is collapsed, unless it is used
+  const [advancedOpenFor, setAdvancedOpenFor] = useState<string | null>(null);
+  const usesAdvanced = !!current && !listOnlyOps?.includes(current.operator);
+  const advancedOpen =
+    !listOnlyOps || usesAdvanced || advancedOpenFor === field?.id;
 
   // - close on click outside (not on the button which opens it) or Escape
   useEffect(() => {
@@ -162,9 +168,23 @@ const FilterPopup = ({
         {/* - list fields: their values, then the advanced filter too */}
         {isListField(field) && values()}
         {isListField(field) && advancedOps.length > 0 && (
-          <h4 className="evo-filter-popup-advanced">{i18n.advanced}</h4>
+          <h4 className="evo-filter-popup-advanced">
+            <button
+              type="button"
+              aria-expanded={advancedOpen}
+              onClick={() => setAdvancedOpenFor(advancedOpen ? null : field.id)}
+              disabled={usesAdvanced}
+            >
+              {i18n.advanced}
+              <Icon
+                name="chevron-down"
+                theme="none"
+                className="evo-filter-popup-chevron"
+              />
+            </button>
+          </h4>
         )}
-        {advancedOps.length > 0 && (
+        {advancedOps.length > 0 && advancedOpen && (
           <FilterForm
             key={field.id + (current ? "." + current.operator : "")}
             fields={[field]}

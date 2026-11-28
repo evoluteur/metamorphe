@@ -19,12 +19,17 @@ import "./QuickFilters.scss";
 
 /** Fields w/ a quick filter: the list fields (lov) of the model */
 export const quickFilterFields = (model: Model): Field[] =>
-  filterFields(model).filter((f) => f.type === ft.lov && !f.isArray);
+  filterFields(model).filter(
+    (f) => f.type === ft.lov && !f.isArray && !f.id.includes("."),
+  );
 
-/** Selected values of a field ("in.1,2" -> ["1", "2"]) */
+/** Selected values of a field ("in.1,2" -> ["1", "2"]; also "eq.1" and
+ *  "1", as in urls written by hand or by the chat) */
 export const selectedValues = (query: ManyQueryOptions, fid: string) => {
   const v = String(query[fid] ?? "");
-  return v.startsWith("in.") ? v.slice(3).split(",").filter(Boolean) : [];
+  if (v.startsWith("in.")) return v.slice(3).split(",").filter(Boolean);
+  if (v.startsWith("eq.")) return v.slice(3) ? [v.slice(3)] : [];
+  return v && !v.includes(".") && v !== "null" && v !== "nn" ? [v] : [];
 };
 
 /** Query w/ the selected values of a field (back to the first page) */

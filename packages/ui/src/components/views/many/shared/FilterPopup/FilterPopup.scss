@@ -135,6 +135,31 @@
   padding-top: 10px;
   border-top: $border;
   font-size: $label-font-size;
-  color: $color-text-secondary;
-  text-transform: uppercase;
+  // - toggle (collapsed by default)
+  > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color-text-secondary;
+    font: inherit;
+    text-transform: uppercase;
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      color: $color-text;
+    }
+    &:disabled {
+      cursor: default;
+    }
+    .evo-filter-popup-chevron {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.15s;
+    }
+    &[aria-expanded="false"] .evo-filter-popup-chevron {
+      transform: rotate(-90deg);
+    }
+  }
 }

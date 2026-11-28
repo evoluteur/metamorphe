@@ -11,7 +11,8 @@ import {
   fieldOperators,
 } from "./advancedFilter";
 import type { Field, Model } from "types/model";
-import { getModel } from "utils/moMa";
+import { getModel, setModels } from "utils/moMa";
+import todo from "../fixtures/todo";
 
 const fields = [
   { id: "title", type: "text", label: "Title" },
@@ -21,6 +22,18 @@ const fields = [
 ] as Field[];
 
 describe("filters utils", () => {
+  it("reads one value (or eq) of a list of values as 'is any of' (urls of the chat)", () => {
+    expect(parseFilters({ priority: "2" }, fields)).toEqual([
+      { fieldId: "priority", operator: "in", value: "2" },
+    ]);
+    expect(parseFilters({ priority: "eq.3" }, fields)).toEqual([
+      { fieldId: "priority", operator: "in", value: "3" },
+    ]);
+    expect(parseFilters({ priority: "nn" }, fields)).toEqual([
+      { fieldId: "priority", operator: "nn", value: "" },
+    ]);
+  });
+
   it("parses filters from the query and ignores reserved/unknown params", () => {
     const q = {
       title: "ct.abc.d",
@@ -118,6 +131,50 @@ describe("filters utils", () => {
     expect(parseFilters({ _tag: "urgent", _favorite: "1" }, fields)).toEqual([
       { fieldId: "_tag", operator: "eq", value: "urgent" },
       { fieldId: "_favorite", operator: "1", value: "" },
+    ]);
+  });
+});
+
+describe("filters on the rows of a collection", () => {
+  // - a list w/ its tasks (collection of the model "todo")
+  const project = {
+    id: "project",
+    title: "Projects",
+    name: "project",
+    namePlural: "projects",
+    fields: [{ id: "name", type: "text", label: "Name" }],
+    collections: [
+      { id: "tasks", title: "Tasks", object: "todo", column: "project_id" },
+    ],
+  };
+  beforeAll(() => setModels([todo, project] as never[]));
+  afterAll(() => setModels([todo] as never[]));
+
+  it("adds the fields of the collections, after the fields of the model", () => {
+    const fields = filterFields(getModel("project") as Model);
+    const ids = fields.map((f) => f.id);
+    expect(ids.slice(0, 2)).toEqual(["name", "tasks.title"]);
+    expect(ids).toContain("tasks.category");
+    const cat = fields.find((f) => f.id === "tasks.category")!;
+    expect(cat.label).toBe("Tasks › Category");
+    expect(cat.type).toBe("lov");
+    // - a separator before the collection, and after it
+    const first = ids.indexOf("tasks.title");
+    expect(startsFilterGroup(fields, first)).toBe(true);
+    expect(startsFilterGroup(fields, first + 1)).toBe(false);
+    expect(startsFilterGroup(fields, ids.indexOf("_favorite"))).toBe(true);
+  });
+
+  it("parses their filters", () => {
+    const fields = filterFields(getModel("project") as Model);
+    expect(
+      parseFilters(
+        { "tasks.category": "in.1,2", "tasks.title": "ct.milk" },
+        fields,
+      ),
+    ).toEqual([
+      { fieldId: "tasks.category", operator: "in", value: "1,2" },
+      { fieldId: "tasks.title", operator: "ct", value: "milk" },
     ]);
   });
 });

@@ -24,6 +24,9 @@ describe("QuickFilters", () => {
       "3",
     ]);
     expect(selectedValues({ category: "null" }, "category")).toEqual([]);
+    // - one value, or eq (urls written by hand or by the chat)
+    expect(selectedValues({ category: "2" }, "category")).toEqual(["2"]);
+    expect(selectedValues({ category: "eq.2" }, "category")).toEqual(["2"]);
     expect(setSelectedValues({ page: 2 }, "category", ["2"])).toEqual({
       category: "in.2",
     });

@@ -11,6 +11,7 @@
 
 import config from "config";
 import { fieldTypes as ft, fieldIsArray } from "utils/dico";
+import { getModel } from "utils/moMa";
 import { i18n_filters, i18n_tags, i18n_visibility } from "i18n/i18n";
 import type { Field, FieldType, LovListItem, Model } from "types/model";
 import type { ManyQueryOptions } from "types/api";
@@ -131,9 +132,15 @@ export const recordInfoFilterIds = [
   "_created_by",
   "_updated_by",
 ];
-// - section of a filter: fields (0), favorite... (1), record info (2)
-const filterGroup = (id: string): number =>
-  recordInfoFilterIds.includes(id) ? 2 : systemFilterIds.includes(id) ? 1 : 0;
+// - section of a filter: fields, each collection, favorite..., record info
+const filterGroup = (id: string): string =>
+  recordInfoFilterIds.includes(id)
+    ? "info"
+    : systemFilterIds.includes(id)
+      ? "system"
+      : id.includes(".")
+        ? "collec:" + id.slice(0, id.indexOf("."))
+        : "fields";
 /** A separator before this filter (it starts a new section of the list) */
 export const startsFilterGroup = (fields: Field[], idx: number): boolean =>
   idx > 0 && filterGroup(fields[idx].id) !== filterGroup(fields[idx - 1].id);
@@ -202,10 +209,39 @@ const systemFilterFields = (model: Model | null | undefined): Field[] => {
   return sys;
 };
 
-/** Fields which can be filtered: of the model, then favorite, comments,
- *  tag, visibility */
+/** Is it the filter of a field of a collection ("albums.year") */
+export const isCollecFilter = (id: string): boolean => id.includes(".");
+
+// - fields of the rows of the collections ("albums.year": the records w/ at
+// - least one such row), w/ their collection in their label ("Albums › Year");
+// - not the field linking the rows to the record
+const collecFilterFields = (model: Model | null | undefined): Field[] => {
+  if (!model || model.dataSource) return [];
+  return (model.collections || []).flatMap((c) => {
+    const cm = c.object ? getModel(c.object) : null;
+    if (!cm || cm.dataSource) return [];
+    const title = c.title || cm.title || c.id;
+    return filterableFields(cm.fields)
+      .filter(
+        (f) =>
+          !f.pii &&
+          !(f.type === ft.lov && f.object === model.id) &&
+          f.column !== c.column,
+      )
+      .map((f) => ({
+        ...f,
+        id: `${c.id}.${f.id}`,
+        label: `${title} › ${f.label}`,
+        labelShort: `${title} › ${f.labelShort || f.label}`,
+      }));
+  });
+};
+
+/** Fields which can be filtered: of the model, of its collections, then
+ *  favorite, comments, tag, visibility */
 export const filterFields = (model: Model | null | undefined): Field[] => [
   ...filterableFields(model?.fields),
+  ...collecFilterFields(model),
   ...systemFilterFields(model),
 ];
 
@@ -235,6 +271,21 @@ export const parseFilters = (
     }
     const dot = s.indexOf(".");
     const operator = dot > -1 ? s.slice(0, dot) : s;
+    // - list of values: one value ("2") or "eq.2" is "is any of" ("in.2")
+    const f = fields.find((x) => x.id === key);
+    if (f?.type === ft.lov && !f.isArray) {
+      if (
+        operator === "eq" ||
+        (dot < 0 && operator !== "null" && operator !== "nn")
+      ) {
+        filters.push({
+          fieldId: key,
+          operator: "in",
+          value: dot > -1 ? s.slice(dot + 1) : s,
+        });
+        return;
+      }
+    }
     if (allOps.has(operator)) {
       filters.push({
         fieldId: key,

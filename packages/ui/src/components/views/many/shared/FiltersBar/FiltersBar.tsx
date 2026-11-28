@@ -43,9 +43,17 @@ export interface FiltersBarProps {
   view: string;
   /** Current query (from the URL) */
   query: ManyQueryOptions;
+  /** New filters and search (default: to the url of the view) */
+  onChange?: (query: ManyQueryOptions) => void;
 }
 
-const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
+const FiltersBar = ({
+  entity,
+  model,
+  view,
+  query,
+  onChange,
+}: FiltersBarProps) => {
   const navigate = useNavigate();
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -96,7 +104,9 @@ const FiltersBar = ({ entity, model, view, query }: FiltersBarProps) => {
 
   // - new filters (the popup stays open: several can be changed)
   const go = (q: ManyQueryOptions) =>
-    navigate(`../${entity}/${view}?` + url.querySearch(q));
+    onChange
+      ? onChange(q)
+      : navigate(`../${entity}/${view}?` + url.querySearch(q));
 
   const onSearch = (evt: FormEvent) => {
     evt.preventDefault();
