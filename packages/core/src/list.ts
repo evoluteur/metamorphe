@@ -67,7 +67,8 @@ export function csvHeader(fields: Field[]) {
 }
 
 // - text of a field w/ many values (isArray), for "contains" and search
-const arrayText = (f: Field) => `array_to_string(t1."${f.column}", ' ')`;
+const arrayText = (f: Field, alias = "t1") =>
+  `array_to_string(${alias}."${f.column}", ' ')`;
 
 // - SQL condition on a field w/ many values (isArray), values are pushed to sqlParams
 // - eq/ne: one of the values is (or none is) the value, ct/nct/sw/fw: on the values text,
@@ -77,8 +78,10 @@ export function sqlArrayFilter(
   cond: string,
   value: string,
   sqlParams: unknown[],
+  // - alias of the table (t1: the records; else: rows of a collection)
+  alias = "t1",
 ): string | null {
-  const col = `t1."${f.column}"`;
+  const col = `${alias}."${f.column}"`;
   const isEmpty = `(${col} IS NULL OR cardinality(${col})=0)`;
   const param = (v: unknown) => {
     sqlParams.push(v);
@@ -91,23 +94,168 @@ export function sqlArrayFilter(
       return `NOT ${isEmpty}`;
     case "eq":
     case "ne": {
-      const isText = f.type !== ft.int && f.type !== ft.dec && f.type !== ft.date;
+      const isText =
+        f.type !== ft.int && f.type !== ft.dec && f.type !== ft.date;
       const w = isText
         ? `LOWER(${param(value)}) = ANY(SELECT LOWER(x) FROM unnest(${col}) AS x)`
         : `${param(value)} = ANY(${col})`;
       return cond === "eq" ? w : `NOT COALESCE(${w}, false)`;
     }
     case "ct":
-      return `${arrayText(f)} ILIKE ${param(likeContains(value))}`;
+      return `${arrayText(f, alias)} ILIKE ${param(likeContains(value))}`;
     case "nct":
-      return `NOT COALESCE(${arrayText(f)} ILIKE ${param(likeContains(value))}, false)`;
+      return `NOT COALESCE(${arrayText(f, alias)} ILIKE ${param(likeContains(value))}, false)`;
     case "sw":
-      return `${arrayText(f)} ILIKE ${param(likeEscape(value) + "%")}`;
+      return `${arrayText(f, alias)} ILIKE ${param(likeEscape(value) + "%")}`;
     case "fw":
-      return `${arrayText(f)} ILIKE ${param("%" + likeEscape(value))}`;
+      return `${arrayText(f, alias)} ILIKE ${param("%" + likeEscape(value))}`;
     default:
       return null;
   }
+}
+
+// - SQL condition of a filter on a field ("gt.3", "in.1,2", "null"...), added
+// - to sqlWs (values pushed to sqlParams); alias: the table of the field (t1:
+// - the records, else: the rows of a collection)
+function sqlFieldFilter(
+  f: Field,
+  qVal: string,
+  sqlParams: unknown[],
+  sqlWs: string[],
+  alias = "t1",
+): void {
+  const dot = qVal.indexOf(".");
+  const cond = dot > -1 ? qVal.slice(0, dot) : qVal;
+  const cs = [cond, dot > -1 ? qVal.slice(dot + 1) : ""];
+  if (cond) {
+    if (sqlOperators[cond] && dico.fieldIsArray(f)) {
+      const w = sqlArrayFilter(f, cond, cs[1], sqlParams, alias);
+      if (w) {
+        sqlWs.push(w);
+      } else {
+        console.log('Invalid condition "' + cond + '" for a list of values');
+      }
+    } else if (sqlOperators[cond]) {
+      if ((cond === "eq" || cond === "ne") && dico.fieldIsText(f)) {
+        if (cs[1] === "null") {
+          if (cond === "eq") {
+            sqlWs.push(" " + alias + '."' + f.column + '" IS NULL');
+          } else {
+            sqlWs.push(" " + alias + '."' + f.column + '" IS NOT NULL');
+          }
+        } else {
+          sqlParams.push(cs[1]);
+          if (
+            f.type === ft.text ||
+            f.type === ft.textml ||
+            f.type === ft.html
+          ) {
+            sqlWs.push(
+              "LOWER(" +
+                alias +
+                '."' +
+                f.column +
+                '")' +
+                sqlOperators[cond] +
+                "LOWER($" +
+                sqlParams.length +
+                ")",
+            );
+          } else {
+            sqlWs.push(
+              `${alias}."${f.column}"${sqlOperators[cond]}$${sqlParams.length}`,
+            );
+          }
+        }
+      } else {
+        let w = alias + '."' + f.column + '"' + sqlOperators[cond];
+        if (cond === "in" && (f.type === ft.lov || f.type === ft.list)) {
+          // - in list
+          sqlWs.push(
+            w +
+              "(" +
+              cs[1]
+                .split(",")
+                .map((li) => {
+                  sqlParams.push(li);
+                  return "$" + sqlParams.length;
+                })
+                .join(",") +
+              ")",
+          );
+        } else if (cond === "0") {
+          // - false
+          sqlWs.push(
+            "(" + w + "false OR " + alias + '."' + f.column + '" IS NULL)',
+          );
+        } else if (cond === "1") {
+          // - true
+          sqlWs.push(w + "true");
+        } else if (cond === "nn") {
+          // - not empty
+          sqlWs.push(" NOT " + w + "NULL");
+        } else if (cond === "null") {
+          // - empty
+          sqlWs.push(w + "NULL");
+        } else {
+          if (cond === "nct") {
+            // not contains
+            sqlParams.push(likeContains(cs[1]));
+            sqlWs.push(` NOT ${w}$${sqlParams.length}`);
+          } else {
+            if (cond === "sw") {
+              // - start with
+              sqlParams.push(likeEscape(cs[1]) + "%");
+            } else if (cond === "fw") {
+              // - finishes with
+              sqlParams.push("%" + likeEscape(cs[1]));
+            } else if (cond === "ct") {
+              // - contains
+              sqlParams.push(likeContains(cs[1]));
+            } else {
+              sqlParams.push(cs[1]);
+            }
+            sqlWs.push(w + "$" + sqlParams.length);
+          }
+        }
+      }
+    } else {
+      console.log('Invalid condition "' + cond + '"');
+    }
+  }
+}
+
+// - filter on a field of the rows of a collection ("{collecId}.{fieldId}"):
+// - the records w/ at least one row (visible to the viewer, not deleted)
+// - matching the condition (null if the collection or field is unknown)
+export function sqlCollecFilter(
+  m: Model,
+  key: string,
+  qVal: string,
+  sqlParams: unknown[],
+  viewer: Viewer | undefined,
+  idx = 1,
+): string | null {
+  const dot = key.indexOf(".");
+  const c = m.collecsH?.[key.slice(0, dot)];
+  const cm = c?.object ? getModel(c.object) : null;
+  const f = cm?.fieldsH?.[key.slice(dot + 1)];
+  // - no filters on personal information (pii): they would tell the values
+  if (!c?.table || !c.column || !cm || cm.dataSource || !f || f.pii) {
+    return null;
+  }
+  const alias = "cf" + idx;
+  const conds: string[] = [];
+  sqlFieldFilter(f, qVal, sqlParams, conds, alias);
+  if (!conds.length) return null;
+  const vis = sqlVisibility(viewer, sqlParams, alias);
+  if (vis) conds.push(vis);
+  const del = sqlNotDeleted(cm, alias);
+  if (del) conds.push(del);
+  return (
+    `EXISTS (SELECT 1 FROM ${schema}."${c.table}" AS ${alias}` +
+    ` WHERE ${alias}."${c.column}"=t1.${m.pKey} AND ${conds.join(" AND ")})`
+  );
 }
 
 // --------------------------------------------------------------------------------------
@@ -185,8 +333,23 @@ export function sqlFilters(
       }
     }
   }
+  let nCollecFilters = 0;
   for (const n in query) {
     const qVal = query[n];
+    // - filter on the rows of a collection ("albums.year=gt.2000"): the
+    // - records w/ at least one such row
+    if (qVal && n.includes(".")) {
+      const w = sqlCollecFilter(
+        m,
+        n,
+        qVal,
+        sqlParams,
+        viewer,
+        ++nCollecFilters,
+      );
+      if (w) sqlWs.push(w);
+      continue;
+    }
     if (qVal && qVal !== "") {
       const f =
         n === pKey
@@ -200,101 +363,7 @@ export function sqlFilters(
           f.column!,
         ) < 0
       ) {
-        const dot = qVal.indexOf(".");
-        const cond = dot > -1 ? qVal.slice(0, dot) : qVal;
-        const cs = [cond, dot > -1 ? qVal.slice(dot + 1) : ""];
-        if (cond) {
-          if (sqlOperators[cond] && dico.fieldIsArray(f)) {
-            const w = sqlArrayFilter(f, cond, cs[1], sqlParams);
-            if (w) {
-              sqlWs.push(w);
-            } else {
-              console.log('Invalid condition "' + cond + '" for a list of values');
-            }
-          } else if (sqlOperators[cond]) {
-            if ((cond === "eq" || cond === "ne") && dico.fieldIsText(f)) {
-              if (cs[1] === "null") {
-                if (cond === "eq") {
-                  sqlWs.push(' t1."' + f.column + '" IS NULL');
-                } else {
-                  sqlWs.push(' t1."' + f.column + '" IS NOT NULL');
-                }
-              } else {
-                sqlParams.push(cs[1]);
-                if (
-                  f.type === ft.text ||
-                  f.type === ft.textml ||
-                  f.type === ft.html
-                ) {
-                  sqlWs.push(
-                    'LOWER(t1."' +
-                      f.column +
-                      '")' +
-                      sqlOperators[cond] +
-                      "LOWER($" +
-                      sqlParams.length +
-                      ")",
-                  );
-                } else {
-                  sqlWs.push(
-                    `t1."${f.column}"${sqlOperators[cond]}$${sqlParams.length}`,
-                  );
-                }
-              }
-            } else {
-              let w = 't1."' + f.column + '"' + sqlOperators[cond];
-              if (cond === "in" && (f.type === ft.lov || f.type === ft.list)) {
-                // - in list
-                sqlWs.push(
-                  w +
-                    "(" +
-                    cs[1]
-                      .split(",")
-                      .map((li) => {
-                        sqlParams.push(li);
-                        return "$" + sqlParams.length;
-                      })
-                      .join(",") +
-                    ")",
-                );
-              } else if (cond === "0") {
-                // - false
-                sqlWs.push("(" + w + 'false OR t1."' + f.column + '" IS NULL)');
-              } else if (cond === "1") {
-                // - true
-                sqlWs.push(w + "true");
-              } else if (cond === "nn") {
-                // - not empty
-                sqlWs.push(" NOT " + w + "NULL");
-              } else if (cond === "null") {
-                // - empty
-                sqlWs.push(w + "NULL");
-              } else {
-                if (cond === "nct") {
-                  // not contains
-                  sqlParams.push(likeContains(cs[1]));
-                  sqlWs.push(` NOT ${w}$${sqlParams.length}`);
-                } else {
-                  if (cond === "sw") {
-                    // - start with
-                    sqlParams.push(likeEscape(cs[1]) + "%");
-                  } else if (cond === "fw") {
-                    // - finishes with
-                    sqlParams.push("%" + likeEscape(cs[1]));
-                  } else if (cond === "ct") {
-                    // - contains
-                    sqlParams.push(likeContains(cs[1]));
-                  } else {
-                    sqlParams.push(cs[1]);
-                  }
-                  sqlWs.push(w + "$" + sqlParams.length);
-                }
-              }
-            }
-          } else {
-            console.log('Invalid condition "' + cond + '"');
-          }
-        }
+        sqlFieldFilter(f, qVal, sqlParams, sqlWs);
       }
     }
   }
@@ -449,8 +518,11 @@ function SQLgetMany(
   let offset = 0,
     qPageSize: number;
 
+  // - exports (CSV or JSON): no pages, up to csvSize or jsonSize records
   if (query.format === "csv") {
     qPageSize = config.csvSize || 1000;
+  } else if (query.format === "json") {
+    qPageSize = config.jsonSize || 1000;
   } else {
     qPageSize = pageSizeParam(query.pageSize);
     offset = pageParam(query.page) * qPageSize;
@@ -469,7 +541,8 @@ function SQLgetMany(
 }
 
 // - returns a set of records (filtered and sorted), w/ the personal
-// - information anonymized. For CSV: all the fields, up to csvSize records.
+// - information anonymized. For exports (isCSV: CSV or JSON): all the
+// - fields, up to csvSize (or jsonSize) records.
 // - sample url: http://localhost:3000/api/v1/todo?category=eq.3&order=title.asc&pageSize=50
 export async function getMany(
   req: ManyRequest & { entity: string },
@@ -548,6 +621,7 @@ export async function getManyPage(
 
 export default {
   sqlFilters,
+  sqlCollecFilter,
   csvHeader,
   getMany,
   getManyPage,

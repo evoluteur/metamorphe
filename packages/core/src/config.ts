@@ -16,6 +16,7 @@ export interface CoreConfig extends DbConfig {
   maxPageSize?: number;
   lovSize: number;
   csvSize: number;
+  jsonSize: number;
   csvHeader: string;
   logToConsole: boolean;
   logToFile: boolean;
@@ -38,6 +39,7 @@ export const config: CoreConfig = {
 
   csvSize: 1000,
   csvHeader: "id", // possible values: id, label
+  jsonSize: 1000,
 
   logToConsole: true,
   logToFile: false,

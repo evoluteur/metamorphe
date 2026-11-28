@@ -22,6 +22,52 @@ describe("ViewsNavIcons (List and Cards)", () => {
     expect(screen.queryByRole("menuitem", { name: "Stats" })).toBeNull();
   });
 
+  it("has Export > CSV in the menu of List and Cards (w/ the filters)", async () => {
+    const fetchMock = vi.fn(async () => new Response("a,b\n1,2"));
+    vi.stubGlobal("fetch", fetchMock);
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/todo/cards?title=ct.milk&page=2"]}>
+        <ViewsNavIcons entity="todo" view="cards" />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Export/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "CSV" }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const calledUrl = String(
+      (fetchMock.mock.calls[0] as unknown as [string])[0],
+    );
+    expect(calledUrl).toMatch(/todo\?/);
+    expect(calledUrl).toContain("format=csv");
+    expect(calledUrl).toContain("title=ct.milk");
+    expect(calledUrl).not.toContain("page=");
+    vi.unstubAllGlobals();
+  });
+
+  it("has Export > JSON in the menu of List and Cards", async () => {
+    const fetchMock = vi.fn(async () => new Response("[]"));
+    vi.stubGlobal("fetch", fetchMock);
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/todo/list?order=title.desc"]}>
+        <ViewsNavIcons entity="todo" view="list" />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Export/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "JSON" }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const calledUrl = String(
+      (fetchMock.mock.calls[0] as unknown as [string])[0],
+    );
+    expect(calledUrl).toContain("format=json");
+    expect(calledUrl).toContain("order=title.desc");
+    vi.unstubAllGlobals();
+  });
+
   it("has Edit layout in the menu of Browse and Edit", () => {
     render(
       <MemoryRouter>

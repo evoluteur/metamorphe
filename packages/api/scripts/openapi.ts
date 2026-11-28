@@ -9,7 +9,11 @@
 import type { Request, Response } from "express";
 import pkg from "../package.json" with { type: "json" };
 import { models } from "@metamorphe/core/model-manager";
-import { fieldTypes as ft, fieldInCharts, fieldIsArray } from "@metamorphe/core/dico";
+import {
+  fieldTypes as ft,
+  fieldInCharts,
+  fieldIsArray,
+} from "@metamorphe/core/dico";
 import config from "../config.ts";
 import logger from "./utils/logger.ts";
 import type { Field, Model } from "@metamorphe/core/types";
@@ -58,7 +62,9 @@ function fieldToSchema(f: Field): Record<string, unknown> {
 // ---- model → OpenAPI schema component -------------------------------------------
 
 function modelToSchema(m: Model) {
-  const properties: Record<string, unknown> = { id: { type: "integer", readOnly: true } };
+  const properties: Record<string, unknown> = {
+    id: { type: "integer", readOnly: true },
+  };
   const required: string[] = [];
 
   for (const f of m.fields) {
@@ -126,7 +132,8 @@ const listQueryParams = [
     name: "format",
     in: "query",
     schema: { type: "string", enum: ["json", "csv"] },
-    description: "Response format",
+    description:
+      "Export all the matching records w/ all their fields, w/o pages: csv (a CSV file, up to csvSize records) or json (an array of records, up to jsonSize). W/o format: a page of records.",
   },
 ];
 
@@ -139,7 +146,7 @@ const errRef = () => ({
 
 const listResponse = (modelId: string) => ({
   description:
-    "A page of records, w/ the number of records matching the filters and search (total) and, w/ filters or search, of all the records (totalAll). Both count only the records the user can see. (CSV w/ format=csv: the records only.)",
+    "A page of records, w/ the number of records matching the filters and search (total) and, w/ filters or search, of all the records (totalAll). Both count only the records the user can see. (Exports w/ format=csv or format=json: the records only.)",
   content: {
     "application/json": {
       schema: {
@@ -368,7 +375,9 @@ function modelToPaths(m: Model, apiBase: string) {
               schema: {
                 type: "object",
                 required: ["names"],
-                properties: { names: { type: "array", items: { type: "string" } } },
+                properties: {
+                  names: { type: "array", items: { type: "string" } },
+                },
               },
             },
           },
@@ -458,7 +467,7 @@ export function generateSpec(req: Request) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Evolutility API",
+      title: "Metamorphe API",
       version: pkg.version,
       description: pkg.description,
     },

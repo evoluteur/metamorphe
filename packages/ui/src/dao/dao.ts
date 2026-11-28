@@ -107,6 +107,38 @@ export const getManyCSVUrl = (
   entity: string,
   options?: ManyQueryOptions,
 ): string => apiUrl(entity, { ...options, format: "csv" });
+
+// - downloads the records as a CSV or JSON file, w/ the filters, search and
+// - sort of the list (all the pages). Sends the session cookie (login).
+export async function downloadMany(
+  entity: string,
+  options?: ManyQueryOptions,
+  format: "csv" | "json" = "csv",
+): Promise<void> {
+  const model = modelOrThrow(entity);
+  const query = { ...options };
+  delete query.page;
+  delete query.pageSize;
+  const response = await fetch(apiUrl(entity, { ...query, format }), {
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new ApiError(
+      `${response.status} ${response.statusText}.`,
+      response.status,
+    );
+  }
+  const blob = await response.blob();
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = href;
+  a.download =
+    (model.namePlural || entity).replace(/[^\w-]+/g, "_") + "." + format;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
 //#endregion
 
 //#region  ----- One ----------------------------
@@ -445,7 +477,19 @@ export async function getLOVs(
   signal?: AbortSignal,
 ): Promise<LovsResult> {
   const lists = await Promise.all(
-    fieldIds.map((fieldId) => getLov(entity, fieldId, undefined, signal)),
+    fieldIds.map((fieldId) => {
+      // - field of a collection ("albums.genre"): the list of its object
+      const dot = fieldId.indexOf(".");
+      if (dot > 0) {
+        const c = getModel(entity)?.collections?.find(
+          (x) => x.id === fieldId.slice(0, dot),
+        );
+        return c?.object
+          ? getLov(c.object, fieldId.slice(dot + 1), undefined, signal)
+          : Promise.resolve([]);
+      }
+      return getLov(entity, fieldId, undefined, signal);
+    }),
   );
   const lovs: LovsResult = {};
   fieldIds.forEach((fieldId, idx) => {
@@ -628,6 +672,7 @@ const dao = {
   massUpdatePreview,
   getMany,
   getManyCSVUrl,
+  downloadMany,
   getOne,
   getCollec,
   insertOne,

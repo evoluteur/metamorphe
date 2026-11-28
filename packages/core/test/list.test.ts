@@ -54,7 +54,12 @@ describe("SQLgetMany", () => {
     const csv = listModule.SQLgetMany(artist, req(), true, false);
     assert.ok(!csv.select.includes("_collec_count"));
     // - models w/o collections have no count
-    const q2 = listModule.SQLgetMany({ ...m, collections: undefined }, req(), false, true);
+    const q2 = listModule.SQLgetMany(
+      { ...m, collections: undefined },
+      req(),
+      false,
+      true,
+    );
     assert.ok(!q2.select.includes("_collec_count"));
   });
   it("counts the comments of each record (list view only)", () => {
@@ -68,32 +73,63 @@ describe("SQLgetMany", () => {
     assert.ok(!csv.select.includes("_comment_count"));
   });
   it("tells if each record is a favorite of the user (list view only)", () => {
-    const q = listModule.SQLgetMany(m, { ...req(), user: { id: 7 } } as never, false, true);
+    const q = listModule.SQLgetMany(
+      m,
+      { ...req(), user: { id: 7 } } as never,
+      false,
+      true,
+    );
     assert.ok(q.select.includes("evol_favorite AS fv"));
     assert.ok(q.select.includes("AS _favorite"));
-    assert.ok(q.select.includes("evol_tag AS tg") && q.select.includes("AS _tags"));
+    assert.ok(
+      q.select.includes("evol_tag AS tg") && q.select.includes("AS _tags"),
+    );
     assert.ok(q.params.includes(7));
     const csv = listModule.SQLgetMany(m, req(), true, false);
     assert.ok(!csv.select.includes("_favorite"));
   });
   it("sorts by favorite (not in CSV)", () => {
-    const q = listModule.SQLgetMany(m, req({ order: "_favorite.desc" }), false, true);
+    const q = listModule.SQLgetMany(
+      m,
+      req({ order: "_favorite.desc" }),
+      false,
+      true,
+    );
     assert.equal(q.order, "_favorite DESC");
     // - CSV: no favorites in the selection, sorted by id
-    const csv = listModule.SQLgetMany(m, req({ order: "_favorite.desc" }), true, false);
+    const csv = listModule.SQLgetMany(
+      m,
+      req({ order: "_favorite.desc" }),
+      true,
+      false,
+    );
     assert.equal(csv.order, "id DESC");
   });
   it("filters the favorites of the user, and by number of comments", () => {
     const p: unknown[] = [];
-    const ws = listModule.sqlFilters(m, { _favorite: "1", _comments: "gte.2" }, p, {
-      id: 7,
-      role: "editor",
-    });
-    assert.ok(ws.some((w) => w.startsWith("EXISTS (SELECT 1 FROM") && w.includes("evol_favorite")));
+    const ws = listModule.sqlFilters(
+      m,
+      { _favorite: "1", _comments: "gte.2" },
+      p,
+      {
+        id: 7,
+        role: "editor",
+      },
+    );
+    assert.ok(
+      ws.some(
+        (w) =>
+          w.startsWith("EXISTS (SELECT 1 FROM") && w.includes("evol_favorite"),
+      ),
+    );
     assert.ok(ws.some((w) => w.includes("evol_comment") && w.includes(">=")));
     assert.ok(p.includes(7) && p.includes(2));
     const p2: unknown[] = [];
-    const ws2 = listModule.sqlFilters(m, { _favorite: "0", _comments: "null" }, p2);
+    const ws2 = listModule.sqlFilters(
+      m,
+      { _favorite: "0", _comments: "null" },
+      p2,
+    );
     assert.ok(ws2.some((w) => w.startsWith("NOT EXISTS")));
     assert.ok(ws2.some((w) => w.endsWith("=0")));
     // - invalid: ignored
@@ -105,7 +141,11 @@ describe("SQLgetMany", () => {
   it("filters by visibility (known values only)", async () => {
     const { withVisibility } = await import("../src/visibility.ts");
     const p: unknown[] = [];
-    const ws = listModule.sqlFilters(m, { visibility: "in.private,bad,public" }, p);
+    const ws = listModule.sqlFilters(
+      m,
+      { visibility: "in.private,bad,public" },
+      p,
+    );
     if (withVisibility()) {
       assert.ok(ws.some((w) => w.includes("t1.visibility = ANY(")));
       assert.ok(p.some((v) => JSON.stringify(v) === '["private","public"]'));
@@ -123,7 +163,9 @@ describe("SQLgetMany", () => {
       p,
     );
     if (config.wTimestamp) {
-      assert.ok(ws.some((w) => w.includes(`t1."${config.createdDateColumn}">$`)));
+      assert.ok(
+        ws.some((w) => w.includes(`t1."${config.createdDateColumn}">$`)),
+      );
       assert.ok(p.includes("2026-01-01"));
     }
     if (config.wWhoIs) {
@@ -146,7 +188,12 @@ describe("SQLgetMany", () => {
     assert.ok(qCSV.limit >= qNormal.limit);
   });
   it("applies page offset", () => {
-    const q = listModule.SQLgetMany(m, req({ page: "2", pageSize: "10" }), false, false);
+    const q = listModule.SQLgetMany(
+      m,
+      req({ page: "2", pageSize: "10" }),
+      false,
+      false,
+    );
     assert.equal(q.offset, 20);
   });
   it("zero offset for page 0", () => {
@@ -158,7 +205,12 @@ describe("SQLgetMany", () => {
     assert.equal(q.order, "2 ASC");
   });
   it("applies ORDER BY from query param", () => {
-    const q = listModule.SQLgetMany(m, req({ order: "name.asc" }), false, false);
+    const q = listModule.SQLgetMany(
+      m,
+      req({ order: "name.asc" }),
+      false,
+      false,
+    );
     assert.ok(q.order.length > 0);
     assert.ok(!q.order.includes("2 ASC"));
   });
@@ -168,11 +220,21 @@ describe("SQLgetMany - input limits and filters", () => {
   const todo = getModel("todo")!;
 
   it("caps pageSize at maxPageSize", () => {
-    const q = listModule.SQLgetMany(todo, req({ pageSize: "10000000" }), false, false);
+    const q = listModule.SQLgetMany(
+      todo,
+      req({ pageSize: "10000000" }),
+      false,
+      false,
+    );
     assert.equal(q.limit, config.maxPageSize);
   });
   it("falls back to the default for a non-numeric pageSize", () => {
-    const q = listModule.SQLgetMany(todo, req({ pageSize: "abc" }), false, false);
+    const q = listModule.SQLgetMany(
+      todo,
+      req({ pageSize: "abc" }),
+      false,
+      false,
+    );
     assert.equal(q.limit, config.pageSize);
     assert.ok(!sqls.sqlQuery(q).includes("NaN"));
   });
@@ -181,27 +243,105 @@ describe("SQLgetMany - input limits and filters", () => {
     assert.equal(q.offset, 0);
   });
   it("escapes wildcards in search", () => {
-    const q = listModule.SQLgetMany(todo, req({ search: "100%_off" }), false, false);
+    const q = listModule.SQLgetMany(
+      todo,
+      req({ search: "100%_off" }),
+      false,
+      false,
+    );
     assert.ok(q.params.includes("%100\\%\\_off%"));
   });
   // - the last 4 params: the object (comments), the object and the user
   //   (favorites), the object (tags)
   it("escapes wildcards in ct / sw / fw filters", () => {
     // - (the last parameter is the object, for the count of comments)
-    const ct = listModule.SQLgetMany(todo, req({ title: "ct.50%" }), false, false);
+    const ct = listModule.SQLgetMany(
+      todo,
+      req({ title: "ct.50%" }),
+      false,
+      false,
+    );
     assert.deepEqual(ct.params.slice(0, -4), ["%50\\%%"]);
-    const sw = listModule.SQLgetMany(todo, req({ title: "sw.a_b" }), false, false);
+    const sw = listModule.SQLgetMany(
+      todo,
+      req({ title: "sw.a_b" }),
+      false,
+      false,
+    );
     assert.deepEqual(sw.params.slice(0, -4), ["a\\_b%"]);
-    const fw = listModule.SQLgetMany(todo, req({ title: "fw.a_b" }), false, false);
+    const fw = listModule.SQLgetMany(
+      todo,
+      req({ title: "fw.a_b" }),
+      false,
+      false,
+    );
     assert.deepEqual(fw.params.slice(0, -4), ["%a\\_b"]);
   });
   it("keeps dots in filter values", () => {
-    const q = listModule.SQLgetMany(todo, req({ title: "ct.v1.2.3" }), false, false);
+    const q = listModule.SQLgetMany(
+      todo,
+      req({ title: "ct.v1.2.3" }),
+      false,
+      false,
+    );
     assert.deepEqual(q.params.slice(0, -4), ["%v1.2.3%"]);
   });
   it("supports the nct (does not contain) filter", () => {
-    const q = listModule.SQLgetMany(todo, req({ title: "nct.draft" }), false, false);
+    const q = listModule.SQLgetMany(
+      todo,
+      req({ title: "nct.draft" }),
+      false,
+      false,
+    );
     assert.deepEqual(q.params.slice(0, -4), ["%draft%"]);
     assert.ok(q.where.some((w) => w.includes("NOT") && w.includes("ILIKE")));
+  });
+});
+
+describe("filters on the rows of a collection", () => {
+  const artist = getModel("artist")!;
+
+  it("are the records w/ at least one matching row", () => {
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(
+      artist,
+      { "music_album.title": "ct.blue", "music_album.length": "nn" },
+      p,
+    );
+    const subs = ws.filter((w) => w.startsWith("EXISTS"));
+    assert.equal(subs.length, 2);
+    assert.match(
+      subs[0],
+      /^EXISTS \(SELECT 1 FROM "[^"]+"\."music_album" AS cf1 WHERE cf1\."artist_id"=t1\.id AND cf1\."title" ILIKE \$1/,
+    );
+    assert.match(
+      subs[1],
+      /AS cf2 WHERE cf2\."artist_id"=t1\.id AND +NOT cf2\."length" IS NULL/,
+    );
+    assert.deepEqual(p, ["%blue%"]);
+  });
+
+  it("only see the rows the viewer can see", () => {
+    const p: unknown[] = [];
+    const w = listModule.sqlCollecFilter(
+      artist,
+      "music_album.title",
+      "eq.Blue",
+      p,
+      { id: 7, role: "viewer" },
+    );
+    assert.match(w!, /cf1\.visibility/);
+    assert.ok(p.includes(7));
+  });
+
+  it("ignore unknown collections and fields", () => {
+    const before = listModule.sqlFilters(artist, {}, []).length;
+    for (const q of [
+      { "nope.title": "eq.a" },
+      { "music_album.nope": "eq.a" },
+      { "music_album.title": "bad.a" },
+    ]) {
+      assert.equal(listModule.sqlFilters(artist, q, []).length, before);
+    }
   });
 });

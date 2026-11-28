@@ -54,8 +54,11 @@ const config: Config = Object.assign(coreConfig, {
   lovSize: 100,
 
   // - CSV Export
-  csvSize: 1000,
+  csvSize: 10000,
   csvHeader: "id", //label', // possible values: id, label
+
+  // - JSON Export (?format=json: all the fields, no pages)
+  jsonSize: 10000,
 
   // - Directory for uploaded files
   uploadPath: "../ui/public/pix/",

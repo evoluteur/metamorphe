@@ -21,6 +21,25 @@
       }
     }
   }
+  // - text button (ex: "Add to Dashboard ▾"): its menu opens below, on the left
+  .evo-action-menu-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    > .evo-action-menu-arrow {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    + .evo-action-menu-list {
+      right: auto;
+      left: 0;
+      margin-top: 4px;
+      min-width: 100%;
+    }
+  }
   .evo-action-menu-list {
     position: absolute;
     right: 0;
@@ -33,12 +52,23 @@
     background-color: $bgcolor-main;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     text-align: left;
+    // - item w/ a sub-menu: it opens on the left (the menu is on the right
+    // - of the page)
+    > .evo-action-menu-sub {
+      position: relative;
+      > .evo-action-menu-sublist {
+        top: -5px;
+        right: 100%;
+        margin-right: 2px;
+      }
+    }
     > .evo-action-menu-sep {
       height: 1px;
       margin: 4px 0;
       background-color: $color-border;
     }
-    > button {
+    > button,
+    > .evo-action-menu-sub > button {
       display: block;
       width: 100%;
       padding: 7px 14px;
@@ -53,6 +83,23 @@
       }
       &.danger {
         color: $color-red;
+      }
+    }
+    // - item w/ a sub-menu: label on the left, chevron on the right
+    > .evo-action-menu-sub > button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      > .evo-action-menu-arrow {
+        flex-shrink: 0;
+        margin-right: -6px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.55;
       }
     }
   }

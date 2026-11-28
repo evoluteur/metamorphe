@@ -32,7 +32,12 @@ function baseURL(req: Request) {
   return (req.headers.host + req.url.split("?")[0]).replace(/\/$/, "");
 }
 
-const entityAPIs = (model: Model, protocol: string, baseUrl: string, fullDescription: boolean) => {
+const entityAPIs = (
+  model: Model,
+  protocol: string,
+  baseUrl: string,
+  fullDescription: boolean,
+) => {
   const pathToModel = `${protocol}${baseUrl}/${model.id}`;
   const { charts, lovs } = getFieldsAPIs(model, protocol, baseUrl);
   const mi: Record<string, unknown> = {
@@ -43,6 +48,7 @@ const entityAPIs = (model: Model, protocol: string, baseUrl: string, fullDescrip
     mi.list = pathToModel;
     mi.charts = charts;
     mi.csv = pathToModel + "?format=csv";
+    mi.json = pathToModel + "?format=json";
     mi.lovs = lovs;
     if (!model.noStats) {
       mi.stats = pathToModel + "/stats";

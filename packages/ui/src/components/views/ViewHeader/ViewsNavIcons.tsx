@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import Icon from "components/ui/Icon/Icon";
 import { getModel } from "utils/moMa";
 import { capitalize } from "utils/format";
 import { onClickNew } from "utils/newRecord";
 import { useCan } from "utils/session";
+import url from "utils/url";
+import { downloadMany } from "dao/dao";
+import type { ManyQueryOptions } from "types/api";
 import { i18n_actions } from "i18n/i18n";
 import ActionMenu, {
   type ActionMenuItem,
@@ -33,6 +37,7 @@ const ViewsNavIcons = ({
   const isAdmin = useCan("admin");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const navigate = useNavigate();
+  const { search } = useLocation();
   let iconViews: ViewInfo[] = [];
   // - menu (⋮) next to the views toggle
   const viewsMenu: ActionMenuItem[] = [];
@@ -132,6 +137,31 @@ const ViewsNavIcons = ({
         id: views.massupdate.id,
         label: views.massupdate.label,
         onClick: () => navigate(`../${entity}/${views.massupdate.id}${params}`),
+      });
+    }
+    // - exports: the records of the list (w/ its filters, search and sort)
+    if (view === "list" || view === "cards") {
+      const onExport = (format: "csv" | "json") => () => {
+        const query = (url.parseQuery(search) || {}) as ManyQueryOptions;
+        downloadMany(entity, query, format).catch((err: Error) =>
+          toast.error(err.message),
+        );
+      };
+      viewsMenu.push({
+        id: "export",
+        label: i18n_actions.export1,
+        items: [
+          {
+            id: "export-csv",
+            label: i18n_actions.exportCSV,
+            onClick: onExport("csv"),
+          },
+          {
+            id: "export-json",
+            label: i18n_actions.exportJSON,
+            onClick: onExport("json"),
+          },
+        ],
       });
     }
   }

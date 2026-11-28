@@ -101,6 +101,23 @@ describe("end-points w/ core", () => {
     assert.deepEqual(after.out.body, { rows: [], total: 25 });
   });
 
+  it("list: JSON export (format=json), an array of records w/o pages", async () => {
+    answers = [[{ id: 1, title: "a" }, { id: 2, title: "b" }]];
+    const { res, out } = resOf();
+    await getMany(
+      reqOf({ params: { entity: "todo" }, query: { format: "json", page: "3" } }),
+      res,
+    );
+    assert.deepEqual(out.body, [
+      { id: 1, title: "a" },
+      { id: 2, title: "b" },
+    ]);
+    assert.equal(out.headers["Content-Disposition"], 'attachment; filename="todo.json"');
+    assert.match(sqls[0], /LIMIT 10000/);
+    assert.doesNotMatch(sqls[0], /OFFSET [1-9]/);
+    assert.doesNotMatch(sqls[0], /_full_count/);
+  });
+
   it("list: unknown model is a 404", async () => {
     const { res, out } = resOf();
     await getMany(reqOf({ params: { entity: "nope" } }), res);

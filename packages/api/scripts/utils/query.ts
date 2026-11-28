@@ -16,8 +16,8 @@ import { db, closeDb, promiseQuery } from "@metamorphe/core/db";
 export { db, closeDb, promiseQuery };
 
 // - keep only characters safe in a file name (the name comes from a model id)
-export const csvFileName = (name?: string | null) =>
-  (name || "export").replace(/[^a-zA-Z0-9._-]/g, "_") + ".csv";
+export const csvFileName = (name?: string | null, ext = "csv") =>
+  (name || "export").replace(/[^a-zA-Z0-9._-]/g, "_") + "." + ext;
 
 function sendCSV(
   res: Response,

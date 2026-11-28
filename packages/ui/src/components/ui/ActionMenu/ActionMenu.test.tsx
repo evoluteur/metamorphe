@@ -20,6 +20,36 @@ describe("ActionMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("has sub-menus (open on click or hover)", () => {
+    const onCsv = vi.fn();
+    render(
+      <ActionMenu
+        label="More actions"
+        items={[
+          {
+            id: "export",
+            label: "Export",
+            items: [
+              { id: "csv", label: "CSV", onClick: onCsv },
+              { id: "json", label: "JSON", onClick: vi.fn() },
+            ],
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.queryByRole("menuitem", { name: "CSV" })).toBeNull();
+    const exportItem = screen.getByRole("menuitem", { name: /Export/ });
+    fireEvent.mouseEnter(exportItem.parentElement!);
+    expect(screen.getByRole("menuitem", { name: "JSON" })).toBeInTheDocument();
+    fireEvent.mouseLeave(exportItem.parentElement!);
+    expect(screen.queryByRole("menuitem", { name: "JSON" })).toBeNull();
+    fireEvent.click(exportItem);
+    fireEvent.click(screen.getByRole("menuitem", { name: "CSV" }));
+    expect(onCsv).toHaveBeenCalled();
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
   it("closes on Escape", () => {
     render(
       <ActionMenu
