@@ -44,7 +44,7 @@ const mockServer = (authEnabled = true) => {
           data = { user };
         } else {
           status = 401;
-          data = { error: "Invalid email or password." };
+          data = { error: "Invalid login or password." };
         }
       } else if (url.endsWith("auth/logout")) {
         loggedIn = false;
@@ -92,7 +92,7 @@ describe("AuthGate", () => {
     expect(screen.queryByText("The app")).toBeNull();
     expect(calls.some((c) => c.url.endsWith("meta/models"))).toBe(false);
 
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email or name"), {
       target: { value: "ada@test.io" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -131,11 +131,11 @@ describe("AuthGate", () => {
     await screen.findByTestId("login");
     const form = screen.getByTestId("login").querySelector("form")!;
     expect(form.getAttribute("method")).toBe("post");
-    expect(screen.getByLabelText("Email").getAttribute("name")).toBe("email");
+    expect(screen.getByLabelText("Email or name").getAttribute("name")).toBe("email");
     expect(screen.getByLabelText("Password").getAttribute("autocomplete")).toBe(
       "current-password",
     );
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email or name"), {
       target: { value: "ada@test.io" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -159,14 +159,14 @@ describe("AuthGate", () => {
     mockServer();
     renderApp();
     await screen.findByTestId("login");
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email or name"), {
       target: { value: "ada@test.io" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "bad" },
     });
     fireEvent.click(screen.getByText("Log in"));
-    await screen.findByText("Invalid email or password.");
+    await screen.findByText("Invalid login or password.");
     expect(store).not.toHaveBeenCalled();
     Reflect.deleteProperty(navigator, "credentials");
   });
@@ -175,14 +175,14 @@ describe("AuthGate", () => {
     mockServer();
     renderApp();
     await screen.findByTestId("login");
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Email or name"), {
       target: { value: "ada@test.io" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "bad" },
     });
     fireEvent.click(screen.getByText("Log in"));
-    expect(await screen.findByText("Invalid email or password.")).toBeTruthy();
+    expect(await screen.findByText("Invalid login or password.")).toBeTruthy();
   });
 
   it("asks for email and password before calling the server", async () => {
@@ -190,7 +190,7 @@ describe("AuthGate", () => {
     renderApp();
     fireEvent.click(await screen.findByText("Log in"));
     expect(
-      await screen.findByText("Email and password are required."),
+      await screen.findByText("Email (or name) and password are required."),
     ).toBeTruthy();
     expect(calls.some((c) => c.url.endsWith("auth/login"))).toBe(false);
   });

@@ -38,25 +38,41 @@ export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16);
   const hash = await scrypt(password, salt, keyLen, scryptParams);
   const { N, r, p } = scryptParams;
-  return ["scrypt", N, r, p, salt.toString("base64"), hash.toString("base64")].join("$");
+  return [
+    "scrypt",
+    N,
+    r,
+    p,
+    salt.toString("base64"),
+    hash.toString("base64"),
+  ].join("$");
 }
 
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+export async function verifyPassword(
+  password: string,
+  stored: string,
+): Promise<boolean> {
   const [algo, N, r, p, salt, hash] = (stored || "").split("$");
   if (algo !== "scrypt" || !salt || !hash) return false;
   const expected = Buffer.from(hash, "base64");
-  const actual = await scrypt(password, Buffer.from(salt, "base64"), expected.length, {
-    N: Number(N),
-    r: Number(r),
-    p: Number(p),
-  });
+  const actual = await scrypt(
+    password,
+    Buffer.from(salt, "base64"),
+    expected.length,
+    {
+      N: Number(N),
+      r: Number(r),
+      p: Number(p),
+    },
+  );
   return crypto.timingSafeEqual(actual, expected);
 }
 
 // - hash of a password nobody has: checked when the email is unknown, so
 // - the answer takes the same time and doesn't tell which emails exist
 let dummyHash: Promise<string> | null = null;
-export const getDummyHash = () => (dummyHash ??= hashPassword(crypto.randomUUID()));
+export const getDummyHash = () =>
+  (dummyHash ??= hashPassword(crypto.randomUUID()));
 
 export const minPasswordLength = 8;
 //#endregion
@@ -75,6 +91,14 @@ export async function upsertUser(
     `SELECT id FROM ${T_USER} WHERE lower(email) = lower($1)`,
     [email],
   );
+  // - names are unique (case ignored): they can be used to log in
+  if (name?.trim()) {
+    const taken = await db.conn.oneOrNone(
+      `SELECT id FROM ${T_USER} WHERE lower(name) = lower($1) AND id <> $2`,
+      [name.trim(), existing?.id ?? 0],
+    );
+    if (taken) throw new Error(`A user w/ the name "${name}" already exists.`);
+  }
   if (existing) {
     await db.conn.none(
       `UPDATE ${T_USER} SET password_hash = $2, role = $3, name = COALESCE($4, name), active = true,
@@ -82,7 +106,9 @@ export async function upsertUser(
       [existing.id, hash, role, name ?? null],
     );
     // - sessions w/ the old password end
-    await db.conn.none(`DELETE FROM ${T_SESSION} WHERE user_id = $1`, [existing.id]);
+    await db.conn.none(`DELETE FROM ${T_SESSION} WHERE user_id = $1`, [
+      existing.id,
+    ]);
     return { id: existing.id, created: false };
   }
   const r = await db.conn.one<{ id: number }>(
@@ -93,9 +119,14 @@ export async function upsertUser(
 }
 
 export async function countUsers(): Promise<number | null> {
-  const exists = await db.conn.one<{ t: string | null }>("SELECT to_regclass($1) AS t", [T_USER]);
+  const exists = await db.conn.one<{ t: string | null }>(
+    "SELECT to_regclass($1) AS t",
+    [T_USER],
+  );
   if (!exists.t) return null;
-  const r = await db.conn.one<{ n: number }>(`SELECT count(*)::integer AS n FROM ${T_USER}`);
+  const r = await db.conn.one<{ n: number }>(
+    `SELECT count(*)::integer AS n FROM ${T_USER}`,
+  );
   return r.n;
 }
 

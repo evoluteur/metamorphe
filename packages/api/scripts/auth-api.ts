@@ -22,23 +22,32 @@ export const loginLimiter = rateLimit({
   message: { error: "Too many failed logins, try again later." },
 });
 
-// - POST auth/login { email, password }
+// - POST auth/login { email, password } ("email": the email or the name)
 export async function login(req: Request, res: Response) {
   logger.logReq("LOGIN", req);
   const { email, password } = (req.body || {}) as Record<string, unknown>;
-  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
-    return badRequest(res, "Email and password are required.");
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    !email ||
+    !password
+  ) {
+    return badRequest(res, "Email (or name) and password are required.");
   }
   try {
     const r = await auth.login(email, password);
     if (!r) {
-      return badRequest(res, "Invalid email or password.", 401);
+      return badRequest(res, "Invalid login or password.", 401);
     }
     res.setHeader("Set-Cookie", sessionCookie(r.token, r.maxAgeSec));
     return res.json({ user: r.user });
   } catch (err) {
     logger.logError(err);
-    return badRequest(res, "Login is not available (users table missing?).", 500);
+    return badRequest(
+      res,
+      "Login is not available (users table missing?).",
+      500,
+    );
   }
 }
 

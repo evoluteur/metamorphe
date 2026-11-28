@@ -14,6 +14,8 @@ export const i18n_nav: Record<string, string> = {
   myApps: "My Apps",
   admin: "Admin",
   adminIntro: "Administration of Metamorphe.",
+  dashboards: "Dashboards",
+  dashboardsIntro: "Dashboards: graphs of the apps on one page.",
   favorites: "Favorites",
   allFavorites: "All favorites",
   filterApps: "Filter apps",
@@ -44,7 +46,9 @@ export const i18n_actions: Record<string, string> = {
   new: "New",
   newEntity: "New {0}", // 'New Item',
   addEntity: "Add {0}",
-  // export1: "Export",
+  export1: "Export",
+  exportCSV: "CSV",
+  exportJSON: "JSON",
   // import: 'Import',
   massUpdate: "Mass update",
   addValue: "Add",
@@ -211,6 +215,39 @@ export const i18n_charts: Record<string, string> = {
   table: "Table",
   percentage: "Percentage",
   count: "Count",
+};
+
+// --- page "Graph" (Dashboards section) ---
+export const i18n_graph: Record<string, string> = {
+  title: "Graph",
+  intro: "Pick an app, an object and a field to see it as a graph.",
+  world: "App",
+  object: "Object",
+  field: "Field",
+  // - last choice of the fields: the network of the app
+  network: "Network",
+  noObjects: "No objects w/ fields to chart (lists of values or booleans).",
+  addToDashboard: "Add to Dashboard",
+  newDashboard: "New dashboard...",
+  added: 'Graph added to the dashboard "{0}".',
+};
+
+// --- one dashboard (its graphs) ---
+export const i18n_dashboard: Record<string, string> = {
+  addGraph: "Add a graph",
+  edit: "Edit",
+  empty: "No graphs yet: add one from the page Graph.",
+  notFound: "Dashboard not found.",
+  notSetUp: "Dashboards are not set up (models dashboard and dashboard_graph).",
+  badGraph: 'Unknown object or field: "{0}" / "{1}".',
+  setup: "Set up the dashboard",
+  removeGraph: 'Remove "{0}"',
+  removeTitle: "Remove graph",
+  removeConfirm: 'Remove the graph "{0}" from the dashboard?',
+  removed: "Graph removed.",
+  width: "Width of {0}",
+  setupHelp:
+    "Drag the graphs to move them, drag their right edge to resize them, x to remove them.",
 };
 
 // --- comments ---
@@ -563,13 +600,13 @@ export const i18n_visibility: Record<string, string> = {
 export const i18n_login: Record<string, string> = {
   title: "Login",
   intro: "Log in to use the apps.",
-  email: "Email",
+  email: "Email or name",
   password: "Password",
   btnLogin: "Log in",
   loggingIn: "Logging in...",
   logout: "Log out",
   login: "Log in",
-  required: "Email and password are required.",
+  required: "Email (or name) and password are required.",
   userMenu: "Account menu",
   preferences: "Preferences",
 };
@@ -647,8 +684,6 @@ export const i18n_specs: Record<string, string> = {
 
 // --- Browse view ---
 export const i18n_browse: Record<string, string> = {
-  showEmpty: "Show empty fields ({0})",
-  hideEmpty: "Hide empty fields",
   yes: "Yes",
   no: "No",
 };
@@ -725,6 +760,8 @@ const allStrings = {
   i18n_fieldsMode,
   i18n_validation,
   i18n_charts,
+  i18n_graph,
+  i18n_dashboard,
   i18n_comments,
   i18n_favorites,
   i18n_tags,

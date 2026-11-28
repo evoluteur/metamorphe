@@ -80,6 +80,17 @@ const getUser = async (id: number) => {
   return u;
 };
 
+// - names are unique (case ignored): they can be used to log in
+const checkNameFree = async (name: string | null | undefined, id?: number) => {
+  if (!name) return;
+  const taken = await db.conn.oneOrNone(
+    `SELECT id FROM ${T_USER} WHERE lower(name) = lower($1) AND id <> $2`,
+    [name, id ?? 0],
+  );
+  if (taken)
+    throw new UserError(`A user w/ the name "${name}" already exists.`, 409);
+};
+
 // - number of active admins other than this user
 const otherAdmins = async (id: number) =>
   (
@@ -103,6 +114,7 @@ export async function createUser(input: Record<string, unknown>) {
   );
   if (exists)
     throw new UserError(`A user w/ the email "${email}" already exists.`, 409);
+  await checkNameFree(name);
   const { id } = await db.conn.one<{ id: number }>(
     `INSERT INTO ${T_USER}(email, name, role, password_hash) VALUES($1, $2, $3, $4) RETURNING id`,
     [email, name, role, await hashPassword(password)],
@@ -141,6 +153,7 @@ export async function updateUser(
   else if (input.password !== undefined)
     password = checkPassword(input.password);
   const name = input.name === undefined ? user.name : checkName(input.name);
+  if (input.name !== undefined) await checkNameFree(name, id);
 
   await db.conn.tx(async (t) => {
     await t.none(

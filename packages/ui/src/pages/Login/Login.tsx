@@ -1,5 +1,5 @@
 // Evolutility-UI-React :: pages/Login/Login.tsx
-// Login form (email and password). The server sets a session cookie.
+// Login form (email or name, and password). The server sets a session cookie.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
@@ -77,7 +77,7 @@ const Login = ({ onLogin }: LoginProps) => {
           id="evo-login-email"
           name="email"
           className="form-control"
-          type="email"
+          type="text"
           autoComplete="username"
           autoFocus
           value={email}

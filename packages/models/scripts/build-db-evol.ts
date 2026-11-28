@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS ${U} (
  updated_at timestamp${noTZ} DEFAULT ${now}
 );
 CREATE UNIQUE INDEX IF NOT EXISTS evol_user_email ON ${U} (lower(email));
+CREATE UNIQUE INDEX IF NOT EXISTS evol_user_name ON ${U} (lower(name));
 COMMENT ON TABLE ${U} IS 'Users (roles: viewer, editor, admin)';
 COMMENT ON COLUMN ${U}.password_hash IS 'scrypt hash, never the password';
 

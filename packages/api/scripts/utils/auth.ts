@@ -20,7 +20,6 @@ import config from "../../config.ts";
 import { db } from "@metamorphe/core/db";
 import { getModel } from "@metamorphe/core/model-manager";
 
-
 const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_USER = `${schema}.evol_user`;
 const T_SESSION = `${schema}.evol_session`;
@@ -46,7 +45,6 @@ export {
   verifyPassword,
   type User,
 };
-
 
 declare module "express-serve-static-core" {
   interface Request {
@@ -110,37 +108,51 @@ export async function findSessionUser(token: string): Promise<User | null> {
   );
 }
 
-// - check email & password, create a session; returns null if invalid
+// - check login (email or name) & password, create a session; returns null
+// - if invalid. Emails and names are unique (an email match comes first).
 export async function login(
-  email: string,
+  emailOrName: string,
   password: string,
 ): Promise<{ user: User; token: string; maxAgeSec: number } | null> {
-  const row = await db.conn.oneOrNone<User & { password_hash: string; active: boolean }>(
-    `SELECT ${userColumns}, u.password_hash, u.active FROM ${T_USER} u WHERE lower(u.email) = lower($1)`,
-    [email],
+  const rows = await db.conn.manyOrNone<
+    User & { password_hash: string; active: boolean; by_email: boolean }
+  >(
+    `SELECT ${userColumns}, u.password_hash, u.active, lower(u.email) = lower($1) AS by_email
+     FROM ${T_USER} u WHERE lower(u.email) = lower($1) OR lower(u.name) = lower($1)
+     ORDER BY by_email DESC LIMIT 2`,
+    [emailOrName.trim()],
   );
-  const ok = await verifyPassword(password, row?.password_hash || (await getDummyHash()));
+  const row = rows[0]?.by_email || rows.length === 1 ? rows[0] : undefined;
+  const ok = await verifyPassword(
+    password,
+    row?.password_hash || (await getDummyHash()),
+  );
   if (!row || !ok || !row.active) return null;
   const token = newToken();
   const maxAgeSec = authConfig().sessionDays * 24 * 3600;
   await db.conn.tx(async (t) => {
     // - clean up old sessions while we're at it
-    await t.none(`DELETE FROM ${T_SESSION} WHERE expires_at < timezone('utc', now())`);
+    await t.none(
+      `DELETE FROM ${T_SESSION} WHERE expires_at < timezone('utc', now())`,
+    );
     await t.none(
       `INSERT INTO ${T_SESSION}(id, user_id, expires_at)
        VALUES($1, $2, timezone('utc', now()) + make_interval(secs => $3))`,
       [tokenId(token), row.id, maxAgeSec],
     );
-    await t.none(`UPDATE ${T_USER} SET last_login_at = timezone('utc', now()) WHERE id = $1`, [
-      row.id,
-    ]);
+    await t.none(
+      `UPDATE ${T_USER} SET last_login_at = timezone('utc', now()) WHERE id = $1`,
+      [row.id],
+    );
   });
   const { id, email: userEmail, name, role } = row;
   return { user: { id, email: userEmail, name, role }, token, maxAgeSec };
 }
 
 export async function logout(token: string) {
-  await db.conn.none(`DELETE FROM ${T_SESSION} WHERE id = $1`, [tokenId(token)]);
+  await db.conn.none(`DELETE FROM ${T_SESSION} WHERE id = $1`, [
+    tokenId(token),
+  ]);
 }
 
 //#endregion
@@ -172,7 +184,11 @@ export function requiredRole(method: string, path: string): Role | null {
 }
 
 // - who is calling (session cookie), sets req.user and req.role
-export async function authenticate(req: Request, res: Response, next: NextFunction) {
+export async function authenticate(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const c = authConfig();
   if (!c.enabled) {
     req.user = null;
@@ -197,7 +213,9 @@ export function authorize(req: Request, res: Response, next: NextFunction) {
   if (!req.user) {
     return res.status(401).json({ error: "Login required." });
   }
-  return res.status(403).json({ error: `Not allowed (${needed} role needed).` });
+  return res
+    .status(403)
+    .json({ error: `Not allowed (${needed} role needed).` });
 }
 //#endregion
 
