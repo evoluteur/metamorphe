@@ -49,6 +49,16 @@ describe("runChatUiAction", () => {
     runChatUiAction({ ui: "show", path: "https://evil.com" }, navigate);
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith("/apps/todo/list?a=1");
+    // - and the page "Graph" of the Dashboards section
+    runChatUiAction(
+      { ui: "show", path: "/dashboards/graph/organizer/todo/category" },
+      navigate,
+    );
+    runChatUiAction({ ui: "show", path: "/users" }, navigate);
+    expect(navigate).toHaveBeenCalledTimes(2);
+    expect(navigate).toHaveBeenLastCalledWith(
+      "/dashboards/graph/organizer/todo/category",
+    );
   });
 
   it("opens the new record panel w/ the values", () => {

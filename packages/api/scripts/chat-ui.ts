@@ -16,6 +16,8 @@ import records from "@metamorphe/core/records";
 import sqls from "@metamorphe/core/sql-select";
 import { CoreError } from "@metamorphe/core/errors";
 import { hasRole } from "@metamorphe/core/roles";
+import { fieldInCharts, fieldTypes as ft } from "@metamorphe/core/dico";
+import type { Field } from "@metamorphe/core/types";
 import type { Ctx } from "@metamorphe/core/tools";
 import type { Model } from "@metamorphe/core/types";
 
@@ -24,8 +26,34 @@ export const uiPath = "/apps";
 
 const manyViews = ["list", "cards", "charts", "stats"];
 const oneViews = ["browse", "edit"];
+// - mass update of the records of a list (w/ its filters and search): admins
+const massUpdateView = "massupdate";
+// - graph of one field of an object (w/ filters and search), page "Graph" of
+// - the Dashboards section (not for the objects of the Admin and Dashboards
+// - sections)
+const graphView = "graph";
+export const graphPath = "/dashboards/graph";
+const noGraphWorlds = ["admin", "dashboards"];
 // - query parameters of a list which are not field filters
 const listParams = ["order", "search", "page"];
+
+// - a filter as the UI writes it, so that the filters of the page show it
+// - (ex: the checkboxes of a list of values): "2" or "eq.2" -> "in.2" for a
+// - list of values, true/false -> 1/0 for a boolean, "abc" -> "eq.abc"
+const filterOps = /^(eq|ne|gt|gte|lt|lte|ct|nct|sw|fw|in)\.|^(null|nn)$/;
+export function uiFilter(f: Field, value: unknown): string {
+  const v = String(value);
+  if (f.type === ft.lov && !f.isArray) {
+    if (v.startsWith("eq.")) return "in." + v.slice(3);
+    return filterOps.test(v) ? v : "in." + v;
+  }
+  if (f.type === ft.bool) {
+    if (v === "true" || v === "eq.true" || v === "eq.1") return "1";
+    if (v === "false" || v === "eq.false" || v === "eq.0") return "0";
+    return v;
+  }
+  return filterOps.test(v) || v === "1" || v === "0" ? v : "eq." + v;
+}
 
 // #region ----- Context (page of the user) ------------------------------
 
@@ -37,14 +65,29 @@ export interface ChatContext {
 /** The page the user is looking at, for the system prompt (null: none) */
 export function describeContext(context: unknown): string | null {
   const path = (context as ChatContext)?.path;
-  if (typeof path !== "string" || !path.startsWith(uiPath + "/")) {
+  if (typeof path !== "string") return null;
+  const [pathname, search = ""] = path.slice(0, 500).split("?");
+  let m: Model | null | undefined;
+  let text: string;
+  let view = "",
+    id = "";
+  if (pathname.startsWith(graphPath + "/")) {
+    // - page "Graph" (Dashboards): /dashboards/graph/{world}/{object}/{field}
+    const [, entity, fid] = pathname.slice(graphPath.length + 1).split("/");
+    m = getModel(entity);
+    if (!m || m.dataSource) return null;
+    const f = fid ? m.fieldsH?.[fid] : undefined;
+    text = `the Graph page (Dashboards) of ${m.id} (${m.label || m.title})`;
+    if (f) text += ` by ${f.id} (${f.label})`;
+  } else if (pathname.startsWith(uiPath + "/")) {
+    let entity;
+    [entity, view, id] = pathname.slice(uiPath.length + 1).split("/");
+    m = getModel(entity);
+    if (!m || m.dataSource) return null;
+    text = `the ${view || "list"} view of ${m.id} (${m.label || m.title})`;
+  } else {
     return null;
   }
-  const [pathname, search = ""] = path.slice(0, 500).split("?");
-  const [entity, view, id] = pathname.slice(uiPath.length + 1).split("/");
-  const m = getModel(entity);
-  if (!m || m.dataSource) return null;
-  let text = `the ${view || "list"} view of ${m.id} (${m.label || m.title})`;
   if (id && id !== "0" && oneViews.includes(view)) {
     text += `, record id ${id}`;
   } else if (id === "0") {
@@ -67,15 +110,30 @@ export const uiTools: Anthropic.Tool[] = [
   {
     name: "ui_show",
     description:
-      "Show something in the app beside the chat: a list (w/ filters, search, sort), cards, charts, stats, or one record (browse or edit). Use it when showing beats telling (ex: \"show my late to-dos\").",
+      'Show something in the app beside the chat: a list (w/ filters, search, sort), cards, charts, stats, or one record (browse or edit). Use it when showing beats telling (ex: "show my late to-dos").',
     input_schema: {
       type: "object",
       properties: {
-        object: { type: "string", description: 'Id of the object (ex: "todo")' },
+        object: {
+          type: "string",
+          description: 'Id of the object (ex: "todo")',
+        },
         view: {
           type: "string",
-          enum: [...manyViews, ...oneViews],
-          description: "View (default: list). browse and edit need an id",
+          enum: [...manyViews, massUpdateView, graphView, ...oneViews],
+          description:
+            "View (default: list). browse and edit need an id. massupdate (admins): the page to change a field of all the records of the list at once (w/ its filters and search). graph: one graph (bars, pie or table) of one field (needs field), w/ filters and search",
+        },
+        field: {
+          type: "string",
+          description:
+            "Field to chart, for the graph view: a list of values or a boolean (see model_describe)",
+        },
+        chartType: {
+          type: "string",
+          enum: ["bars", "pie", "table"],
+          description:
+            "Type of graph, for the graph view (default: the last one the user picked)",
         },
         id: {
           type: ["string", "number"],
@@ -84,7 +142,8 @@ export const uiTools: Anthropic.Tool[] = [
         filters: {
           type: "object",
           additionalProperties: { type: "string" },
-          description: 'Filters of a list, as in records_list (ex: { "complete": "0" })',
+          description:
+            'Filters of a list, as in records_list (ex: { "complete": "0" }). Also on the fields of the rows of a collection, as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" })',
         },
         search: { type: "string", description: "Text to search (list, cards)" },
         order: {
@@ -102,7 +161,10 @@ export const uiTools: Anthropic.Tool[] = [
     input_schema: {
       type: "object",
       properties: {
-        object: { type: "string", description: 'Id of the object (ex: "todo")' },
+        object: {
+          type: "string",
+          description: 'Id of the object (ex: "todo")',
+        },
         id: {
           type: ["string", "number"],
           description: "Id of the record to change (none: a new record)",
@@ -139,13 +201,39 @@ const checkRecord = async (ctx: Ctx, m: Model, id: string) => {
   if (!r) throw new CoreError("Record not found (or not allowed).", 404);
 };
 
+// - field of a filter: of the object, or of a collection ("{collecId}.{fieldId}")
+const filterField = (m: Model, key: string): Field | undefined => {
+  const dot = key.indexOf(".");
+  if (dot < 0) return m.fieldsH?.[key];
+  const c = m.collecsH?.[key.slice(0, dot)];
+  const cm = c?.object ? getModel(c.object) : null;
+  return cm && !cm.dataSource ? cm.fieldsH?.[key.slice(dot + 1)] : undefined;
+};
+
 async function show(ctx: Ctx, a: Record<string, unknown>) {
   const m = modelOf(a.object);
   const view = String(a.view || "list");
-  if (![...manyViews, ...oneViews].includes(view)) {
+  if (![...manyViews, massUpdateView, graphView, ...oneViews].includes(view)) {
     throw new CoreError(`Unknown view: "${view}".`, 400);
   }
+  if (view === massUpdateView && !hasRole(ctx.role, "admin")) {
+    throw new CoreError("Not allowed (admin role needed).", 403);
+  }
   let path = `${uiPath}/${m.id}/${view}`;
+  if (view === graphView) {
+    if (noGraphWorlds.includes(m.world || "")) {
+      throw new CoreError(`No graph for "${m.id}".`, 400);
+    }
+    const fid = String(a.field || "");
+    const f = m.fieldsH?.[fid];
+    if (!f || !fieldInCharts(f)) {
+      throw new CoreError(
+        `"${fid}" is not a field to chart of "${m.id}" (lists of values or booleans). See model_describe.`,
+        400,
+      );
+    }
+    path = [graphPath, encodeURIComponent(m.world || "-"), m.id, fid].join("/");
+  }
   if (oneViews.includes(view)) {
     if (a.id == null || a.id === "") {
       throw new CoreError(`The ${view} view needs the id of a record.`, 400);
@@ -159,23 +247,42 @@ async function show(ctx: Ctx, a: Record<string, unknown>) {
     const query = new URLSearchParams();
     const filters = (a.filters || {}) as Record<string, unknown>;
     Object.entries(filters).forEach(([k, v]) => {
-      if (!m.fieldsH?.[k] || listParams.includes(k)) {
+      // - field of the object, or of the rows of a collection
+      // - ("albums.year": the records w/ at least one such row)
+      const f = listParams.includes(k) ? undefined : filterField(m, k);
+      if (!f) {
         throw new CoreError(`Unknown field: "${k}". See model_describe.`, 400);
       }
-      query.set(k, String(v));
+      query.set(k, uiFilter(f, v));
     });
     if (a.search) query.set("search", String(a.search));
-    if (a.order) {
+    if (view === graphView && a.chartType) {
+      if (!["bars", "pie", "table"].includes(String(a.chartType))) {
+        throw new CoreError(
+          `Unknown chart type: "${a.chartType}" (bars, pie or table).`,
+          400,
+        );
+      }
+      query.set("_type", String(a.chartType));
+    }
+    if (a.order && view !== graphView) {
       const [fid] = String(a.order).split(".");
       if (!m.fieldsH?.[fid]) {
-        throw new CoreError(`Unknown field: "${fid}". See model_describe.`, 400);
+        throw new CoreError(
+          `Unknown field: "${fid}". See model_describe.`,
+          400,
+        );
       }
       query.set("order", String(a.order));
     }
     const qs = query.toString();
     if (qs) path += "?" + qs;
   }
-  return { ui: "show", path, next: "It is shown in the app. Say it in a few words." };
+  return {
+    ui: "show",
+    path,
+    next: "It is shown in the app. Say it in a few words.",
+  };
 }
 
 async function form(ctx: Ctx, a: Record<string, unknown>) {
@@ -207,7 +314,11 @@ async function form(ctx: Ctx, a: Record<string, unknown>) {
 }
 
 /** Checks a UI tool: what the UI must do ({ ui: ... }), or a CoreError */
-export async function runUiTool(ctx: Ctx, name: string, args: Record<string, unknown>) {
+export async function runUiTool(
+  ctx: Ctx,
+  name: string,
+  args: Record<string, unknown>,
+) {
   if (name === "ui_show") return show(ctx, args || {});
   if (name === "ui_form") return form(ctx, args || {});
   throw new CoreError(`Unknown tool: "${name}".`, 404);

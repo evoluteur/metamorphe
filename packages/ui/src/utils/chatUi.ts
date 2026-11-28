@@ -38,9 +38,11 @@ export function chatUiActions(
   return actions;
 }
 
-// - only paths of the views of the app (no links elsewhere)
+// - only paths of the views of the app (no links elsewhere), and of the
+// - page "Graph" of the Dashboards section
 const isAppPath = (path: unknown): path is string =>
-  typeof path === "string" && path.startsWith(`/${evoPath}/`);
+  typeof path === "string" &&
+  (path.startsWith(`/${evoPath}/`) || path.startsWith("/dashboards/graph/"));
 
 /** Does what Claude asked in the UI */
 export function runChatUiAction(action: ChatUiAction, navigate: Navigate) {
