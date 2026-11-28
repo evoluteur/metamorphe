@@ -4,14 +4,14 @@
 	(c) 2026 Olivier Giulieri
 */
 
-import { FieldType, type Model } from "../../scripts/types.js";
+import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const movie = {
   id: "movie",
   oid: 12,
   active: true,
   position: 50,
-  world: "organizer",
+  world: "collections",
   icon: "movie.svg",
   title: "Movies",
   table: "movie",
@@ -64,13 +64,28 @@ export const movie = {
     },
     {
       id: "director",
-      type: FieldType.text,
+      type: FieldType.lov,
       label: "Director",
-      column: "director",
-      maxLength: 255,
+      help: "Director of the movie (record of the object Directors).",
+      column: "director_id",
+      object: "director",
+      lovTable: "movie_director",
+      lovColumn: "name",
       width: 50,
       inMany: true,
-      inSearch: true,
+    },
+    {
+      id: "actors",
+      type: FieldType.lov,
+      label: "Actors",
+      help: "Actors of the movie (records of the object Actors).",
+      column: "actor_ids",
+      object: "actor",
+      lovTable: "movie_actor",
+      lovColumn: "name",
+      isArray: true,
+      width: 100,
+      inMany: true,
     },
     {
       id: "pix",

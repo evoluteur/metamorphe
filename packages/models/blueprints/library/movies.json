@@ -1,0 +1,1515 @@
+{
+ "id": "movies",
+ "name": "Movies",
+ "description": "Movies w/ their directors and actors.",
+ "icon": "actor.svg",
+ "category": "Collections",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "actor",
+   "oid": 26,
+   "active": true,
+   "position": 51,
+   "world": "organizer",
+   "icon": "actor.svg",
+   "title": "Actors",
+   "table": "movie_actor",
+   "name": "actor",
+   "namePlural": "actors",
+   "titleField": "name",
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "column": "name",
+     "required": true,
+     "maxLength": 200,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "born",
+     "type": "integer",
+     "label": "Born",
+     "help": "Year of birth.",
+     "column": "born",
+     "width": 19,
+     "inMany": true
+    },
+    {
+     "id": "country",
+     "type": "text",
+     "label": "Country",
+     "column": "country",
+     "maxLength": 100,
+     "width": 19,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "notes",
+     "type": "textmultiline",
+     "label": "Notes",
+     "column": "notes",
+     "width": 100,
+     "height": 4,
+     "inSearch": true
+    }
+   ],
+   "collections": [
+    {
+     "id": "movies",
+     "title": "Movies",
+     "object": "movie",
+     "column": "actor_ids",
+     "icon": "movie.svg",
+     "orderBy": "title",
+     "fields": [
+      "title",
+      "year",
+      "director"
+     ]
+    }
+   ],
+   "pKey": "id"
+  },
+  {
+   "id": "director",
+   "oid": 32,
+   "active": true,
+   "position": 52,
+   "world": "organizer",
+   "icon": "director.svg",
+   "title": "Directors",
+   "table": "movie_director",
+   "name": "director",
+   "namePlural": "directors",
+   "titleField": "name",
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "column": "name",
+     "required": true,
+     "maxLength": 200,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "born",
+     "type": "integer",
+     "label": "Born",
+     "help": "Year of birth.",
+     "column": "born",
+     "width": 19,
+     "inMany": true
+    },
+    {
+     "id": "country",
+     "type": "text",
+     "label": "Country",
+     "column": "country",
+     "maxLength": 100,
+     "width": 19,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "notes",
+     "type": "textmultiline",
+     "label": "Notes",
+     "column": "notes",
+     "width": 100,
+     "height": 4,
+     "inSearch": true
+    }
+   ],
+   "collections": [
+    {
+     "id": "movies",
+     "title": "Movies",
+     "object": "movie",
+     "column": "director_id",
+     "icon": "movie.svg",
+     "orderBy": "title",
+     "fields": [
+      "title",
+      "year",
+      "actors"
+     ]
+    }
+   ],
+   "pKey": "id"
+  },
+  {
+   "id": "movie",
+   "oid": 12,
+   "active": true,
+   "position": 50,
+   "world": "organizer",
+   "icon": "movie.svg",
+   "title": "Movies",
+   "table": "movie",
+   "name": "movie",
+   "namePlural": "movies",
+   "titleField": "title",
+   "fields": [
+    {
+     "id": "title",
+     "type": "text",
+     "label": "Title",
+     "column": "title",
+     "required": true,
+     "maxLength": 255,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "title_us",
+     "type": "text",
+     "label": "English title",
+     "column": "title_us",
+     "maxLength": 255,
+     "width": 38,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "language",
+     "type": "lov",
+     "label": "Language",
+     "column": "language_id",
+     "width": 25,
+     "inMany": true,
+     "lovTable": "movie_language",
+     "lovIcon": true,
+     "list": [
+      {
+       "id": 1,
+       "text": "English",
+       "icon": "flags/us.png"
+      },
+      {
+       "id": 2,
+       "text": "French",
+       "icon": "flags/fr.png"
+      }
+     ]
+    },
+    {
+     "id": "year",
+     "type": "integer",
+     "label": "Year",
+     "column": "year",
+     "width": 25,
+     "inMany": true
+    },
+    {
+     "id": "director",
+     "type": "lov",
+     "label": "Director",
+     "help": "Director of the movie (record of the object Directors).",
+     "column": "director_id",
+     "object": "director",
+     "lovTable": "movie_director",
+     "lovColumn": "name",
+     "width": 50,
+     "inMany": true
+    },
+    {
+     "id": "actors",
+     "type": "lov",
+     "label": "Actors",
+     "help": "Actors of the movie (records of the object Actors).",
+     "column": "actor_ids",
+     "object": "actor",
+     "lovTable": "movie_actor",
+     "lovColumn": "name",
+     "isArray": true,
+     "width": 100,
+     "inMany": true
+    },
+    {
+     "id": "pix",
+     "type": "image",
+     "label": "Poster",
+     "column": "pix",
+     "width": 50,
+     "inMany": true
+    },
+    {
+     "id": "imdb",
+     "type": "url",
+     "label": "IMDb",
+     "column": "imdb",
+     "width": 100
+    },
+    {
+     "id": "seen",
+     "type": "boolean",
+     "label": "Seen",
+     "column": "seen",
+     "width": 25,
+     "inMany": true
+    },
+    {
+     "id": "notes",
+     "type": "textmultiline",
+     "label": "Notes",
+     "column": "notes",
+     "width": 100,
+     "height": 5,
+     "inSearch": true
+    }
+   ],
+   "pKey": "id"
+  }
+ ],
+ "data": {
+  "actor": [
+   {
+    "name": "Will Smith",
+    "born": 1968,
+    "country": "USA"
+   },
+   {
+    "name": "Vin Diesel",
+    "born": 1967,
+    "country": "USA"
+   },
+   {
+    "name": "Kate Beckinsale",
+    "born": 1973,
+    "country": "UK"
+   },
+   {
+    "name": "Bradley Cooper",
+    "born": 1975,
+    "country": "USA"
+   },
+   {
+    "name": "Tom Hanks",
+    "born": 1956,
+    "country": "USA"
+   },
+   {
+    "name": "Halle Berry",
+    "born": 1966,
+    "country": "USA"
+   },
+   {
+    "name": "Hugo Weaving",
+    "born": 1960,
+    "country": "Australia"
+   },
+   {
+    "name": "Dane DeHaan",
+    "born": 1986,
+    "country": "USA"
+   },
+   {
+    "name": "Cara Delevingne",
+    "born": 1992,
+    "country": "UK"
+   },
+   {
+    "name": "Gal Gadot",
+    "born": 1985,
+    "country": "Israel"
+   },
+   {
+    "name": "Ashton Kutcher",
+    "born": 1978,
+    "country": "USA"
+   },
+   {
+    "name": "Nathan Fillion",
+    "born": 1971,
+    "country": "Canada"
+   },
+   {
+    "name": "Jeff Bridges",
+    "born": 1949,
+    "country": "USA"
+   },
+   {
+    "name": "Meryl Streep",
+    "born": 1949,
+    "country": "USA"
+   },
+   {
+    "name": "Rosa Salazar",
+    "born": 1985,
+    "country": "USA"
+   },
+   {
+    "name": "Matthew Broderick",
+    "born": 1962,
+    "country": "USA"
+   },
+   {
+    "name": "Sigourney Weaver",
+    "born": 1949,
+    "country": "USA"
+   },
+   {
+    "name": "Mila Kunis",
+    "born": 1983,
+    "country": "USA"
+   },
+   {
+    "name": "Channing Tatum",
+    "born": 1980,
+    "country": "USA"
+   },
+   {
+    "name": "Tye Sheridan",
+    "born": 1996,
+    "country": "USA"
+   },
+   {
+    "name": "Jude Law",
+    "born": 1972,
+    "country": "UK"
+   },
+   {
+    "name": "Jennifer Jason Leigh",
+    "born": 1962,
+    "country": "USA"
+   },
+   {
+    "name": "Pedro Pascal",
+    "born": 1975,
+    "country": "Chile"
+   },
+   {
+    "name": "Anna Paquin",
+    "born": 1982,
+    "country": "Canada"
+   },
+   {
+    "name": "Emilia Clarke",
+    "born": 1986,
+    "country": "UK"
+   },
+   {
+    "name": "Leonardo DiCaprio",
+    "born": 1974,
+    "country": "USA"
+   },
+   {
+    "name": "Jennifer Lawrence",
+    "born": 1990,
+    "country": "USA"
+   },
+   {
+    "name": "Jared Harris",
+    "born": 1961,
+    "country": "UK"
+   },
+   {
+    "name": "Lee Pace",
+    "born": 1979,
+    "country": "USA"
+   },
+   {
+    "name": "Keanu Reeves",
+    "born": 1964,
+    "country": "Canada"
+   },
+   {
+    "name": "Carrie-Anne Moss",
+    "born": 1967,
+    "country": "Canada"
+   },
+   {
+    "name": "Rufus Sewell",
+    "born": 1967,
+    "country": "UK"
+   },
+   {
+    "name": "Ethan Hawke",
+    "born": 1970,
+    "country": "USA"
+   },
+   {
+    "name": "Uma Thurman",
+    "born": 1970,
+    "country": "USA"
+   },
+   {
+    "name": "Joel Kinnaman",
+    "born": 1979,
+    "country": "Sweden"
+   },
+   {
+    "name": "Harrison Ford",
+    "born": 1942,
+    "country": "USA"
+   },
+   {
+    "name": "Natalie Portman",
+    "born": 1981,
+    "country": "USA"
+   },
+   {
+    "name": "Bruce Willis",
+    "born": 1955,
+    "country": "USA"
+   },
+   {
+    "name": "Milla Jovovich",
+    "born": 1975,
+    "country": "USA"
+   },
+   {
+    "name": "Mark Hamill",
+    "born": 1951,
+    "country": "USA"
+   },
+   {
+    "name": "Carrie Fisher",
+    "born": 1956,
+    "country": "USA"
+   },
+   {
+    "name": "Sam Worthington",
+    "born": 1976,
+    "country": "Australia"
+   },
+   {
+    "name": "Zoe Saldaña",
+    "born": 1978,
+    "country": "USA"
+   },
+   {
+    "name": "Timothée Chalamet",
+    "born": 1995,
+    "country": "USA"
+   },
+   {
+    "name": "Zendaya",
+    "born": 1996,
+    "country": "USA"
+   },
+   {
+    "name": "Tom Hardy",
+    "born": 1977,
+    "country": "UK"
+   },
+   {
+    "name": "Elliot Page",
+    "born": 1987,
+    "country": "Canada"
+   },
+   {
+    "name": "Ella Purnell",
+    "born": 1996,
+    "country": "UK"
+   },
+   {
+    "name": "Kurt Russell",
+    "born": 1951,
+    "country": "USA"
+   },
+   {
+    "name": "Asa Butterfield",
+    "born": 1997,
+    "country": "UK"
+   },
+   {
+    "name": "Chris Pratt",
+    "born": 1979,
+    "country": "USA"
+   },
+   {
+    "name": "Hugh Jackman",
+    "born": 1968,
+    "country": "Australia"
+   },
+   {
+    "name": "Taylor Kitsch",
+    "born": 1981,
+    "country": "Canada"
+   },
+   {
+    "name": "Robert Sheehan",
+    "born": 1988,
+    "country": "Ireland"
+   },
+   {
+    "name": "Benedict Cumberbatch",
+    "born": 1976,
+    "country": "UK"
+   },
+   {
+    "name": "Robert Downey Jr.",
+    "born": 1965,
+    "country": "USA"
+   },
+   {
+    "name": "Ewan McGregor",
+    "born": 1971,
+    "country": "UK"
+   },
+   {
+    "name": "Scarlett Johansson",
+    "born": 1984,
+    "country": "USA"
+   },
+   {
+    "name": "Denzel Washington",
+    "born": 1954,
+    "country": "USA"
+   },
+   {
+    "name": "Tom Cruise",
+    "born": 1962,
+    "country": "USA"
+   },
+   {
+    "name": "Audrey Tautou",
+    "born": 1976,
+    "country": "France"
+   },
+   {
+    "name": "Fanny Ardant",
+    "born": 1949,
+    "country": "France"
+   }
+  ],
+  "director": [
+   {
+    "name": "Francis Lawrence",
+    "born": 1971,
+    "country": "USA"
+   },
+   {
+    "name": "Andrew Stanton",
+    "born": 1965,
+    "country": "USA"
+   },
+   {
+    "name": "David Twohy",
+    "born": 1955,
+    "country": "USA"
+   },
+   {
+    "name": "Len Wiseman",
+    "born": 1973,
+    "country": "USA"
+   },
+   {
+    "name": "Richard Schenkman",
+    "country": "USA"
+   },
+   {
+    "name": "Neil Burger",
+    "born": 1963,
+    "country": "USA"
+   },
+   {
+    "name": "The Wachowskis",
+    "country": "USA"
+   },
+   {
+    "name": "Luc Besson",
+    "born": 1959,
+    "country": "France"
+   },
+   {
+    "name": "Patty Jenkins",
+    "born": 1971,
+    "country": "USA"
+   },
+   {
+    "name": "Eric Bress",
+    "country": "USA"
+   },
+   {
+    "name": "Joss Whedon",
+    "born": 1964,
+    "country": "USA"
+   },
+   {
+    "name": "Phillip Noyce",
+    "born": 1950,
+    "country": "Australia"
+   },
+   {
+    "name": "Robert Rodriguez",
+    "born": 1968,
+    "country": "USA"
+   },
+   {
+    "name": "John Badham",
+    "born": 1939,
+    "country": "UK"
+   },
+   {
+    "name": "Ridley Scott",
+    "born": 1937,
+    "country": "UK"
+   },
+   {
+    "name": "Mamoru Oshii",
+    "born": 1951,
+    "country": "Japan"
+   },
+   {
+    "name": "Steven Spielberg",
+    "born": 1946,
+    "country": "USA"
+   },
+   {
+    "name": "David Cronenberg",
+    "born": 1943,
+    "country": "Canada"
+   },
+   {
+    "name": "Adam McKay",
+    "born": 1968,
+    "country": "USA"
+   },
+   {
+    "name": "Alex Proyas",
+    "born": 1963,
+    "country": "Australia"
+   },
+   {
+    "name": "Andrew Niccol",
+    "born": 1964,
+    "country": "New Zealand"
+   },
+   {
+    "name": "James McTeigue",
+    "born": 1967,
+    "country": "Australia"
+   },
+   {
+    "name": "George Lucas",
+    "born": 1944,
+    "country": "USA"
+   },
+   {
+    "name": "James Cameron",
+    "born": 1954,
+    "country": "Canada"
+   },
+   {
+    "name": "Denis Villeneuve",
+    "born": 1967,
+    "country": "Canada"
+   },
+   {
+    "name": "Iain Softley",
+    "born": 1956,
+    "country": "UK"
+   },
+   {
+    "name": "Christopher Nolan",
+    "born": 1970,
+    "country": "UK"
+   },
+   {
+    "name": "Roland Emmerich",
+    "born": 1955,
+    "country": "Germany"
+   },
+   {
+    "name": "Gavin Hood",
+    "born": 1963,
+    "country": "South Africa"
+   },
+   {
+    "name": "James Gunn",
+    "born": 1966,
+    "country": "USA"
+   },
+   {
+    "name": "Bryan Singer",
+    "born": 1965,
+    "country": "USA"
+   },
+   {
+    "name": "Steven Lisberger",
+    "born": 1951,
+    "country": "USA"
+   },
+   {
+    "name": "Katsuhiro Otomo",
+    "born": 1954,
+    "country": "Japan"
+   },
+   {
+    "name": "Scott Derrickson",
+    "born": 1966,
+    "country": "USA"
+   },
+   {
+    "name": "Jon Favreau",
+    "born": 1966,
+    "country": "USA"
+   },
+   {
+    "name": "Michael Bay",
+    "born": 1965,
+    "country": "USA"
+   },
+   {
+    "name": "Tony Scott",
+    "born": 1944,
+    "country": "UK"
+   },
+   {
+    "name": "Jean-Pierre Jeunet",
+    "born": 1953,
+    "country": "France"
+   },
+   {
+    "name": "Patrice Leconte",
+    "born": 1947,
+    "country": "France"
+   },
+   {
+    "name": "Coline Serreau",
+    "born": 1947,
+    "country": "France"
+   },
+   {
+    "name": "Josiane Balasko",
+    "born": 1950,
+    "country": "France"
+   },
+   {
+    "name": "Francis Veber",
+    "born": 1937,
+    "country": "France"
+   },
+   {
+    "name": "Olivier Nakache & Éric Toledano",
+    "country": "France"
+   },
+   {
+    "name": "Étienne Chatiliez",
+    "born": 1952,
+    "country": "France"
+   },
+   {
+    "name": "Jean-Jacques Annaud",
+    "born": 1943,
+    "country": "France"
+   },
+   {
+    "name": "Yves Robert",
+    "born": 1920,
+    "country": "France"
+   },
+   {
+    "name": "René Laloux",
+    "born": 1929,
+    "country": "France"
+   },
+   {
+    "name": "Jean-Marie Poiré",
+    "born": 1945,
+    "country": "France"
+   },
+   {
+    "name": "Jean-Paul Rappeneau",
+    "born": 1932,
+    "country": "France"
+   }
+  ],
+  "movie": [
+   {
+    "title": "I Am Legend",
+    "director": 1,
+    "actors": [
+     1
+    ],
+    "pix": "movies/i-legend.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0480249/"
+   },
+   {
+    "title": "WALL·E",
+    "director": 2,
+    "pix": "movies/wall-e.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0910970/"
+   },
+   {
+    "title": "The Chronicles of Riddick",
+    "director": 3,
+    "actors": [
+     2
+    ],
+    "pix": "movies/riddick.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0296572/"
+   },
+   {
+    "title": "The Power",
+    "pix": "movies/the-power.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt10369484/"
+   },
+   {
+    "title": "The Boys",
+    "pix": "movies/boys.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1190634/"
+   },
+   {
+    "title": "Underworld",
+    "director": 4,
+    "actors": [
+     3
+    ],
+    "pix": "movies/underworld.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0320691/"
+   },
+   {
+    "title": "The Man from Earth",
+    "director": 5,
+    "pix": "movies/man-earth.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0756683/"
+   },
+   {
+    "title": "Limitless",
+    "director": 6,
+    "actors": [
+     4
+    ],
+    "pix": "movies/limitless.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1219289/"
+   },
+   {
+    "title": "Cloud Atlas",
+    "director": 7,
+    "actors": [
+     5,
+     6,
+     7
+    ],
+    "pix": "movies/cloud-atlas.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1371111/"
+   },
+   {
+    "title": "Valerian and the City of a Thousand Planets",
+    "director": 8,
+    "actors": [
+     8,
+     9
+    ],
+    "pix": "movies/valerian.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt2239822/"
+   },
+   {
+    "title": "Wonder Woman",
+    "director": 9,
+    "actors": [
+     10
+    ],
+    "pix": "movies/wwoman.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0451279/"
+   },
+   {
+    "title": "The Butterfly Effect",
+    "director": 10,
+    "actors": [
+     11
+    ],
+    "pix": "movies/butterfly.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0289879/"
+   },
+   {
+    "title": "Sense8",
+    "pix": "movies/sense8.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt2431438/"
+   },
+   {
+    "title": "Serenity",
+    "director": 11,
+    "actors": [
+     12
+    ],
+    "pix": "movies/serenity.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0379786/"
+   },
+   {
+    "title": "Arcane",
+    "pix": "movies/arcane.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt11126994/"
+   },
+   {
+    "title": "The Giver",
+    "director": 12,
+    "actors": [
+     13,
+     14
+    ],
+    "pix": "movies/giver.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0435651/"
+   },
+   {
+    "title": "Alita: Battle Angel",
+    "director": 13,
+    "actors": [
+     15
+    ],
+    "pix": "movies/alita.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0437086/"
+   },
+   {
+    "title": "WarGames",
+    "director": 14,
+    "actors": [
+     16
+    ],
+    "pix": "movies/wargames.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0086567/"
+   },
+   {
+    "title": "Alien",
+    "director": 15,
+    "actors": [
+     17
+    ],
+    "pix": "movies/alien.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0078748/"
+   },
+   {
+    "title": "Jupiter Ascending",
+    "director": 7,
+    "actors": [
+     18,
+     19
+    ],
+    "pix": "movies/jupiter.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1617661/"
+   },
+   {
+    "title": "Avalon",
+    "director": 16,
+    "pix": "movies/avalon.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0267287/"
+   },
+   {
+    "title": "Ready Player One",
+    "director": 17,
+    "actors": [
+     20
+    ],
+    "pix": "movies/rp1.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1677720/"
+   },
+   {
+    "title": "eXistenZ",
+    "director": 18,
+    "actors": [
+     21,
+     22
+    ],
+    "pix": "movies/existenz.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0120907/"
+   },
+   {
+    "title": "The Mandalorian",
+    "actors": [
+     23
+    ],
+    "pix": "movies/mandolorian.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt8111088/"
+   },
+   {
+    "title": "True Blood",
+    "actors": [
+     24
+    ],
+    "pix": "movies/true-blood.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0844441/"
+   },
+   {
+    "title": "Game of Thrones",
+    "actors": [
+     25
+    ],
+    "pix": "movies/game-of-thrones.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0944947/"
+   },
+   {
+    "title": "Heroes",
+    "pix": "movies/heroes.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0813715/"
+   },
+   {
+    "title": "Don't Look Up",
+    "director": 19,
+    "actors": [
+     26,
+     27,
+     14
+    ],
+    "pix": "movies/dontlookup.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt11286314/"
+   },
+   {
+    "title": "Foundation",
+    "actors": [
+     28,
+     29
+    ],
+    "pix": "movies/foundation.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0804484/"
+   },
+   {
+    "title": "Matrix",
+    "director": 7,
+    "actors": [
+     30,
+     31,
+     7
+    ],
+    "pix": "movies/matrix.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0133093/"
+   },
+   {
+    "title": "Dark City",
+    "director": 20,
+    "actors": [
+     32
+    ],
+    "pix": "movies/dark-city.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0118929/"
+   },
+   {
+    "title": "Gattaca",
+    "director": 21,
+    "actors": [
+     33,
+     34,
+     21
+    ],
+    "pix": "movies/gattaca.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0119177/"
+   },
+   {
+    "title": "Altered Carbon",
+    "actors": [
+     35
+    ],
+    "pix": "movies/altered-carbon.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt2261227/"
+   },
+   {
+    "title": "Blade Runner",
+    "director": 15,
+    "actors": [
+     36
+    ],
+    "pix": "movies/bladerunner.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0083658/"
+   },
+   {
+    "title": "V for Vendetta",
+    "director": 22,
+    "actors": [
+     37,
+     7
+    ],
+    "pix": "movies/vendetta.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0434409/"
+   },
+   {
+    "title": "The Fifth Element",
+    "director": 8,
+    "actors": [
+     38,
+     39
+    ],
+    "pix": "movies/fifthelem.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0119116/"
+   },
+   {
+    "title": "Star Wars",
+    "director": 23,
+    "actors": [
+     40,
+     36,
+     41
+    ],
+    "pix": "movies/star-wars.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1185834/"
+   },
+   {
+    "title": "Avatar",
+    "director": 24,
+    "actors": [
+     42,
+     43,
+     17
+    ],
+    "pix": "movies/avatar.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0499549/"
+   },
+   {
+    "title": "Dune",
+    "director": 25,
+    "actors": [
+     44,
+     45
+    ],
+    "pix": "movies/dune.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0087182//"
+   },
+   {
+    "title": "K-PAX",
+    "director": 26,
+    "actors": [
+     13
+    ],
+    "pix": "movies/kpax.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0272152/"
+   },
+   {
+    "title": "Inception",
+    "director": 27,
+    "actors": [
+     26,
+     46,
+     47
+    ],
+    "pix": "movies/inception.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1375666/"
+   },
+   {
+    "title": "Fallout",
+    "actors": [
+     48
+    ],
+    "pix": "movies/fallout.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt12637874/"
+   },
+   {
+    "title": "3 Body Problem",
+    "pix": "movies/3-body-prob.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt13016388/"
+   },
+   {
+    "title": "Stargate",
+    "director": 28,
+    "actors": [
+     49
+    ],
+    "pix": "movies/stargate.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0111282/"
+   },
+   {
+    "title": "Ender's Game",
+    "director": 29,
+    "actors": [
+     50,
+     36
+    ],
+    "pix": "movies/enders.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1731141/"
+   },
+   {
+    "title": "Guardians of the Galaxy",
+    "director": 30,
+    "actors": [
+     51,
+     43,
+     2,
+     4,
+     29
+    ],
+    "pix": "movies/guardian-galaxy.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt2015381/"
+   },
+   {
+    "title": "X-Men",
+    "director": 31,
+    "actors": [
+     52,
+     6,
+     24
+    ],
+    "pix": "movies/xmen.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0120903/"
+   },
+   {
+    "title": "John Carter",
+    "director": 2,
+    "actors": [
+     53
+    ],
+    "pix": "movies/johncarter.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0401729/"
+   },
+   {
+    "title": "Abigail",
+    "pix": "movies/abigail.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt7025388/"
+   },
+   {
+    "title": "Umbrella Academy",
+    "actors": [
+     47,
+     54
+    ],
+    "pix": "movies/umbrella.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1312171/"
+   },
+   {
+    "title": "TRON",
+    "director": 32,
+    "actors": [
+     13
+    ],
+    "pix": "movies/tron.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0084827//"
+   },
+   {
+    "title": "Ghost in the Shell",
+    "director": 16,
+    "pix": "movies/ghost-in-shell.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0113568/"
+   },
+   {
+    "title": "Akira",
+    "director": 33,
+    "pix": "movies/akira.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0094625/"
+   },
+   {
+    "title": "Doctor Strange",
+    "director": 34,
+    "actors": [
+     55
+    ],
+    "pix": "movies/dr-strange.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt1211837/"
+   },
+   {
+    "title": "Iron Man",
+    "director": 35,
+    "actors": [
+     56
+    ],
+    "pix": "movies/ironman.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0371746/"
+   },
+   {
+    "title": "The Island",
+    "director": 36,
+    "actors": [
+     57,
+     58
+    ],
+    "pix": "movies/island.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0399201/"
+   },
+   {
+    "title": "Déjà Vu",
+    "director": 37,
+    "actors": [
+     59
+    ],
+    "pix": "movies/dejavu.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0453467/"
+   },
+   {
+    "title": "Minority Report",
+    "director": 17,
+    "actors": [
+     60
+    ],
+    "pix": "movies/minority-report.jpg",
+    "language": 1,
+    "imdb": "https://www.imdb.com/title/tt0181689/"
+   },
+   {
+    "title": "Amélie",
+    "director": 38,
+    "actors": [
+     61
+    ],
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0211915/"
+   },
+   {
+    "title": "Ridicule",
+    "director": 39,
+    "actors": [
+     62
+    ],
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0117477/"
+   },
+   {
+    "title": "La belle verte",
+    "director": 40,
+    "title_us": "Beautiful Green",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0115650/"
+   },
+   {
+    "title": "Gazon maudit",
+    "director": 41,
+    "title_us": "French Twist",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0113149/"
+   },
+   {
+    "title": "Le dîner de cons",
+    "director": 42,
+    "title_us": "The Dinner Game",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0119038/"
+   },
+   {
+    "title": "Intouchables",
+    "director": 43,
+    "title_us": "The Intouchables",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt1675434/"
+   },
+   {
+    "title": "La vie est un long fleuve tranquille",
+    "director": 44,
+    "title_us": "Life Is a Long Quiet River",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0096386/"
+   },
+   {
+    "title": "La guerre du feu",
+    "director": 45,
+    "title_us": "Quest for Fire",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0082484/"
+   },
+   {
+    "title": "La cité des enfants perdus",
+    "director": 38,
+    "title_us": "The city of lost children",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0112682/"
+   },
+   {
+    "title": "Nikita",
+    "director": 8,
+    "title_us": "Nikita",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0100263/"
+   },
+   {
+    "title": "Angel-A",
+    "director": 8,
+    "title_us": "Angel-A",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0473753/"
+   },
+   {
+    "title": "Le Grand Blond avec une chaussure noire",
+    "director": 46,
+    "title_us": "The Tall Blond Man with One Black Shoe",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0068655/"
+   },
+   {
+    "title": "La Planète Sauvage",
+    "director": 47,
+    "title_us": "Fantastic Planet",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0070544/"
+   },
+   {
+    "title": "La Révolution",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt13044528/"
+   },
+   {
+    "title": "Le Père Noël est une ordure",
+    "director": 48,
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt2433628/"
+   },
+   {
+    "title": "Le Grand Bleu",
+    "director": 8,
+    "title_us": "The Big Blue",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0095250/"
+   },
+   {
+    "title": "Cyrano de Bergerac",
+    "director": 49,
+    "title_us": "Cyrano",
+    "language": 2,
+    "imdb": "https://www.imdb.com/title/tt0099334/"
+   }
+  ]
+ },
+ "requires": []
+}

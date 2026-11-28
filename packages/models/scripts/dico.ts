@@ -45,6 +45,8 @@ export const arrayTypes: string[] = [
   ft.date,
   ft.email,
   ft.url,
+  // - records of another object (w/ "object"): a list of ids
+  ft.lov,
 ];
 // - many values (Postgres array)
 export const fieldIsArray = (f: Field): boolean =>
@@ -54,7 +56,7 @@ export const fieldIsNumber = (f: Field): boolean =>
   (f.type === ft.integer || f.type === ft.decimal || f.type === ft.money);
 export const fieldIsText = (f: Field): boolean =>
   !fieldIsArray(f) &&
-  ([ft.text, ft.textmultiline, ft.url, ft.html, ft.email] as string[]).includes(
+  ([ft.text, ft.textmultiline, ft.url, ft.html, ft.markdown, ft.email] as string[]).includes(
     f.type,
   );
 export const fieldIsDateOrTime = (f: Field): boolean =>

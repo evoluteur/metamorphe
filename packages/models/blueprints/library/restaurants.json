@@ -1,0 +1,432 @@
+{
+ "id": "restaurants",
+ "name": "Restaurants",
+ "description": "Favorite restaurants w/ cuisine, price and location.",
+ "icon": "resto.svg",
+ "category": "Organizer",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "restaurant",
+   "oid": 4,
+   "world": "organizer",
+   "active": true,
+   "position": 30,
+   "table": "restaurant",
+   "titleField": "name",
+   "icon": "resto.svg",
+   "name": "restaurant",
+   "namePlural": "restaurants",
+   "noStats": true,
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "required": true,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true,
+     "column": "name"
+    },
+    {
+     "id": "cuisine",
+     "type": "lov",
+     "column": "cuisine_id",
+     "label": "Cuisine",
+     "width": 38,
+     "list": [
+      {
+       "id": "1",
+       "text": "French"
+      },
+      {
+       "id": "2",
+       "text": "Vietnamese"
+      },
+      {
+       "id": "3",
+       "text": "Chinese"
+      },
+      {
+       "id": "4",
+       "text": "Fusion"
+      },
+      {
+       "id": "5",
+       "text": "Japanese"
+      },
+      {
+       "id": "6",
+       "text": "Thai"
+      },
+      {
+       "id": "7",
+       "text": "Mexican"
+      },
+      {
+       "id": "8",
+       "text": "Mediterranean"
+      },
+      {
+       "id": "9",
+       "text": "American"
+      },
+      {
+       "id": "10",
+       "text": "Indian"
+      },
+      {
+       "id": "11",
+       "text": "Korean"
+      },
+      {
+       "id": "12",
+       "text": "Italian"
+      },
+      {
+       "id": "13",
+       "text": "Spanish"
+      },
+      {
+       "id": "14",
+       "text": "Others"
+      }
+     ],
+     "lovTable": "restaurant_cuisine",
+     "inMany": true
+    },
+    {
+     "id": "price",
+     "type": "lov",
+     "column": "price_id",
+     "label": "Price",
+     "width": 38,
+     "list": [
+      {
+       "id": "1",
+       "text": "$"
+      },
+      {
+       "id": "2",
+       "text": "$$"
+      },
+      {
+       "id": "3",
+       "text": "$$$"
+      },
+      {
+       "id": "4",
+       "text": "$$$$"
+      },
+      {
+       "id": "5",
+       "text": "$$$$$"
+      }
+     ],
+     "lovTable": "restaurant_price",
+     "inMany": true
+    },
+    {
+     "id": "web",
+     "type": "url",
+     "label": "web",
+     "width": 100,
+     "column": "web"
+    },
+    {
+     "id": "yelp",
+     "type": "url",
+     "label": "Yelp",
+     "width": 62,
+     "column": "yelp"
+    },
+    {
+     "id": "favorite",
+     "type": "textmultiline",
+     "label": "Favorite dish",
+     "maxLength": 2000,
+     "width": 62,
+     "height": 2,
+     "column": "favorite",
+     "inSearch": true
+    },
+    {
+     "id": "hours",
+     "type": "textmultiline",
+     "label": "Hours",
+     "width": 38,
+     "height": 2,
+     "column": "hours"
+    },
+    {
+     "id": "notes",
+     "type": "textmultiline",
+     "label": "Notes",
+     "maxLength": 2000,
+     "width": 100,
+     "height": 3,
+     "column": "notes",
+     "inSearch": true
+    },
+    {
+     "id": "phone",
+     "type": "text",
+     "label": "Phone",
+     "maxLength": 20,
+     "width": 100,
+     "column": "phone"
+    },
+    {
+     "id": "address",
+     "type": "textmultiline",
+     "label": "Address",
+     "maxLength": 150,
+     "width": 100,
+     "height": 2,
+     "column": "address",
+     "inSearch": true
+    },
+    {
+     "id": "city",
+     "type": "text",
+     "label": "City",
+     "maxLength": 100,
+     "width": 50,
+     "inMany": true,
+     "inSearch": true,
+     "column": "city"
+    },
+    {
+     "id": "state",
+     "type": "text",
+     "label": "State",
+     "width": 15,
+     "column": "state"
+    },
+    {
+     "id": "zip",
+     "type": "text",
+     "label": "Zip",
+     "maxLength": 12,
+     "width": 20,
+     "column": "zip"
+    }
+   ],
+   "groups": [
+    {
+     "id": "pResto",
+     "type": "panel",
+     "label": "Restaurant",
+     "width": 62,
+     "fields": [
+      "name",
+      "cuisine",
+      "yelp",
+      "price",
+      "favorite",
+      "hours",
+      "notes"
+     ]
+    },
+    {
+     "id": "pContact",
+     "type": "panel",
+     "label": "Contact",
+     "width": 38,
+     "fields": [
+      "phone",
+      "web",
+      "address",
+      "city",
+      "state",
+      "zip"
+     ]
+    }
+   ],
+   "title": "Restaurants",
+   "pKey": "id"
+  }
+ ],
+ "data": {
+  "restaurant": [
+   {
+    "id": 1,
+    "name": "Atelier Crenn",
+    "cuisine": 1,
+    "price": 4,
+    "web": "https://www.ateliercrenn.com",
+    "yelp": "https://www.yelp.com/biz/atelier-crenn-san-francisco",
+    "schedule": "",
+    "notes": "",
+    "favorite": "",
+    "phone": "(415) 440-0460",
+    "address": "3127 Fillmore St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94123
+   },
+   {
+    "id": 2,
+    "name": "Ben Tre",
+    "cuisine": 2,
+    "price": 2,
+    "web": "https://bentrerestaurant.com/",
+    "yelp": "https://www.yelp.com/biz/ben-tre-vietnamese-homestyle-cuisine-san-mateo",
+    "schedule": "",
+    "notes": "",
+    "favorite": "",
+    "phone": "650) 558-8088",
+    "address": "213 2nd Ave",
+    "city": "San Mateo",
+    "state": "CA",
+    "zip": 94401
+   },
+   {
+    "id": 3,
+    "name": "Chapeau",
+    "cuisine": 1,
+    "price": 3,
+    "web": "https://www.chapeausf.com/",
+    "yelp": "https://www.yelp.com/biz/chapeau-san-francisco",
+    "schedule": "",
+    "notes": "",
+    "favorite": "",
+    "phone": "(415) 750-9787",
+    "address": "126 Clement St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94118
+   },
+   {
+    "id": 4,
+    "name": "Hunan Village",
+    "cuisine": 3,
+    "price": 1,
+    "web": "",
+    "yelp": "https://www.yelp.com/biz/hunan-village-oakland",
+    "schedule": "",
+    "notes": "",
+    "favorite": "Crispy chicken",
+    "phone": "(510) 465-4629",
+    "address": "3232 Grand Ave",
+    "city": "Oakland",
+    "state": "CA",
+    "zip": 94610
+   },
+   {
+    "id": 5,
+    "name": "L’Ardoise Bistro",
+    "cuisine": 1,
+    "price": 3,
+    "web": "http://www.ardoisesf.com/",
+    "yelp": "https://www.yelp.com/biz/l-ardoise-bistro-san-francisco",
+    "schedule": "",
+    "notes": "",
+    "favorite": "",
+    "phone": "(415) 437-2600",
+    "address": "151 Noe St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94114
+   },
+   {
+    "id": 6,
+    "name": "Mathilde French Bistro",
+    "cuisine": 1,
+    "price": 3,
+    "web": "https://www.mathildesf.com/",
+    "yelp": "https://www.yelp.com/biz/mathilde-french-bistro-san-francisco",
+    "schedule": "",
+    "notes": "",
+    "favorite": "",
+    "phone": "(415) 546-6128",
+    "address": "315 5th St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94107
+   },
+   {
+    "id": 7,
+    "name": "PPQ Dungeness Island",
+    "cuisine": 2,
+    "price": 2,
+    "web": "http://www.ppqcrab.com",
+    "yelp": "https://www.yelp.com/biz/ppq-dungeness-island-san-francisco-2",
+    "schedule": "",
+    "notes": "",
+    "favorite": "Crab w/ Garlic Noodles.",
+    "phone": "(415) 386-8266",
+    "address": "2332 Clement St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94121
+   },
+   {
+    "id": 8,
+    "name": "Thep Phanom",
+    "cuisine": 6,
+    "price": 2,
+    "web": "",
+    "yelp": "https://www.yelp.com/biz/thep-phanom-thai-restaurant-san-francisco-2",
+    "schedule": "",
+    "notes": "",
+    "favorite": "Crispy duck w. plum sauce.",
+    "phone": "(415) 431-2526",
+    "address": "400 Waller St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94117
+   },
+   {
+    "id": 9,
+    "name": "Ton Kiang",
+    "cuisine": 3,
+    "price": 2,
+    "web": "",
+    "yelp": "https://www.yelp.com/biz/ton-kiang-san-francisco",
+    "schedule": "",
+    "notes": "",
+    "favorite": "Dim sum",
+    "phone": "(415) 752-4440",
+    "address": "5821 Geary Blvd",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94121
+   },
+   {
+    "id": 10,
+    "name": "Gao Viet Kitchen",
+    "cuisine": 2,
+    "price": 3,
+    "web": "https://gaokitchen.com/",
+    "yelp": "https://www.yelp.com/biz/gao-viet-kitchen-san-mateo-5",
+    "schedule": "",
+    "notes": "",
+    "favorite": "",
+    "phone": "(650) 477-2524",
+    "address": "313 S San Mateo Dr",
+    "city": "San Mateo",
+    "state": "CA",
+    "zip": 94401
+   },
+   {
+    "id": 11,
+    "name": "The Slanted Door",
+    "cuisine": 2,
+    "price": 3,
+    "web": "http://www.slanteddoor.com/",
+    "yelp": "https://www.yelp.com/biz/the-slanted-door-san-francisco",
+    "schedule": "",
+    "notes": "",
+    "favorite": "",
+    "phone": "(415) 861-8032",
+    "address": "1 Ferry Bldg \nSte 3",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": 94111
+   }
+  ]
+ },
+ "requires": []
+}

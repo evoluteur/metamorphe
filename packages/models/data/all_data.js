@@ -14,6 +14,8 @@ export { comics } from "./organizer/comics-data.js";
 export { winecellar } from "./organizer/winecellar-data.js";
 export { winetasting } from "./organizer/winetasting-data.js";
 export { movie } from "./organizer/movie-data.js";
+export { actor } from "./organizer/actor-data.js";
+export { director } from "./organizer/director-data.js";
 export { restaurant } from "./organizer/restaurant-data.js";
 
 // - Cooking
@@ -27,6 +29,21 @@ export { artist } from "./music/artist-data.js";
 export { track } from "./music/track-data.js";
 export { playlist } from "./music/playlist-data.js";
 export { playlist_track } from "./music/playlist-track-data.js";
+
+// - Spirituality
+export { dream } from "./spirituality/dream-data.js";
+export { dream_interpretation } from "./spirituality/dream_interpretation-data.js";
+export { tarot } from "./zodiac/tarot-data.js";
+
+// - Fitness (gym tracker)
+export { exercise } from "./fitness/exercise-data.js";
+export { workout } from "./fitness/workout-data.js";
+export { workout_set } from "./fitness/workout-set-data.js";
+
+// - Handpicks and Selections (records picked by hand, saved filters)
+export { handpick } from "./social/handpick-data.js";
+export { handpick_item } from "./social/handpick-item-data.js";
+export { selection } from "./social/selection-data.js";
 
 // - Test
 export { test } from "./tests/test-data.js";

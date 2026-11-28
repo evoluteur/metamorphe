@@ -2,12 +2,12 @@
   Evolutility Model for Wine Tasting
 */
 
-import { FieldType, type Model } from "../../scripts/types.js";
+import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const winetasting = {
   id: "winetasting",
   oid: 6,
-  world: "organizer",
+  world: "collections",
   active: true,
   position: 55,
   table: "wine_tasting",

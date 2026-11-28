@@ -54,7 +54,7 @@ export const field = {
       type: "panel",
       label: "Layout",
       width: 38,
-      fields: ["width", "height"],
+      fields: ["width", "height", "widget"],
     },
     {
       type: "panel",
@@ -186,6 +186,14 @@ export const field = {
       min: 1,
       max: 100,
       width: 50,
+    },
+    {
+      id: "widget",
+      label: "Input",
+      type: FieldType.lov,
+      list: [{ id: "slider", text: "Slider" }],
+      width: 100,
+      help: "Slider: for integer and decimal fields w/ min and max.",
     },
     {
       id: "height",

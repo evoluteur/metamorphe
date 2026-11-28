@@ -18,6 +18,7 @@ export enum FieldType {
   lov = "lov",
   list = "list",
   html = "html",
+  markdown = "markdown",
   formula = "formula",
   email = "email",
   image = "image",
@@ -42,6 +43,7 @@ export type FieldTypeEasy =
   | "lov"
   | "list"
   | "html"
+  | "markdown"
   | "formula"
   | "email"
   | "image"
@@ -99,6 +101,8 @@ export interface FieldUI extends FieldBase {
   placeholder?: string;
   mini?: string;
   format?: string;
+  /** Input of the field in Edit (ex: "slider" for a number w/ min and max) */
+  widget?: string;
   img?: string;
 }
 
@@ -131,6 +135,8 @@ export interface Field extends FieldBase {
   placeholder?: string;
   mini?: string;
   format?: string;
+  /** Input of the field in Edit (ex: "slider" for a number w/ min and max) */
+  widget?: string;
   img?: string;
   // DB properties
   column?: string;

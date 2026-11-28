@@ -2,12 +2,12 @@
   Evolutility Model for Graphic Novels
 */
 
-import { FieldType, type Model } from "../../scripts/types.js";
+import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const comics = {
   id: "comics",
   oid: 3,
-  world: "organizer",
+  world: "collections",
   active: true,
   position: 40,
   label: "Graphic novels",

@@ -1,0 +1,612 @@
+{
+ "id": "dreams",
+ "name": "Dream journal",
+ "description": "Dreams w/ mood, vividness, symbols, and their interpretations.",
+ "icon": "dream.svg",
+ "category": "Spirituality",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "dream",
+   "oid": 25,
+   "active": true,
+   "position": 70,
+   "world": "spirituality",
+   "icon": "dream.svg",
+   "title": "Dream journal",
+   "table": "spirit_dream",
+   "name": "dream",
+   "namePlural": "dreams",
+   "titleField": "title",
+   "defaultViewMany": "cards",
+   "groups": [
+    {
+     "type": "panel",
+     "label": "Dream",
+     "width": 100,
+     "fields": [
+      "title",
+      "dreamdate",
+      "fear_love_point",
+      "mood",
+      "vividness",
+      "lucid",
+      "recurring"
+     ]
+    },
+    {
+     "type": "tab",
+     "label": "Story"
+    },
+    {
+     "type": "panel",
+     "label": "Story",
+     "width": 100,
+     "fields": [
+      "story",
+      "symbols",
+      "people",
+      "places"
+     ]
+    },
+    {
+     "type": "tab",
+     "label": "Meaning"
+    },
+    {
+     "type": "panel",
+     "label": "Interpretation",
+     "width": 100,
+     "fields": [
+      "interpretation"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "title",
+     "type": "text",
+     "label": "Title",
+     "column": "title",
+     "required": true,
+     "maxLength": 200,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "dreamdate",
+     "type": "date",
+     "label": "Date",
+     "column": "dream_date",
+     "required": true,
+     "width": 38,
+     "inMany": true
+    },
+    {
+     "id": "fear_love_point",
+     "type": "integer",
+     "min": 0,
+     "max": 10,
+     "label": "Fear-Love Point",
+     "column": "fear_love_point",
+     "required": true,
+     "width": 38,
+     "inMany": true,
+     "widget": "slider",
+     "help": "From fear (0) to love (10)."
+    },
+    {
+     "id": "mood",
+     "type": "lov",
+     "label": "Mood",
+     "column": "mood_id",
+     "lovTable": "spirit_dream_mood",
+     "list": [
+      {
+       "id": 1,
+       "text": "Joyful"
+      },
+      {
+       "id": 2,
+       "text": "Peaceful"
+      },
+      {
+       "id": 3,
+       "text": "Curious"
+      },
+      {
+       "id": 4,
+       "text": "Confused"
+      },
+      {
+       "id": 5,
+       "text": "Anxious"
+      },
+      {
+       "id": 6,
+       "text": "Fearful"
+      },
+      {
+       "id": 7,
+       "text": "Sad"
+      }
+     ],
+     "width": 31,
+     "inMany": true
+    },
+    {
+     "id": "vividness",
+     "type": "lov",
+     "label": "Vividness",
+     "column": "vividness_id",
+     "lovTable": "spirit_dream_vividness",
+     "list": [
+      {
+       "id": 1,
+       "text": "1 - Faint"
+      },
+      {
+       "id": 2,
+       "text": "2 - Hazy"
+      },
+      {
+       "id": 3,
+       "text": "3 - Clear"
+      },
+      {
+       "id": 4,
+       "text": "4 - Vivid"
+      },
+      {
+       "id": 5,
+       "text": "5 - Very vivid"
+      }
+     ],
+     "width": 31,
+     "inMany": true
+    },
+    {
+     "id": "lucid",
+     "type": "boolean",
+     "label": "Lucid",
+     "help": "Aware of dreaming during the dream.",
+     "column": "lucid",
+     "width": 19,
+     "inMany": true
+    },
+    {
+     "id": "recurring",
+     "type": "boolean",
+     "label": "Recurring",
+     "column": "recurring",
+     "width": 19
+    },
+    {
+     "id": "story",
+     "type": "textmultiline",
+     "label": "Dream",
+     "help": "What happened, as remembered on waking up.",
+     "column": "story",
+     "maxLength": 10000,
+     "width": 100,
+     "height": 8,
+     "inSearch": true
+    },
+    {
+     "id": "symbols",
+     "type": "text",
+     "label": "Symbols",
+     "help": "Things or themes of the dream (ex: water, flying, a house).",
+     "column": "symbols",
+     "isArray": true,
+     "width": 100,
+     "inSearch": true
+    },
+    {
+     "id": "people",
+     "type": "text",
+     "label": "People",
+     "column": "people",
+     "maxLength": 500,
+     "width": 50,
+     "inSearch": true
+    },
+    {
+     "id": "places",
+     "type": "text",
+     "label": "Places",
+     "column": "places",
+     "maxLength": 500,
+     "width": 50,
+     "inSearch": true
+    },
+    {
+     "id": "interpretation",
+     "type": "textmultiline",
+     "label": "Interpretation",
+     "help": "What the dream may mean, feelings and insights.",
+     "column": "interpretation",
+     "maxLength": 10000,
+     "width": 100,
+     "height": 6,
+     "inSearch": true
+    }
+   ],
+   "collections": [
+    {
+     "id": "interpretations",
+     "title": "Interpretations",
+     "object": "dream_interpretation",
+     "column": "dream_id",
+     "icon": "dream.svg",
+     "orderBy": "interp_date",
+     "fields": [
+      "interpdate",
+      "title"
+     ]
+    }
+   ],
+   "pKey": "id"
+  },
+  {
+   "id": "dream_interpretation",
+   "oid": 27,
+   "active": true,
+   "position": 71,
+   "world": "spirituality",
+   "icon": "dream.svg",
+   "title": "Interpretations",
+   "table": "spirit_dream_interpretation",
+   "name": "interpretation",
+   "namePlural": "interpretations",
+   "titleField": "title",
+   "noStats": true,
+   "fields": [
+    {
+     "id": "dream",
+     "type": "lov",
+     "label": "Dream",
+     "column": "dream_id",
+     "object": "dream",
+     "lovTable": "spirit_dream",
+     "lovColumn": "title",
+     "required": true,
+     "deleteTrigger": true,
+     "width": 62,
+     "inMany": true
+    },
+    {
+     "id": "interpdate",
+     "type": "date",
+     "label": "Date",
+     "column": "interp_date",
+     "required": true,
+     "width": 38,
+     "inMany": true
+    },
+    {
+     "id": "title",
+     "type": "text",
+     "label": "Title",
+     "column": "title",
+     "required": true,
+     "maxLength": 200,
+     "width": 100,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "content",
+     "type": "markdown",
+     "label": "Interpretation",
+     "column": "content",
+     "maxLength": 20000,
+     "width": 100,
+     "height": 10,
+     "inSearch": true
+    }
+   ],
+   "pKey": "id"
+  }
+ ],
+ "data": {
+  "dream": [
+   {
+    "title": "Flying over the ocean",
+    "dreamdate": "2026-11-20",
+    "fear_love_point": 9,
+    "mood": 1,
+    "vividness": 5,
+    "lucid": true,
+    "recurring": false,
+    "story": "I was flying low over a calm turquoise ocean at sunrise. I realized I was dreaming and decided to go higher, up to the clouds.",
+    "symbols": [
+     "flying",
+     "ocean",
+     "sunrise"
+    ],
+    "places": "The ocean",
+    "interpretation": "Freedom and a new start; feeling in control of a situation."
+   },
+   {
+    "title": "The house w/ endless rooms",
+    "dreamdate": "2026-11-22",
+    "fear_love_point": 7,
+    "mood": 3,
+    "vividness": 4,
+    "lucid": false,
+    "recurring": true,
+    "story": "I found a door in my house I had never seen. Behind it, room after room, each one older than the last.",
+    "symbols": [
+     "house",
+     "door",
+     "rooms"
+    ],
+    "places": "My house",
+    "interpretation": "Parts of myself not explored yet; curiosity about new possibilities."
+   },
+   {
+    "title": "Late for the train",
+    "dreamdate": "2026-11-25",
+    "fear_love_point": 3,
+    "mood": 5,
+    "vividness": 3,
+    "lucid": false,
+    "recurring": false,
+    "story": "I was running to catch a train but the station kept changing. My bag was getting heavier.",
+    "symbols": [
+     "train",
+     "station",
+     "bag"
+    ],
+    "people": "A friend from school",
+    "places": "A train station",
+    "interpretation": "Worries about deadlines; carrying too much at once."
+   },
+   {
+    "title": "Teeth falling out",
+    "dreamdate": "2026-11-12",
+    "fear_love_point": 2,
+    "mood": 6,
+    "vividness": 4,
+    "lucid": false,
+    "recurring": true,
+    "story": "Talking to a crowd, my teeth started to fall out one by one. Nobody seemed to notice.",
+    "symbols": [
+     "teeth",
+     "crowd"
+    ],
+    "places": "A conference room",
+    "interpretation": "Fear of being judged; worries about how I come across."
+   },
+   {
+    "title": "Garden at night",
+    "dreamdate": "2026-11-08",
+    "fear_love_point": 9,
+    "mood": 2,
+    "vividness": 3,
+    "lucid": false,
+    "recurring": false,
+    "story": "My grandmother was watering a garden under the moon. Every flower she touched started to glow.",
+    "symbols": [
+     "garden",
+     "moon",
+     "flowers"
+    ],
+    "people": "My grandmother",
+    "places": "Her garden",
+    "interpretation": "Care and growth; something nurtured slowly comes to light."
+   },
+   {
+    "title": "Swimming w/ whales",
+    "dreamdate": "2026-11-02",
+    "fear_love_point": 9,
+    "mood": 2,
+    "vividness": 5,
+    "lucid": false,
+    "recurring": false,
+    "story": "Deep blue water. A whale swam beside me, slow and calm, and I could breathe underwater.",
+    "symbols": [
+     "whale",
+     "water",
+     "breathing"
+    ],
+    "places": "The deep sea",
+    "interpretation": "Feeling supported by something bigger; deep emotions, but calm."
+   },
+   {
+    "title": "Lost in a city at night",
+    "dreamdate": "2026-11-04",
+    "fear_love_point": 3,
+    "mood": 4,
+    "vividness": 3,
+    "lucid": false,
+    "recurring": false,
+    "story": "The streets kept rearranging themselves. My phone had no map and every sign was in a language I couldn't read.",
+    "symbols": [
+     "city",
+     "night",
+     "map",
+     "signs"
+    ],
+    "places": "An unknown city",
+    "interpretation": "Not knowing which way to go in a decision."
+   },
+   {
+    "title": "The tower falls",
+    "dreamdate": "2026-11-06",
+    "fear_love_point": 2,
+    "mood": 6,
+    "vividness": 5,
+    "lucid": false,
+    "recurring": false,
+    "story": "I watched a tall tower crack and fall in slow motion. Nobody was hurt, and the dust turned into birds.",
+    "symbols": [
+     "tower",
+     "dust",
+     "birds"
+    ],
+    "places": "A city square",
+    "interpretation": "Something old breaking down to make room for the new."
+   },
+   {
+    "title": "Flying lesson",
+    "dreamdate": "2026-11-10",
+    "fear_love_point": 8,
+    "mood": 1,
+    "vividness": 4,
+    "lucid": true,
+    "recurring": false,
+    "story": "A teacher showed me how to fly by relaxing instead of trying hard. Each time I let go, I rose higher.",
+    "symbols": [
+     "flying",
+     "teacher",
+     "letting go"
+    ],
+    "people": "My old piano teacher",
+    "places": "A hill above the sea",
+    "interpretation": "Letting go works better than forcing."
+   },
+   {
+    "title": "Letter from my younger self",
+    "dreamdate": "2026-11-14",
+    "fear_love_point": 7,
+    "mood": 3,
+    "vividness": 4,
+    "lucid": false,
+    "recurring": false,
+    "story": "I found a letter in my childhood handwriting, asking if I still drew. I woke up wanting to draw.",
+    "symbols": [
+     "letter",
+     "childhood",
+     "drawing"
+    ],
+    "places": "My childhood bedroom",
+    "interpretation": "A forgotten passion asking for attention."
+   },
+   {
+    "title": "Exam in an empty school",
+    "dreamdate": "2026-11-18",
+    "fear_love_point": 3,
+    "mood": 5,
+    "vividness": 3,
+    "lucid": false,
+    "recurring": true,
+    "story": "An exam for a class I never attended. The school was empty and the clock on the wall had no hands.",
+    "symbols": [
+     "exam",
+     "school",
+     "clock"
+    ],
+    "places": "My old school",
+    "interpretation": "Feeling unprepared; pressure of time."
+   },
+   {
+    "title": "Moonlit forest",
+    "dreamdate": "2026-11-24",
+    "fear_love_point": 8,
+    "mood": 2,
+    "vividness": 4,
+    "lucid": true,
+    "recurring": false,
+    "story": "A path of moonlight through a forest. An owl led the way to a clearing w/ a still pond reflecting the moon.",
+    "symbols": [
+     "moon",
+     "forest",
+     "owl",
+     "pond"
+    ],
+    "places": "A forest",
+    "interpretation": "Intuition showing the way; a time for reflection."
+   }
+  ],
+  "dream_interpretation": [
+   {
+    "dream": 1,
+    "interpdate": "2026-11-20",
+    "title": "Freedom",
+    "content": "Flying and **choosing to go higher**: a wish for freedom, and the feeling of being in control.\n\n- The calm ocean: emotions at peace\n- Sunrise: a new start"
+   },
+   {
+    "dream": 1,
+    "interpdate": "2026-11-26",
+    "title": "A new project",
+    "content": "A week later: it came the night after deciding to start the new project. The dream felt like a *yes*."
+   },
+   {
+    "dream": 2,
+    "interpdate": "2026-11-23",
+    "title": "Rooms not explored yet",
+    "content": "The house is the self; the **hidden door** opens on parts of me not explored yet. Each room older than the last: memories, family history."
+   },
+   {
+    "dream": 3,
+    "interpdate": "2026-11-25",
+    "title": "Too much at once",
+    "content": "The station that keeps changing and the **heavier bag**: deadlines, and carrying too much at once.\n\nWhat could I put down?"
+   },
+   {
+    "dream": 4,
+    "interpdate": "2026-11-13",
+    "title": "Fear of being judged",
+    "content": "A classic dream. Losing teeth in front of a crowd: worries about how I come across, *nobody noticed* — the fear is bigger than the reality."
+   },
+   {
+    "dream": 5,
+    "interpdate": "2026-11-09",
+    "title": "What I nurture",
+    "content": "The glowing flowers are the things I take care of slowly: friendships, a practice, a garden.\n\nMy grandmother's patience is **mine too**."
+   },
+   {
+    "dream": 6,
+    "interpdate": "2026-11-03",
+    "title": "Supported",
+    "content": "The whale: something **bigger than me** carrying me along. Breathing underwater: I can stay w/ deep emotions w/o drowning in them."
+   },
+   {
+    "dream": 7,
+    "interpdate": "2026-11-05",
+    "title": "Tarot: The Moon, four of swords",
+    "content": "Two cards drawn for this dream.\n\n### The Moon\n*mystery, fantasy, imagination, dreams, uncertainty*\n\n- Using your imagination.\n- Shadow: becoming unable to separate fantasy from reality.\n\n### four of swords\n*meditation, contemplation, perspective, mindset*\n\n- Thinking over your plans before putting them into action.\n- Fortune: **Don't make any decision now.**\n\nThe city that keeps changing is the uncertainty; the answer is to pause, not to run."
+   },
+   {
+    "dream": 8,
+    "interpdate": "2026-11-07",
+    "title": "Tarot: The Tower, then The Star",
+    "content": "### The Tower\n*demolition, upheaval, deconstruction*\n\n- Breaking out of old, confining habits and mindsets.\n- Clearing the way for new growth.\n\n### The Star\n*hope, optimism, openness, faith*\n\n- Hoping for the best.\n\nThe tower falls, the dust becomes birds: after the upheaval comes **hope**."
+   },
+   {
+    "dream": 9,
+    "interpdate": "2026-11-11",
+    "title": "Effortless",
+    "content": "Rising when I stop trying: the same at work and in meditation. **Less force, more trust.**"
+   },
+   {
+    "dream": 10,
+    "interpdate": "2026-11-15",
+    "title": "Tarot: ace of cups, The Sun",
+    "content": "### ace of cups\n*intuition, spirituality, affection, motivation*\n\n- Trusting your feelings.\n- Opening yourself to spirit.\n\n### The Sun\n*joy, brilliance, validation, energy*\n\n- Experiencing intense joy.\n\nThe letter is an invitation: drawing again would bring **joy**. Bought a sketchbook."
+   },
+   {
+    "dream": 11,
+    "interpdate": "2026-11-19",
+    "title": "The exam again",
+    "content": "Third time this year. It comes before deadlines.\n\n- The clock w/o hands: time pressure is in my head\n- The empty school: nobody is judging"
+   },
+   {
+    "dream": 11,
+    "interpdate": "2026-11-20",
+    "title": "Tarot: The Hermit",
+    "content": "### The Hermit\n*solitude, experience, stillness, withdrawal*\n\n- Going on a retreat.\n- Shadow: being a loner.\n\nPrepare quietly, alone, at my own pace, but ask for help when needed."
+   },
+   {
+    "dream": 12,
+    "interpdate": "2026-11-25",
+    "title": "Tarot: The Papess/High Priestess, The Moon",
+    "content": "### The Papess/High Priestess\n*intuition, reflection, purity, initiation*\n\n- Listening to your feelings and intuitions.\n- Exploring unconventional spirituality.\n\n### The Moon\n*mystery, imagination, dreams*\n\n- Enjoying healthy fantasies and daydreams.\n\nThe owl and the still pond: **reflection and intuition** lead the way."
+   }
+  ]
+ },
+ "requires": []
+}

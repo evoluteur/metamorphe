@@ -2125,11 +2125,27 @@ const keys = ["fortune_telling", "meanings_light", "meaning_shadow"];
 tarotCardsData.forEach((c) => {
   keys.forEach((k) => (c[k] = c[k].join(".\n") + ".\n"));
 });
-console.log("tarotCardsData", tarotCardsData);
+// console.log("tarotCardsData", tarotCardsData);
 // const suits = {};
 // tarotCardsData.forEach((c) => {
 //   suits[c.suit] = true;
 // });
 // const arr = Object.keys(suits);
 // console.log(arr);
-export const tarot = tarotCardsData;
+// - the same shape for all the cards: lists for the meanings (the minor
+// - arcana have texts w/ a line per item), the rank as text ("page"...)
+const toList = (v) =>
+  Array.isArray(v)
+    ? v
+    : String(v || "")
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+export const tarot = tarotCardsData.map((c) => ({
+  ...c,
+  rank: String(c.rank),
+  fortune_telling: toList(c.fortune_telling),
+  meanings_light: toList(c.meanings_light),
+  meaning_shadow: toList(c.meaning_shadow),
+}));

@@ -1,0 +1,749 @@
+{
+ "id": "recipes",
+ "name": "Recipes",
+ "description": "Recipes and their ingredients, w/ quantities.",
+ "icon": "recipe.svg",
+ "category": "Cooking",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "ingredient",
+   "oid": 11,
+   "active": true,
+   "position": 20,
+   "world": "cooking",
+   "icon": "recipe.svg",
+   "title": "Ingredients",
+   "table": "cooking_ingredient",
+   "name": "ingredient",
+   "namePlural": "ingredients",
+   "titleField": "name",
+   "noStats": true,
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "column": "name",
+     "required": true,
+     "maxLength": 255,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "category",
+     "type": "lov",
+     "label": "Category",
+     "column": "category_id",
+     "width": 38,
+     "inMany": true,
+     "lovTable": "cooking_ingredient_category",
+     "list": [
+      {
+       "id": 1,
+       "text": "Dairy & eggs"
+      },
+      {
+       "id": 2,
+       "text": "Fruit"
+      },
+      {
+       "id": 3,
+       "text": "Baking"
+      },
+      {
+       "id": 4,
+       "text": "Sugar & sweeteners"
+      },
+      {
+       "id": 5,
+       "text": "Spices & flavors"
+      },
+      {
+       "id": 6,
+       "text": "Nuts & seeds"
+      },
+      {
+       "id": 7,
+       "text": "Alcohol"
+      },
+      {
+       "id": 8,
+       "text": "Bakery"
+      }
+     ]
+    }
+   ],
+   "groups": [
+    {
+     "id": "p-ingredient",
+     "type": "panel",
+     "label": "Ingredient",
+     "width": 100,
+     "fields": [
+      "name",
+      "category"
+     ]
+    }
+   ],
+   "collections": [
+    {
+     "id": "recipes",
+     "icon": "recipe.svg",
+     "column": "ingredient_id",
+     "orderBy": "id",
+     "object": "recipe_ingredient",
+     "fields": [
+      "recipe",
+      "quantity",
+      "unit",
+      "optional",
+      "notes"
+     ],
+     "title": "Recipes"
+    }
+   ],
+   "pKey": "id"
+  },
+  {
+   "id": "recipe",
+   "oid": 10,
+   "active": true,
+   "position": 10,
+   "world": "cooking",
+   "icon": "recipe.svg",
+   "title": "Recipes",
+   "table": "cooking_recipe",
+   "name": "recipe",
+   "namePlural": "recipes",
+   "titleField": "title",
+   "defaultViewMany": "cards",
+   "fields": [
+    {
+     "id": "title",
+     "type": "text",
+     "label": "Title",
+     "column": "title",
+     "required": true,
+     "maxLength": 255,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "category",
+     "type": "lov",
+     "label": "Category",
+     "column": "category_id",
+     "width": 38,
+     "inMany": true,
+     "lovTable": "cooking_category",
+     "list": [
+      {
+       "id": 1,
+       "text": "Appetizers"
+      },
+      {
+       "id": 2,
+       "text": "Breakfast"
+      },
+      {
+       "id": 3,
+       "text": "Desserts"
+      },
+      {
+       "id": 4,
+       "text": "Drinks"
+      },
+      {
+       "id": 5,
+       "text": "Main dishes"
+      },
+      {
+       "id": 6,
+       "text": "Salads"
+      },
+      {
+       "id": 7,
+       "text": "Sides"
+      },
+      {
+       "id": 8,
+       "text": "Soups"
+      }
+     ]
+    },
+    {
+     "id": "prep_time",
+     "type": "integer",
+     "label": "Prep time (min)",
+     "column": "prep_time",
+     "width": 25,
+     "inMany": true
+    },
+    {
+     "id": "cook_time",
+     "type": "integer",
+     "label": "Cook time (min)",
+     "column": "cook_time",
+     "width": 25,
+     "inMany": true
+    },
+    {
+     "id": "servings",
+     "type": "integer",
+     "label": "Servings",
+     "column": "servings",
+     "width": 25,
+     "inMany": true
+    },
+    {
+     "id": "difficulty",
+     "type": "lov",
+     "label": "Difficulty",
+     "column": "difficulty_id",
+     "width": 25,
+     "lovTable": "cooking_difficulty",
+     "list": [
+      {
+       "id": 1,
+       "text": "Easy"
+      },
+      {
+       "id": 2,
+       "text": "Medium"
+      },
+      {
+       "id": 3,
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "id": "tools",
+     "type": "text",
+     "label": "Tools",
+     "column": "tools",
+     "maxLength": 255,
+     "width": 100,
+     "inSearch": true
+    },
+    {
+     "id": "steps",
+     "type": "textmultiline",
+     "label": "Steps",
+     "column": "steps",
+     "width": 100,
+     "height": 12,
+     "inSearch": true
+    },
+    {
+     "id": "notes",
+     "type": "textmultiline",
+     "label": "Notes",
+     "column": "notes",
+     "width": 100,
+     "height": 5,
+     "inSearch": true
+    },
+    {
+     "id": "source",
+     "type": "text",
+     "label": "Source",
+     "column": "source",
+     "maxLength": 255,
+     "width": 50
+    },
+    {
+     "id": "url",
+     "type": "url",
+     "label": "Link",
+     "column": "url",
+     "width": 50
+    },
+    {
+     "id": "favorite",
+     "type": "boolean",
+     "label": "Favorite",
+     "column": "favorite",
+     "width": 100
+    }
+   ],
+   "groups": [
+    {
+     "id": "p-recipe",
+     "type": "panel",
+     "label": "Recipe",
+     "width": 100,
+     "fields": [
+      "title",
+      "category",
+      "prep_time",
+      "cook_time",
+      "servings",
+      "difficulty"
+     ]
+    },
+    {
+     "id": "p-method",
+     "type": "panel",
+     "label": "Method",
+     "width": 100,
+     "fields": [
+      "tools",
+      "steps",
+      "notes"
+     ]
+    },
+    {
+     "id": "p-more",
+     "type": "panel",
+     "label": "More",
+     "width": 100,
+     "fields": [
+      "source",
+      "url",
+      "favorite"
+     ]
+    }
+   ],
+   "collections": [
+    {
+     "id": "ingredients",
+     "icon": "recipe.svg",
+     "column": "recipe_id",
+     "orderBy": "id",
+     "object": "recipe_ingredient",
+     "fields": [
+      "ingredient",
+      "quantity",
+      "unit",
+      "optional",
+      "notes"
+     ],
+     "title": "Ingredients"
+    }
+   ],
+   "pKey": "id"
+  },
+  {
+   "id": "recipe_ingredient",
+   "oid": 14,
+   "active": true,
+   "position": 30,
+   "world": "cooking",
+   "icon": "recipe.svg",
+   "title": "Recipe ingredients",
+   "table": "cooking_recipe_ingredient",
+   "name": "recipe ingredient",
+   "namePlural": "recipe ingredients",
+   "titleField": "ingredient",
+   "noStats": true,
+   "fields": [
+    {
+     "id": "recipe",
+     "type": "lov",
+     "label": "Recipe",
+     "column": "recipe_id",
+     "object": "recipe",
+     "required": true,
+     "width": 50,
+     "inMany": true,
+     "lovTable": "cooking_recipe",
+     "lovColumn": "title"
+    },
+    {
+     "id": "ingredient",
+     "type": "lov",
+     "label": "Ingredient",
+     "column": "ingredient_id",
+     "object": "ingredient",
+     "required": true,
+     "width": 50,
+     "inMany": true,
+     "lovTable": "cooking_ingredient",
+     "lovColumn": "name"
+    },
+    {
+     "id": "quantity",
+     "type": "decimal",
+     "label": "Quantity",
+     "column": "quantity",
+     "width": 25,
+     "inMany": true
+    },
+    {
+     "id": "unit",
+     "type": "lov",
+     "label": "Unit",
+     "column": "unit_id",
+     "width": 25,
+     "inMany": true,
+     "lovTable": "cooking_unit",
+     "list": [
+      {
+       "id": 1,
+       "text": "g"
+      },
+      {
+       "id": 2,
+       "text": "kg"
+      },
+      {
+       "id": 3,
+       "text": "ml"
+      },
+      {
+       "id": 4,
+       "text": "cl"
+      },
+      {
+       "id": 5,
+       "text": "l"
+      },
+      {
+       "id": 6,
+       "text": "tsp"
+      },
+      {
+       "id": 7,
+       "text": "tbsp"
+      },
+      {
+       "id": 8,
+       "text": "cup"
+      },
+      {
+       "id": 9,
+       "text": "oz"
+      },
+      {
+       "id": 10,
+       "text": "lb"
+      },
+      {
+       "id": 11,
+       "text": "pinch"
+      }
+     ]
+    },
+    {
+     "id": "optional",
+     "type": "boolean",
+     "label": "Optional",
+     "column": "optional",
+     "width": 25,
+     "inMany": true
+    },
+    {
+     "id": "notes",
+     "type": "text",
+     "label": "Notes",
+     "column": "notes",
+     "maxLength": 255,
+     "width": 100,
+     "inMany": true
+    }
+   ],
+   "pKey": "id"
+  }
+ ],
+ "data": {
+  "ingredient": [
+   {
+    "name": "Heavy whipping cream",
+    "category": 1
+   },
+   {
+    "name": "Egg yolks",
+    "category": 1
+   },
+   {
+    "name": "Milk",
+    "category": 1
+   },
+   {
+    "name": "Salt",
+    "category": 5
+   },
+   {
+    "name": "White granulated sugar",
+    "category": 4
+   },
+   {
+    "name": "Brown sugar",
+    "category": 4
+   },
+   {
+    "name": "Vanilla extract",
+    "category": 5
+   },
+   {
+    "name": "Raspberries",
+    "category": 2
+   },
+   {
+    "name": "Rum or liqueur",
+    "category": 7
+   },
+   {
+    "name": "Pears",
+    "category": 2
+   },
+   {
+    "name": "Pie crust",
+    "category": 8
+   },
+   {
+    "name": "Egg yolk",
+    "category": 1
+   },
+   {
+    "name": "Cinnamon",
+    "category": 5
+   },
+   {
+    "name": "Butter",
+    "category": 1
+   },
+   {
+    "name": "Flour",
+    "category": 3
+   },
+   {
+    "name": "Sugar",
+    "category": 4
+   },
+   {
+    "name": "Eggs",
+    "category": 1
+   },
+   {
+    "name": "Baking powder",
+    "category": 3
+   },
+   {
+    "name": "Lemon zest",
+    "category": 2
+   },
+   {
+    "name": "Pine nuts or sliced almonds",
+    "category": 6
+   }
+  ],
+  "recipe": [
+   {
+    "title": "Crème brûlée",
+    "category": 3,
+    "prep_time": 25,
+    "cook_time": 70,
+    "servings": 6,
+    "difficulty": 2,
+    "tools": "Large mixing bowl, whisk, ramekins, kitchen torch or branding iron",
+    "steps": "1. Preheat the oven to 250°F (120°C).\n2. Beat the egg yolks (save the whites for another use).\n3. Add the sugar and a pinch of salt.\n4. Add the cream, milk and vanilla.\n5. Pour into ramekins, adding fruit to some if desired.\n6. Place the ramekins in a bain-marie: a baking dish filled with water about a third of the way up (keep water out of the ramekins).\n7. Bake about 1 hour, until the custard is firm but not hard.\n8. Cool, then refrigerate for a few hours.\n9. Just before serving, sprinkle brown sugar on each custard and caramelize it with a torch or a heated branding iron.",
+    "notes": "Makes 6 large or 10 small crèmes brûlées. Pairs well with Sauternes. For a lighter version, use half-and-half instead of heavy cream and bake about 10 minutes longer.",
+    "source": "Evoluteur",
+    "url": "https://evoluteur.github.io/recipes/desserts/creme-brulee.html",
+    "favorite": true
+   },
+   {
+    "title": "Pear cream tart",
+    "category": 3,
+    "prep_time": 30,
+    "cook_time": 40,
+    "servings": 6,
+    "difficulty": 1,
+    "tools": "Tart dish, fork, whisk",
+    "steps": "1. Heat the oven to 375°F (190°C).\n2. Line a tart dish with the crust and prick it all over with a fork.\n3. Bake the crust for 5 minutes.\n4. Peel and slice the pears, then arrange them on the crust.\n5. Optional: dust the pears with cinnamon.\n6. Bake for 25 minutes.\n7. Whisk the egg yolk, cream, vanilla and salt together, then pour over the pears.\n8. Return the tart to the oven, turn the oven off, and let the cream set for about 5 minutes as the oven cools.",
+    "notes": "Serve warm with a scoop of vanilla ice cream. To make it with apples, sprinkle brown sugar over the fruit before baking; apples release less juice than pears, so the crust does not need to be pre-baked.",
+    "source": "Evoluteur",
+    "url": "https://evoluteur.github.io/recipes/desserts/pear-cream-tart.html",
+    "favorite": false
+   },
+   {
+    "title": "Madeleines",
+    "category": 3,
+    "prep_time": 30,
+    "cook_time": 15,
+    "servings": 20,
+    "difficulty": 1,
+    "tools": "Madeleine pan, mixing bowl, cooling rack",
+    "steps": "1. Preheat the oven to 190°C (375°F).\n2. Beat the soft butter with the sugar.\n3. Add the eggs, sifted flour and salt.\n4. Stir in the baking powder.\n5. Optional: add lemon zest and/or vanilla.\n6. Mix until smooth.\n7. Brush the madeleine pan lightly with melted butter.\n8. Fill each mold with batter.\n9. Optional: top with almonds or pine nuts.\n10. Optional: place a raspberry in the center.\n11. Bake 10-15 minutes, until golden.\n12. Unmold the madeleines and cool on a rack.",
+    "notes": "Grandmother's recipe. Best the day they are baked; they keep about a week in an airtight container or can be frozen.",
+    "source": "Evoluteur",
+    "url": "https://evoluteur.github.io/recipes/desserts/madeleines.html",
+    "favorite": true
+   }
+  ],
+  "recipe_ingredient": [
+   {
+    "recipe": 1,
+    "ingredient": 1,
+    "quantity": 45,
+    "unit": 4,
+    "optional": false,
+    "notes": "or half-and-half for a lighter version"
+   },
+   {
+    "recipe": 1,
+    "ingredient": 2,
+    "quantity": 6,
+    "optional": false
+   },
+   {
+    "recipe": 1,
+    "ingredient": 3,
+    "quantity": 15,
+    "unit": 4,
+    "optional": false,
+    "notes": "or almond milk"
+   },
+   {
+    "recipe": 1,
+    "ingredient": 4,
+    "quantity": 1,
+    "unit": 11,
+    "optional": false
+   },
+   {
+    "recipe": 1,
+    "ingredient": 5,
+    "quantity": 150,
+    "unit": 1,
+    "optional": false
+   },
+   {
+    "recipe": 1,
+    "ingredient": 6,
+    "optional": false,
+    "notes": "to caramelize the tops"
+   },
+   {
+    "recipe": 1,
+    "ingredient": 7,
+    "optional": false
+   },
+   {
+    "recipe": 1,
+    "ingredient": 8,
+    "optional": true,
+    "notes": "or lemon zest, banana, pineapple"
+   },
+   {
+    "recipe": 1,
+    "ingredient": 9,
+    "optional": true
+   },
+   {
+    "recipe": 2,
+    "ingredient": 10,
+    "quantity": 4,
+    "optional": false
+   },
+   {
+    "recipe": 2,
+    "ingredient": 11,
+    "quantity": 1,
+    "optional": false,
+    "notes": "homemade or store-bought"
+   },
+   {
+    "recipe": 2,
+    "ingredient": 12,
+    "quantity": 1,
+    "optional": false
+   },
+   {
+    "recipe": 2,
+    "ingredient": 1,
+    "quantity": 15,
+    "unit": 4,
+    "optional": false
+   },
+   {
+    "recipe": 2,
+    "ingredient": 7,
+    "optional": false
+   },
+   {
+    "recipe": 2,
+    "ingredient": 4,
+    "quantity": 1,
+    "unit": 11,
+    "optional": false
+   },
+   {
+    "recipe": 2,
+    "ingredient": 13,
+    "optional": true
+   },
+   {
+    "recipe": 3,
+    "ingredient": 14,
+    "quantity": 120,
+    "unit": 1,
+    "optional": false,
+    "notes": "softened, not melted"
+   },
+   {
+    "recipe": 3,
+    "ingredient": 15,
+    "quantity": 120,
+    "unit": 1,
+    "optional": false,
+    "notes": "sifted"
+   },
+   {
+    "recipe": 3,
+    "ingredient": 16,
+    "quantity": 120,
+    "unit": 1,
+    "optional": false
+   },
+   {
+    "recipe": 3,
+    "ingredient": 17,
+    "quantity": 2,
+    "optional": false
+   },
+   {
+    "recipe": 3,
+    "ingredient": 4,
+    "quantity": 1,
+    "unit": 11,
+    "optional": false
+   },
+   {
+    "recipe": 3,
+    "ingredient": 18,
+    "quantity": 1,
+    "unit": 6,
+    "optional": false
+   },
+   {
+    "recipe": 3,
+    "ingredient": 19,
+    "quantity": 1,
+    "optional": true,
+    "notes": "zest of 1 lemon"
+   },
+   {
+    "recipe": 3,
+    "ingredient": 7,
+    "optional": true
+   },
+   {
+    "recipe": 3,
+    "ingredient": 20,
+    "optional": true
+   },
+   {
+    "recipe": 3,
+    "ingredient": 8,
+    "optional": true
+   }
+  ]
+ },
+ "requires": []
+}

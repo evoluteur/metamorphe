@@ -13,7 +13,7 @@ export const profile = {
   name: "collection",
   namePlural: "collections",
   titleField: "label",
-  table: "evol_object_collec",
+  table: "evol_user",
   position: 40,
   fields: [
     {

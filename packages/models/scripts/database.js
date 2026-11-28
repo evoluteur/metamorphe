@@ -37,6 +37,7 @@ const ft_postgreSQL = {
   lov: "integer",
   list: "integer[]", // many values for one field (array of integer for ids in lovTable)
   html: "text",
+  markdown: "text",
   email: "text",
   pix: "text",
   //geoloc: 'geolocation',

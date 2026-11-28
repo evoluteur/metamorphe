@@ -35,7 +35,7 @@ export const forum = [
   {
     id: 6,
     title: "Ikigai",
-    description: "Can Evolutility be my Ikigai?",
+    description: "Searching for my Ikigai?",
     user_id: 2,
   },
 ];

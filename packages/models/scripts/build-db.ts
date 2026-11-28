@@ -45,6 +45,7 @@ const ft_postgreSQL: Record<string, string> = {
   [ft.lov]: "integer",
   [ft.list]: "integer[]",
   [ft.html]: "text",
+  [ft.markdown]: "text",
   [ft.email]: "text",
   [ft.image]: "text",
   [ft.document]: "text",
@@ -271,14 +272,19 @@ const sqlModel = (mid: string): [string, string] => {
         const fcolumn = `"${f.column}"`;
         sql0 = ` ${fcolumn} ${pgType(f)}`;
         if (f.type === ft.lov) {
-          if (f.deleteTrigger) {
+          // - (no foreign key for a list of ids)
+          if (f.deleteTrigger && !fieldIsArray(f)) {
             sql0 += ` NOT NULL REFERENCES ${schemaDot}"${f.lovTable}"(id) ON DELETE CASCADE`;
           }
-          sqlIdx += sqlIndex(
+          const idx = sqlIndex(
             tableName + "_" + f.column.toLowerCase(),
             tableNameSchema,
             fcolumn,
           );
+          // - a list of ids: GIN (for "= ANY" and "&&")
+          sqlIdx += fieldIsArray(f)
+            ? idx.replace("USING btree", "USING gin")
+            : idx;
         } else if (f.required) {
           sql0 += " not null";
         }

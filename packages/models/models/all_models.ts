@@ -10,11 +10,15 @@ https://github.com/evoluteur/evolutility-models
 // - Personal Organizer
 export { todo } from "./organizer/todo.ts";
 export { contact } from "./organizer/contact.ts";
-export { comics } from "./organizer/comics.ts";
 export { restaurant } from "./organizer/restaurant.ts";
-export { winecellar } from "./organizer/winecellar.ts";
-export { winetasting } from "./organizer/winetasting.ts";
-export { movie } from "./organizer/movie.ts";
+
+// - Personal Collections
+export { comics } from "./collections/comics.ts";
+export { winecellar } from "./collections/winecellar.ts";
+export { winetasting } from "./collections/winetasting.ts";
+export { movie } from "./collections/movie.ts";
+export { actor } from "./collections/actor.ts";
+export { director } from "./collections/director.ts";
 
 // - Cooking
 export { recipe } from "./cooking/recipe.ts";
@@ -28,6 +32,16 @@ export { track } from "./music/track.ts";
 export { playlist } from "./music/playlist.ts";
 export { playlist_track } from "./music/playlist-track.ts";
 
+// - Spirituality
+export { dream } from "./spirituality/dream.ts";
+export { dream_interpretation } from "./spirituality/dream-interpretation.ts";
+export { tarot } from "./spirituality/tarot.ts";
+
+// - Fitness (gym tracker): exercises, workouts and their sets
+export { exercise } from "./fitness/exercise.ts";
+export { workout } from "./fitness/workout.ts";
+export { workout_set } from "./fitness/workout-set.ts";
+
 // - Comments on records of any object
 export { comment } from "./social/comment.ts";
 // - Favorites (per user) on records of any object
@@ -36,6 +50,9 @@ export { favorite } from "./social/favorite.ts";
 export { tag } from "./social/tag.ts";
 // - Handpicks: records of any object picked by hand (name, description)
 export { handpick } from "./social/handpick.ts";
+export { handpick_item } from "./social/handpick-item.ts";
+// - Selections: saved filters (per user) of the lists of any object
+export { selection } from "./social/selection.ts";
 
 // - Tests
 export { test } from "./tests/test.ts";

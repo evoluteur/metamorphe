@@ -1,8 +1,8 @@
 /*
 	Metamorphe Model for Handpicks
-	Records of any object picked by hand, w/ a name and a description: a
-	handpick points to one record ("entity" is the id of its object,
-	"record_id" the id of the record). Ex: "Best of 2026", "To read next".
+	Sets of records picked by hand, w/ a name and a description: a handpick
+	has many items (model "handpick_item"), records of its object ("entity"
+	is the id of the object). Ex: "Best of 2026", "To read next".
 	Table "evol_handpick".
 	(c) 2026 Olivier Giulieri
 */
@@ -27,7 +27,7 @@ export const handpick = {
       type: "panel",
       label: "Handpick",
       width: 100,
-      fields: ["name", "entity", "record_id", "description"],
+      fields: ["name", "entity", "description"],
     },
   ],
   fields: [
@@ -46,23 +46,13 @@ export const handpick = {
       id: "entity",
       type: FieldType.text,
       label: "Object",
-      help: 'Id of the object of the record (ex: "todo").',
+      help: 'Id of the object of the records (ex: "todo").',
       column: "entity",
       required: true,
       maxLength: 100,
-      width: 30,
+      width: 50,
       inMany: true,
       inSearch: true,
-    },
-    {
-      id: "record_id",
-      type: FieldType.integer,
-      label: "Record id",
-      column: "record_id",
-      required: true,
-      width: 20,
-      inMany: true,
-      noCharts: true,
     },
     {
       id: "description",
@@ -74,6 +64,17 @@ export const handpick = {
       height: 4,
       inMany: true,
       inSearch: true,
+    },
+  ],
+  collections: [
+    {
+      id: "items",
+      title: "Items",
+      object: "handpick_item",
+      column: "handpick_id",
+      icon: "handpick.svg",
+      orderBy: "position",
+      fields: ["position", "record_id", "notes"],
     },
   ],
 } satisfies Model;

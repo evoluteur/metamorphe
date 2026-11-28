@@ -1,0 +1,321 @@
+{
+ "id": "tasks",
+ "name": "Tasks",
+ "description": "Tasks w/ due dates, priorities, categories and completion.",
+ "icon": "todo.svg",
+ "category": "Organizer",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "todo",
+   "oid": 1,
+   "world": "organizer",
+   "active": true,
+   "position": 1,
+   "name": "task",
+   "namePlural": "tasks",
+   "icon": "todo.svg",
+   "titleField": "title",
+   "table": "task",
+   "noStats": true,
+   "fields": [
+    {
+     "id": "title",
+     "label": "Title",
+     "type": "text",
+     "width": 100,
+     "required": true,
+     "inMany": true,
+     "inSearch": true,
+     "column": "title",
+     "maxLength": 255
+    },
+    {
+     "id": "duedate",
+     "type": "date",
+     "label": "Due date",
+     "width": 38,
+     "inMany": true,
+     "column": "duedate"
+    },
+    {
+     "id": "category",
+     "type": "lov",
+     "label": "Category",
+     "list": [
+      {
+       "id": 1,
+       "text": "Personal"
+      },
+      {
+       "id": 2,
+       "text": "Work"
+      },
+      {
+       "id": 3,
+       "text": "Projects"
+      },
+      {
+       "id": 4,
+       "text": "Goals"
+      },
+      {
+       "id": 5,
+       "text": "Fun"
+      },
+      {
+       "id": 6,
+       "text": "Others"
+      },
+      {
+       "id": 7,
+       "text": "Misc."
+      }
+     ],
+     "width": 62,
+     "inMany": true,
+     "column": "category_id",
+     "lovTable": "task_category"
+    },
+    {
+     "id": "priority",
+     "type": "lov",
+     "label": "Priority",
+     "width": 100,
+     "inMany": true,
+     "list": [
+      {
+       "id": 1,
+       "text": "1 - ASAP"
+      },
+      {
+       "id": 2,
+       "text": "2 - Urgent"
+      },
+      {
+       "id": 3,
+       "text": "3 - Important"
+      },
+      {
+       "id": 4,
+       "text": "4 - Medium"
+      },
+      {
+       "id": 5,
+       "text": "5 - Low"
+      }
+     ],
+     "defaultValue": 4,
+     "column": "priority_id",
+     "required": true,
+     "lovTable": "task_priority"
+    },
+    {
+     "id": "complete",
+     "type": "boolean",
+     "label": "Complete",
+     "width": 100,
+     "inMany": true,
+     "column": "complete"
+    },
+    {
+     "id": "description",
+     "type": "textmultiline",
+     "label": "Description",
+     "height": 5,
+     "column": "description",
+     "maxLength": 1000,
+     "inMany": false,
+     "inSearch": true
+    }
+   ],
+   "groups": [
+    {
+     "id": "p1",
+     "type": "panel",
+     "label": "Task",
+     "width": 62,
+     "fields": [
+      "title",
+      "duedate",
+      "category"
+     ]
+    },
+    {
+     "id": "p2",
+     "type": "panel",
+     "label": "Status",
+     "width": 38,
+     "fields": [
+      "priority",
+      "complete"
+     ]
+    },
+    {
+     "id": "p3",
+     "type": "panel",
+     "label": "Task description",
+     "width": 100,
+     "fields": [
+      "description"
+     ]
+    }
+   ],
+   "title": "To-Do List",
+   "pKey": "id"
+  }
+ ],
+ "data": {
+  "todo": [
+   {
+    "title": "Release Evolutility",
+    "priority": 3,
+    "category": 3,
+    "complete": false,
+    "description": "10 generic views + a ui-modeling language.",
+    "notes": ""
+   },
+   {
+    "title": "Fix open bugs",
+    "duedate": "2026-04-25",
+    "priority": 3,
+    "category": 3,
+    "complete": false,
+    "description": "Not many are left."
+   },
+   {
+    "title": "Testing App",
+    "duedate": "2026-06-01",
+    "priority": 3,
+    "category": 3,
+    "complete": false,
+    "description": "test"
+   },
+   {
+    "title": "Prepare demo",
+    "duedate": "2026-06-01",
+    "priority": 1,
+    "category": 3,
+    "complete": false,
+    "description": "Check this out"
+   },
+   {
+    "title": "Test latest code",
+    "priority": 5,
+    "category": 3,
+    "complete": true,
+    "description": "notes for my test todo task."
+   },
+   {
+    "title": "Car wash",
+    "priority": 5,
+    "category": 1,
+    "complete": false
+   },
+   {
+    "title": "Watch Inception",
+    "duedate": "2025-01-01",
+    "priority": 5,
+    "category": 5,
+    "complete": true
+   },
+   {
+    "title": "Test TODO",
+    "duedate": "2026-05-01",
+    "priority": 1,
+    "category": 2,
+    "complete": true,
+    "description": "Test TODO "
+   },
+   {
+    "title": "Dentist",
+    "priority": 3,
+    "category": 1,
+    "complete": true
+   },
+   {
+    "title": "French translation",
+    "duedate": "2026-04-23",
+    "priority": 4,
+    "category": 4,
+    "complete": true,
+    "description": "Evolutility en Français"
+   },
+   {
+    "title": "Italian translation",
+    "duedate": "2026-04-23",
+    "priority": 4,
+    "category": 4,
+    "complete": true
+   },
+   {
+    "title": "Chinese translation",
+    "duedate": "2026-04-23",
+    "priority": 4,
+    "category": 4,
+    "complete": false
+   },
+   {
+    "title": "Japanese translation",
+    "duedate": "2026-04-23",
+    "priority": 4,
+    "category": 4,
+    "complete": false
+   },
+   {
+    "title": "German translation",
+    "duedate": "2026-04-23",
+    "priority": 4,
+    "category": 4,
+    "complete": false
+   },
+   {
+    "title": "Russian translation",
+    "duedate": "2026-04-23",
+    "priority": 4,
+    "category": 4,
+    "complete": false
+   },
+   {
+    "title": "Klingon translation",
+    "duedate": "2026-04-23",
+    "priority": 5,
+    "category": 4,
+    "complete": false
+   },
+   {
+    "title": "Add sample data",
+    "duedate": "2026-11-23",
+    "priority": 3,
+    "category": 2,
+    "complete": true
+   },
+   {
+    "title": "Checkout cool restaurant near the office",
+    "priority": 3,
+    "category": 5,
+    "complete": false
+   },
+   {
+    "title": "Code optimization",
+    "priority": 3,
+    "category": 2,
+    "complete": false,
+    "duedate": "2026-06-01"
+   },
+   {
+    "title": "GraphQL",
+    "priority": 3,
+    "category": 2,
+    "complete": false
+   },
+   {
+    "title": "Setup demo server",
+    "priority": 2,
+    "category": 2,
+    "complete": false
+   }
+  ]
+ },
+ "requires": []
+}

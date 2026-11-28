@@ -1,0 +1,694 @@
+{
+ "id": "gym",
+ "name": "Gym tracker",
+ "description": "Exercises, workouts and the sets done in each workout.",
+ "icon": "dumbbell.svg",
+ "category": "Fitness",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "exercise",
+   "oid": 29,
+   "active": true,
+   "position": 80,
+   "world": "fitness",
+   "icon": "dumbbell.svg",
+   "title": "Exercises",
+   "table": "fit_exercise",
+   "name": "exercise",
+   "namePlural": "exercises",
+   "titleField": "name",
+   "noStats": true,
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "column": "name",
+     "required": true,
+     "maxLength": 100,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "category",
+     "type": "lov",
+     "label": "Category",
+     "column": "category_id",
+     "lovTable": "fit_exercise_category",
+     "list": [
+      {
+       "id": 1,
+       "text": "Strength"
+      },
+      {
+       "id": 2,
+       "text": "Cardio"
+      },
+      {
+       "id": 3,
+       "text": "Flexibility"
+      },
+      {
+       "id": 4,
+       "text": "Balance"
+      }
+     ],
+     "required": true,
+     "width": 38,
+     "inMany": true
+    },
+    {
+     "id": "muscle",
+     "type": "lov",
+     "label": "Muscle group",
+     "column": "muscle_id",
+     "lovTable": "fit_muscle",
+     "list": [
+      {
+       "id": 1,
+       "text": "Chest"
+      },
+      {
+       "id": 2,
+       "text": "Back"
+      },
+      {
+       "id": 3,
+       "text": "Shoulders"
+      },
+      {
+       "id": 4,
+       "text": "Arms"
+      },
+      {
+       "id": 5,
+       "text": "Legs"
+      },
+      {
+       "id": 6,
+       "text": "Glutes"
+      },
+      {
+       "id": 7,
+       "text": "Core"
+      },
+      {
+       "id": 8,
+       "text": "Full body"
+      }
+     ],
+     "width": 50,
+     "inMany": true
+    },
+    {
+     "id": "equipment",
+     "type": "lov",
+     "label": "Equipment",
+     "column": "equipment_id",
+     "lovTable": "fit_equipment",
+     "list": [
+      {
+       "id": 1,
+       "text": "Bodyweight"
+      },
+      {
+       "id": 2,
+       "text": "Barbell"
+      },
+      {
+       "id": 3,
+       "text": "Dumbbells"
+      },
+      {
+       "id": 4,
+       "text": "Kettlebell"
+      },
+      {
+       "id": 5,
+       "text": "Machine"
+      },
+      {
+       "id": 6,
+       "text": "Cable"
+      },
+      {
+       "id": 7,
+       "text": "Bands"
+      },
+      {
+       "id": 8,
+       "text": "Treadmill"
+      },
+      {
+       "id": 9,
+       "text": "Bike"
+      },
+      {
+       "id": 10,
+       "text": "Rower"
+      }
+     ],
+     "width": 50,
+     "inMany": true
+    },
+    {
+     "id": "notes",
+     "type": "textmultiline",
+     "label": "How to",
+     "column": "notes",
+     "maxLength": 2000,
+     "width": 100,
+     "height": 4,
+     "inSearch": true
+    }
+   ],
+   "collections": [
+    {
+     "id": "sets",
+     "title": "History",
+     "object": "workout_set",
+     "column": "exercise_id",
+     "icon": "workout.svg",
+     "orderBy": "workout_id",
+     "order": "desc",
+     "fields": [
+      "workout",
+      "setnum",
+      "reps",
+      "weight",
+      "minutes",
+      "distance"
+     ]
+    }
+   ],
+   "pKey": "id"
+  },
+  {
+   "id": "workout",
+   "oid": 30,
+   "active": true,
+   "position": 81,
+   "world": "fitness",
+   "icon": "workout.svg",
+   "title": "Workouts",
+   "table": "fit_workout",
+   "name": "workout",
+   "namePlural": "workouts",
+   "titleField": "title",
+   "fields": [
+    {
+     "id": "title",
+     "type": "text",
+     "label": "Title",
+     "column": "title",
+     "required": true,
+     "maxLength": 100,
+     "width": 62,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "wdate",
+     "type": "date",
+     "label": "Date",
+     "column": "workout_date",
+     "required": true,
+     "width": 38,
+     "inMany": true
+    },
+    {
+     "id": "duration",
+     "type": "integer",
+     "label": "Duration (min)",
+     "column": "duration",
+     "min": 0,
+     "max": 600,
+     "width": 38,
+     "inMany": true
+    },
+    {
+     "id": "effort",
+     "type": "integer",
+     "label": "Effort",
+     "help": "How hard it felt, from 1 (very easy) to 10 (maximum).",
+     "column": "effort",
+     "min": 1,
+     "max": 10,
+     "widget": "slider",
+     "width": 62,
+     "inMany": true
+    },
+    {
+     "id": "notes",
+     "type": "textmultiline",
+     "label": "Notes",
+     "column": "notes",
+     "maxLength": 2000,
+     "width": 100,
+     "height": 3,
+     "inSearch": true
+    }
+   ],
+   "collections": [
+    {
+     "id": "sets",
+     "title": "Sets",
+     "object": "workout_set",
+     "column": "workout_id",
+     "icon": "dumbbell.svg",
+     "orderBy": "id",
+     "fields": [
+      "exercise",
+      "setnum",
+      "reps",
+      "weight",
+      "minutes",
+      "distance"
+     ]
+    }
+   ],
+   "pKey": "id"
+  },
+  {
+   "id": "workout_set",
+   "oid": 31,
+   "active": true,
+   "position": 82,
+   "world": "fitness",
+   "icon": "dumbbell.svg",
+   "title": "Sets",
+   "table": "fit_set",
+   "name": "set",
+   "namePlural": "sets",
+   "titleField": "exercise",
+   "fields": [
+    {
+     "id": "workout",
+     "type": "lov",
+     "label": "Workout",
+     "column": "workout_id",
+     "object": "workout",
+     "lovTable": "fit_workout",
+     "lovColumn": "title",
+     "required": true,
+     "deleteTrigger": true,
+     "width": 50,
+     "inMany": true
+    },
+    {
+     "id": "exercise",
+     "type": "lov",
+     "label": "Exercise",
+     "column": "exercise_id",
+     "object": "exercise",
+     "lovTable": "fit_exercise",
+     "lovColumn": "name",
+     "required": true,
+     "width": 50,
+     "inMany": true
+    },
+    {
+     "id": "setnum",
+     "type": "integer",
+     "label": "Set #",
+     "column": "set_num",
+     "min": 1,
+     "width": 20,
+     "inMany": true
+    },
+    {
+     "id": "reps",
+     "type": "integer",
+     "label": "Reps",
+     "column": "reps",
+     "min": 0,
+     "width": 20,
+     "inMany": true
+    },
+    {
+     "id": "weight",
+     "type": "decimal",
+     "label": "Weight (kg)",
+     "column": "weight",
+     "min": 0,
+     "width": 20,
+     "inMany": true
+    },
+    {
+     "id": "minutes",
+     "type": "decimal",
+     "label": "Time (min)",
+     "column": "minutes",
+     "min": 0,
+     "width": 20,
+     "inMany": true
+    },
+    {
+     "id": "distance",
+     "type": "decimal",
+     "label": "Distance (km)",
+     "column": "distance",
+     "min": 0,
+     "width": 20,
+     "inMany": true
+    },
+    {
+     "id": "notes",
+     "type": "text",
+     "label": "Notes",
+     "column": "notes",
+     "maxLength": 500,
+     "width": 100
+    }
+   ],
+   "pKey": "id"
+  }
+ ],
+ "data": {
+  "exercise": [
+   {
+    "name": "Bench press",
+    "category": 1,
+    "muscle": 1,
+    "equipment": 2,
+    "notes": "Lower the bar to the chest, press up. Feet flat, shoulder blades back."
+   },
+   {
+    "name": "Squat",
+    "category": 1,
+    "muscle": 5,
+    "equipment": 2,
+    "notes": "Bar on the upper back, hips back and down, knees over the toes."
+   },
+   {
+    "name": "Deadlift",
+    "category": 1,
+    "muscle": 2,
+    "equipment": 2,
+    "notes": "Flat back, push the floor away, hips and shoulders rise together."
+   },
+   {
+    "name": "Overhead press",
+    "category": 1,
+    "muscle": 3,
+    "equipment": 2,
+    "notes": "Press the bar from the shoulders to overhead, core tight."
+   },
+   {
+    "name": "Pull-up",
+    "category": 1,
+    "muscle": 2,
+    "equipment": 1,
+    "notes": "From a dead hang, pull the chin over the bar."
+   },
+   {
+    "name": "Dumbbell curl",
+    "category": 1,
+    "muscle": 4,
+    "equipment": 3,
+    "notes": "Elbows close to the body, no swinging."
+   },
+   {
+    "name": "Plank",
+    "category": 1,
+    "muscle": 7,
+    "equipment": 1,
+    "notes": "Straight line from head to heels, hold."
+   },
+   {
+    "name": "Lunges",
+    "category": 1,
+    "muscle": 5,
+    "equipment": 3,
+    "notes": "Step forward, both knees at 90°, push back."
+   },
+   {
+    "name": "Kettlebell swing",
+    "category": 1,
+    "muscle": 6,
+    "equipment": 4,
+    "notes": "Hinge at the hips, snap them forward to swing the bell to chest height."
+   },
+   {
+    "name": "Running",
+    "category": 2,
+    "muscle": 8,
+    "equipment": 8
+   },
+   {
+    "name": "Rowing",
+    "category": 2,
+    "muscle": 8,
+    "equipment": 10
+   },
+   {
+    "name": "Cycling",
+    "category": 2,
+    "muscle": 5,
+    "equipment": 9
+   },
+   {
+    "name": "Yoga flow",
+    "category": 3,
+    "muscle": 8,
+    "equipment": 1,
+    "notes": "Sun salutations, hip openers and twists."
+   },
+   {
+    "name": "Single-leg stand",
+    "category": 4,
+    "muscle": 5,
+    "equipment": 1,
+    "notes": "Stand on one leg, eyes closed for more challenge."
+   }
+  ],
+  "workout": [
+   {
+    "title": "Push day",
+    "wdate": "2026-11-16",
+    "duration": 60,
+    "effort": 7,
+    "notes": "Bench felt strong."
+   },
+   {
+    "title": "Morning run",
+    "wdate": "2026-11-17",
+    "duration": 32,
+    "effort": 6
+   },
+   {
+    "title": "Leg day",
+    "wdate": "2026-11-19",
+    "duration": 70,
+    "effort": 8,
+    "notes": "New squat best: 95 kg."
+   },
+   {
+    "title": "Pull day",
+    "wdate": "2026-11-21",
+    "duration": 55,
+    "effort": 7
+   },
+   {
+    "title": "Yoga & core",
+    "wdate": "2026-11-23",
+    "duration": 45,
+    "effort": 4,
+    "notes": "Recovery."
+   },
+   {
+    "title": "Full body",
+    "wdate": "2026-11-25",
+    "duration": 65,
+    "effort": 8
+   }
+  ],
+  "workout_set": [
+   {
+    "workout": 1,
+    "exercise": 1,
+    "setnum": 1,
+    "reps": 10,
+    "weight": 60
+   },
+   {
+    "workout": 1,
+    "exercise": 1,
+    "setnum": 2,
+    "reps": 8,
+    "weight": 65
+   },
+   {
+    "workout": 1,
+    "exercise": 1,
+    "setnum": 3,
+    "reps": 6,
+    "weight": 70
+   },
+   {
+    "workout": 1,
+    "exercise": 4,
+    "setnum": 1,
+    "reps": 8,
+    "weight": 40
+   },
+   {
+    "workout": 1,
+    "exercise": 4,
+    "setnum": 2,
+    "reps": 8,
+    "weight": 40
+   },
+   {
+    "workout": 2,
+    "exercise": 10,
+    "setnum": 1,
+    "minutes": 30,
+    "distance": 5.2
+   },
+   {
+    "workout": 3,
+    "exercise": 2,
+    "setnum": 1,
+    "reps": 8,
+    "weight": 80
+   },
+   {
+    "workout": 3,
+    "exercise": 2,
+    "setnum": 2,
+    "reps": 6,
+    "weight": 90
+   },
+   {
+    "workout": 3,
+    "exercise": 2,
+    "setnum": 3,
+    "reps": 5,
+    "weight": 95
+   },
+   {
+    "workout": 3,
+    "exercise": 8,
+    "setnum": 1,
+    "reps": 12,
+    "weight": 16
+   },
+   {
+    "workout": 3,
+    "exercise": 8,
+    "setnum": 2,
+    "reps": 12,
+    "weight": 16
+   },
+   {
+    "workout": 4,
+    "exercise": 3,
+    "setnum": 1,
+    "reps": 5,
+    "weight": 100
+   },
+   {
+    "workout": 4,
+    "exercise": 3,
+    "setnum": 2,
+    "reps": 5,
+    "weight": 110
+   },
+   {
+    "workout": 4,
+    "exercise": 5,
+    "setnum": 1,
+    "reps": 8
+   },
+   {
+    "workout": 4,
+    "exercise": 5,
+    "setnum": 2,
+    "reps": 7
+   },
+   {
+    "workout": 4,
+    "exercise": 5,
+    "setnum": 3,
+    "reps": 6
+   },
+   {
+    "workout": 4,
+    "exercise": 6,
+    "setnum": 1,
+    "reps": 12,
+    "weight": 12
+   },
+   {
+    "workout": 4,
+    "exercise": 6,
+    "setnum": 2,
+    "reps": 10,
+    "weight": 14
+   },
+   {
+    "workout": 5,
+    "exercise": 13,
+    "setnum": 1,
+    "minutes": 30
+   },
+   {
+    "workout": 5,
+    "exercise": 7,
+    "setnum": 1,
+    "minutes": 1.5
+   },
+   {
+    "workout": 5,
+    "exercise": 7,
+    "setnum": 2,
+    "minutes": 1.5
+   },
+   {
+    "workout": 5,
+    "exercise": 14,
+    "setnum": 1,
+    "minutes": 2
+   },
+   {
+    "workout": 6,
+    "exercise": 2,
+    "setnum": 1,
+    "reps": 8,
+    "weight": 80
+   },
+   {
+    "workout": 6,
+    "exercise": 1,
+    "setnum": 1,
+    "reps": 8,
+    "weight": 65
+   },
+   {
+    "workout": 6,
+    "exercise": 3,
+    "setnum": 1,
+    "reps": 5,
+    "weight": 100
+   },
+   {
+    "workout": 6,
+    "exercise": 9,
+    "setnum": 1,
+    "reps": 20,
+    "weight": 16
+   },
+   {
+    "workout": 6,
+    "exercise": 11,
+    "setnum": 1,
+    "minutes": 10,
+    "distance": 2
+   }
+  ]
+ },
+ "requires": []
+}
