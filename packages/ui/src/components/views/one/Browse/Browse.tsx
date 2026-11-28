@@ -1,7 +1,7 @@
 // Evolutility-UI-React :: /views/one/Browse.tsx
 
 // Read-only view to browse one record. Same panels as the Edit view (groups,
-// widths, order of the fields); empty fields are hidden (they can be shown).
+// widths, order of the fields); all fields are shown, even empty ones.
 // The editing actions are in the header (pencil and menu).
 // In "Edit layout" or "Edit fields" mode: the panels of the form.
 
@@ -9,16 +9,14 @@
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------
-import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { i18n_actions, i18n_browse } from "i18n/i18n";
+import { i18n_actions } from "i18n/i18n";
 import Button from "components/ui/Button/Button";
 import Field from "components/Field/Field";
 import FieldLabel from "components/Field/FieldLabel";
 import Panel from "components/ui/Panel/Panel";
 import config from "config";
 import { useCan } from "utils/session";
-import { lcRead, lcRemove, lcWrite } from "utils/localStorage";
 import Collection from "../shared/Collection/Collection";
 import FormGroups, { useDesignMode } from "../shared/FormGroups/FormGroups";
 import Comments from "../shared/Comments/Comments";
@@ -30,24 +28,6 @@ import type { Field as FieldDef, Model, RecordData } from "types/model";
 
 import "../shared/Form.scss";
 import "./Browse.scss";
-
-// - "Show empty fields": remembered in the browser (all the objects)
-const showEmptyKey = "browse-show-empty";
-const readShowEmpty = (): boolean => {
-  try {
-    return lcRead(showEmptyKey) === "1";
-  } catch {
-    return false;
-  }
-};
-const writeShowEmpty = (show: boolean) => {
-  try {
-    if (show) lcWrite(showEmptyKey, "1");
-    else lcRemove(showEmptyKey);
-  } catch {
-    // - no localStorage (private mode...): not remembered
-  }
-};
 
 export interface BrowseProps {
   entity: string;
@@ -62,7 +42,6 @@ export interface BrowseProps {
 const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
   const { id: idParam = 0 } = useParams<{ id: string }>();
   const id = idProp ?? idParam;
-  const [showEmpty, setShowEmpty] = useState(readShowEmpty);
   const designMode = useDesignMode() && !model.dataSource;
   const jsonMode = useJsonMode();
   // - Edit button: editors, on the objects which can be changed (not in a
@@ -74,7 +53,7 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
     <Field key={f.id} fieldDef={f} value={data?.[f.id]} readOnly />
   );
 
-  const { groups, nbEmpty } = browseGroups(model, data, showEmpty);
+  const { groups } = browseGroups(model, data, true);
 
   // - "JSON" mode (menu ⋮): the record as JSON, instead of the form
   if (jsonMode) {
@@ -111,20 +90,6 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
               </div>
             </Panel>
           ))
-        )}
-        {!designMode && nbEmpty > 0 && (
-          <button
-            type="button"
-            className="evo-browse-empty noprint"
-            onClick={() => {
-              setShowEmpty(!showEmpty);
-              writeShowEmpty(!showEmpty);
-            }}
-          >
-            {showEmpty
-              ? i18n_browse.hideEmpty
-              : i18n_browse.showEmpty.replace("{0}", String(nbEmpty))}
-          </button>
         )}
         {model.collections?.map((c) => {
           const cData = data[c.id];
