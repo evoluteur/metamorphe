@@ -174,7 +174,10 @@ const Edit = ({
                 parentEntity={model.id}
                 parentId={id}
                 parentTitle={parentTitle}
-                withActions={!onCancel}
+                // - also in a side panel (ex: an album opened from its
+                // - artist): "Add {name}" and the menus of the rows open
+                // - another side panel, on top of it
+                withActions
                 panel={{
                   title: c.title,
                   count: cData?.length,
