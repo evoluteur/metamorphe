@@ -18,7 +18,14 @@ import type { Field } from "./types.ts";
 
 export const mask = "***";
 
-const textTypes: string[] = [ft.text, ft.textml, ft.html, ft.email, ft.url];
+const textTypes: string[] = [
+  ft.text,
+  ft.textml,
+  ft.html,
+  ft.md,
+  ft.email,
+  ft.url,
+];
 
 // - first character of each word, then "***"
 const maskWord = (w: string) => (w.length > 1 ? w[0] + mask : w);
@@ -31,7 +38,9 @@ export const anonymizeEmail = (s: string) => {
   const parts = s.slice(at + 1).split(".");
   const domain =
     parts.length > 1
-      ? [maskWord(parts.slice(0, -1).join(".")), parts[parts.length - 1]].join(".")
+      ? [maskWord(parts.slice(0, -1).join(".")), parts[parts.length - 1]].join(
+          ".",
+        )
       : maskWord(parts[0]);
   return maskWord(s.slice(0, at)) + "@" + domain;
 };
@@ -71,7 +80,8 @@ const piiOf = (fields: Field[]) =>
   fields.filter((f) => f && (f.pii || lovTextIsPii(f)));
 
 export const hasPii = (fields: (Field | string)[] | undefined) =>
-  !!fields && piiOf(fields.filter((f) => typeof f !== "string") as Field[]).length > 0;
+  !!fields &&
+  piiOf(fields.filter((f) => typeof f !== "string") as Field[]).length > 0;
 
 // - a record (or rows) w/ its pii values anonymized (in place)
 export function anonymizeRecords<T>(fields: Field[], data: T): T {

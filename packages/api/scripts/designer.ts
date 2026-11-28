@@ -21,7 +21,9 @@ function sendError(res: Response, err: unknown) {
     logger.logError(err.message);
     res.status(err.status);
     return res.json(
-      err.invalids ? { error: err.message, invalids: err.invalids } : { error: err.message },
+      err.invalids
+        ? { error: err.message, invalids: err.invalids }
+        : { error: err.message },
     );
   }
   logger.logError(err);
@@ -60,7 +62,9 @@ export async function getModel(req: Request, res: Response) {
   logger.logReq("GET one MODEL", req);
   try {
     const m = await store.getStoredModel(req.params.id as string);
-    return m ? res.json(m) : badRequest(res, `Model not found: "${req.params.id}".`, 404);
+    return m
+      ? res.json(m)
+      : badRequest(res, `Model not found: "${req.params.id}".`, 404);
   } catch (err) {
     return sendError(res, err);
   }
@@ -95,7 +99,10 @@ export async function getHistoryVersion(req: Request, res: Response) {
 export async function createModel(req: Request, res: Response) {
   logger.logReq("POST MODEL", req);
   try {
-    const r = await store.saveModel(req.body, { create: true, dryRun: isDryRun(req) });
+    const r = await store.saveModel(req.body, {
+      create: true,
+      dryRun: isDryRun(req),
+    });
     return res.status(r.dryRun ? 200 : 201).json(saveResponse(r));
   } catch (err) {
     return sendError(res, err);

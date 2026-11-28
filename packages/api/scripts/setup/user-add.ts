@@ -11,7 +11,12 @@
 
 import crypto from "crypto";
 import { closeDb } from "../utils/query.ts";
-import { minPasswordLength, roles, upsertUser, type Role } from "../utils/auth.ts";
+import {
+  minPasswordLength,
+  roles,
+  upsertUser,
+  type Role,
+} from "../utils/auth.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string) =>
@@ -26,9 +31,12 @@ const fail = (msg: string) => {
   process.exit(1);
 };
 
-if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) fail("A valid email is required.");
-if (!roles.includes(role as Role)) fail(`Role must be one of: ${roles.join(", ")}.`);
-const password = opt("password") || crypto.randomBytes(12).toString("base64url");
+if (!email || !/^[^\s@]+@[^\s@]+$/.test(email))
+  fail("A valid email is required.");
+if (!roles.includes(role as Role))
+  fail(`Role must be one of: ${roles.join(", ")}.`);
+const password =
+  opt("password") || crypto.randomBytes(12).toString("base64url");
 if (password.length < minPasswordLength) {
   fail(`The password must have at least ${minPasswordLength} characters.`);
 }

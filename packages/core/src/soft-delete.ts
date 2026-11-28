@@ -22,7 +22,9 @@ export const sqlNotDeleted = (
   m: Model | string | undefined | null,
   alias = "t1",
 ): string | null =>
-  isSoftDelete(m) ? `${alias ? alias + "." : ""}${deletedColumn} IS NULL` : null;
+  isSoftDelete(m)
+    ? `${alias ? alias + "." : ""}${deletedColumn} IS NULL`
+    : null;
 
 // - SQL to delete records (ids in $1, $2...): flags them as deleted
 export const sqlSoftDelete = (m: Model, ids: string[]) =>

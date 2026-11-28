@@ -53,7 +53,9 @@ export function makeShutdown({
     timer.unref?.();
 
     // - stop accepting connections, wait for the requests in progress
-    const closed = new Promise<void>((resolve) => server.close(() => resolve()));
+    const closed = new Promise<void>((resolve) =>
+      server.close(() => resolve()),
+    );
     // - keep-alive connections w/o request would keep the server open
     server.closeIdleConnections?.();
     await closed;
@@ -70,7 +72,9 @@ export function makeShutdown({
 }
 
 // - call shutdown on stop signals and on errors that would crash the process
-export function handleShutdown(shutdown: (reason: string, code?: number) => unknown) {
+export function handleShutdown(
+  shutdown: (reason: string, code?: number) => unknown,
+) {
   process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
   process.on("uncaughtException", (err) => {

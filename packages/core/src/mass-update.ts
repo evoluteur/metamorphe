@@ -40,7 +40,15 @@ export const changesOf = (body: MassUpdateBody): MassUpdateChange[] =>
 export const previewSize = 10;
 
 // - operations available for a field (also used by the UI)
-const textOps = ["upper", "lower", "capitalize", "trim", "prefix", "suffix", "replace"];
+const textOps = [
+  "upper",
+  "lower",
+  "capitalize",
+  "trim",
+  "prefix",
+  "suffix",
+  "replace",
+];
 export const massUpdateOps = (f: Field): string[] => {
   if (!isUpdatable(f)) return [];
   if (f.type === ft.bool) return ["set", "toggle"];
@@ -56,13 +64,12 @@ export const isUpdatable = (f: Field) =>
   !f.readOnly &&
   !dico.fieldIsArray(f) &&
   f.column !== "id" &&
-  !(
-    [ft.json, ft.list, ft.image, ft.hidden, "formula"] as string[]
-  ).includes(f.type as string);
+  !([ft.json, ft.list, ft.image, ft.hidden, "formula"] as string[]).includes(
+    f.type as string,
+  );
 
 type Result =
-  | { sql: string; params: unknown[]; n?: number }
-  | { error: string };
+  { sql: string; params: unknown[]; n?: number } | { error: string };
 
 const isNum = (v: unknown) =>
   (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) &&
@@ -118,7 +125,9 @@ function sqlNewValue(
     case "set":
       if (f.type === ft.bool) {
         return {
-          expr: p(value === true || value === "true" || value === "1") + "::boolean",
+          expr:
+            p(value === true || value === "true" || value === "1") +
+            "::boolean",
         };
       }
       if (dico.fieldIsNumber(f)) {
@@ -129,7 +138,9 @@ function sqlNewValue(
     case "add":
     case "multiply":
       if (!isNum(value)) return { error: "The value must be a number." };
-      return { expr: `${col} ${op === "add" ? "+" : "*"} ${p(Number(value))}::numeric` };
+      return {
+        expr: `${col} ${op === "add" ? "+" : "*"} ${p(Number(value))}::numeric`,
+      };
     case "shiftDays":
       if (!Number.isInteger(Number(value))) {
         return { error: "The number of days must be an integer." };
@@ -192,8 +203,7 @@ export function sqlMassUpdate(
   if (body.preview) {
     const cols = built
       .map(
-        (b, i) =>
-          `t1."${b.f.column}" AS c${i}, ${b.expr ?? "NULL"} AS p${i}`,
+        (b, i) => `t1."${b.f.column}" AS c${i}, ${b.expr ?? "NULL"} AS p${i}`,
       )
       .join(", ");
     return {

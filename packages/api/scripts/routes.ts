@@ -18,6 +18,7 @@ import { getAPIs, getVersion } from "./info.ts";
 import { getOpenAPISpec } from "./openapi.ts";
 import designer from "./designer.ts";
 import dbTables from "./db-tables.ts";
+import blueprints from "./blueprints.ts";
 import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
@@ -94,6 +95,9 @@ if (config.apiDesigner) {
   // - tables of the database, and a model for one of them (admins)
   router.get(apiPath + "meta/db/tables", dbTables.getTables);
   router.get(apiPath + "meta/db/tables/:table/model", dbTables.getTableModel);
+  // - Setup: blueprint library (app templates), create apps from them (admins)
+  router.get(apiPath + "meta/blueprints", blueprints.getBlueprints);
+  router.post(apiPath + "meta/blueprints/install", blueprints.install);
 }
 // #endregion
 

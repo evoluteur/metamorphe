@@ -457,7 +457,9 @@ export function modelFromTable(
     fields[0];
   let nbInMany = 0;
   fields.forEach((f) => {
-    const big = ["textmultiline", "json", "html"].includes(f.type as string);
+    const big = ["textmultiline", "markdown", "json", "html"].includes(
+      f.type as string,
+    );
     if ((f === titleF || !big) && nbInMany < 6) {
       f.inMany = true;
       nbInMany++;

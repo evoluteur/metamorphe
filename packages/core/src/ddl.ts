@@ -23,6 +23,7 @@ export const ft_postgreSQL: Record<string, string> = {
   lov: "integer",
   list: "integer[]", // many values for one field (array of integer for ids in lovTable)
   html: "text",
+  markdown: "text",
   email: "text",
   pix: "text",
   //geoloc: 'geolocation',
@@ -74,12 +75,19 @@ export const sqlComment = (target: string, targetName: string, text?: string) =>
   (text ? text.replace(/'/g, "") : "") +
   "';\n";
 
-const sqlIndex = (index: string, table: string, column: string) =>
+const sqlIndex = (
+  index: string,
+  table: string,
+  column: string,
+  method = "btree",
+) =>
   "CREATE INDEX IF NOT EXISTS idx_" +
   index +
   " ON " +
   table +
-  " USING btree (" +
+  " USING " +
+  method +
+  " (" +
   column +
   ");\n";
 
@@ -157,7 +165,8 @@ export function sqlCreatePopulateLOV(
 const columnDef = (f: Field, tName: string, forAlter: boolean) => {
   let sql0 = '"' + f.column + '" ' + pgType(f);
   if (f.type === ft.lov) {
-    if (f.deleteTrigger && f.lovTable) {
+    // - (no foreign key for a list of ids)
+    if (f.deleteTrigger && f.lovTable && !fieldIsArray(f)) {
       sql0 +=
         (forAlter ? "" : " NOT NULL") +
         " REFERENCES " +
@@ -171,11 +180,13 @@ const columnDef = (f: Field, tName: string, forAlter: boolean) => {
   return sql0;
 };
 
+// - (a list of ids: GIN, for "= ANY" and "&&")
 const lovIndex = (f: Field, tName: string) =>
   sqlIndex(
     tName + "_" + f.column!.toLowerCase(),
     tableWithSchema(tName),
     '"' + f.column + '"',
+    fieldIsArray(f) ? "gin" : "btree",
   );
 
 // - trigger function to set the "updated at" column (created when needed,
@@ -421,6 +432,12 @@ export function diffModels(oldM: Model | undefined, newM: Model): ModelDiff {
       diff.warnings.push(
         `Column "${f.column}" (field "${f.id}") is no longer used. It is kept in table "${tName}" with its data.`,
       );
+      // - a required field removed: its column must not block new records
+      if (f.required) {
+        diff.sql.push(
+          `ALTER TABLE ${tableWithSchema(tName)} ALTER COLUMN "${f.column}" DROP NOT NULL;\n`,
+        );
+      }
     }
   });
 

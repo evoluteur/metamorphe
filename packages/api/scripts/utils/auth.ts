@@ -17,6 +17,7 @@ import crypto from "crypto";
 import { promisify } from "util";
 import type { NextFunction, Request, Response } from "express";
 import config from "../../config.ts";
+import logger from "./logger.ts";
 import { db } from "@metamorphe/core/db";
 import { getModel } from "@metamorphe/core/model-manager";
 
@@ -172,7 +173,13 @@ export function requiredRole(method: string, path: string): Role | null {
   if (p === "chat") return "viewer";
   // - favorites: of the user, any logged-in user
   if (/^[^/]+\/\d+\/favorite$/.test(p)) return "viewer";
-  if (p.startsWith("db/") || p.startsWith("meta/db/")) return "admin";
+  if (
+    p.startsWith("db/") ||
+    p.startsWith("meta/db/") ||
+    p.startsWith("meta/blueprints")
+  ) {
+    return "admin";
+  }
   // - Admin section (world "admin", ex: groups of users): admins only
   if (getModel(p.split("/")[0])?.world === "admin") return "admin";
   // - mass update changes many records at once
@@ -201,6 +208,15 @@ export async function authenticate(
     req.role = req.user?.role || c.anonymousRole;
     next();
   } catch (err) {
+    // - no users/sessions tables yet (new database): not logged in
+    if ((err as { code?: string }).code === "42P01") {
+      logger.logError(
+        'Table evol_session not found: run the SQL script "005_create_evol" from packages/models (npm run codegen).',
+      );
+      req.user = null;
+      req.role = c.anonymousRole;
+      return next();
+    }
     next(err);
   }
 }

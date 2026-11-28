@@ -6,7 +6,7 @@ import {
   stripComputed,
 } from "../src/model-validate.ts";
 import { testModels } from "./fixtures/models/index.ts";
-import type { Model } from "../src/types.ts";
+import type { Field, Model } from "../src/types.ts";
 
 const base = (): Model =>
   ({
@@ -111,8 +111,8 @@ describe("validateModel", () => {
       ...([
         {
           id: "specs",
-        type: "json",
-        label: "Specs",
+          type: "json",
+          label: "Specs",
           schema: { type: "object", properties: { color: { type: "string" } } },
         },
         { id: "bad", type: "json", label: "Bad", schema: "x" },
@@ -127,16 +127,18 @@ describe("validateModel", () => {
 
   it("checks references to other models", () => {
     const m = base();
-    m.fields.push({ id: "author", type: "lov", label: "Author", object: "author" });
+    m.fields.push({
+      id: "author",
+      type: "lov",
+      label: "Author",
+      object: "author",
+    });
     m.collections = [{ id: "reviews", object: "review" }];
     assert.deepEqual(conditions(m), [
       "fields[2] (author).object",
       "collections[0].object",
     ]);
-    assert.deepEqual(
-      conditions(m, { author: base(), review: base() }),
-      [],
-    );
+    assert.deepEqual(conditions(m, { author: base(), review: base() }), []);
   });
 
   it("checks collections orderBy", () => {
@@ -156,6 +158,35 @@ describe("validateModel", () => {
     assert.ok(ids.includes("name"));
   });
 
+  it("checks the widget of the fields (slider: number w/ min and max)", () => {
+    const m = base();
+    const pages = m.fields[1] as Field;
+    Object.assign(pages, { widget: "slider", min: 0, max: 10 });
+    assert.deepEqual(conditions(m), []);
+    Object.assign(pages, { max: 0 });
+    assert.deepEqual(conditions(m), ["fields[1] (pages).widget"]);
+    Object.assign(pages, { max: 10, widget: "stars" });
+    assert.deepEqual(conditions(m), ["fields[1] (pages).widget"]);
+    const title = m.fields[0] as Field;
+    Object.assign(pages, { widget: undefined });
+    Object.assign(title, { widget: "slider", min: 0, max: 10 });
+    assert.deepEqual(conditions(m), ["fields[0] (title).widget"]);
+  });
+
+  it("accepts tabs in groups (w/o fields), not other types", () => {
+    const m = base();
+    m.groups = [
+      { type: "tab", label: "Main" },
+      { type: "panel", label: "P1", fields: ["title"] },
+      { type: "tab", label: "More", fields: [] },
+    ] as Model["groups"];
+    assert.deepEqual(conditions(m), []);
+    m.groups = [{ type: "accordion", fields: ["title"] }] as Model["groups"];
+    assert.deepEqual(conditions(m), ["groups[0].type"]);
+    m.groups = [{ type: "panel", label: "P1" }] as Model["groups"];
+    assert.deepEqual(conditions(m), ["groups[0].fields"]);
+  });
+
   it("warns about unknown fields in groups", () => {
     const m = base();
     m.groups = [{ id: "g1", fields: ["title", "nope"] }];
@@ -169,7 +200,12 @@ describe("normalizeModel lovTable", () => {
   it("sets the lov table of lov fields", () => {
     const m = base();
     m.fields.push({ id: "genre", type: "lov", label: "Genre", list: [] });
-    m.fields.push({ id: "author", type: "lov", label: "Author", object: "author" });
+    m.fields.push({
+      id: "author",
+      type: "lov",
+      label: "Author",
+      object: "author",
+    });
     const n = normalizeModel(m, {
       author: { ...base(), id: "author", table: "people" },
     });

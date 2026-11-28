@@ -1,0 +1,208 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  readLibrary,
+  blueprintInfo,
+  installOrder,
+  sqlInsertRow,
+  sqlValue,
+  type Blueprint,
+} from "../src/blueprints.ts";
+import { normalizeModel, validateModel } from "../src/model-validate.ts";
+import config from "../src/config.ts";
+import type { Field, Model } from "../src/types.ts";
+
+const S = `"${config.schema}"`;
+
+const model = (id: string, fields: Partial<Field>[], extra = {}): Model =>
+  ({
+    id,
+    name: id,
+    namePlural: id + "s",
+    table: id,
+    fields: fields.map((f) => ({ label: f.id, type: "text", ...f })),
+    ...extra,
+  }) as Model;
+
+const bp = (id: string, models: Model[], requires: string[] = []) =>
+  ({ id, name: id, description: "", models, requires }) as Blueprint;
+
+describe("blueprint library", () => {
+  const library = readLibrary();
+
+  it("has the app templates", () => {
+    const ids = library.map((b) => b.id);
+    ["tasks", "contacts", "music", "dreams", "gym"].forEach((id) =>
+      assert.ok(ids.includes(id), id),
+    );
+  });
+
+  it("has valid models", () => {
+    const all = library.flatMap((b) => b.models.map((m) => normalizeModel(m)));
+    all.forEach((m) => {
+      const others = Object.fromEntries(
+        all.filter((o) => o.id !== m.id).map((o) => [o.id, o]),
+      );
+      assert.deepEqual(validateModel(m, others).invalids, [], m.id);
+    });
+  });
+
+  it("lists models and sample rows", () => {
+    const info = blueprintInfo(library.find((b) => b.id === "dreams")!);
+    assert.deepEqual(
+      info.models.map((m) => m.id),
+      ["dream", "dream_interpretation"],
+    );
+    assert.ok(info.sampleRows > 0);
+    assert.equal(info.installed, false);
+  });
+});
+
+describe("installOrder", () => {
+  const a = bp("a", [model("ma", [{ id: "t" }])]);
+  const b = bp(
+    "b",
+    [model("mb", [{ id: "x", type: "lov", object: "ma" }])],
+    ["ma"],
+  );
+
+  it("installs the required blueprints first", () => {
+    assert.deepEqual(
+      installOrder(["b"], [a, b]).map((x) => x.id),
+      ["a", "b"],
+    );
+    assert.deepEqual(
+      installOrder(["b", "a"], [a, b]).map((x) => x.id),
+      ["a", "b"],
+    );
+  });
+
+  it("fails for unknown blueprints or objects", () => {
+    assert.throws(() => installOrder(["zz"], [a]), /not found/);
+    assert.throws(() => installOrder(["b"], [b]), /needs the object "ma"/);
+  });
+});
+
+describe("sample rows", () => {
+  const m = model("dream", [
+    { id: "title" },
+    { id: "mood", type: "lov" },
+    { id: "symbols", type: "text", isArray: true } as Partial<Field>,
+    { id: "meta", type: "json" },
+    { id: "calc", type: "formula" },
+  ]);
+
+  it("formats the values", () => {
+    assert.equal(sqlValue(m.fields[3], { a: 1 }), '{"a":1}');
+    assert.deepEqual(sqlValue(m.fields[2], ["x"]), ["x"]);
+    assert.equal(sqlValue(m.fields[2], "x"), null);
+    assert.equal(sqlValue(m.fields[0], undefined), null);
+  });
+
+  it("inserts w/ the position as id", () => {
+    const { sql, values } = sqlInsertRow(
+      m,
+      { title: "Fly", mood: 2, symbols: ["sky"], calc: 1, other: 3 },
+      4,
+      { visibility: "public" },
+    );
+    assert.equal(
+      sql,
+      `INSERT INTO ${S}."dream" ("id", "title", "mood", "symbols", "visibility") VALUES ($1, $2, $3, $4, $5)`,
+    );
+    assert.deepEqual(values, [5, "Fly", 2, ["sky"], "public"]);
+  });
+
+  it("keeps the id of a row", () => {
+    assert.equal(sqlInsertRow(m, { id: 9, title: "x" }, 0).values[0], 9);
+  });
+});
+
+describe("modelsOrder", () => {
+  it("creates the objects that lists point to first", async () => {
+    const { modelsOrder } = await import("../src/blueprints.ts");
+    const child = model("interp", [
+      { id: "dream", type: "lov", object: "dream" },
+    ]);
+    const parent = model("dream", [{ id: "t" }], {
+      collections: [{ id: "interps", object: "interp", column: "dream" }],
+    });
+    assert.deepEqual(
+      modelsOrder([child, parent]).map((m) => m.id),
+      ["dream", "interp"],
+    );
+  });
+});
+
+describe("copyBlueprint", async () => {
+  const { copyBlueprint, appKey } = await import("../src/blueprints.ts");
+  const library = readLibrary();
+  const dreams = library.find((b) => b.id === "dreams")!;
+  const tasks = library.find((b) => b.id === "tasks")!;
+
+  it("makes a key from the name", () => {
+    assert.equal(appKey("Rêves de Nuit!"), "reves_de_nuit");
+    assert.equal(appKey("2026 tasks"), "app_2026_tasks");
+    assert.throws(() => copyBlueprint(tasks, { name: "!!" }), /Invalid/);
+  });
+
+  it("copies an app w/ new tables", () => {
+    const c = copyBlueprint(dreams, { name: "Night dreams" });
+    assert.deepEqual(
+      c.models.map((m) => [m.id, m.table, m.world]),
+      [
+        ["night_dreams_dream", "night_dreams_dream", "Night dreams"],
+        [
+          "night_dreams_dream_interpretation",
+          "night_dreams_dream_interpretation",
+          "Night dreams",
+        ],
+      ],
+    );
+    const [dream, interp] = c.models;
+    assert.equal(
+      interp.fields.find((f) => f.id === "dream")!.object,
+      "night_dreams_dream",
+    );
+    assert.equal(
+      interp.fields.find((f) => f.id === "dream")!.lovTable,
+      "night_dreams_dream",
+    );
+    assert.equal(
+      dream.fields.find((f) => f.id === "mood")!.lovTable,
+      "night_dreams_dream_mood",
+    );
+    assert.equal(
+      dream.collections![0].object,
+      "night_dreams_dream_interpretation",
+    );
+    assert.ok(c.data!.night_dreams_dream.length > 0);
+    // - valid models (w/ each other)
+    const all = c.models.map((m) => normalizeModel(m));
+    all.forEach((m) => {
+      const others = Object.fromEntries(
+        all.filter((o) => o.id !== m.id).map((o) => [o.id, o]),
+      );
+      assert.deepEqual(validateModel(m, others).invalids, [], m.id);
+    });
+  });
+
+  it("copies an app on the same tables (shared data)", () => {
+    const c = copyBlueprint(dreams, { name: "Night dreams", newTables: false });
+    assert.deepEqual(
+      c.models.map((m) => m.table),
+      dreams.models.map((m) => m.table),
+    );
+    assert.equal(
+      c.models[0].fields.find((f) => f.id === "mood")!.lovTable,
+      dreams.models[0].fields.find((f) => f.id === "mood")!.lovTable,
+    );
+    assert.deepEqual(c.data, {});
+  });
+
+  it("names a single object after the app", () => {
+    const c = copyBlueprint(tasks, { name: "Work tasks" });
+    assert.equal(c.models[0].id, "work_tasks");
+    assert.equal(c.models[0].title, "Work tasks");
+  });
+});

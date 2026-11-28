@@ -88,8 +88,11 @@ const fnPrep = (fields: Field[]) => (data: Record<string, unknown>) => {
 };
 
 // - returns a summary on a single table
-export async function getStats(req: { entity: string; user?: { id: number } | null; role?: Role | null }) {
-
+export async function getStats(req: {
+  entity: string;
+  user?: { id: number } | null;
+  role?: Role | null;
+}) {
   const mid = req.entity,
     m = getModel(mid);
 

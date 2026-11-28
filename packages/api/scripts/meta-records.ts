@@ -53,7 +53,9 @@ function sendError(res: Response, err: unknown) {
     logger.logError(err.message);
     res.status(err.status);
     return res.json(
-      err.invalids ? { error: err.message, invalids: err.invalids } : { error: err.message },
+      err.invalids
+        ? { error: err.message, invalids: err.invalids }
+        : { error: err.message },
     );
   }
   logger.logError(err);
@@ -62,11 +64,11 @@ function sendError(res: Response, err: unknown) {
 
 const loadModels = async () => (await store.listModels()) as StoredModel[];
 
-
 async function allRecords(meta: Model): Promise<Rec[]> {
   const all = await loadModels();
   const ms = userModels(all);
-  if (meta.dataSource === "json") return ms.map((m) => toJsonRecord(m, meta, all));
+  if (meta.dataSource === "json")
+    return ms.map((m) => toJsonRecord(m, meta, all));
   return meta.dataSource === "models"
     ? ms.map((m) => toObjectRecord(m, meta, all))
     : ms.flatMap((m) => fieldRecords(m, meta, all));
@@ -124,7 +126,11 @@ export const getOne = async (req: Request, res: Response, meta: Model) => {
 };
 
 // - GET :entity/collec/:collec?id=
-export const getCollection = async (req: Request, res: Response, meta: Model) => {
+export const getCollection = async (
+  req: Request,
+  res: Response,
+  meta: Model,
+) => {
   logger.logReq("GET COLLEC (designer)", req);
   const id = req.query.id as string;
   if (meta.dataSource !== "models" || req.params.collec !== "object_fields") {
@@ -193,27 +199,54 @@ export const insertOne = async (req: Request, res: Response, meta: Model) => {
   const body = (req.body || {}) as Rec;
   try {
     if (meta.dataSource === "json") {
-      return await saveAndAnswer(res, meta, modelOfBody(body), { create: true }, (m, all) =>
-        toJsonRecord(m, meta, all), 201);
+      return await saveAndAnswer(
+        res,
+        meta,
+        modelOfBody(body),
+        { create: true },
+        (m, all) => toJsonRecord(m, meta, all),
+        201,
+      );
     }
     if (meta.dataSource === "models") {
       if (!body.id) throw new ModelError("The object id is required.");
-      return await saveAndAnswer(res, meta, newModel(body), { create: true }, (m, all) =>
-        toObjectRecord(m, meta, all), 201);
+      return await saveAndAnswer(
+        res,
+        meta,
+        newModel(body),
+        { create: true },
+        (m, all) => toObjectRecord(m, meta, all),
+        201,
+      );
     }
-    if (!body.model) throw new ModelError("The object of the field is required.");
+    if (!body.model)
+      throw new ModelError("The object of the field is required.");
     if (!body.fid) throw new ModelError("The field id is required.");
     const stored = await findModel(String(body.model));
     const m = stripMeta(stored);
     if (m.fields.some((f) => f.id === body.fid)) {
-      throw new ModelError(`Field "${body.fid}" already exists in "${m.id}".`, 409);
+      throw new ModelError(
+        `Field "${body.fid}" already exists in "${m.id}".`,
+        409,
+      );
     }
-    const f = applyPatch({ id: body.fid } as Rec, body, fieldProps) as unknown as Field;
+    const f = applyPatch(
+      { id: body.fid } as Rec,
+      body,
+      fieldProps,
+    ) as unknown as Field;
     m.fields.push(f);
-    return await saveAndAnswer(res, meta, m, { version: stored._version }, (sm, all) => {
-      const idx = sm.fields.findIndex((x) => x.id === f.id);
-      return toFieldRecord(sm, sm.fields[idx], idx, meta, all);
-    }, 201);
+    return await saveAndAnswer(
+      res,
+      meta,
+      m,
+      { version: stored._version },
+      (sm, all) => {
+        const idx = sm.fields.findIndex((x) => x.id === f.id);
+        return toFieldRecord(sm, sm.fields[idx], idx, meta, all);
+      },
+      201,
+    );
   } catch (err) {
     return sendError(res, err);
   }
@@ -231,8 +264,13 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
       if (m.id !== id) {
         throw new ModelError(`The id of an object can't be changed ("${id}").`);
       }
-      return await saveAndAnswer(res, meta, m, { version: stored._version }, (sm, all) =>
-        toJsonRecord(sm, meta, all));
+      return await saveAndAnswer(
+        res,
+        meta,
+        m,
+        { version: stored._version },
+        (sm, all) => toJsonRecord(sm, meta, all),
+      );
     }
     if (meta.dataSource === "models") {
       if (body.id && body.id !== id) {
@@ -242,8 +280,13 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
       const m = stripMeta(stored);
       applyPatch(m as unknown as Rec, body, objectProps);
       if ("label" in body && m.title) m.title = m.label;
-      return await saveAndAnswer(res, meta, m, { version: stored._version }, (sm, all) =>
-        toObjectRecord(sm, meta, all));
+      return await saveAndAnswer(
+        res,
+        meta,
+        m,
+        { version: stored._version },
+        (sm, all) => toObjectRecord(sm, meta, all),
+      );
     }
     const ids = splitFieldRecordId(id);
     if (!ids) throw new ModelError(`Field not found: "${id}".`, 404);
@@ -258,17 +301,26 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
     const newId = body.fid ? String(body.fid) : f.id;
     if (newId !== f.id) {
       if (m.fields.some((x) => x.id === newId)) {
-        throw new ModelError(`Field "${newId}" already exists in "${m.id}".`, 409);
+        throw new ModelError(
+          `Field "${newId}" already exists in "${m.id}".`,
+          409,
+        );
       }
       // - the column stays the same: the API name changes, not the data
       if (!f.column) f.column = f.id;
       renameFieldRefs(m, f.id, newId);
       f.id = newId;
     }
-    return await saveAndAnswer(res, meta, m, { version: stored._version }, (sm, all) => {
-      const idx = sm.fields.findIndex((x) => x.id === newId);
-      return toFieldRecord(sm, sm.fields[idx], idx, meta, all);
-    });
+    return await saveAndAnswer(
+      res,
+      meta,
+      m,
+      { version: stored._version },
+      (sm, all) => {
+        const idx = sm.fields.findIndex((x) => x.id === newId);
+        return toFieldRecord(sm, sm.fields[idx], idx, meta, all);
+      },
+    );
   } catch (err) {
     return sendError(res, err);
   }

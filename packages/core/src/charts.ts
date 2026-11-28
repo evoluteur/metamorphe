@@ -3,11 +3,7 @@
  * Charts and graph data
  */
 
-import {
-  fieldTypes as ft,
-  fieldInCharts,
-  fieldIsNumber,
-} from "./dico.ts";
+import { fieldTypes as ft, fieldInCharts, fieldIsNumber } from "./dico.ts";
 import { getModel } from "./model-manager.ts";
 import { promiseQuery } from "./db.ts";
 import { CoreError } from "./errors.ts";
@@ -25,10 +21,13 @@ const schema = '"' + (config.schema || "metamorphe") + '"',
 // - sample REST url: http://localhost:2000/api/v1/todo/chart/category
 // - accepts the same filters and search as the list end-point
 //   (ex: /todo/chart/category?complete=0&search=abc)
-export async function getChart(
-  req: { entity: string; user?: { id: number } | null; role?: Role | null; field: string; query?: Record<string, unknown> },
-): Promise<Record<string, unknown>[]> {
-
+export async function getChart(req: {
+  entity: string;
+  user?: { id: number } | null;
+  role?: Role | null;
+  field: string;
+  query?: Record<string, unknown>;
+}): Promise<Record<string, unknown>[]> {
   const m = getModel(req.entity),
     fid = req.field;
 

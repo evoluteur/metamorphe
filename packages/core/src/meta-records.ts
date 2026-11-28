@@ -63,6 +63,7 @@ export const fieldProps = [
   "regExp",
   "width",
   "height",
+  "widget",
   "object",
   "lovIcon",
   "lovTable",
@@ -84,7 +85,8 @@ const numberProps = new Set([
   "height",
 ]);
 
-export const modelLabel = (m?: Model) => (m ? m.label || m.title || m.id : null);
+export const modelLabel = (m?: Model) =>
+  m ? m.label || m.title || m.id : null;
 
 // - models that can be edited as records (not the Designer models)
 export const userModels = (all: StoredModel[]) =>
@@ -93,8 +95,7 @@ export const userModels = (all: StoredModel[]) =>
 // - text of a value of a lov field w/ an inline list
 const listText = (meta: Model, fid: string, value: unknown) => {
   const list = meta.fieldsH?.[fid]?.list as
-    | { id: unknown; text: string }[]
-    | undefined;
+    { id: unknown; text: string }[] | undefined;
   return list?.find((i) => i.id === value)?.text ?? null;
 };
 
@@ -114,7 +115,11 @@ export function withLovText(rec: Rec, meta: Model, all: StoredModel[]): Rec {
   return rec;
 }
 
-export function toObjectRecord(m: StoredModel, meta: Model, all: StoredModel[]): Rec {
+export function toObjectRecord(
+  m: StoredModel,
+  meta: Model,
+  all: StoredModel[],
+): Rec {
   const rec: Rec = { id: m.id };
   const src = m as unknown as Rec;
   objectProps.forEach((p) => (rec[p] = src[p] ?? null));
@@ -126,7 +131,11 @@ export function toObjectRecord(m: StoredModel, meta: Model, all: StoredModel[]):
 }
 
 // - record of a "json" model: the whole model in one JSON field
-export function toJsonRecord(m: StoredModel, meta: Model, all: StoredModel[]): Rec {
+export function toJsonRecord(
+  m: StoredModel,
+  meta: Model,
+  all: StoredModel[],
+): Rec {
   const rec: Rec = {
     id: m.id,
     label: m.label || m.title || null,
@@ -193,7 +202,12 @@ export function applyPatch(target: Rec, body: Rec, props: string[]) {
     if (numberProps.has(p) && typeof v === "string" && v.trim() !== "") {
       v = Number(v);
     }
-    if (v === null || v === undefined || v === "" || (v === false && !keepFalse.has(p))) {
+    if (
+      v === null ||
+      v === undefined ||
+      v === "" ||
+      (v === false && !keepFalse.has(p))
+    ) {
       delete target[p];
     } else {
       target[p] = v;
@@ -239,7 +253,8 @@ export function removeFieldRefs(m: Model, fid: string) {
 // #endregion
 // #region ----- Query: filters, search, order, pages -------------------------
 
-const str = (v: unknown) => (v === null || v === undefined ? "" : String(v)).toLowerCase();
+const str = (v: unknown) =>
+  (v === null || v === undefined ? "" : String(v)).toLowerCase();
 const isEmpty = (v: unknown) => v === null || v === undefined || v === "";
 
 // - same query string as the list end-point (ex: "type=eq.lov&order=label.desc")
@@ -258,22 +273,37 @@ export function queryRecords(
     const val = dot > -1 ? qv.slice(dot + 1) : "";
     const lv = val.toLowerCase();
     const test: ((v: unknown) => boolean) | null =
-      op === "eq" ? (v) => (val === "null" ? isEmpty(v) : str(v) === lv)
-      : op === "ne" ? (v) => (val === "null" ? !isEmpty(v) : str(v) !== lv)
-      : op === "ct" ? (v) => str(v).includes(lv)
-      : op === "nct" ? (v) => !str(v).includes(lv)
-      : op === "sw" ? (v) => str(v).startsWith(lv)
-      : op === "fw" ? (v) => str(v).endsWith(lv)
-      : op === "in" ? (v) => lv.split(",").includes(str(v))
-      : op === "gt" ? (v) => Number(v) > Number(val)
-      : op === "lt" ? (v) => Number(v) < Number(val)
-      : op === "gte" ? (v) => Number(v) >= Number(val)
-      : op === "lte" ? (v) => Number(v) <= Number(val)
-      : op === "1" ? (v) => v === true
-      : op === "0" ? (v) => !v
-      : op === "null" ? isEmpty
-      : op === "nn" ? (v) => !isEmpty(v)
-      : null;
+      op === "eq"
+        ? (v) => (val === "null" ? isEmpty(v) : str(v) === lv)
+        : op === "ne"
+          ? (v) => (val === "null" ? !isEmpty(v) : str(v) !== lv)
+          : op === "ct"
+            ? (v) => str(v).includes(lv)
+            : op === "nct"
+              ? (v) => !str(v).includes(lv)
+              : op === "sw"
+                ? (v) => str(v).startsWith(lv)
+                : op === "fw"
+                  ? (v) => str(v).endsWith(lv)
+                  : op === "in"
+                    ? (v) => lv.split(",").includes(str(v))
+                    : op === "gt"
+                      ? (v) => Number(v) > Number(val)
+                      : op === "lt"
+                        ? (v) => Number(v) < Number(val)
+                        : op === "gte"
+                          ? (v) => Number(v) >= Number(val)
+                          : op === "lte"
+                            ? (v) => Number(v) <= Number(val)
+                            : op === "1"
+                              ? (v) => v === true
+                              : op === "0"
+                                ? (v) => !v
+                                : op === "null"
+                                  ? isEmpty
+                                  : op === "nn"
+                                    ? (v) => !isEmpty(v)
+                                    : null;
     if (test) {
       rows = rows.filter((r) => test(r[key]));
       filtered = true;
@@ -293,7 +323,8 @@ export function queryRecords(
     });
     rows = [...rows].sort((a, b) => {
       for (const { fid, desc } of keys) {
-        const va = a[fid], vb = b[fid];
+        const va = a[fid],
+          vb = b[fid];
         const c =
           typeof va === "number" && typeof vb === "number"
             ? va - vb

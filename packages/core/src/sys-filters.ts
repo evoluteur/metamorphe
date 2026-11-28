@@ -12,17 +12,22 @@ import type { Field, Model } from "./types.ts";
 const schema = '"' + (config.schema || "metamorphe") + '"';
 
 /** Pseudo field (column and type) of a filter on a system column */
-export const sysFilterField = (
-  m: Model,
-  id: string,
-): Field | undefined => {
+export const sysFilterField = (m: Model, id: string): Field | undefined => {
   if (m.dataSource) return undefined;
   if (config.wTimestamp) {
     if (id === "_created_at") {
-      return { id, type: "datetime", column: config.createdDateColumn } as Field;
+      return {
+        id,
+        type: "datetime",
+        column: config.createdDateColumn,
+      } as Field;
     }
     if (id === "_updated_at") {
-      return { id, type: "datetime", column: config.updatedDateColumn } as Field;
+      return {
+        id,
+        type: "datetime",
+        column: config.updatedDateColumn,
+      } as Field;
     }
   }
   if (config.wWhoIs && (id === "_created_by" || id === "_updated_by")) {

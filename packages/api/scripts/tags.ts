@@ -13,7 +13,10 @@
 import tags from "@metamorphe/core/tags";
 import { coreHandler } from "./utils/handler.ts";
 
-export const getEntityTags = coreHandler("GET TAGS (OBJECT)", tags.getEntityTags);
+export const getEntityTags = coreHandler(
+  "GET TAGS (OBJECT)",
+  tags.getEntityTags,
+);
 export const getTags = coreHandler("GET TAGS", tags.getTags);
 export const addTag = coreHandler("ADD TAG", tags.addTag);
 export const removeTag = coreHandler("REMOVE TAG", tags.removeTag);

@@ -5,6 +5,7 @@
 
 import dico, { fieldTypes as ft } from "./dico.ts";
 import { getModel } from "./model-manager.ts";
+import { sqlCollecLink } from "./collec-link.ts";
 import sqls, {
   likeEscape,
   likeContains,
@@ -92,10 +93,23 @@ export function sqlArrayFilter(
       return isEmpty;
     case "nn":
       return `NOT ${isEmpty}`;
+    case "in": {
+      // - lov w/ many values: one of the ids is in the list (overlap)
+      if (f.type !== ft.lov) return null;
+      const ids = value
+        .split(",")
+        .map((v) => Number(v))
+        .filter((n) => Number.isInteger(n));
+      if (!ids.length) return null;
+      return `${col} && ${param(ids)}::integer[]`;
+    }
     case "eq":
     case "ne": {
       const isText =
-        f.type !== ft.int && f.type !== ft.dec && f.type !== ft.date;
+        f.type !== ft.int &&
+        f.type !== ft.dec &&
+        f.type !== ft.date &&
+        f.type !== ft.lov;
       const w = isText
         ? `LOWER(${param(value)}) = ANY(SELECT LOWER(x) FROM unnest(${col}) AS x)`
         : `${param(value)} = ANY(${col})`;
@@ -148,7 +162,8 @@ function sqlFieldFilter(
           if (
             f.type === ft.text ||
             f.type === ft.textml ||
-            f.type === ft.html
+            f.type === ft.html ||
+            f.type === ft.md
           ) {
             sqlWs.push(
               "LOWER(" +
@@ -169,20 +184,27 @@ function sqlFieldFilter(
         }
       } else {
         let w = alias + '."' + f.column + '"' + sqlOperators[cond];
-        if (cond === "in" && (f.type === ft.lov || f.type === ft.list)) {
-          // - in list
-          sqlWs.push(
-            w +
-              "(" +
-              cs[1]
-                .split(",")
-                .map((li) => {
-                  sqlParams.push(li);
-                  return "$" + sqlParams.length;
-                })
-                .join(",") +
-              ")",
-          );
+        if (
+          cond === "in" &&
+          (f.type === ft.lov || f.type === ft.list || f.type === ft.int)
+        ) {
+          // - in list (integers: only numbers, ex: ids)
+          const items = cs[1]
+            .split(",")
+            .filter((li) => f.type !== ft.int || /^-?\d+$/.test(li));
+          if (items.length) {
+            sqlWs.push(
+              w +
+                "(" +
+                items
+                  .map((li) => {
+                    sqlParams.push(li);
+                    return "$" + sqlParams.length;
+                  })
+                  .join(",") +
+                ")",
+            );
+          }
         } else if (cond === "0") {
           // - false
           sqlWs.push(
@@ -254,7 +276,7 @@ export function sqlCollecFilter(
   if (del) conds.push(del);
   return (
     `EXISTS (SELECT 1 FROM ${schema}."${c.table}" AS ${alias}` +
-    ` WHERE ${alias}."${c.column}"=t1.${m.pKey} AND ${conds.join(" AND ")})`
+    ` WHERE ${sqlCollecLink(c, alias, "t1." + m.pKey)} AND ${conds.join(" AND ")})`
   );
 }
 
@@ -353,7 +375,8 @@ export function sqlFilters(
     if (qVal && qVal !== "") {
       const f =
         n === pKey
-          ? ({ column: pKey } as Field)
+          ? // - the ids (ex: "id=in.1,4,11": the records of a handpick)
+            ({ id: pKey, column: pKey, type: ft.int } as Field)
           : m.fieldsH![n as string] || sysFilterField(m, n);
       // - no filters on personal information (pii): they would tell the values
       if (
@@ -453,7 +476,7 @@ function SQLgetMany(
     const sqlDelC = sqlNotDeleted(collec.object, "c1");
     sqlSel +=
       `, (SELECT count(*)::integer FROM ${schema}."${collec.table}" AS c1` +
-      ` WHERE c1."${collec.column}"=t1.${pKey}` +
+      ` WHERE ${sqlCollecLink(collec, "c1", "t1." + pKey)}` +
       (sqlVisC ? " AND " + sqlVisC : "") +
       (sqlDelC ? " AND " + sqlDelC : "") +
       ") AS _collec_count";

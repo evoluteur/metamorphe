@@ -136,3 +136,26 @@ describe("sqlCreateTable (update trigger)", () => {
     assert.match(sql, new RegExp(`EXECUTE PROCEDURE ${rS}\\.evol_updated_at\\(\\);`));
   });
 });
+
+describe("diffModels: field removed", () => {
+  it("a required field removed: its column is not required anymore", () => {
+    const old = normalizeModel({
+      id: "book",
+      name: "book",
+      namePlural: "books",
+      fields: [
+        { id: "title", type: "text", label: "Title", required: true },
+        { id: "isbn", type: "text", label: "ISBN", required: true },
+      ],
+    } as Model);
+    const next = normalizeModel({
+      ...old,
+      fields: [old.fields[0]],
+    } as Model);
+    const d = diffModels(old, next);
+    assert.ok(
+      d.sql.some((s) => s.includes(`ALTER COLUMN "isbn" DROP NOT NULL`)),
+    );
+    assert.ok(d.warnings.some((w) => w.includes('"isbn"')));
+  });
+});

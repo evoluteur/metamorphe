@@ -2,12 +2,26 @@
  * @metamorphe/core :: utils/sql-select.t
  */
 
-import { fieldIsArray, fieldIsNumber, fieldTypes as ft } from "@metamorphe/core/dico";
+import {
+  fieldIsArray,
+  fieldIsNumber,
+  fieldTypes as ft,
+} from "@metamorphe/core/dico";
 import { isAnonymized } from "@metamorphe/core/pii";
 import config from "./config.ts";
 import type { Field, Model, Collection } from "@metamorphe/core/types";
 
 const defaultPageSize = config.pageSize || 50;
+const schema = '"' + (config.schema || "metamorphe") + '"';
+
+// - lov w/ many values (isArray): ids of records of another object
+export const isLovArray = (f: Field) => f.type === ft.lov && fieldIsArray(f);
+
+// - names of the records of a lov w/ many values, in the order of the ids
+// - (col: the column, w/ its table alias)
+const lovArrayNames = (f: Field, col: string) =>
+  `(SELECT array_agg(lx."${f.lovColumn || "name"}" ORDER BY array_position(${col}, lx.id))` +
+  ` FROM ${schema}."${f.lovTable}" AS lx WHERE lx.id = ANY(${col}))`;
 const defaultMaxPageSize = 1000;
 
 // - escape LIKE/ILIKE wildcards so user text is matched literally ("50%" -> "50\\%")
@@ -98,7 +112,14 @@ function select(
 
   if (fields) {
     fields.forEach(function (f) {
-      if (f.type === ft.lov && action !== "C" && action !== "U") {
+      if (isLovArray(f) && action !== "C" && action !== "U") {
+        // - many records: their names (no join)
+        if (f.lovTable) {
+          sqlfs.push(
+            lovArrayNames(f, `${tQuote}${f.column}"`) + ` AS "${f.id}_txt"`,
+          );
+        }
+      } else if (f.type === ft.lov && action !== "C" && action !== "U") {
         sqlfs.push(
           f.t2 +
             "." +
@@ -134,9 +155,19 @@ export const pgArrayLiteral = (items: unknown[]) =>
 // - checks the items of a field w/ isArray, returns the invalid condition (or null)
 export function arrayInvalid(f: Field, items: unknown[]): string | null {
   for (const item of items) {
-    if (fieldIsNumber({ ...f, isArray: false })) {
+    if (f.type === ft.lov) {
+      // - ids of records
       const n = Number(item);
-      if (typeof item === "boolean" || String(item).trim() === "" || !Number.isFinite(n)) {
+      if (typeof item === "boolean" || !Number.isInteger(n) || n < 1) {
+        return "must be a list of ids";
+      }
+    } else if (fieldIsNumber({ ...f, isArray: false })) {
+      const n = Number(item);
+      if (
+        typeof item === "boolean" ||
+        String(item).trim() === "" ||
+        !Number.isFinite(n)
+      ) {
         return "must be a list of numbers";
       }
       if (f.type === ft.int && !Number.isInteger(n)) {
@@ -152,9 +183,12 @@ export function arrayInvalid(f: Field, items: unknown[]): string | null {
       if (f.type === ft.date && isNaN(new Date(sv).getTime())) {
         return "must be a list of dates";
       }
-      if (f.maxLength && sv.length > f.maxLength) return "maxLength = " + f.maxLength;
-      if (f.minLength && sv.length < f.minLength) return "minLength = " + f.minLength;
-      if (f.regExp && !new RegExp(f.regExp).test(sv)) return "regExp = " + f.regExp;
+      if (f.maxLength && sv.length > f.maxLength)
+        return "maxLength = " + f.maxLength;
+      if (f.minLength && sv.length < f.minLength)
+        return "minLength = " + f.minLength;
+      if (f.regExp && !new RegExp(f.regExp).test(sv))
+        return "regExp = " + f.regExp;
     }
   }
   return null;
@@ -198,9 +232,16 @@ function namedValues(
         if (!Array.isArray(fv)) {
           addInvalid(f.id, fv, "must be a list");
         } else {
-          const items = fv.filter(
-            (item) => item !== null && item !== undefined && item !== "",
-          );
+          const items = fv
+            // - lov: { id, name } or the id
+            .map((item) =>
+              f.type === ft.lov && item && typeof item === "object"
+                ? (item as { id?: unknown }).id
+                : item,
+            )
+            .filter(
+              (item) => item !== null && item !== undefined && item !== "",
+            );
           const condition = arrayInvalid(f, items);
           if (condition) {
             addInvalid(f.id, fv, condition);
@@ -311,7 +352,7 @@ function sqlFromLOVs(fields: Field[], schema: string) {
   let sql = "";
 
   fields.forEach(function (f) {
-    if (f.type === "lov" && f.lovTable) {
+    if (f.type === "lov" && f.lovTable && !fieldIsArray(f)) {
       sql +=
         ` LEFT JOIN ${schema}."${f.lovTable}" AS ${f.t2}` +
         ` ON t1."${f.column}"=${f.t2}.id`;

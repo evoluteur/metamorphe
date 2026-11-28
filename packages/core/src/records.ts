@@ -6,6 +6,7 @@
  */
 
 import { getModel } from "./model-manager.ts";
+import { sqlCollecLink } from "./collec-link.ts";
 import { systemFields } from "./dico.ts";
 import sqls from "./sql-select.ts";
 import { promiseQuery } from "./db.ts";
@@ -95,7 +96,11 @@ export async function getOne(
     const rows = await Promise.all(
       m.collections.map((collec) => {
         const params: unknown[] = [id];
-        return promiseQuery(SQLCollecOne(collec, viewer, params), params, false);
+        return promiseQuery(
+          SQLCollecOne(collec, viewer, params),
+          params,
+          false,
+        );
       }),
     );
     const collections: Record<string, unknown> = {};
@@ -164,9 +169,8 @@ export const SQLCollecOne = (
     sqls.select(collec.fields as Field[], null, "t1") +
     ` FROM ${schema}."${collec.table}" AS t1` +
     sqls.sqlFromLOVs(collec.fields as Field[], schema) +
-    ' WHERE t1."' +
-    collec.column +
-    '"=$1' +
+    " WHERE " +
+    sqlCollecLink(collec, "t1", "$1") +
     (sqlVis ? " AND " + sqlVis : "") +
     (sqlDel ? " AND " + sqlDel : "") +
     " ORDER BY t1." +

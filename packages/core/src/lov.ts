@@ -51,9 +51,13 @@ const SQLlovOne = (
 
 // - returns list of possible values for a field (usually for dropdown)
 // - sample url: http://localhost:2000/api/v1/todo/lov/category
-export const lovOne = async (
-  req: { entity: string; user?: { id: number } | null; role?: Role | null; field: string; search?: string },
-): Promise<{ id: unknown; text: unknown; icon?: unknown }[]> => {
+export const lovOne = async (req: {
+  entity: string;
+  user?: { id: number } | null;
+  role?: Role | null;
+  field: string;
+  search?: string;
+}): Promise<{ id: unknown; text: unknown; icon?: unknown }[]> => {
   const mid = req.entity,
     m = getModel(mid),
     fid = req.field,
@@ -95,8 +99,7 @@ export const lovOne = async (
 
   // - labels w/ personal information (pii): anonymized, and no search on them
   const pii =
-    lovTextIsPii(f as Field) ||
-    (f.id === "entity" && !!m.fields[0].pii);
+    lovTextIsPii(f as Field) || (f.id === "entity" && !!m.fields[0].pii);
   const q = pii ? undefined : search;
   const params: unknown[] = q ? [likeContains(q)] : [];
   const sql = SQLlovOne(f, q, viewerOf(req), params);
@@ -127,7 +130,10 @@ export const lovAdd = async (req: {
   }
   const f = m.fieldsH![req.field];
   if (!f || (f.type !== "lov" && f.type !== "list")) {
-    throw new CoreError(`Invalid field "${req.field}" (not a list of values).`, 400);
+    throw new CoreError(
+      `Invalid field "${req.field}" (not a list of values).`,
+      400,
+    );
   }
   if (f.object || !f.lovTable) {
     throw new CoreError(
@@ -135,7 +141,10 @@ export const lovAdd = async (req: {
       400,
     );
   }
-  if (!Array.isArray(req.names) || req.names.some((n) => typeof n !== "string")) {
+  if (
+    !Array.isArray(req.names) ||
+    req.names.some((n) => typeof n !== "string")
+  ) {
     throw new CoreError('"names" must be a list of texts.', 400);
   }
   // - distinct (case ignored), not empty

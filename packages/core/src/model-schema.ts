@@ -73,10 +73,10 @@ const field = {
     regExp: str("Regular expression used to validate the value."),
     unique: bool("The value must be unique."),
     pii: bool(
-      "Personally identifiable information: the value is anonymized before it is sent (ex: \"J*** D***\"), and the field is not used in search, filters, charts and stats.",
+      'Personally identifiable information: the value is anonymized before it is sent (ex: "J*** D***"), and the field is not used in search, filters, charts and stats.',
     ),
     isArray: bool(
-      "Many values of the field type (a list, stored as a Postgres array). For types text, integer, decimal, date, email, url.",
+      'Many values of the field type (a list, stored as a Postgres array). For types text, integer, decimal, date, email, url, and lov w/ "object" (many records of that object, stored as a list of ids).',
     ),
     inMany: bool(
       "The field is shown in lists of records (List and Cards views).",
@@ -113,6 +113,12 @@ const field = {
     format: str(
       "Display format (dayjs for dates, Intl.NumberFormat for numbers).",
     ),
+    widget: {
+      type: "string",
+      enum: ["slider"],
+      description:
+        'Input of the field in Edit: "slider" (types integer and decimal, w/ min and max; shown w/ a bar in Browse, List and Cards).',
+    },
     help: str("Help on the field."),
     schema: {
       type: "object",
@@ -143,13 +149,15 @@ const field = {
 
 const group = {
   type: "object",
-  description: "Group of fields (panel) in Browse and Edit views.",
+  description:
+    'Group of fields (panel) in Browse and Edit views, or a tab (type "tab"): the panels after a tab (until the next one) are in it, the panels before the first tab are above the tabs.',
   properties: {
     id: str("Unique key for the group (optional)."),
     type: {
       type: "string",
-      enum: ["panel"],
-      description: 'Type of group (only "panel" for now).',
+      enum: ["panel", "tab"],
+      description:
+        'Type of group: "panel" (fields, default) or "tab" (starts a tab, no fields).',
     },
     label: str("Group title."),
     title: str('Same as "label".'),
@@ -160,10 +168,11 @@ const group = {
     fields: {
       type: "array",
       items: { type: "string" },
-      description: "Ids of the fields in the group.",
+      description: "Ids of the fields in the group (panels).",
     },
   },
-  required: ["fields"],
+  // - "fields": for panels (see model-validate)
+  required: [] as string[],
   additionalProperties: false,
 };
 

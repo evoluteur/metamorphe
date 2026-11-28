@@ -48,6 +48,7 @@ export const fieldTypeIds = [
   "lov",
   "list",
   "html",
+  "markdown",
   "formula",
   "email",
   "image",
@@ -160,9 +161,15 @@ export function validateModel(
   ident("id", m.id, true);
   ident("table", m.table, true);
   ident("pKey", m.pKey, true);
-  ["title", "label", "name", "namePlural", "icon", "world", "titleFunction"].forEach(
-    (p) => str(p, (m as unknown as Record<string, unknown>)[p]),
-  );
+  [
+    "title",
+    "label",
+    "name",
+    "namePlural",
+    "icon",
+    "world",
+    "titleFunction",
+  ].forEach((p) => str(p, (m as unknown as Record<string, unknown>)[p]));
   if (m.softDelete !== undefined && typeof m.softDelete !== "boolean") {
     bad("softDelete", m.softDelete, "must be true or false");
   }
@@ -221,13 +228,17 @@ export function validateModel(
         } else {
           (f.list as { id: unknown; text: unknown; icon?: unknown }[]).forEach(
             (item, i) => {
-              if (!item || (!m.dataSource && !Number.isInteger(Number(item.id)))) {
+              if (
+                !item ||
+                (!m.dataSource && !Number.isInteger(Number(item.id)))
+              ) {
                 bad(`${pf}.list[${i}].id`, item?.id, "must be an integer");
               }
               if (typeof item?.text !== "string") {
                 bad(`${pf}.list[${i}].text`, item?.text, "must be a string");
               }
-              if (item?.icon !== undefined) str(`${pf}.list[${i}].icon`, item.icon);
+              if (item?.icon !== undefined)
+                str(`${pf}.list[${i}].icon`, item.icon);
             },
           );
         }
@@ -250,7 +261,28 @@ export function validateModel(
     if (f.isArray !== undefined && typeof f.isArray !== "boolean") {
       bad(`${pf}.isArray`, f.isArray, "must be true or false");
     } else if (f.isArray && !arrayTypes.includes(f.type as string)) {
-      bad(`${pf}.isArray`, f.isArray, "only for types " + arrayTypes.join(", "));
+      bad(
+        `${pf}.isArray`,
+        f.isArray,
+        "only for types " + arrayTypes.join(", "),
+      );
+    } else if (f.isArray && f.type === "lov" && !f.object) {
+      // - many records of another object (a list of their ids)
+      bad(`${pf}.isArray`, f.isArray, 'a lov w/ many values needs "object"');
+    }
+    // - input of the field ("slider": a number between min and max)
+    if (f.widget !== undefined) {
+      if (f.widget !== "slider") {
+        bad(`${pf}.widget`, f.widget, 'must be "slider"');
+      } else if ((f.type !== "integer" && f.type !== "decimal") || f.isArray) {
+        bad(`${pf}.widget`, f.widget, "only for types integer and decimal");
+      } else if (
+        typeof f.min !== "number" ||
+        typeof f.max !== "number" ||
+        f.min >= f.max
+      ) {
+        bad(`${pf}.widget`, f.widget, "needs min and max (min < max)");
+      }
     }
     ["minLength", "maxLength", "min", "max"].forEach((k) => {
       const v = (f as unknown as Record<string, unknown>)[k];
@@ -281,14 +313,33 @@ export function validateModel(
     if (!Array.isArray(m.groups)) {
       bad("groups", m.groups, "must be a list");
     } else {
-      (m.groups as { id?: string; fields?: unknown[] }[]).forEach((g, idx) => {
+      (
+        m.groups as { id?: string; type?: string; fields?: unknown[] }[]
+      ).forEach((g, idx) => {
+        // - a tab: its panels are the groups after it (no fields)
+        if (g?.type === "tab") {
+          if (g.fields !== undefined && !Array.isArray(g.fields)) {
+            bad(`groups[${idx}].fields`, g.fields, "must be a list");
+          }
+          return;
+        }
+        if (g?.type !== undefined && g.type !== "panel") {
+          bad(`groups[${idx}].type`, g.type, 'must be "panel" or "tab"');
+          return;
+        }
         if (!g || !Array.isArray(g.fields)) {
-          bad(`groups[${idx}].fields`, g?.fields, "must be a list of field ids");
+          bad(
+            `groups[${idx}].fields`,
+            g?.fields,
+            "must be a list of field ids",
+          );
           return;
         }
         g.fields.forEach((fid) => {
           if (!ids.has(fid as string)) {
-            warnings.push(`Group "${g.id || idx}" has an unknown field "${fid}".`);
+            warnings.push(
+              `Group "${g.id || idx}" has an unknown field "${fid}".`,
+            );
           }
         });
       });
@@ -308,7 +359,11 @@ export function validateModel(
         ident(`${p}.table`, c?.table);
         ident(`${p}.column`, c?.column);
         if (c?.orderBy && !orderByRegex.test(c.orderBy)) {
-          bad(`${p}.orderBy`, c.orderBy, 'column names (ex: "position, t1.id desc")');
+          bad(
+            `${p}.orderBy`,
+            c.orderBy,
+            'column names (ex: "position, t1.id desc")',
+          );
         }
         if (c?.object && !otherModels[c.object] && c.object !== m.id) {
           bad(`${p}.object`, c.object, "must be the id of a model");

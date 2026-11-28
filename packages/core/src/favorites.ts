@@ -53,7 +53,11 @@ export function sqlRecordTitle(m: Model, id: string, viewer?: Viewer) {
   return { sql: sql + " LIMIT 1;", params };
 }
 
-export function sqlIsFavorite(entity: string, id: string, userId: number | null) {
+export function sqlIsFavorite(
+  entity: string,
+  id: string,
+  userId: number | null,
+) {
   return {
     sql:
       `SELECT id FROM ${T_FAVORITE}` +
@@ -135,7 +139,9 @@ async function findRecord(req: ExtraRequest) {
 
 // - error of a query: the table is missing (not set up), or a database error
 const failure = (err: unknown) =>
-  isMissingTable(err) ? new CoreError("Favorites are not set up (table evol_favorite).", 404) : err;
+  isMissingTable(err)
+    ? new CoreError("Favorites are not set up (table evol_favorite).", 404)
+    : err;
 
 const loginNeeded = (req: ExtraRequest) =>
   config.auth?.enabled !== false && !req.user;

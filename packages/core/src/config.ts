@@ -9,6 +9,7 @@
  * (c) 2026 Olivier Giulieri
  */
 
+import { fileURLToPath } from "url";
 import { dbConfig, type DbConfig } from "../../shared/db-config.ts";
 
 export interface CoreConfig extends DbConfig {
@@ -20,6 +21,8 @@ export interface CoreConfig extends DbConfig {
   csvHeader: string;
   logToConsole: boolean;
   logToFile: boolean;
+  // - folder of the blueprint library (app templates, JSON files)
+  blueprintsDir: string;
   auth: {
     enabled: boolean;
     anonymousRole: "viewer" | "editor" | "admin" | null;
@@ -43,6 +46,10 @@ export const config: CoreConfig = {
 
   logToConsole: true,
   logToFile: false,
+
+  blueprintsDir: fileURLToPath(
+    new URL("../../models/blueprints/library/", import.meta.url),
+  ),
 
   auth: {
     enabled: true,

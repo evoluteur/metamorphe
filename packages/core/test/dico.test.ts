@@ -102,3 +102,14 @@ describe("fieldInCharts", () => {
     assert.ok(!fieldInCharts(f("date")));
   });
 });
+
+describe("markdown fields", () => {
+  it("are text: searched and filtered like text, stored in a text column", async () => {
+    const { pgType } = await import("../src/ddl.ts");
+    const { fieldTypeIds } = await import("../src/model-validate.ts");
+    assert.ok(fieldIsText(f("markdown")));
+    assert.ok(!fieldChartable(f("markdown")));
+    assert.equal(pgType(f("markdown")), "text");
+    assert.ok(fieldTypeIds.includes("markdown"));
+  });
+});

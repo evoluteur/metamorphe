@@ -165,7 +165,9 @@ async function findRecord(req: ExtraRequest, write = false) {
 
 // - error of a query: the table is missing (not set up), or a database error
 const failure = (err: unknown) =>
-  isMissingTable(err) ? new CoreError("Tags are not set up (table evol_tag).", 404) : err;
+  isMissingTable(err)
+    ? new CoreError("Tags are not set up (table evol_tag).", 404)
+    : err;
 
 const tagsOf = async (entity: string, id: string) => {
   const q = sqlGetTags(entity, id);
@@ -229,7 +231,10 @@ export async function removeTag(req: ExtraRequest) {
 
 // - when records are deleted: their tags go too (errors ignored: the table
 // - may not exist)
-export function deleteRecordTags(entity: string, ids: (string | number)[]): void {
+export function deleteRecordTags(
+  entity: string,
+  ids: (string | number)[],
+): void {
   if (!ids.length) return;
   const q = sqlDeleteRecordTags(entity, ids);
   db.conn.none(q.sql, q.params).catch((err) => {

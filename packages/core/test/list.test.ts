@@ -345,3 +345,28 @@ describe("filters on the rows of a collection", () => {
     }
   });
 });
+
+describe("filter by ids", () => {
+  it("in.1,4,11 on the primary key (ex: records of a handpick)", async () => {
+    const { normalizeModel } = await import("../src/model-validate.ts");
+    const mm = (await import("../src/model-manager.ts")).default;
+    const m2 = mm.prepModel(
+      normalizeModel({
+        id: "book",
+        name: "book",
+        namePlural: "books",
+        fields: [{ id: "title", type: "text", label: "Title" }],
+      } as never),
+    )!;
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(m2, { id: "in.1,4,x,11" }, p);
+    assert.ok(
+      ws.some((w) => /t1\."id"\s*IN\s*\(\$\d+,\$\d+,\$\d+\)/i.test(w)),
+      ws.join(" | "),
+    );
+    assert.deepEqual(p.slice(-3), ["1", "4", "11"]);
+    // - no valid id: no filter (and no SQL error)
+    const n = listModule.sqlFilters(m2, {}, []).length;
+    assert.equal(listModule.sqlFilters(m2, { id: "in.x" }, []).length, n);
+  });
+});

@@ -134,7 +134,9 @@ export function checkCommentBody(body: unknown): {
   }
   const text = body.trim();
   if (text.length > maxCommentLength) {
-    return { error: `The comment is too long (${maxCommentLength} characters max).` };
+    return {
+      error: `The comment is too long (${maxCommentLength} characters max).`,
+    };
   }
   return { body: text };
 }
@@ -165,7 +167,9 @@ async function findRecord(req: ExtraRequest) {
 
 // - error of a query: the table is missing (not set up), or a database error
 const failure = (err: unknown) =>
-  isMissingTable(err) ? new CoreError("Comments are not set up (table evol_comment).", 404) : err;
+  isMissingTable(err)
+    ? new CoreError("Comments are not set up (table evol_comment).", 404)
+    : err;
 
 const canEdit = (req: ExtraRequest, createdBy: number | null) =>
   !!req.user && req.user.id === createdBy;
@@ -204,7 +208,12 @@ export async function addComment(req: ExtraRequest) {
   }
   try {
     const rec = await findRecord(req);
-    const q = sqlAddComment(rec.entity, rec.id, check.body!, req.user?.id ?? null);
+    const q = sqlAddComment(
+      rec.entity,
+      rec.id,
+      check.body!,
+      req.user?.id ?? null,
+    );
     const { id } = await db.conn.one<{ id: number }>(q.sql, q.params);
     return { id };
   } catch (err) {
@@ -226,7 +235,13 @@ export async function updateComment(req: ExtraRequest) {
   }
   try {
     const rec = await findRecord(req);
-    const q = sqlUpdateComment(rec.entity, rec.id, cid, check.body!, req.user.id);
+    const q = sqlUpdateComment(
+      rec.entity,
+      rec.id,
+      cid,
+      check.body!,
+      req.user.id,
+    );
     const data = await db.conn.oneOrNone<{ id: number }>(q.sql, q.params);
     if (!data) {
       throw new CoreError("Comment not found (or not yours).", 404);

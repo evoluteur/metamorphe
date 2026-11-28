@@ -63,7 +63,10 @@ export function prepModel(m: Model): Model | null {
   return null;
 }
 
-function prepModelCollecs(m: Model, models: Record<string, Model>): Model | null {
+function prepModelCollecs(
+  m: Model,
+  models: Record<string, Model>,
+): Model | null {
   if (m) {
     m.collecsH = {};
     if (m.collections) {
