@@ -50,11 +50,52 @@ export const getAdminMenu = (): DemoMenuItem[] =>
       world: world || "",
     }));
 
+// - models of the Dashboards section (dashboards and their graphs, and the
+// - models of the world "dashboards"), for everyone, not in My Apps nor in
+// - the Designer (whatever their world)
+export const dashboardsWorld = "dashboards";
+const dashboardsModels = ["dashboard", "dashboard_graph"];
+export const isDashboardsModel = (m: { id: string; world?: string } | null) =>
+  !!m && (dashboardsModels.includes(m.id) || m.world === dashboardsWorld);
+// - names in the menu (not "Graph": the page "Graph" makes one)
+const dashboardsLabels: Record<string, string> = {
+  dashboard: "Dashboards",
+  dashboard_graph: "Dashboard graphs",
+};
+export const getDashboardsMenu = (): DemoMenuItem[] =>
+  modelsArray
+    .filter(isDashboardsModel)
+    // - dashboards first, then their graphs, then the others
+    .sort(
+      (a, b) =>
+        (dashboardsModels.indexOf(a.id) + 1 || 99) -
+        (dashboardsModels.indexOf(b.id) + 1 || 99),
+    )
+    .map(({ id, title, icon, defaultViewMany = "list", world }) => ({
+      id,
+      text: dashboardsLabels[id] || title,
+      icon,
+      defaultViewMany,
+      world: world || "",
+    }));
+
+// - models of the world "designer": in the menu of the Designer (admins),
+// - not in My Apps
+export const designerWorld = "designer";
+
 // - computed on each call: models can change (loaded from the server, edited)
-// - not the Designer models (objects, fields): the Designer link opens them
+// - not the Designer models (objects, fields, world "designer"): the
+// - Designer link opens them
+// - not the models of the Admin and Dashboards sections
 export const getDemosMenu = (): DemoMenuItem[] =>
   modelsArray
-    .filter((m) => !m.dataSource && m.world !== adminWorld)
+    .filter(
+      (m) =>
+        !m.dataSource &&
+        m.world !== adminWorld &&
+        !isDashboardsModel(m) &&
+        m.world !== designerWorld,
+    )
     .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
       id,
       text,
@@ -63,12 +104,18 @@ export const getDemosMenu = (): DemoMenuItem[] =>
       world: world || "",
     }));
 
-// - menu of the Designer: the models of the models (objects, fields)
+// - menu of the Designer: the models of the models (objects, fields), and
+// - the models of the world "designer"
 // - Objects and Fields are not listed (hidden for now)
 const hiddenInDesigner = new Set(["object", "field"]);
 export const getDesignerMenu = (): DemoMenuItem[] =>
   modelsArray
-    .filter((m) => !!m.dataSource && !hiddenInDesigner.has(m.id))
+    .filter(
+      (m) =>
+        (!!m.dataSource || m.world === designerWorld) &&
+        !isDashboardsModel(m) &&
+        !hiddenInDesigner.has(m.id),
+    )
     .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
       id,
       text,

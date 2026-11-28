@@ -1,0 +1,265 @@
+// Evolutility-UI-React :: pages/Dashboards/Graph.tsx
+// Page "Graph" of the Dashboards section (everyone): pick a world (app), an
+// object of it and a field to chart, and see the graph (its toggle switches
+// between Bars, Pie and Table), w/ filters and search like the List view.
+// All in the url, so the page can be shared or bookmarked:
+// /dashboards/graph/{world}/{object}/{field}?{filters} ("-": no world).
+// https://github.com/evoluteur/evolutility-ui-react
+// (c) 2026 Olivier Giulieri
+
+import { useEffect, useMemo } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { i18n_charts, i18n_graph as i18n, i18n_nav } from "i18n/i18n";
+import { modelsArray, useModelsVersion } from "utils/moMa";
+import { fieldInCharts } from "utils/dico";
+import { capitalize } from "utils/format";
+import { lcRead, lcWrite } from "utils/localStorage";
+import url from "utils/url";
+import ErrorBoundary from "components/ErrorBoundary";
+import Alert from "components/ui/Alert/Alert";
+import Chart from "components/views/analytics/Charts/Chart";
+import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
+import Network from "components/views/analytics/Network/Network";
+import AddToDashboard from "./AddToDashboard";
+import {
+  chartTypes,
+  type ChartType,
+} from "components/views/analytics/Charts/chartProps";
+import {
+  adminWorld,
+  designerWorld,
+  isDashboardsModel,
+} from "components/shell/SideBar/appMenus";
+import type { Model } from "types/model";
+import type { ManyQueryOptions } from "types/api";
+
+import "./Graph.scss";
+
+// - objects of the apps w/ fields to chart (not the Designer, Admin and
+// - Dashboards objects), by world; "" for the objects w/o a world (last)
+export const graphWorlds = (): { world: string; models: Model[] }[] => {
+  const worlds: { world: string; models: Model[] }[] = [];
+  modelsArray
+    .filter(
+      (m) =>
+        !m.dataSource &&
+        m.active !== false &&
+        m.world !== adminWorld &&
+        !isDashboardsModel(m) &&
+        m.world !== designerWorld &&
+        m.fields.some(fieldInCharts),
+    )
+    .forEach((m) => {
+      const world = m.world || "";
+      let w = worlds.find((x) => x.world === world);
+      if (!w) {
+        w = { world, models: [] };
+        worlds.push(w);
+      }
+      w.models.push(m);
+    });
+  return [...worlds.filter((w) => w.world), ...worlds.filter((w) => !w.world)];
+};
+
+// - type of graph asked in the url ("_type=pie", ex: by the chat): set as the
+// - choice of the toggle of the graph, then removed from the url
+export const chartTypeParam = "_type";
+
+// - last choice of the field dropdown: the network of the world (its
+// - objects, their relations and records) instead of a graph of a field
+export const networkChoice = "_network";
+
+const worldLabel = (world: string) =>
+  world ? capitalize(world) : i18n_nav.otherApps;
+
+const Graph = () => {
+  useModelsVersion(); // - re-render when the models change
+  const params = useParams<{ world: string; object: string; field: string }>();
+  const { search, pathname } = useLocation();
+  const navigate = useNavigate();
+  // - filters and search of the object (as in the List view)
+  const { query, askedType } = useMemo(() => {
+    const q = (url.parseQuery(search) || {}) as ManyQueryOptions;
+    const t = q[chartTypeParam] as ChartType | undefined;
+    delete q[chartTypeParam];
+    return {
+      query: q,
+      askedType: t && chartTypes.includes(t) ? t : null,
+    };
+  }, [search]);
+
+  useEffect(() => {
+    document.title = i18n.title;
+  }, []);
+
+  // - each choice falls back to the first possible one
+  const worlds = graphWorlds();
+  const worldParam = params.world === "-" ? "" : params.world;
+  const w = worlds.find((x) => x.world === worldParam) || worlds[0] || null;
+  const m =
+    w?.models.find((x) => x.id === params.object) || w?.models[0] || null;
+  const fields = m ? m.fields.filter(fieldInCharts) : [];
+  const isNetwork = params.field === networkChoice;
+  const f = isNetwork
+    ? undefined
+    : fields.find((x) => x.id === params.field) || fields[0];
+  // - type of graph: the last one picked in its toggle (as in the Charts
+  // - view), or the one of the field
+  const typeKey = m && f ? `${m.id}-charts-${f.id}` : null;
+  // - "Albums by Artist"
+  const graphTitle =
+    m && f
+      ? i18n_charts.objectByField
+          .replace("{0}", capitalize(m.namePlural))
+          .replace("{1}", f.labelCharts || f.label)
+      : "";
+  const type = (askedType ||
+    (typeKey && lcRead(typeKey)) ||
+    f?.chartType ||
+    "bars") as ChartType;
+
+  // - type of graph from the url: kept as the choice of the toggle (as a
+  // - click on it), and removed from the url
+  useEffect(() => {
+    if (!askedType) return;
+    if (typeKey) lcWrite(typeKey, askedType);
+    const qs = url.querySearch(query);
+    navigate(pathname + (qs ? "?" + qs : ""), { replace: true });
+  }, [askedType, typeKey, query, pathname, navigate]);
+
+  // - url of the page: a choice resets the ones after it (the filters are
+  // - kept only when the field changes: they are for the object)
+  const go = (
+    world: string,
+    object?: string,
+    field?: string,
+    q?: ManyQueryOptions,
+  ) => {
+    const path = ["/dashboards/graph", world || "-", object, field]
+      .filter((x) => x !== undefined)
+      .join("/");
+    const qs = q ? url.querySearch(q) : "";
+    navigate(path + (qs ? "?" + qs : ""), { replace: true });
+  };
+  const choose = (key: "world" | "object" | "field", value: string) => {
+    if (key === "world") go(value);
+    else if (key === "object") go(w?.world ?? "", value);
+    // - another field: same filters (not to or from the network: its own)
+    else
+      go(
+        w?.world ?? "",
+        m?.id,
+        value,
+        isNetwork || value === networkChoice ? undefined : query,
+      );
+  };
+
+  if (!worlds.length) {
+    return (
+      <div className="evo-graph-page">
+        <h1 className="page-title">{i18n.title}</h1>
+        <Alert
+          type="info"
+          title={i18n_charts.noData}
+          message={i18n.noObjects}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="evo-graph-page">
+      <h1 className="page-title">{i18n.title}</h1>
+      <p>{i18n.intro}</p>
+      <div className="evo-graph-choices">
+        <label>
+          <span>{i18n.world}</span>
+          <select
+            className="form-control"
+            value={w?.world ?? ""}
+            onChange={(e) => choose("world", e.target.value)}
+          >
+            {worlds.map((x) => (
+              <option key={x.world || "-"} value={x.world}>
+                {worldLabel(x.world)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>{i18n.object}</span>
+          <select
+            className="form-control"
+            value={m?.id ?? ""}
+            onChange={(e) => choose("object", e.target.value)}
+          >
+            {w?.models.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.title || capitalize(x.namePlural)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>{i18n.field}</span>
+          <select
+            className="form-control"
+            value={isNetwork ? networkChoice : (f?.id ?? "")}
+            onChange={(e) => choose("field", e.target.value)}
+          >
+            {fields.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.labelCharts || x.label}
+              </option>
+            ))}
+            <hr />
+            <option value={networkChoice}>{i18n.network}</option>
+          </select>
+        </label>
+        {m && f && (
+          <AddToDashboard
+            model={m}
+            field={f}
+            title={graphTitle}
+            query={query}
+          />
+        )}
+      </div>
+      {m && !isNetwork && (
+        <FiltersBar
+          key={m.id}
+          entity={m.id}
+          model={m}
+          view="charts"
+          query={query}
+          onChange={(q) => go(w?.world ?? "", m.id, f?.id, q)}
+        />
+      )}
+      {isNetwork && w && (
+        <ErrorBoundary>
+          <Network world={w.world} />
+        </ErrorBoundary>
+      )}
+      {m && f && (
+        <ErrorBoundary>
+          <div className="evo-graph-preview">
+            {/* - new chart when the object or field changes */}
+            <Chart
+              key={`${m.id}-${f.id}-${type}`}
+              entity={m.id}
+              field={f}
+              title={graphTitle}
+              chartType={type}
+              query={query}
+              size="large"
+              isExpanded
+              className="panel single-chart"
+            />
+          </div>
+        </ErrorBoundary>
+      )}
+    </div>
+  );
+};
+
+export default Graph;

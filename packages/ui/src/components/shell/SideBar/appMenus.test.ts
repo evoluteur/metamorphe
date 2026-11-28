@@ -1,7 +1,11 @@
 import { setModels } from "utils/moMa";
 import todo from "../../../fixtures/todo";
 import type { ModelInput } from "types/model";
-import { getDemosMenuByWorld } from "./appMenus";
+import {
+  getDashboardsMenu,
+  getDemosMenuByWorld,
+  getDesignerMenu,
+} from "./appMenus";
 
 const model = (id: string, world: string | undefined, position: number) =>
   ({ ...todo, id, title: id, world, position, active: true }) as ModelInput;
@@ -31,6 +35,40 @@ describe("Demos menu grouped by app", () => {
         dataSource: "models",
       } as ModelInput,
     ]);
+    expect(getDemosMenuByWorld().map((g) => g.world)).toEqual(["organizer"]);
+  });
+
+  it("moves the models of the world designer to the Designer menu", () => {
+    setModels([
+      model("todo", "organizer", 1),
+      model("kpi", "designer", 800),
+      {
+        ...model("object", "designer", 900),
+        dataSource: "models",
+      } as ModelInput,
+      {
+        ...model("model", "designer", 901),
+        dataSource: "models",
+      } as ModelInput,
+    ]);
+    // - not in My Apps
+    expect(getDemosMenuByWorld().map((g) => g.world)).toEqual(["organizer"]);
+    // - in the Designer (w/ its models; Objects is hidden)
+    expect(getDesignerMenu().map((i) => i.id)).toEqual(["kpi", "model"]);
+  });
+
+  it("puts the dashboards and their graphs in Dashboards (whatever their world)", () => {
+    setModels([
+      model("todo", "organizer", 1),
+      model("dashboard_graph", "designer", 911),
+      model("dashboard", "designer", 910),
+      model("kpi", "designer", 800),
+    ]);
+    expect(getDashboardsMenu().map((i) => [i.id, i.text])).toEqual([
+      ["dashboard", "Dashboards"],
+      ["dashboard_graph", "Dashboard graphs"],
+    ]);
+    expect(getDesignerMenu().map((i) => i.id)).toEqual(["kpi"]);
     expect(getDemosMenuByWorld().map((g) => g.world)).toEqual(["organizer"]);
   });
 });

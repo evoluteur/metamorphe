@@ -1,0 +1,145 @@
+@import "variables";
+
+.evo-dashboard {
+  padding: 0 20px 20px;
+  .evo-dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .evo-dashboard-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  // - setup icon (gear): shows the "x" of the graphs
+  .evo-dashboard-setup {
+    padding: 4px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+    > svg {
+      fill: none;
+      stroke: $color-icon;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    &:hover,
+    &[aria-pressed="true"] {
+      background-color: rgba(128, 128, 128, 0.2);
+    }
+    &[aria-pressed="true"] > svg {
+      stroke: $color-icon-hover;
+    }
+  }
+  .evo-dashboard-description {
+    margin-top: 0;
+    color: var(--evo-text-secondary);
+  }
+  .evo-dashboard-help {
+    margin: 0 0 12px;
+    color: var(--evo-text-secondary);
+    font-size: $label-font-size;
+  }
+  .evo-dashboard-grid {
+    display: grid;
+    gap: 16px;
+    .evo-dashboard-graph {
+      position: relative;
+      // - setup mode: graphs to drag (move) and resize
+      &.in-setup {
+        cursor: grab;
+        border-radius: $radius;
+        outline: 2px dashed rgba(128, 128, 128, 0.35);
+        outline-offset: 3px;
+      }
+      &.dragged {
+        opacity: 0.4;
+      }
+      &.drop-before {
+        box-shadow: -6px 0 0 -2px $color-btn-primary;
+      }
+      &.drop-after {
+        box-shadow: 6px 0 0 -2px $color-btn-primary;
+      }
+    }
+    // - width in columns (setup mode), bottom right
+    .evo-dashboard-width {
+      position: absolute;
+      right: 14px;
+      bottom: 8px;
+      z-index: 2;
+      padding: 1px 6px;
+      border-radius: 8px;
+      background-color: rgba(128, 128, 128, 0.18);
+      font-size: 12px;
+      color: var(--evo-text-secondary);
+      pointer-events: none;
+    }
+    // - right edge: drag to resize (by column)
+    .evo-dashboard-resize {
+      position: absolute;
+      top: 0;
+      right: -3px;
+      z-index: 2;
+      width: 8px;
+      height: 100%;
+      border-radius: 4px;
+      cursor: ew-resize;
+      &:hover,
+      &:focus-visible {
+        background-color: $color-btn-primary;
+        outline: none;
+      }
+    }
+    // - "x" to remove a graph (setup mode), on the top right corner
+    .evo-dashboard-remove {
+      position: absolute;
+      top: -9px;
+      right: -9px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: $border;
+      border-radius: 50%;
+      background-color: $bgcolor-main;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      > svg {
+        stroke: $color-text;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+      &:hover {
+        border-color: $color-red;
+        > svg {
+          stroke: $color-red;
+        }
+      }
+    }
+    // - each graph fills its cell (the charts have their own margins)
+    .evo-dashboard-graph > .chart-card {
+      width: 100%;
+      margin: 0;
+    }
+  }
+}
+
+// - small screens: one graph per row
+@media (max-width: 800px) {
+  .evo-dashboard .evo-dashboard-grid {
+    grid-template-columns: 1fr !important;
+    .evo-dashboard-graph {
+      grid-column: auto !important;
+    }
+  }
+}

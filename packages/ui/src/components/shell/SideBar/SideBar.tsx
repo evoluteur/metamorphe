@@ -13,7 +13,9 @@ import {
   i18n_specs,
   i18n_mapTable,
   i18n_users,
+  i18n_graph,
 } from "i18n/i18n";
+import { useMany } from "dao/queries";
 import { getModel, useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
 import {
@@ -21,6 +23,9 @@ import {
   getDesignerMenu,
   getAdminMenu,
   adminWorld,
+  designerWorld,
+  getDashboardsMenu,
+  isDashboardsModel,
   // docMenus, // - documentation (hidden for now)
   type DemoMenuGroup,
   type DemoMenuItem,
@@ -128,7 +133,10 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     canDesign &&
     (page === "designer" ||
       page === "import" ||
-      !!(entity && getModel(entity)?.dataSource));
+      !!(entity && getModel(entity)?.dataSource) ||
+      (!!entity &&
+        getModel(entity)?.world === designerWorld &&
+        !isDashboardsModel(getModel(entity))));
 
   // - Admin: its pages (users...)
   const isAdminPage =
@@ -136,7 +144,16 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     page === "users" ||
     (!!entity && getModel(entity)?.world === adminWorld);
   const inAdmin = canDesign && isAdminPage;
-  const inApps = !isAdminPage && !inDesigner;
+
+  // - Dashboards: its page and its models (dashboards, graphs), for everyone
+  const inDashboards =
+    page === "dashboards" || (!!entity && isDashboardsModel(getModel(entity)));
+  const inApps = !isAdminPage && !inDesigner && !inDashboards;
+  // - the dashboards (records), listed in the Dashboards section
+  const { data: dashboardsData } = useMany(
+    inDashboards && getModel("dashboard") ? "dashboard" : "",
+    { order: "position.asc", pageSize: 100 },
+  );
   const { favorites, total: nbFavorites } = useNavFavorites(inApps);
 
   // - main links, always the same, at the top (active one highlighted)
@@ -152,7 +169,15 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       i18n_nav.myApps,
       `/${evoPath}`,
       demoSVG,
-      page === evoPath && !inDesigner,
+      page === evoPath && !inDesigner && !inDashboards && !isAdminPage,
+    ),
+    // - dashboards: everyone
+    mainLink(
+      i18n_nav.dashboards,
+      "/dashboards",
+      pixPath + "dashboard.svg",
+      inDashboards,
+      "e-icon",
     ),
     // - documentation (hidden for now)
     // mainLink("Documentation", "/docs", docSVG, page === "docs"),
@@ -327,7 +352,42 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
   // - (none on the Users page)
   let menus;
   let allWorlds: string[] = [];
-  if (inAdmin) {
+  if (inDashboards) {
+    // - the models of the Dashboards section (dashboards), and the page
+    // - "Graph" (pick an object and a field, see the graph)
+    const onGraph = page === "dashboards" && sub === "graph";
+    menus = [
+      // - the page "Graph" first, then the models (dashboards, graphs)
+      <li className={classnames({ active: onGraph })} key="graph">
+        {sLink(
+          i18n_graph.title,
+          "/dashboards/graph",
+          pixPath + "dashboard.svg",
+          "e-icon",
+          { active: onGraph, collapsed },
+        )}
+      </li>,
+      ...getDashboardsMenu().map((m) => menuLinkDemo(m)),
+      // - then each dashboard (its graphs)
+      ...(dashboardsData?.rows || []).map((d, idx) => {
+        const active = page === "dashboards" && sub === String(d.id);
+        return (
+          <li
+            className={classnames({ active, "evo-nav-gap": idx === 0 })}
+            key={"dashboard-" + d.id}
+          >
+            {sLink(
+              String(d.name ?? d.id),
+              `/dashboards/${d.id}`,
+              pixPath + "dashboard.svg",
+              "e-icon",
+              { active, collapsed },
+            )}
+          </li>
+        );
+      }),
+    ];
+  } else if (inAdmin) {
     // - the pages of the Admin section
     menus = [
       <li className={classnames({ active: page === "users" })} key="users">

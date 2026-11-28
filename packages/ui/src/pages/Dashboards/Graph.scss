@@ -1,0 +1,29 @@
+@import "variables";
+
+.evo-graph-page {
+  padding: 0 20px 20px;
+  .evo-graph-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin: 6px 0 18px;
+    > label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 170px;
+      > span {
+        font-size: $label-font-size;
+        color: var(--evo-text-secondary);
+      }
+    }
+  }
+  // - "Add to Dashboard" (menu of the dashboards), at the end of the row
+  .evo-graph-add {
+    align-self: flex-end;
+    margin-left: auto;
+  }
+  .evo-graph-preview {
+    max-width: 900px;
+  }
+}

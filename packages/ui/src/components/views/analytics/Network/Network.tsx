@@ -93,7 +93,14 @@ const allWorlds = (): string[] => [
   ),
 ];
 
-const Network = () => {
+export interface NetworkProps {
+  /** World shown, in another page (ex: page "Graph" of the Dashboards): no
+   *  title nor world dropdown (default: the world of the url) */
+  world?: string;
+}
+
+const Network = ({ world: worldProp }: NetworkProps = {}) => {
+  const embedded = worldProp !== undefined;
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -123,7 +130,7 @@ const Network = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [version],
   );
-  const world = searchParams.get("world") || worlds[0];
+  const world = embedded ? worldProp : searchParams.get("world") || worlds[0];
   const params = useMemo(
     () => Object.fromEntries(searchParams.entries()),
     [searchParams],
@@ -183,8 +190,8 @@ const Network = () => {
   const title = i18n_network.title.replace("{0}", capitalize(world || ""));
 
   useEffect(() => {
-    document.title = title;
-  }, [title]);
+    if (!embedded) document.title = title;
+  }, [title, embedded]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -404,30 +411,32 @@ const Network = () => {
   return (
     <div className="evo-network">
       <div className="evo-page-header net-header">
-        <h1 className="page-title">{i18n_network.page}</h1>
-        <label>
-          {i18n_network.world}{" "}
-          <select
-            className="form-control"
-            value={world || ""}
-            onChange={(e) =>
-              // - another world: its filters are cleared (not the options)
-              setSearchParams(
-                {
-                  world: e.target.value,
-                  ...(showTags ? { [tagsParam]: "1" } : {}),
-                },
-                { replace: true },
-              )
-            }
-          >
-            {worlds.map((w) => (
-              <option key={w} value={w}>
-                {capitalize(w)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!embedded && <h1 className="page-title">{i18n_network.page}</h1>}
+        {!embedded && (
+          <label>
+            {i18n_network.world}{" "}
+            <select
+              className="form-control"
+              value={world || ""}
+              onChange={(e) =>
+                // - another world: its filters are cleared (not the options)
+                setSearchParams(
+                  {
+                    world: e.target.value,
+                    ...(showTags ? { [tagsParam]: "1" } : {}),
+                  },
+                  { replace: true },
+                )
+              }
+            >
+              {worlds.map((w) => (
+                <option key={w} value={w}>
+                  {capitalize(w)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <span className="net-count">
           {(truncated ? i18n_network.recordsMax : i18n_network.records)
             .replace("{0}", String(recordsNetwork.nodes.length))

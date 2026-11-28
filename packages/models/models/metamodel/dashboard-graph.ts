@@ -10,10 +10,10 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 export const dashboard_graph = {
   id: "dashboard_graph",
   oid: 17,
-  world: "designer",
+  world: "dashboards",
   active: true,
   position: 911,
-  title: "Dashboard graphs",
+  title: "Graph",
   name: "graph",
   namePlural: "graphs",
   icon: "doc/object.svg",

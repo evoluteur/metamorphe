@@ -43,6 +43,24 @@ describe("SideBar widget tests", () => {
     expect(links).toEqual(["/users"]);
   });
 
+  it("has a Dashboards link for everyone (viewers too)", () => {
+    setSession({
+      authEnabled: true,
+      user: { id: 2, email: "v@b.c", role: "viewer" },
+      role: "viewer",
+    });
+    renderAt("/dashboards");
+    const link = screen.getByRole("link", { name: "Dashboards" });
+    expect(link.getAttribute("href")).toBe("/dashboards");
+    expect(link.getAttribute("aria-current")).toBe("page");
+    // - not in My Apps
+    expect(
+      screen
+        .getByRole("link", { name: "My Apps" })
+        .getAttribute("aria-current"),
+    ).toBeNull();
+  });
+
   it("highlights the current app and My Apps", () => {
     renderAt("/apps/todo/list");
     const current = screen

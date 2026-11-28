@@ -11,7 +11,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 export const dashboard = {
   id: "dashboard",
   oid: 16,
-  world: "designer",
+  world: "dashboards",
   active: true,
   position: 910,
   title: "Dashboards",
