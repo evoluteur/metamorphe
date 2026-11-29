@@ -16,6 +16,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Many values (isArray)](#many-values-isarray)
 - [Field group](#field-group)
 - [Collection](#collection)
+- [Actions](#actions)
 - [System fields](#system-fields)
 - [Where models live](#where-models-live)
 - [Designer](#designer)
@@ -87,6 +88,7 @@ export const todo = {
 | `fields` | Array of [fields](#field). | X | X |
 | `groups` | Array of [groups](#field-group). Default: one group with all fields. | X | |
 | `collections` | Array of [collections](#collection) (nested lists, master-details). | X | X |
+| `actions` | Array of [actions](#actions) in the menu of a record (ex: "Add to playlist"). | X | X |
 | `titleField` | Id of the field used as the record title. | X | X |
 | `titleFunction` | Record title computed from the data. Stored as a template: `"{firstname} {lastname}"`. | X | X |
 | `table` | Main database table. Default: the object `id`. | | X |
@@ -95,6 +97,7 @@ export const todo = {
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
 | `softDelete` | Deleting a record only flags it as deleted (see [Soft delete](#soft-delete)). | | X |
+| `onlyDB` | Only to generate the table: not stored w/ the other models, so no API and no app (ex: `user`, table `evol_user`). | | X |
 | `help` | Help text for the object. | X | |
 | `dataSource` | Records come from the stored models, not from a table: `models` (one record per model) or `fields` (one record per field). Used by the [Designer](#designer). | X | X |
 
@@ -166,7 +169,7 @@ The API returns a lov field as three flat columns (`category`,
 | `labelCharts` / `labelCards` | Label in Charts / Cards. | X | |
 | `labelTrue` / `labelFalse` | Labels for boolean values. | X | |
 | `width` | Width in Browse and Edit, in columns of a grid of 12 (1 to 12). Default: 12 (whole width). | X | |
-| `height` | Number of lines (`textmultiline`). | X | |
+| `height` | Number of lines (`textmultiline`, `markdown`). | X | |
 | `format` | Display format (e.g. `"0000"`). | X | |
 | `widget` | Input in Edit: `slider` (integer and decimal fields w/ `min` and `max`; shown w/ a bar in Browse, List and Cards). | X | |
 | `placeholder` | Placeholder text in Edit. | X | |
@@ -181,6 +184,7 @@ The API returns a lov field as three flat columns (`category`,
 | `text` | single line of text |
 | `textmultiline` | multiple lines of text |
 | `html` | rich text |
+| `markdown` | text in Markdown: edited w/ a Markdown editor, shown formatted in Browse, as plain text (one line) in List and Cards |
 | `email`, `url` | text, validated and shown as a link |
 | `integer`, `decimal`, `money` | numbers |
 | `boolean` | yes / no |
@@ -294,6 +298,43 @@ collections: [
 `getOne` returns collections under `collections`; the UI flattens them to
 `record[collectionId]`.
 
+## Actions
+
+Actions add items to the menu (⋮) of a record in Browse and Edit (editors and
+up). One type for now: `addTo` adds the record to a list, by creating a record
+in a link model (many-to-many). Ex: on a track, "Add to playlist" has a
+sub-menu of the playlists; a click creates a `playlist_track` (playlist, track,
+position).
+
+```ts
+// model "track"
+actions: [
+  {
+    id: "addToPlaylist",
+    type: "addTo",
+    label: "Add to playlist",
+    object: "playlist_track",
+    field: "track",
+    target: "playlist",
+    order: "position",
+  },
+],
+```
+
+| Property | Meaning |
+|---|---|
+| `id` | Key of the action. |
+| `type` | `addTo` (only type implemented). |
+| `label` | Label in the menu. |
+| `object` | Link model where the record is created (ex: `playlist_track`). |
+| `field` | Field of the link model for this record (a lov field linking to this model, ex: `track`). |
+| `target` | Field of the link model for the list (a lov field linking to an object, ex: `playlist`): its records are the sub-menu. |
+| `order` | Optional field of the link model set to the last value + 1 in the list (ex: `position`). |
+
+A record is added only once to a list ("Already in …" otherwise). Saving a
+model checks that `object`, `field`, `target` and `order` exist and link as
+described.
+
 ## System fields
 
 Added to every table by configuration (`config.ts` in `api` and `models`),
@@ -329,16 +370,16 @@ metamodel itself, and the standard views (List, Browse, Edit) edit them.
 | `object` (`dataSource: "models"`) | one per model | the model id (`todo`) |
 | `field` (`dataSource: "fields"`) | one per field of a model | `{model}.{field}` (`todo.title`) |
 
-Both are in `packages/models/models/metamodel/`. No table is generated for
+Both are in `packages/models/models/designer/`. No table is generated for
 them: the API builds their records from the stored models, and saving a
 record saves the model (validation, table changes, history, hot reload).
-Changing them needs the **admin** role. The JSON editor (`/designer/{id}`) is
+Changing them needs the **designer** role. The JSON editor (`/designer/{id}`) is
 still there for the properties the forms don't cover (groups, collections…).
 
 ## Dashboards
 
 A dashboard is a collection of graphs, stored like the models in system
-tables (`evol_…`), w/ two models in `packages/models/models/metamodel/`:
+tables (`evol_…`), w/ two models in `packages/models/models/core/`:
 
 | Model | Table | Fields |
 |---|---|---|
@@ -385,7 +426,7 @@ lists, CSV, collections, lists of values):
 
 | Type | Sent as |
 |---|---|
-| `text`, `textmultiline`, `html`, `url` | first letter of each word: `John Doe` → `J*** D***` |
+| `text`, `textmultiline`, `html`, `markdown`, `url` | first letter of each word: `John Doe` → `J*** D***` |
 | `email` | `john.doe@gmail.com` → `j***@g***.com` |
 | other types (numbers, dates, images…) | `null` |
 

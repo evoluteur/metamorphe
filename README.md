@@ -64,13 +64,16 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 - **Apps from models**: List, Cards, Browse, Edit, Charts, Stats views, a REST
   API and its OpenAPI docs, all generated from the models. Change the models
   in the app (Designer), no restart.
-- **Side bar sections**: apps are grouped by section; admins add, rename and
-  delete sections from the menu (⋮) next to each section.
+- **Side bar sections**: apps are grouped by section; designers add, rename
+  and delete sections from the menu (⋮) next to each section.
 - **Favorites**: the star next to the title of a record; your favorites are
   in the app "Favorites".
 - **Tags**: tag any record, click a tag for the records with it; all tags are
   in the app "Tags".
 - **Comments** on any record.
+- **Actions** in the menu of a record, set in the model (`actions`): ex: "Add
+  to playlist" on a track, w/ a sub-menu of the playlists (see
+  [METAMODEL.md](METAMODEL.md#actions)).
 - **Chat**: ask Claude about your data, change it, or create apps, in the
   app (the chat button at the bottom right) or from Claude desktop and
   Claude Code (MCP). In the app, the chat knows the page you are on, can
@@ -82,7 +85,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
   hidden, not removed from the database.
 - **Personal information** (`pii` on a field): values are anonymized before
   they are sent to the UI (`J*** D***`).
-- **Users and roles** (viewer, editor, admin), and record **visibility**:
+- **Users and roles** (viewer, editor, designer, admin), and record **visibility**:
   *private* (you and admins), *team* (also editors), *public* (everyone can
   see it; editors can change it).
 
@@ -122,26 +125,24 @@ default connection is `postgres://evol:love@localhost:5434/metamorphe`, set in
 createdb -h localhost -p 5434 -U evol metamorphe
 ```
 
-Then generate the SQL and run it in order:
+Then generate the SQL and run it in order, on the database of
+`packages/shared/db-config.ts` (or `DATABASE_URL` and `DB_SCHEMA`):
 
 ```bash
 npm run codegen      # SQL in packages/models/dist/sql/
-
-cd packages/models/dist/sql
-for f in $(ls *.sql | sort); do
-  psql "postgres://evol:love@localhost:5434/metamorphe" -f "$f"
-done
-cd ../../../..
+npm run db:create    # runs it (the latest file of each step), stops at the first error
 ```
 
 The scripts are, in order: `001_create_db` (demo tables), `002_seed_data`
 (demo data), `003_create_models` (tables for the models), `004_seed_models`
-(the models), `005_create_evol` (users and sessions). Delete older files in
-`dist/sql/` before re-running the loop.
+(the models), `005_create_evol` (sessions, and the rules of the users: roles,
+unique emails). The table of the users comes from the model `user`, only used
+to generate it (`onlyDB`).
 
-**Existing database:** to update it, run the new scripts of
-`packages/models/sql/` (`006_…`, `007_…`, in order; they can be re-run), then
-the codegen and `004_seed_models` again so the stored models are the new ones.
+**Existing database:** to update it, run `npm run db:migrate` (the scripts of
+`packages/models/sql/`, `006_…` and after, in order; they can be run again),
+then the codegen and `004_seed_models` again so the stored models are the new
+ones: `npm run db:run -w @metamorphe/models -- dist/sql/004_seed_models_….sql`.
 
 ### 3. Create your user
 
@@ -152,7 +153,8 @@ npm run user:add -- you@example.com admin --name="Your Name" --password=a-long-p
 ```
 
 The password is shown once. Roles: `viewer` (read), `editor` (+ edit
-records), `admin` (+ edit models).
+records), `designer` (+ edit models: Designer, templates, imports), `admin`
+(+ users, admin apps, mass update).
 
 ### 4. Start
 
@@ -166,12 +168,14 @@ npm run start:ui     # UI        → http://localhost:5173
 
 ### 5. Chat in the app
 
-Set the key of the [Claude API](https://console.anthropic.com/) in the
-environment of the API before starting it:
+Put the key of the [Claude API](https://console.anthropic.com/) in a file
+`.env` at the root of the repo (not committed, read by `npm run start:api`):
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... npm run start:api
+ANTHROPIC_API_KEY=sk-ant-...
 ```
+
+Or set it in the environment of the API: `ANTHROPIC_API_KEY=sk-ant-... npm run start:api`.
 
 Then click the chat button at the bottom right. Claude answers as the logged-in user (its
 role, the records it can see). The model is `chat.model` in
@@ -248,6 +252,8 @@ From the root:
 |---|---|
 | `npm install` | installs all packages (npm workspaces) |
 | `npm run codegen` | generates the database SQL (`packages/models`) |
+| `npm run db:create` | runs that SQL on the database of `db-config.ts` |
+| `npm run db:migrate` | runs the update scripts (`packages/models/sql/`) |
 | `npm run user:add -- <email> <role>` | creates or updates a user |
 | `npm run start:api` | starts the REST API (watch mode) |
 | `npm run start:ui` | starts the UI (Vite dev server) |
