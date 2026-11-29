@@ -13,6 +13,7 @@ import {
 import type { Field, Model } from "types/model";
 import { getModel, setModels } from "utils/moMa";
 import todo from "../fixtures/todo";
+import config from "config";
 
 const fields = [
   { id: "title", type: "text", label: "Title" },
@@ -96,7 +97,14 @@ describe("filters utils", () => {
     expect(fieldOperators(fields[3])).toContain("gte");
   });
 
+  it("has no visibility filter when the option is off", () => {
+    config.withVisibility = false;
+    const todo = getModel("todo") as Model;
+    expect(filterFields(todo).map((f) => f.id)).not.toContain("visibility");
+  });
+
   it("adds favorite, comments, tag and visibility to the fields", () => {
+    config.withVisibility = true;
     const todo = getModel("todo") as Model;
     const ids = filterFields(todo).map((f) => f.id);
     expect(ids.slice(-8)).toEqual([
@@ -122,6 +130,7 @@ describe("filters utils", () => {
     const byId = (id: string) => fields.find((f) => f.id === id) as Field;
     expect(fieldOperators(byId("_tag"))).toEqual(["eq"]);
     expect(fieldOperators(byId("visibility"))).toEqual(["in"]);
+    config.withVisibility = false;
     // - a tag: its name only in the url
     const q = setFilter(
       {},

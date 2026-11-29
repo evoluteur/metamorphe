@@ -83,7 +83,8 @@ const config: Config = {
   withWhoIs: true,
   // - Visibility of records: private (owner), managed (owner, editors), or
   //   public (everyone can see). The server must have wVisibility on.
-  withVisibility: true,
+  //   Off by default: no visibility in filters, lists, cards, edit, browse...
+  withVisibility: false,
   // - Track last viewed record names in localstorage
   withActivity: false,
   // max number of activity records tracked
