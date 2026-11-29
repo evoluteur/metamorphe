@@ -10,8 +10,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const user_group_member = {
   id: "user_group_member",
-  oid: 22,
-  world: "admin",
+  world: "core",
   active: true,
   position: 960,
   title: "Group members",

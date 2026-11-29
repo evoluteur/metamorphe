@@ -10,7 +10,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const evol_model = {
   id: "evol_model",
-  world: "designer",
+  world: "core",
   dataSource: "json",
   active: true,
   position: 902,

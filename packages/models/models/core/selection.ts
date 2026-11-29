@@ -13,10 +13,9 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const selection = {
   id: "selection",
-  oid: 24,
   active: true,
   position: 14,
-  world: "social",
+  world: "core",
   icon: "selection.svg",
   title: "Selections",
   table: "evol_selection",

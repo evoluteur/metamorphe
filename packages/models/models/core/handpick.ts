@@ -11,10 +11,9 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const handpick = {
   id: "handpick",
-  oid: 23,
   active: true,
   position: 13,
-  world: "social",
+  world: "core",
   icon: "handpick.svg",
   title: "Handpicks",
   table: "evol_handpick",

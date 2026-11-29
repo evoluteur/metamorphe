@@ -11,7 +11,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const user = {
   id: "user",
-  world: "admin",
+  world: "core",
   onlyDB: true,
   title: "Users",
   name: "user",

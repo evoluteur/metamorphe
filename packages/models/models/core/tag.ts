@@ -12,10 +12,9 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const tag = {
   id: "tag",
-  oid: 15,
   active: true,
   position: 12,
-  world: "social",
+  world: "core",
   icon: "doc/tag_pink.svg",
   title: "Tags",
   table: "evol_tag",
