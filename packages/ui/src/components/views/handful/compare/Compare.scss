@@ -1,0 +1,99 @@
+@import "variables";
+
+.evol-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $gap;
+  width: 100%;
+  > .panel {
+    flex-grow: 1;
+    position: relative;
+    width: 240px;
+    min-width: 240px;
+    padding: 10px 20px;
+    &:hover {
+      border-color: $color-border-hover;
+    }
+    > div {
+      padding: 3px 0;
+      min-height: 30px;
+      > h2,
+      > label {
+        @include ellipsis();
+      }
+      > h2 {
+        margin: 0;
+        min-height: 1.2em;
+        font-size: 20px;
+        font-weight: bold;
+      }
+      > label {
+        width: $golden-ratio-small;
+        max-width: 120px;
+        vertical-align: top;
+        font-weight: 300;
+      }
+      > div:not(.card-actions) {
+        display: inline-block;
+        padding-right: 5px;
+        width: $golden-ratio-big;
+        vertical-align: top;
+        > a {
+          display: inline-block;
+          @include ellipsis();
+          width: 100%;
+        }
+      }
+      > img {
+        margin-top: 5px;
+      }
+    }
+  }
+}
+
+.card-title {
+  margin-bottom: 20px;
+  // - room for the menu (⋮) on the right of the title
+  > h2 {
+    padding-right: 24px;
+  }
+  // - menu (⋮), as for the rows of the List view
+  .card-actions {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    z-index: 5;
+  }
+}
+.card-fld-center {
+  margin-top: 5px;
+  text-align: center;
+}
+
+.evol-many-cards .card-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  font-size: $label-font-size;
+  font-weight: normal;
+  color: $color-text-secondary;
+  text-decoration: none;
+  svg {
+    width: $icon-size;
+    height: $icon-size;
+    fill: currentColor;
+  }
+}
+
+// - favorite star and tags of a card
+.evol-many-cards .card-favorite {
+  margin-left: 6px;
+  vertical-align: middle;
+  .evo-row-favorite svg {
+    opacity: 0.6;
+  }
+}
+.evol-many-cards .card-tags {
+  margin: 0 0 4px;
+}

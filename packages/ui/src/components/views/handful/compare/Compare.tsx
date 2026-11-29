@@ -1,0 +1,60 @@
+// Evolutility-UI-React :: /views/many/Cards.tsx
+
+// Cards view to display a collection as a set of Cards.
+// Each card has the menu (⋮) of the rows of the List view: edit (side
+// panel), duplicate, delete.
+
+// https://github.com/evoluteur/evolutility-ui-react
+// (c) 2026 Olivier Giulieri
+
+import { useMemo } from "react";
+import { i18n_errors } from "i18n/i18n";
+import Card from "components/views/one/Card";
+import Alert from "components/ui/Alert/Alert";
+import { useRowActions } from "../shared/RowActions/useRowActions";
+import type { Model, RecordData } from "types/model";
+
+import "./Cards.scss";
+
+export interface CardsProps {
+  entity: string;
+  model: Model | null;
+  data?: RecordData[] | null;
+}
+
+const Cards = ({ entity, model, data }: CardsProps) => {
+  const fields = useMemo(
+    () => model?.fields.filter((f) => f.inMany),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entity],
+  );
+  const rowMenu = useRowActions(entity);
+
+  if (!model) {
+    return (
+      <Alert
+        title="Error"
+        message={i18n_errors.badEntity.replace("{0}", entity)}
+      />
+    );
+  }
+
+  return (
+    <div data-entity={entity} className="evol-many-cards">
+      <div className="evol-cards">
+        {data?.map((d) => (
+          <Card
+            key={d.id}
+            data={d}
+            fields={fields || []}
+            entity={entity}
+            actions={rowMenu.show ? rowMenu.menu(d) : undefined}
+          />
+        ))}
+      </div>
+      {rowMenu.dialogs}
+    </div>
+  );
+};
+
+export default Cards;

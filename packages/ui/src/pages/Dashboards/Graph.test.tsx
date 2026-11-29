@@ -43,8 +43,12 @@ describe("Graph (Dashboards)", () => {
     const fields = [
       ...(screen.getByLabelText("Field") as HTMLSelectElement).options,
     ].map((o) => o.value);
-    // - then (after a separator) the network of the app
-    expect(fields).toEqual(["category", "priority", "complete", "_network"]);
+    expect(fields).toEqual(["category", "priority", "complete"]);
+    // - the objects, then (after a separator) the network of the app
+    const objects = [
+      ...(screen.getByLabelText("Object") as HTMLSelectElement).options,
+    ].map((o) => o.value);
+    expect(objects).toEqual(["todo", "_network"]);
     // - the graph type is the toggle of the graph
     expect(screen.queryByLabelText("Graph type")).toBeNull();
   });
@@ -78,10 +82,12 @@ describe("Graph (Dashboards)", () => {
   it("shows the network of the app (w/o the filters bar)", () => {
     renderAt("/dashboards/graph/demos/todo/category?complete=0");
     expect(screen.getByTestId("filtersbar")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Field"), {
+    fireEvent.change(screen.getByLabelText("Object"), {
       target: { value: "_network" },
     });
-    expect(screen.getByLabelText("Field")).toHaveValue("_network");
+    expect(screen.getByLabelText("Object")).toHaveValue("_network");
+    // - no field dropdown, no filters
+    expect(screen.queryByLabelText("Field")).toBeNull();
     expect(screen.queryByTestId("filtersbar")).toBeNull();
     // - no chart, and no title nor world dropdown of the Network page
     expect(screen.queryByText("Tasks by Category")).toBeNull();

@@ -65,8 +65,8 @@ export const graphWorlds = (): { world: string; models: Model[] }[] => {
 // - choice of the toggle of the graph, then removed from the url
 export const chartTypeParam = "_type";
 
-// - last choice of the field dropdown: the network of the world (its
-// - objects, their relations and records) instead of a graph of a field
+// - last choice of the object dropdown: the network of the world (its
+// - objects, their relations and records) instead of a graph of an object
 export const networkChoice = "_network";
 
 const worldLabel = (world: string) =>
@@ -96,13 +96,12 @@ const Graph = () => {
   const worlds = graphWorlds();
   const worldParam = params.world === "-" ? "" : params.world;
   const w = worlds.find((x) => x.world === worldParam) || worlds[0] || null;
-  const m =
-    w?.models.find((x) => x.id === params.object) || w?.models[0] || null;
+  const isNetwork = params.object === networkChoice;
+  const m = isNetwork
+    ? null
+    : w?.models.find((x) => x.id === params.object) || w?.models[0] || null;
   const fields = m ? m.fields.filter(fieldInCharts) : [];
-  const isNetwork = params.field === networkChoice;
-  const f = isNetwork
-    ? undefined
-    : fields.find((x) => x.id === params.field) || fields[0];
+  const f = fields.find((x) => x.id === params.field) || fields[0];
   // - type of graph: the last one picked in its toggle (as in the Charts
   // - view), or the one of the field
   const typeKey = m && f ? `${m.id}-charts-${f.id}` : null;
@@ -144,14 +143,8 @@ const Graph = () => {
   const choose = (key: "world" | "object" | "field", value: string) => {
     if (key === "world") go(value);
     else if (key === "object") go(w?.world ?? "", value);
-    // - another field: same filters (not to or from the network: its own)
-    else
-      go(
-        w?.world ?? "",
-        m?.id,
-        value,
-        isNetwork || value === networkChoice ? undefined : query,
-      );
+    // - another field: same filters
+    else go(w?.world ?? "", m?.id, value, query);
   };
 
   if (!worlds.length) {
@@ -201,7 +194,7 @@ const Graph = () => {
           <span>{i18n.object}</span>
           <select
             className="form-control"
-            value={m?.id ?? ""}
+            value={isNetwork ? networkChoice : (m?.id ?? "")}
             onChange={(e) => choose("object", e.target.value)}
           >
             {w?.models.map((x) => (
@@ -209,24 +202,26 @@ const Graph = () => {
                 {x.title || capitalize(x.namePlural)}
               </option>
             ))}
-          </select>
-        </label>
-        <label>
-          <span>{i18n.field}</span>
-          <select
-            className="form-control"
-            value={isNetwork ? networkChoice : (f?.id ?? "")}
-            onChange={(e) => choose("field", e.target.value)}
-          >
-            {fields.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.labelCharts || x.label}
-              </option>
-            ))}
             <hr />
             <option value={networkChoice}>{i18n.network}</option>
           </select>
         </label>
+        {!isNetwork && (
+          <label>
+            <span>{i18n.field}</span>
+            <select
+              className="form-control"
+              value={f?.id ?? ""}
+              onChange={(e) => choose("field", e.target.value)}
+            >
+              {fields.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.labelCharts || x.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       {m && !isNetwork && (
         <FiltersBar

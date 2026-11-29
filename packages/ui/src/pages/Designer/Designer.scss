@@ -60,9 +60,9 @@
 // - home page of the Designer: links on 2 columns (1 on small screens)
 .evo-designer-home .evo-designer-links {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 30px;
-  max-width: 700px;
+  max-width: 960px;
   @media (max-width: $media-small) {
     grid-template-columns: 1fr;
   }
@@ -79,5 +79,18 @@
   &:hover {
     color: $color-link-hover;
     text-decoration: underline;
+  }
+}
+
+// - results of "Import models"
+.evo-designer-imported {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  .evo-imported-error {
+    color: $color-red;
+  }
+  .evo-imported-unchanged,
+  .evo-imported-skipped {
+    color: $color-text-secondary;
   }
 }
