@@ -60,6 +60,29 @@
       }
     }
   }
+  // - selections of the object: one button each
+  .evo-filter-popup-selections {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    > button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      background: none;
+      color: $color-text;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      &:hover {
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+      &.active {
+        background-color: $bgcolor-badge;
+        font-weight: 600;
+      }
+    }
+  }
   // - the selected field: values or condition
   .evo-filter-popup-field {
     flex: 1;

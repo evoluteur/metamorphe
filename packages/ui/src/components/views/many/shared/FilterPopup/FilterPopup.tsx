@@ -28,6 +28,9 @@ import {
   setSelectedValues,
 } from "../QuickFilters/QuickFilters";
 import FilterForm from "../FiltersBar/FilterForm";
+import { useMany } from "dao/queries";
+import { getModel } from "utils/moMa";
+import { selectionQuery, sortedQuery } from "components/shell/SideBar/navPicks";
 import type { Field, LovListItem } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -39,7 +42,12 @@ import "./FilterPopup.scss";
 const isListField = (f: Field) =>
   f.type === ft.lov && (!f.isArray || !!f.object);
 
+// - id of the "Selections" item (after the fields)
+const selectionsId = "*selections";
+
 export interface FilterPopupProps {
+  /** Object filtered (for its selections) */
+  entity?: string;
   /** Fields which can be filtered (of the model, then favorite...) */
   fields: Field[];
   query: ManyQueryOptions;
@@ -52,6 +60,7 @@ export interface FilterPopupProps {
 }
 
 const FilterPopup = ({
+  entity,
   fields,
   query,
   getList,
@@ -63,6 +72,16 @@ const FilterPopup = ({
   const [selectedId, setSelectedId] = useState(
     fieldId || fields.find(isListField)?.id || fields[0]?.id,
   );
+  // - selections (saved filters) of the object, at the end of the fields
+  const withSelections =
+    !!entity && entity !== "selection" && !!getModel("selection");
+  const { data: selectionsData } = useMany(withSelections ? "selection" : "", {
+    entity: "eq." + entity,
+    order: "name.asc",
+    pageSize: 100,
+  });
+  const selections = selectionsData?.rows || [];
+  const showSelections = selectedId === selectionsId && selections.length > 0;
   const field = fields.find((f) => f.id === selectedId) || fields[0];
   const filters = parseFilters(query, fields);
   const current = filters.find((flt) => flt.fieldId === field?.id);
@@ -98,6 +117,36 @@ const FilterPopup = ({
   }, [onClose]);
 
   if (!field) return null;
+
+  // - list of the selections: a click applies its filters (instead of the
+  //   current ones)
+  const currentQuery = sortedQuery(
+    new URLSearchParams(
+      Object.entries(query)
+        .filter(([, v]) => v !== undefined && v !== "")
+        .map(([k, v]) => [k, String(v)]),
+    ).toString(),
+  );
+  const selectionsList = () => (
+    <div className="evo-filter-popup-selections">
+      {selections.map((r) => {
+        const q = selectionQuery(r.filters);
+        const active = sortedQuery(q) === currentQuery;
+        return (
+          <button
+            key={String(r.id)}
+            type="button"
+            className={classnames({ active })}
+            aria-current={active ? "true" : undefined}
+            title={r.description ? String(r.description) : undefined}
+            onClick={() => onChange(Object.fromEntries(new URLSearchParams(q)))}
+          >
+            {String(r.name || r.id)}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   const values = () => {
     const list = getList(field);
@@ -155,68 +204,94 @@ const FilterPopup = ({
             <button
               type="button"
               className={classnames({
-                active: f.id === field.id,
+                active: !showSelections && f.id === field.id,
                 filtered: filters.some((flt) => flt.fieldId === f.id),
               })}
-              aria-current={f.id === field.id ? "true" : undefined}
+              aria-current={
+                !showSelections && f.id === field.id ? "true" : undefined
+              }
               onClick={() => setSelectedId(f.id)}
             >
               {f.labelShort || f.label}
             </button>
           </Fragment>
         ))}
-      </nav>
-      <div className="evo-filter-popup-field">
-        <h3>{field.label}</h3>
-        {/* - list fields: their values, then the advanced filter too */}
-        {isListField(field) && values()}
-        {isListField(field) && advancedOps.length > 0 && (
-          <h4 className="evo-filter-popup-advanced">
+        {selections.length > 0 && (
+          <>
+            <hr />
             <button
               type="button"
-              aria-expanded={advancedOpen}
-              onClick={() => setAdvancedOpenFor(advancedOpen ? null : field.id)}
-              disabled={usesAdvanced}
+              className={classnames({ active: showSelections })}
+              aria-current={showSelections ? "true" : undefined}
+              onClick={() => setSelectedId(selectionsId)}
             >
-              {i18n.advanced}
-              <Icon
-                name="chevron-down"
-                theme="none"
-                className="evo-filter-popup-chevron"
-              />
+              {i18n.selections}
             </button>
-          </h4>
+          </>
         )}
-        {advancedOps.length > 0 && advancedOpen && (
-          <FilterForm
-            key={field.id + (current ? "." + current.operator : "")}
-            fields={[field]}
-            fixedField
-            excludeOperators={listOnlyOps}
-            filter={
-              current && !listOnlyOps?.includes(current.operator)
-                ? current
-                : {
-                    fieldId: field.id,
-                    operator: advancedOps[0],
-                    value: "",
-                  }
-            }
-            getList={getList}
-            onApply={(flt) => onChange(setFilter(query, flt, current?.fieldId))}
-            onCancel={onClose}
-          />
-        )}
-        {current && (
-          <button
-            type="button"
-            className="evo-filter-popup-remove"
-            onClick={() => onChange(removeFilter(query, field.id))}
-          >
-            {i18n.removeThis}
-          </button>
-        )}
-      </div>
+      </nav>
+      {showSelections ? (
+        <div className="evo-filter-popup-field">
+          <h3>{i18n.selections}</h3>
+          {selectionsList()}
+        </div>
+      ) : (
+        <div className="evo-filter-popup-field">
+          <h3>{field.label}</h3>
+          {/* - list fields: their values, then the advanced filter too */}
+          {isListField(field) && values()}
+          {isListField(field) && advancedOps.length > 0 && (
+            <h4 className="evo-filter-popup-advanced">
+              <button
+                type="button"
+                aria-expanded={advancedOpen}
+                onClick={() =>
+                  setAdvancedOpenFor(advancedOpen ? null : field.id)
+                }
+                disabled={usesAdvanced}
+              >
+                {i18n.advanced}
+                <Icon
+                  name="chevron-down"
+                  theme="none"
+                  className="evo-filter-popup-chevron"
+                />
+              </button>
+            </h4>
+          )}
+          {advancedOps.length > 0 && advancedOpen && (
+            <FilterForm
+              key={field.id + (current ? "." + current.operator : "")}
+              fields={[field]}
+              fixedField
+              excludeOperators={listOnlyOps}
+              filter={
+                current && !listOnlyOps?.includes(current.operator)
+                  ? current
+                  : {
+                      fieldId: field.id,
+                      operator: advancedOps[0],
+                      value: "",
+                    }
+              }
+              getList={getList}
+              onApply={(flt) =>
+                onChange(setFilter(query, flt, current?.fieldId))
+              }
+              onCancel={onClose}
+            />
+          )}
+          {current && (
+            <button
+              type="button"
+              className="evo-filter-popup-remove"
+              onClick={() => onChange(removeFilter(query, field.id))}
+            >
+              {i18n.removeThis}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

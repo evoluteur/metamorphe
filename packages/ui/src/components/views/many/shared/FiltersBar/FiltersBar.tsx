@@ -269,6 +269,7 @@ const FiltersBar = ({
       {popup && fields.length > 0 && (
         <FilterPopup
           key={popup.fieldId || "all"}
+          entity={entity}
           fields={fields}
           query={query}
           getList={getList}

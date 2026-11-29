@@ -113,6 +113,7 @@ export const i18n_filters: Record<string, string> = {
   selectionName: "Name",
   selectionDesc: "Description",
   selectionAdded: 'Selection "{0}" added.',
+  selections: "Selections",
   title: "Filter",
   fields: "Fields",
   removeThis: "Remove filter",
