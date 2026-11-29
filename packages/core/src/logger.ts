@@ -50,6 +50,27 @@ export const log = new Proxy({} as pino.Logger, {
 });
 
 // #endregion
+// #region  ---- secrets ----------------------------------------------------------------------
+
+// - keys whose values are never logged (passwords, tokens, keys...)
+const secretKey =
+  /pass(word|wd)?|secret|token|api[-_]?key|authorization|cookie|hash|credential/i;
+
+/** Copy of a value w/ the secrets hidden ("(SECRET)"), at any depth */
+export const hideSecrets = (v: unknown, depth = 0): unknown => {
+  if (depth > 10 || v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map((x) => hideSecrets(x, depth + 1));
+  return Object.fromEntries(
+    Object.entries(v as Record<string, unknown>).map(([k, x]) => [
+      k,
+      secretKey.test(k) && x !== null && x !== undefined && x !== ""
+        ? "(SECRET)"
+        : hideSecrets(x, depth + 1),
+    ]),
+  );
+};
+
+// #endregion
 // #region  ---- public API -------------------------------------------------------------------
 
 const evoLogger = {
@@ -59,9 +80,13 @@ const evoLogger = {
     reqType = "REST",
   ) {
     const data: Record<string, unknown> = {};
-    if (req.params && Object.keys(req.params).length) data.params = req.params;
-    if (req.query && Object.keys(req.query).length) data.query = req.query;
-    if (req.body && Object.keys(req.body).length) data.body = req.body;
+    // - never the secrets (passwords...)
+    if (req.params && Object.keys(req.params).length)
+      data.params = hideSecrets(req.params);
+    if (req.query && Object.keys(req.query).length)
+      data.query = hideSecrets(req.query);
+    if (req.body && Object.keys(req.body).length)
+      data.body = hideSecrets(req.body);
     log.info(data, `${reqType} > ${title}`);
   },
 
@@ -70,7 +95,7 @@ const evoLogger = {
   },
 
   logObject(title: string, obj: unknown) {
-    log.info({ [title]: obj });
+    log.info({ [title]: hideSecrets(obj) });
   },
 
   logSQL(sql: string, values?: unknown) {
