@@ -282,8 +282,19 @@ const sqlModel = (mid: string): [string, string] => {
           sqlIdx += fieldIsArray(f)
             ? idx.replace("USING btree", "USING gin")
             : idx;
-        } else if (f.required) {
-          sql0 += " not null";
+        } else {
+          if (f.required) {
+            sql0 += " not null";
+          }
+          // - default value of the column (ex: true, 1, 'viewer'), not for
+          // - many values
+          const dv: unknown =
+            f.type === ft.list || fieldIsArray(f) ? undefined : f.defaultValue;
+          if (typeof dv === "number" || typeof dv === "boolean") {
+            sql0 += ` DEFAULT ${dv}`;
+          } else if (typeof dv === "string" && dv !== "") {
+            sql0 += ` DEFAULT ${stringValue(dv)}`;
+          }
         }
         colDefs.push(sql0);
         if (f.label) {
@@ -348,8 +359,16 @@ const sqlModel = (mid: string): [string, string] => {
     }
   }
 
+  // - lists of values w/ their own table (not the table of a model, ex:
+  // - "evol_user" of the model "user")
+  const modelTables = new Set(
+    Object.values(models).map((x) => x.table || x.id),
+  );
   const lovFields = fields.filter(
-    (f) => (f.type === ft.lov || f.type === ft.list) && !f.object,
+    (f) =>
+      (f.type === ft.lov || f.type === ft.list) &&
+      !f.object &&
+      !(f.lovTable && modelTables.has(f.lovTable)),
   );
   const lovIncluded: string[] = [];
   lovFields.forEach((f) => {

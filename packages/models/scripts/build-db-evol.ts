@@ -1,6 +1,8 @@
 /*!
- *  SQL script to create Evolutility's own tables for users and logins:
- *  - 005_create_evol: tables "evol_user" and "evol_session"
+ *  SQL script for the users and their logins:
+ *  - 005_create_evol: table "evol_session", and what the model "user" can't
+ *    say about its table "evol_user" (created in 001 from the model): roles
+ *    check, unique emails and names (case-insensitive)
  *    (+ the indexes of the comments, favorites and tags, whose tables come
  *    from the models "comment", "favorite" and "tag")
  *
@@ -28,17 +30,15 @@ const noTZ = " without time zone";
 const now = "timezone('utc', now())";
 
 export const sqlCreateUserTables = (): string => `
-CREATE TABLE IF NOT EXISTS ${U} (
- id serial PRIMARY KEY,
- email text NOT NULL,
- name text,
- role text NOT NULL DEFAULT 'viewer' CHECK (role IN ('viewer', 'editor', 'admin')),
- password_hash text NOT NULL,
- active boolean NOT NULL DEFAULT true,
- last_login_at timestamp${noTZ},
- created_at timestamp${noTZ} DEFAULT ${now},
- updated_at timestamp${noTZ} DEFAULT ${now}
-);
+-- - users: table "evol_user" from the model "user" (in 001)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'evol_user_role_check') THEN
+    ALTER TABLE ${U} DROP CONSTRAINT evol_user_role_check;
+  END IF;
+END $$;
+ALTER TABLE ${U} ADD CONSTRAINT evol_user_role_check
+  CHECK (role IN ('viewer', 'editor', 'designer', 'admin'));
 CREATE UNIQUE INDEX IF NOT EXISTS evol_user_email ON ${U} (lower(email));
 CREATE UNIQUE INDEX IF NOT EXISTS evol_user_name ON ${U} (lower(name));
 COMMENT ON TABLE ${U} IS 'Users (roles: viewer, editor, admin)';

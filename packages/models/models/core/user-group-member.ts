@@ -37,7 +37,7 @@ export const user_group_member = {
       width: 6,
     },
     {
-      // - users: no model (see the Users page), their email
+      // - users: model "user" only for the table (see the Users page), their email
       id: "user",
       type: FieldType.lov,
       label: "User",

@@ -35,7 +35,7 @@ export const dbConfig: DbConfig = {
   connectionString:
     process.env.DATABASE_URL ||
     "postgres://evol:love@localhost:5434/metamorphe",
-  schema: process.env.DB_SCHEMA || "metamorphe3",
+  schema: process.env.DB_SCHEMA || "morphe",
 
   wWhoIs: true,
   wTimestamp: true,

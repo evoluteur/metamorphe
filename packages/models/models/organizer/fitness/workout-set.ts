@@ -5,7 +5,7 @@
 	(c) 2026 Olivier Giulieri
 */
 
-import { FieldType, type Model } from "../../scripts/types.ts";
+import { FieldType, type Model } from "../../../scripts/types.ts";
 
 export const workout_set = {
   id: "workout_set",

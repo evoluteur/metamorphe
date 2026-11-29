@@ -11,9 +11,12 @@
     "codegen:db": "tsx scripts/build-db.ts && tsx scripts/build-db-models.ts && tsx scripts/build-db-evol.ts",
     "codegen:db:models": "tsx scripts/build-db-models.ts",
     "codegen:db:evol": "tsx scripts/build-db-evol.ts",
-    "codegen:blueprints": "tsx scripts/build-blueprints.ts",
+    "codegen:templates": "tsx scripts/build-templates.ts",
     "models:pull": "tsx scripts/models-pull.ts",
     "codegen": "npm run codegen:db",
+    "db:create": "tsx scripts/run-sql.ts",
+    "db:migrate": "tsx scripts/run-sql.ts --migrations",
+    "db:run": "tsx scripts/run-sql.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [

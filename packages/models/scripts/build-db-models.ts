@@ -82,7 +82,10 @@ const header = (action: string, d: Date) => `/*
 
 const createModelsSQL = (): void => {
   const all = modelsNS as unknown as Record<string, Model>;
-  const models = Object.values(all).map((m) => storedModel(m, all));
+  // - models only used to generate tables (ex: "user") are not stored
+  const models = Object.values(all)
+    .filter((m) => !m.onlyDB)
+    .map((m) => storedModel(m, all));
   const d = new Date();
   const fId = d.toISOString().replace(/:/g, "");
   const dir = "dist/sql/";
