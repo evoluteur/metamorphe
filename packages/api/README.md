@@ -355,6 +355,16 @@ For each field a sub-set of the operators below will be supported by the API (de
 | null         | is null                 | /todo?category=null          |
 | nn           | is not null             | /todo?category=nn            |
 
+Any of several groups of conditions (OR): `_any` is a JSON list of groups,
+each one w/ the conditions of a query string (all of them, AND). At most 20
+groups. Other parameters still apply to all the rows (AND).
+
+```
+GET /todo?_any=[{"category":"in.1","complete":"0"},{"priority":"in.3"}]
+```
+
+(URL-encoded in practice.) The UI uses it to apply several selections w/ OR.
+
 #### Searching
 
 You can search for a specific string across multiple fields at once with the "search" parameter. The list of fields to be searched is specified with "searchFields" in the model (if unspecified, text fields flagged with "inMany" for list view will be used).
@@ -565,7 +575,7 @@ Note: These endpoints must be enabled in the configuration with `{ apiInfo: true
 <a name="API_Charts"></a>
 #### Charts
 
-Returns aggregated data for fields of type `lov`, `boolean`, `integer`, `decimal`, and `money`. Use `noCharts: true` on a field to exclude it from charts.
+Returns aggregated data for fields of type `lov`, `boolean`, `integer`, `decimal`, and `money`, and for `text` fields with `inCharts: true` (the 10 most frequent values, by count, and the rest as one group with id `"_other"`). Use `noCharts: true` on a field to exclude it from charts.
 
 ```
 GET /{model.id}/chart/{field.id}
@@ -582,6 +592,8 @@ GET /{model.id}/stats
 
 GET /todo/stats
 ```
+
+Accepts the same filters and search as the list (ex: `GET /todo/stats?complete=0&search=abc`).
 
 ```json
 {

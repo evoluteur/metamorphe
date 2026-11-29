@@ -140,7 +140,8 @@ Edit view and a column in List view.
 | `inMany` | Shown in List, Cards and Charts views (and returned in lists). | X | X |
 | `inSearch` | Used in text search. | | X |
 | `noFilters` | Excluded from filters. | X | X |
-| `noCharts` | Excluded from charts (charts use lov, boolean and number fields). | X | X |
+| `inCharts` | A text field in charts, grouped by its values: the 10 most frequent ones and the rest as "Other" (ex: a state, not a title). | X | X |
+| `noCharts` | Excluded from charts (charts use lov, boolean and number fields, and text fields w/ `inCharts`). | X | X |
 | `noStats` | Excluded from stats. | X | X |
 | `chartType` | Default chart: `Bars`, `Pie` or `Table`. | X | |
 
@@ -170,7 +171,7 @@ The API returns a lov field as three flat columns (`category`,
 | `labelTrue` / `labelFalse` | Labels for boolean values. | X | |
 | `width` | Width in Browse and Edit, in columns of a grid of 12 (1 to 12). Default: 12 (whole width). | X | |
 | `height` | Number of lines (`textmultiline`, `markdown`). | X | |
-| `format` | Display format (e.g. `"0000"`). | X | |
+| `format` | Display format for numbers: `"year"` (no thousands separator, ex: 1962), `"0000"` (4 digits, no separator), `"0,0"`, `"0,0.00"`, `"$0,0.00"`. | X | |
 | `widget` | Input in Edit: `slider` (integer and decimal fields w/ `min` and `max`; shown w/ a bar in Browse, List and Cards). | X | |
 | `placeholder` | Placeholder text in Edit. | X | |
 | `help` | Help text. | X | |
@@ -197,7 +198,7 @@ The API returns a lov field as three flat columns (`category`,
 | `formula` | computed value |
 | `hidden` | stored, not shown |
 
-Chartable types: `lov`, `boolean`, `integer`, `decimal`, `money`.
+Chartable types: `lov`, `boolean`, `integer`, `decimal`, `money`, and `text` w/ `inCharts: true`.
 
 ## Many values (isArray)
 
@@ -247,8 +248,8 @@ Groups lay out fields in Browse and Edit. Optional, UI only.
 
 A group of type `tab` starts a tab: the panels after it, until the next
 tab, are in it. The panels before the first tab are shown above the tabs.
-Tabs w/o panels are not shown. In "Edit layout" and "Edit fields" modes,
-all the panels are shown (the tabs as headings).
+Tabs w/o panels are not shown. In "Edit layout" mode, all the panels are
+shown (the tabs as headings).
 
 ```ts
 groups: [
