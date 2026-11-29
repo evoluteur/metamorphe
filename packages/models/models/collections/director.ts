@@ -34,6 +34,7 @@ export const director = {
     {
       id: "born",
       type: FieldType.integer,
+      format: "year",
       label: "Born",
       help: "Year of birth.",
       column: "born",

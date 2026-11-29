@@ -47,16 +47,27 @@ export const fieldIsNumber = (f: Field): boolean =>
   (f.type === ft.integer || f.type === ft.decimal || f.type === ft.money);
 export const fieldIsText = (f: Field): boolean =>
   !fieldIsArray(f) &&
-  ([ft.text, ft.textmultiline, ft.url, ft.html, ft.markdown, ft.email] as string[]).includes(
-    f.type,
-  );
+  (
+    [
+      ft.text,
+      ft.textmultiline,
+      ft.url,
+      ft.html,
+      ft.markdown,
+      ft.email,
+    ] as string[]
+  ).includes(f.type);
 export const fieldIsDateOrTime = (f: Field): boolean =>
   !fieldIsArray(f) &&
   (f.type === ft.date || f.type === ft.datetime || f.type === ft.time);
 export const fieldIsNumeric = (f: Field): boolean =>
   fieldIsNumber(f) || fieldIsDateOrTime(f);
+// - text fields only w/ "inCharts" (ex: a state, not a title)
 export const fieldChartable = (f: Field): boolean =>
   !fieldIsArray(f) &&
-  (f.type === ft.lov || f.type === ft.boolean || fieldIsNumber(f));
+  (f.type === ft.lov ||
+    f.type === ft.boolean ||
+    fieldIsNumber(f) ||
+    (f.type === ft.text && !!f.inCharts));
 export const fieldInCharts = (f: Field): boolean =>
   fieldChartable(f) && !f.noCharts;

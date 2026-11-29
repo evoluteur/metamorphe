@@ -34,6 +34,7 @@ export const actor = {
     {
       id: "born",
       type: FieldType.integer,
+      format: "year",
       label: "Born",
       help: "Year of birth.",
       column: "born",
@@ -55,15 +56,6 @@ export const actor = {
       type: FieldType.textmultiline,
       label: "Notes",
       column: "notes",
-      width: 12,
-      height: 4,
-      inSearch: true,
-    },
-    {
-      id: "profile",
-      type: FieldType.markdown,
-      label: "Profile",
-      column: "profile",
       width: 12,
       height: 4,
       inSearch: true,

@@ -9,7 +9,6 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const dashboard_graph = {
   id: "dashboard_graph",
-  oid: 17,
   world: "dashboards",
   active: true,
   position: 911,
@@ -132,6 +131,8 @@ export const dashboard_graph = {
       column: "filters",
       maxLength: 1000,
       width: 12,
+      // - in the list of the graphs: the Dashboard page gets them w/ it
+      inMany: true,
       help: 'Filters of the records, as in the url of a list (ex: "complete=0&priority=in.1,2").',
     },
   ],

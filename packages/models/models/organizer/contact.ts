@@ -161,6 +161,7 @@ export const contact = {
     {
       type: FieldType.text,
       id: "city",
+      inCharts: true,
       label: "City",
       maxLength: 100,
       width: 7,
@@ -170,6 +171,7 @@ export const contact = {
     {
       type: FieldType.text,
       id: "state",
+      inCharts: true,
       label: "State",
       width: 3,
       column: "state",
@@ -185,6 +187,7 @@ export const contact = {
     {
       type: FieldType.text,
       id: "country",
+      inCharts: true,
       label: "Country",
       maxLength: 60,
       width: 12,

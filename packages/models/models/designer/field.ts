@@ -38,6 +38,7 @@ export const field = {
         "readOnly",
         "inMany",
         "inSearch",
+        "inCharts",
         "unique",
         "isArray",
         "pii",
@@ -134,7 +135,13 @@ export const field = {
       width: 6,
       help: "Used in List and Cards views.",
     },
-    { id: "required", label: "Required", type: FieldType.boolean, inMany: true, width: 6 },
+    {
+      id: "required",
+      label: "Required",
+      type: FieldType.boolean,
+      inMany: true,
+      width: 6,
+    },
     { id: "readOnly", label: "Read only", type: FieldType.boolean, width: 6 },
     {
       id: "inMany",
@@ -145,6 +152,13 @@ export const field = {
       help: "Shown in List, Cards and Charts.",
     },
     { id: "inSearch", label: "In search", type: FieldType.boolean, width: 6 },
+    {
+      id: "inCharts",
+      label: "In charts",
+      type: FieldType.boolean,
+      width: 6,
+      help: "Text fields: grouped by their values in charts (ex: a state, not a title).",
+    },
     { id: "unique", label: "Unique", type: FieldType.boolean, width: 6 },
     {
       id: "isArray",
@@ -168,8 +182,18 @@ export const field = {
       inMany: true,
       width: 6,
     },
-    { id: "minLength", label: "Min. length", type: FieldType.integer, width: 6 },
-    { id: "maxLength", label: "Max. length", type: FieldType.integer, width: 6 },
+    {
+      id: "minLength",
+      label: "Min. length",
+      type: FieldType.integer,
+      width: 6,
+    },
+    {
+      id: "maxLength",
+      label: "Max. length",
+      type: FieldType.integer,
+      width: 6,
+    },
     { id: "min", label: "Min. value", type: FieldType.decimal, width: 6 },
     { id: "max", label: "Max. value", type: FieldType.decimal, width: 6 },
     {
@@ -217,7 +241,13 @@ export const field = {
       type: FieldType.boolean,
       width: 6,
     },
-    { id: "lovTable", label: "Values table", type: FieldType.text, maxLength: 63, width: 6 },
+    {
+      id: "lovTable",
+      label: "Values table",
+      type: FieldType.text,
+      maxLength: 63,
+      width: 6,
+    },
     {
       id: "lovColumn",
       label: "Values column",
