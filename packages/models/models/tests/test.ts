@@ -191,6 +191,49 @@ const fields: Field[] = [
     height: 5,
     inMany: true,
   },
+  {
+    id: "html",
+    type: FieldType.html,
+    column: "f_html",
+    label: "HTML",
+    width: 12,
+    height: 4,
+    help: "Rich text (HTML).",
+  },
+  {
+    id: "markdown",
+    type: FieldType.markdown,
+    column: "f_markdown",
+    label: "Markdown",
+    width: 12,
+    height: 6,
+    inSearch: true,
+  },
+  {
+    id: "color",
+    type: FieldType.color,
+    column: "f_color",
+    label: "Color",
+    width: 12,
+    inMany: true,
+  },
+  {
+    id: "hidden",
+    type: FieldType.hidden,
+    column: "f_hidden",
+    label: "Hidden",
+    width: 12,
+    help: "Stored, not shown.",
+  },
+  {
+    // - no column: computed (UI only, the API ignores it)
+    id: "formula",
+    type: FieldType.formula,
+    label: "Formula",
+    width: 12,
+    onlyUI: true,
+    help: "Computed value (not implemented yet).",
+  },
 ];
 
 export const test = {
@@ -219,7 +262,7 @@ export const test = {
       type: "panel",
       label: "List of Values",
       width: 5,
-      fields: ["parent", "lov", "lovlc"],
+      fields: ["parent", "lov", "lovlc", "list"],
     },
     {
       id: "pnum",
@@ -244,6 +287,20 @@ export const test = {
       fields: ["image", "document"],
       footer:
         "Uploaded images and documents are saved as files (use 'filesUrl' to specify the path).",
+    },
+    {
+      id: "prich",
+      type: "panel",
+      label: "Rich text",
+      width: 8,
+      fields: ["html", "markdown"],
+    },
+    {
+      id: "pother",
+      type: "panel",
+      label: "Other",
+      width: 4,
+      fields: ["color", "hidden", "formula"],
     },
   ],
 

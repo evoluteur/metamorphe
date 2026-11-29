@@ -21,6 +21,10 @@ export const test = [
     document: "",
     image: "bug.svg",
     json: [{ a: 123, b: "abc" }, { a: 5 }],
+    html: "<p>Some <b>bold</b> and <i>italic</i> text.</p>",
+    markdown: "# Title\n\nSome **bold** and *italic* text, and a list:\n\n- one\n- two",
+    color: "#e63946",
+    hidden: "secret 1",
   },
   {
     id: 2,
@@ -42,6 +46,10 @@ export const test = [
     url: "http://efghij.com",
     tags: ["green"],
     json: { a: 1, b: "zzzzzz" },
+    html: "<p>Another <a href=\"https://example.com\">link</a>.</p>",
+    markdown: "## Subtitle\n\n> A quote, and `code`.",
+    color: "#457b9d",
+    hidden: "secret 2",
   },
   {
     id: 3,
@@ -66,5 +74,9 @@ export const test = [
     document: "",
     image: "",
     json: { a: 10, b: "This is another test." },
+    html: "",
+    markdown: "",
+    color: "",
+    hidden: "",
   },
 ];
