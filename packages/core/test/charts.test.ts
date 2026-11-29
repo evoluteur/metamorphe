@@ -19,8 +19,8 @@ describe("SQLchartField", () => {
     assert.ok(result.errorMessage);
     assert.equal(result.errorCode, 400);
   });
-  it("returns 400 error for non-chartable date field", () => {
-    const result = chartsModule.SQLchartField(m, "date");
+  it("returns 400 error for non-chartable time field", () => {
+    const result = chartsModule.SQLchartField(m, "time");
     assert.ok(result.errorMessage);
     assert.equal(result.errorCode, 400);
   });
@@ -37,11 +37,29 @@ describe("SQLchartField", () => {
     assert.ok(sql!.includes("'No'"));
     assert.ok(sql!.includes("GROUP BY"));
   });
-  it("generates SQL for integer field grouped by value", () => {
+  it("generates SQL for integer field by value or by range", () => {
     const { sql, errorMessage } = chartsModule.SQLchartField(m, "integer");
     assert.ok(!errorMessage, `unexpected error: ${errorMessage}`);
     assert.ok(sql!.includes('"f_integer"'));
     assert.ok(sql!.includes("GROUP BY"));
+    // - by value w/ few values, else by range ("from", "to")
+    assert.match(sql!, /nd <= \d+/);
+    assert.ok(sql!.includes('AS "from"'));
+  });
+  it("generates SQL for date field by month, year or decade", () => {
+    const { sql, errorMessage } = chartsModule.SQLchartField(m, "date");
+    assert.ok(!errorMessage, `unexpected error: ${errorMessage}`);
+    assert.ok(sql!.includes("date_trunc(u.unit"));
+    assert.ok(sql!.includes("'decade'"));
+  });
+  it("text w/ many values: only w/ inCharts, each value", () => {
+    assert.equal(chartsModule.SQLchartField(m, "tags").errorCode, 400);
+    const tags = { ...m.fieldsH!.tags, inCharts: true };
+    const m2 = { ...m, fieldsH: { ...m.fieldsH, tags } };
+    const { sql, errorMessage } = chartsModule.SQLchartField(m2, "tags");
+    assert.ok(!errorMessage, `unexpected error: ${errorMessage}`);
+    assert.ok(sql!.includes('unnest(t1."f_tags")'));
+    assert.ok(sql!.includes("'_other'"));
   });
   it("generates SQL for decimal field", () => {
     const { sql, errorMessage } = chartsModule.SQLchartField(m, "decimal");
@@ -59,8 +77,8 @@ describe("SQLchartField", () => {
     const { sql } = chartsModule.SQLchartField(m, "boolean");
     assert.ok(sql!.includes("ORDER BY label ASC"));
   });
-  it("SQL includes LIMIT", () => {
-    const { sql } = chartsModule.SQLchartField(m, "boolean");
+  it("SQL of lov includes LIMIT", () => {
+    const { sql } = chartsModule.SQLchartField(m, "lov");
     assert.match(sql!, /LIMIT \d+/);
   });
   it("has no WHERE clause and no params without filters", () => {

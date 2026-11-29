@@ -354,6 +354,7 @@ For each field a sub-set of the operators below will be supported by the API (de
 | 1            | is true                 | /todo?complete=1             |
 | null         | is null                 | /todo?category=null          |
 | nn           | is not null             | /todo?category=nn            |
+| bw           | between (from included, to excluded; numbers and dates) | /todo?duedate=bw.2026-01-01,2026-02-01 |
 
 Any of several groups of conditions (OR): `_any` is a JSON list of groups,
 each one w/ the conditions of a query string (all of them, AND). At most 20
@@ -575,7 +576,14 @@ Note: These endpoints must be enabled in the configuration with `{ apiInfo: true
 <a name="API_Charts"></a>
 #### Charts
 
-Returns aggregated data for fields of type `lov`, `boolean`, `integer`, `decimal`, and `money`, and for `text` fields with `inCharts: true` (the 10 most frequent values, by count, and the rest as one group with id `"_other"`). Use `noCharts: true` on a field to exclude it from charts.
+Returns the number of records by value of a field (rows `{ id, label, value }`), w/ the same filters and search as the list:
+
+- `lov`, `boolean`: by value. A `lov` w/ many values (ex: actors): each value, the 10 most frequent ones and the rest as one group with id `"_other"`.
+- `integer`, `decimal`, `money`: by value (12 values or less), else by range of a round size (about 10): rows `{ value, from, to }` (from included, to excluded, as the filter `bw.from,to`).
+- `date`, `datetime`: by month (2 years or less), year (30 years or less) or decade: rows `{ id, label, value, from, to }`.
+- `text` w/ `inCharts: true` (also w/ many values): the 10 most frequent values, by count, and the rest as `"_other"`.
+
+Use `noCharts: true` on a field to exclude it from charts.
 
 ```
 GET /{model.id}/chart/{field.id}

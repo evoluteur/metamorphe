@@ -50,6 +50,8 @@ const sqlOperators: Record<string, string> = {
   1: "=",
   null: " IS ",
   nn: " IS ",
+  // - between ("bw.from,to"): from included, to excluded (ranges of charts)
+  bw: " BETWEEN ",
 };
 
 // - header row of the CSV export (field ids or labels, see config.csvHeader)
@@ -142,7 +144,22 @@ function sqlFieldFilter(
   const cond = dot > -1 ? qVal.slice(0, dot) : qVal;
   const cs = [cond, dot > -1 ? qVal.slice(dot + 1) : ""];
   if (cond) {
-    if (sqlOperators[cond] && dico.fieldIsArray(f)) {
+    if (cond === "bw") {
+      // - between: from included, to excluded (numbers and dates)
+      const [from, to] = cs[1].split(",");
+      if (
+        from &&
+        to &&
+        !dico.fieldIsArray(f) &&
+        (dico.fieldIsNumber(f) || dico.fieldIsDateOrTime(f))
+      ) {
+        sqlParams.push(from, to);
+        const c = `${alias}."${f.column}"`;
+        sqlWs.push(
+          `${c}>=$${sqlParams.length - 1} AND ${c}<$${sqlParams.length}`,
+        );
+      }
+    } else if (sqlOperators[cond] && dico.fieldIsArray(f)) {
       const w = sqlArrayFilter(f, cond, cs[1], sqlParams, alias);
       if (w) {
         sqlWs.push(w);

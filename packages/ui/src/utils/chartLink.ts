@@ -26,13 +26,16 @@ export const chartQuery = (
   notListParams.forEach((p) => delete q[p]);
   const id = d.id ?? d.label;
   q[field.id] =
-    field.type === ft.lov
-      ? "in." + id
-      : field.type === ft.bool
-        ? Number(id)
-          ? "1"
-          : "0"
-        : "eq." + id;
+    d.from !== undefined
+      ? // - range (numbers, dates): from included, to excluded
+        `bw.${d.from},${d.to}`
+      : field.type === ft.lov
+        ? "in." + id
+        : field.type === ft.bool
+          ? Number(id)
+            ? "1"
+            : "0"
+          : "eq." + id;
   return q as ManyQueryOptions;
 };
 

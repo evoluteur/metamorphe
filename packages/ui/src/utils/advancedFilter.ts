@@ -31,7 +31,9 @@ export type FilterOperator =
   | "1"
   | "0"
   | "null"
-  | "nn";
+  | "nn"
+  // - between (from included, to excluded), ex: a range of a chart
+  | "bw";
 
 export interface Filter {
   fieldId: string;
@@ -72,7 +74,13 @@ const emptyOps: FilterOperator[] = ["null", "nn"];
 // - many values: "=" is "one of the values is"
 const arrayOps: FilterOperator[] = ["ct", "nct", "eq", "ne", "null", "nn"];
 
-const allOps = new Set<string>([...textOps, ...numOps, ...boolOps, ...lovOps]);
+const allOps = new Set<string>([
+  ...textOps,
+  ...numOps,
+  ...boolOps,
+  ...lovOps,
+  "bw",
+]);
 
 // - operators available for a field (depends on its type)
 export const fieldOperators = (f: Field): FilterOperator[] => {
@@ -365,6 +373,9 @@ export const filterValueText = (
 ): string => {
   if (!needsValue(flt.operator)) {
     return "";
+  }
+  if (flt.operator === "bw") {
+    return flt.value.replace(",", " – ");
   }
   if (flt.operator === "in") {
     return flt.value

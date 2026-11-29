@@ -289,7 +289,7 @@ export const fieldMeta: ObjectMeta = {
     {
       id: "noCharts",
       description:
-        'Exclude field from charts (only applies to fields of type integer, decimal, money, boolean, list of values which are "chartable").',
+        'Exclude field from charts (only applies to fields of type list of values, boolean, integer, decimal, money, date, and text w/ "inCharts", which are "chartable").',
       ui: true,
       db: true,
     },

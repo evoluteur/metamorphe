@@ -12,6 +12,8 @@ import { parseSheetUrl, sheetCsvUrl } from "utils/googleSheet";
 import config from "config";
 import { i18n_errors } from "i18n/i18n";
 import { getModel } from "utils/moMa";
+import { fieldIsNumber } from "utils/dico";
+import { numFieldValue } from "utils/format";
 import {
   ApiError,
   apiUrl,
@@ -525,7 +527,7 @@ export async function getChart(
   options?: ManyQueryOptions,
   signal?: AbortSignal,
 ): Promise<ChartDatum[]> {
-  modelOrThrow(entity);
+  const model = modelOrThrow(entity);
   // - same filters and search as the list (paging and sorting don't apply)
   const params: ManyQueryOptions = { ...options };
   delete params.order;
@@ -535,7 +537,19 @@ export async function getChart(
     params,
     signal,
   });
-  return restToChart(rows);
+  const data = restToChart(rows);
+  // - numbers: values and ranges in the format of the field
+  const f = model.fieldsH?.[fieldId];
+  if (f && fieldIsNumber(f) && !f.isArray) {
+    return data.map((d) => ({
+      ...d,
+      label:
+        d.from !== undefined
+          ? `${numFieldValue(f, Number(d.from))} – ${numFieldValue(f, Number(d.to))}`
+          : numFieldValue(f, Number(d.id)),
+    }));
+  }
+  return data;
 }
 
 // - get statistics on all the fields of a model

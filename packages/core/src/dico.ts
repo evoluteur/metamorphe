@@ -104,14 +104,18 @@ export const fieldIsDateOrTime = (f: Field) =>
 export const fieldIsNumeric = (f: Field) =>
   fieldIsNumber(f) || fieldIsDateOrTime(f);
 
-// - text fields only w/ "inCharts" (most have a different value for each
-// - record, ex: a title; some have only a few, ex: a state)
+// - fields in charts: lists of values (also w/ many values), booleans,
+// - numbers (by value, or by range w/ many values), dates (by month, year or
+// - decade), text w/ "inCharts" (also w/ many values; most have a different
+// - value for each record, ex: a title; some only a few, ex: a state)
 export const fieldChartable = (f: Field) =>
-  !fieldIsArray(f) &&
-  (f.type === ft.lov ||
-    f.type === ft.bool ||
-    fieldIsNumber(f) ||
-    (f.type === ft.text && !!f.inCharts));
+  f.type === ft.lov ||
+  (f.type === ft.text && !!f.inCharts) ||
+  (!fieldIsArray(f) &&
+    (f.type === ft.bool ||
+      fieldIsNumber(f) ||
+      f.type === ft.date ||
+      f.type === "datetime"));
 export const fieldInCharts = (f: Field) => fieldChartable(f) && !f.noCharts;
 
 export default {

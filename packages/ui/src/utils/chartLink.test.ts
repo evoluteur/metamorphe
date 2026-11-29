@@ -37,6 +37,22 @@ describe("chartLink", () => {
       chartLink("contact", { id: "city", type: "text" }, {}, d("San José")),
     ).toBe("/apps/contact/list?city=eq.San%20Jos%C3%A9");
   });
+  it("range (numbers, dates): between from and to", () => {
+    expect(
+      chartLink(
+        "movie",
+        { id: "year", type: "integer" },
+        {},
+        {
+          id: "1980",
+          label: "1980 – 2000",
+          value: 3,
+          from: "1980",
+          to: "2000",
+        },
+      ),
+    ).toBe("/apps/movie/list?year=bw.1980%2C2000");
+  });
   it("no list for Other", () => {
     expect(
       chartLink(

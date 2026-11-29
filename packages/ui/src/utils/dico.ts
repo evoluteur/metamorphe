@@ -64,13 +64,14 @@ export const fieldIsDateOrTime = (f: Field): boolean =>
 export const fieldIsNumeric = (f: Field): boolean =>
   fieldIsNumber(f) || fieldIsDateOrTime(f);
 
-// - text fields only w/ "inCharts" (ex: a state, not a title)
+// - fields in charts: lists of values (also w/ many values), booleans,
+// - numbers (by value, or by range), dates (by month, year or decade), text
+// - w/ "inCharts" (also w/ many values; ex: a state, not a title)
 export const fieldChartable = (f: Field): boolean =>
-  //TODO: charts for  number fields
-  !fieldIsArray(f) &&
-  (f.type === ft.lov ||
-    f.type === ft.bool ||
-    (f.type === ft.text && !!f.inCharts));
+  f.type === ft.lov ||
+  (f.type === ft.text && !!f.inCharts) ||
+  (!fieldIsArray(f) &&
+    (f.type === ft.bool || fieldIsNumber(f) || f.type === ft.date));
 
 export const fieldInCharts = (f: Field): boolean =>
   fieldChartable(f) && !f.noCharts;

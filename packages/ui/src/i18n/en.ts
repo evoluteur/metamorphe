@@ -167,6 +167,7 @@ export const i18n_filters: Record<string, string> = {
   "0": "is false",
   null: "is empty",
   nn: "is not empty",
+  bw: "is between",
 };
 
 // --- status ---

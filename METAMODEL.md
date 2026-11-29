@@ -141,7 +141,7 @@ Edit view and a column in List view.
 | `inSearch` | Used in text search. | | X |
 | `noFilters` | Excluded from filters. | X | X |
 | `inCharts` | A text field in charts, grouped by its values: the 10 most frequent ones and the rest as "Other" (ex: a state, not a title). | X | X |
-| `noCharts` | Excluded from charts (charts use lov, boolean and number fields, and text fields w/ `inCharts`). | X | X |
+| `noCharts` | Excluded from charts (see [chartable types](#field-types)). | X | X |
 | `noStats` | Excluded from stats. | X | X |
 | `chartType` | Default chart: `Bars`, `Pie` or `Table`. | X | |
 
@@ -198,7 +198,17 @@ The API returns a lov field as three flat columns (`category`,
 | `formula` | computed value |
 | `hidden` | stored, not shown |
 
-Chartable types: `lov`, `boolean`, `integer`, `decimal`, `money`, and `text` w/ `inCharts: true`.
+Chartable types (Charts view, graphs of the Dashboards):
+
+| Type | Grouped by |
+|---|---|
+| `lov` | value (w/ many values, ex: actors: each value, the 10 most frequent ones and the rest as "Other") |
+| `boolean` | Yes / No |
+| `integer`, `decimal`, `money` | value (12 values or less), else ranges of a round size (about 10, ex: 0 – 50, 50 – 100) |
+| `date`, `datetime` | month (2 years or less), year (30 years or less), else decade |
+| `text` w/ `inCharts: true` | value: the 10 most frequent ones and the rest as "Other" (also w/ many values, ex: tags) |
+
+A click on a bar or a slice shows its records (ranges: filter `bw.from,to`, from included, to excluded).
 
 ## Many values (isArray)
 
@@ -225,7 +235,8 @@ one value (ex: tags, phone numbers, dates).
 | Filters | `eq` / `ne`: one of the values is (is not) the value. `ct`, `nct`, `sw`, `fw`: on the values text. `null` / `nn`: no values / some values. |
 | Search | With `inSearch`, the values are searched. |
 | UI | Edit: one input per value w/ add and remove. Browse, List, Cards: the values side by side. |
-| Not used in | Charts, Stats (only the number of empty values), Mass update. |
+| Charts | Only `lov` and `text` w/ `inCharts`: each value (the 10 most frequent ones and the rest as "Other"). |
+| Not used in | Stats (only the number of empty values), Mass update. |
 
 `isArray` is different from the `list` type: `list` picks several values from
 a fixed list of values (ids), `isArray` holds free values.
@@ -385,7 +396,7 @@ tables (`evol_…`), w/ two models in `packages/models/models/core/`:
 | Model | Table | Fields |
 |---|---|---|
 | `dashboard` | `evol_dashboard` | `name`, `columns` (graphs side by side, 1 to 4), `position`, `description`; collection `graphs` |
-| `dashboard_graph` | `evol_dashboard_graph` | `title`, `dashboard`, `entity` (object id), `field` (field id: lov, boolean or number), `chartType` (Bars, Pie, Table), `width` (in columns), `position`, `filters` (as in the url of a list: `complete=0&priority=in.1,2`) |
+| `dashboard_graph` | `evol_dashboard_graph` | `title`, `dashboard`, `entity` (object id), `field` (field id of a [chartable type](#field-types)), `chartType` (Bars, Pie, Table), `width` (in columns), `position`, `filters` (as in the url of a list: `complete=0&priority=in.1,2`) |
 
 A graph is the chart of the Charts view for one field of an object
 (`/{entity}/chart/{field}` in the API).

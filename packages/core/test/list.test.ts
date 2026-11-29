@@ -371,6 +371,28 @@ describe("filter by ids", () => {
   });
 });
 
+describe("filter between (bw)", () => {
+  it("from included, to excluded, on numbers and dates", () => {
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(
+      m,
+      { integer: "bw.10,20", date: "bw.2020-01-01,2021-01-01" },
+      p,
+    );
+    assert.ok(ws.some((w) => /"f_integer">=\$1 AND .+"f_integer"<\$2/.test(w)));
+    assert.deepEqual(p, ["10", "20", "2020-01-01", "2021-01-01"]);
+  });
+  it("ignores it on text and w/o two values", () => {
+    const base = listModule.sqlFilters(m, {}, []).length;
+    const p: unknown[] = [];
+    assert.equal(
+      listModule.sqlFilters(m, { name: "bw.a,b", integer: "bw.10" }, p).length,
+      base,
+    );
+    assert.deepEqual(p, []);
+  });
+});
+
 describe("sqlFilters _any (OR of groups of filters)", () => {
   const todo = getModel("todo")!;
   const base = listModule.sqlFilters(todo, {}, []).length;

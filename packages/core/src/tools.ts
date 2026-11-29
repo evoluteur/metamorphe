@@ -86,7 +86,7 @@ const filtersArg = z
   .record(z.string(), z.string())
   .optional()
   .describe(
-    'Filters by field id, as in the url of a list (ex: { "category": "eq.2", "title": "ct.milk", "complete": "0" }). Operators: eq, ne, gt, lt, gte, lte, ct (contains), nct, sw (starts with), fw (finishes with), in (ex: "in.1,2"), null, nn (not null), 1 / 0 (booleans). Filters on the fields of the rows of a collection (see model_describe) as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" })',
+    'Filters by field id, as in the url of a list (ex: { "category": "eq.2", "title": "ct.milk", "complete": "0" }). Operators: eq, ne, gt, lt, gte, lte, ct (contains), nct, sw (starts with), fw (finishes with), in (ex: "in.1,2"), null, nn (not null), 1 / 0 (booleans), bw (between, ex: "bw.10,20": 10 included, 20 excluded; numbers and dates). Filters on the fields of the rows of a collection (see model_describe) as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" })',
   );
 
 // - the fields of a record as the user sees them (lov: "x" and "x_txt")
@@ -252,7 +252,7 @@ export const tools: Tool[] = [
     name: "chart",
     title: "Chart data",
     description:
-      'Number of records by value of a field (a field w/ chart: true in model_describe: lov, boolean, number, or text w/ "inCharts" — its 10 most frequent values, the rest as id "_other"), w/ the same filters as records_list. Rows: { id, label, value }.',
+      'Number of records by value of a field w/ chart: true in model_describe, w/ the same filters as records_list. Rows: { id, label, value, from?, to? }; numbers w/ many values and dates: ranges (from included, to excluded; filter them w/ "bw.from,to"); lists w/ many values and text w/ "inCharts": the 10 most frequent values, the rest as id "_other".',
 
     input: {
       object: objectArg,

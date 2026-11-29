@@ -215,14 +215,25 @@ export const recordToRest = (
 // - most frequent ones)
 export const chartOtherId = "_other";
 
+// - ranges (numbers, dates) w/ "from" (included) and "to" (excluded); ranges
+// - of numbers have no label (made by getChart, in the format of the field)
 export const restToChart = (rows: RecordData[] | null): ChartDatum[] =>
   (rows || [])
-    .filter((row) => row.label !== null && row.label !== undefined)
+    .filter(
+      (row) =>
+        (row.label !== null && row.label !== undefined) ||
+        (row.from !== null && row.from !== undefined),
+    )
     .map((row) => ({
-      id: row.id ?? row.label,
+      id: row.id ?? row.from ?? row.label,
       label:
-        String(row.id) === chartOtherId ? i18n_charts.other : String(row.label),
+        String(row.id) === chartOtherId
+          ? i18n_charts.other
+          : String(row.label ?? ""),
       value: Number(row.value),
+      ...(row.from !== null && row.from !== undefined
+        ? { from: String(row.from), to: String(row.to) }
+        : {}),
     }))
     .filter((datum) => datum.value > 0);
 

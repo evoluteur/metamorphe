@@ -11,7 +11,7 @@ import {
 import type { Field } from "../src/types.ts";
 
 const f = (type: string, extra: Partial<Field> = {}): Field =>
-  ({ id: "f", label: "F", type, ...extra } as Field);
+  ({ id: "f", label: "F", type, ...extra }) as Field;
 
 describe("fieldIsNumber", () => {
   it("is true for integer, decimal, money", () => {
@@ -73,17 +73,25 @@ describe("fieldIsNumeric", () => {
 });
 
 describe("fieldChartable", () => {
-  it("is true for lov, boolean, and numeric types", () => {
+  it("is true for lov, boolean, numeric and date types", () => {
     assert.ok(fieldChartable(f("lov")));
+    assert.ok(fieldChartable(f("lov", { isArray: true })));
+    assert.ok(fieldChartable(f("date")));
+    assert.ok(fieldChartable(f("datetime")));
     assert.ok(fieldChartable(f("boolean")));
     assert.ok(fieldChartable(f("integer")));
     assert.ok(fieldChartable(f("decimal")));
     assert.ok(fieldChartable(f("money")));
   });
-  it("is false for text, date, image", () => {
+  it("is false for text (w/o inCharts), time, image, numbers w/ many values", () => {
     assert.ok(!fieldChartable(f("text")));
-    assert.ok(!fieldChartable(f("date")));
+    assert.ok(!fieldChartable(f("time")));
     assert.ok(!fieldChartable(f("image")));
+    assert.ok(!fieldChartable(f("integer", { isArray: true })));
+  });
+  it("is true for text w/ inCharts (also w/ many values)", () => {
+    assert.ok(fieldChartable(f("text", { inCharts: true })));
+    assert.ok(fieldChartable(f("text", { inCharts: true, isArray: true })));
   });
 });
 
@@ -99,7 +107,7 @@ describe("fieldInCharts", () => {
   });
   it("is false for non-chartable types regardless of noCharts", () => {
     assert.ok(!fieldInCharts(f("text")));
-    assert.ok(!fieldInCharts(f("date")));
+    assert.ok(!fieldInCharts(f("time")));
   });
 });
 
