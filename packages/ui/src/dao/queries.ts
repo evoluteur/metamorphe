@@ -44,8 +44,8 @@ import {
   getOpenApi,
   getDbTables,
   getTableModel,
-  getBlueprints,
-  installBlueprints,
+  getTemplates,
+  installTemplates,
   getSession,
   login,
   logout,
@@ -871,27 +871,29 @@ export const useOpenApi = (models: string[], enabled = true) =>
     enabled,
   });
 
-// - blueprint library (app templates) of the Setup page (admins)
-export const useBlueprints = (enabled = true) =>
+// - library of app templates of the Setup page (admins)
+export const useTemplates = (enabled = true) =>
   useQuery({
-    queryKey: ["evol-meta", "blueprints"],
-    queryFn: ({ signal }) => getBlueprints(signal),
+    queryKey: ["evol-meta", "templates"],
+    queryFn: ({ signal }) => getTemplates(signal),
     enabled,
   });
 
-// - create apps from blueprints, then reload the models (new apps)
-export const useInstallBlueprints = () => {
+// - create apps from templates, then reload the models (new apps)
+export const useInstallTemplates = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       ids,
       sampleData,
       copies = {},
+      params = {},
     }: {
       ids: string[];
       sampleData: boolean;
       copies?: Record<string, { name: string; newTables: boolean }>;
-    }) => installBlueprints(ids, sampleData, copies),
+      params?: Record<string, Record<string, string>>;
+    }) => installTemplates(ids, sampleData, copies, params),
     onSuccess: async () => {
       try {
         setModels(((await getModelDefs()) || []).map(restToModel));

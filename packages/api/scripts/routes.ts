@@ -18,7 +18,8 @@ import { getAPIs, getVersion } from "./info.ts";
 import { getOpenAPISpec } from "./openapi.ts";
 import designer from "./designer.ts";
 import dbTables from "./db-tables.ts";
-import blueprints from "./blueprints.ts";
+import templates from "./templates.ts";
+import { fetchFromSource } from "./source.ts";
 import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
@@ -95,9 +96,9 @@ if (config.apiDesigner) {
   // - tables of the database, and a model for one of them (admins)
   router.get(apiPath + "meta/db/tables", dbTables.getTables);
   router.get(apiPath + "meta/db/tables/:table/model", dbTables.getTableModel);
-  // - Setup: blueprint library (app templates), create apps from them (admins)
-  router.get(apiPath + "meta/blueprints", blueprints.getBlueprints);
-  router.post(apiPath + "meta/blueprints/install", blueprints.install);
+  // - Setup: library of app templates, create apps from them (admins)
+  router.get(apiPath + "meta/templates", templates.getTemplates);
+  router.post(apiPath + "meta/templates/install", templates.install);
 }
 // #endregion
 
@@ -131,6 +132,8 @@ router.delete(apiPath + ":entity/:id", meta.ifMeta(meta.deleteOne));
 // #region ===== MASS UPDATE ====================================
 // - one field of the records matching the filters (query string)
 router.post(apiPath + ":entity/massupdate", massUpdate);
+// - refresh the records from the outside source of the model (ex: GitHub)
+router.post(apiPath + ":entity/source/fetch", fetchFromSource);
 // #endregion
 
 // #region ===== GET STATS ====================================

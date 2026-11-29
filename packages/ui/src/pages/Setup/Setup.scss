@@ -56,6 +56,9 @@
     .form-control {
       margin-top: 2px;
     }
+    > label + label {
+      margin-top: 10px;
+    }
     .evo-setup-tables {
       margin-top: 14px;
       label {
@@ -108,8 +111,15 @@
     border-top: 1px solid $color-border;
     background-color: $bgcolor-background;
     .evo-setup-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-weight: normal;
       margin: 0;
+      cursor: pointer;
+      input {
+        margin: 0;
+      }
     }
   }
   .evo-setup-done {

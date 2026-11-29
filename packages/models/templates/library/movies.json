@@ -600,6 +600,390 @@
     "name": "Fanny Ardant",
     "born": 1949,
     "country": "France"
+   },
+   {
+    "name": "Ben Burtt",
+    "born": 1948,
+    "country": "USA"
+   },
+   {
+    "name": "Elissa Knight",
+    "country": "USA"
+   },
+   {
+    "name": "Toni Collette",
+    "born": 1972,
+    "country": "Australia"
+   },
+   {
+    "name": "John Leguizamo",
+    "born": 1960,
+    "country": "Colombia"
+   },
+   {
+    "name": "Auli'i Cravalho",
+    "born": 2000,
+    "country": "USA"
+   },
+   {
+    "name": "Toheeb Jimoh",
+    "born": 1997,
+    "country": "UK"
+   },
+   {
+    "name": "Karl Urban",
+    "born": 1972,
+    "country": "New Zealand"
+   },
+   {
+    "name": "Jack Quaid",
+    "born": 1992,
+    "country": "USA"
+   },
+   {
+    "name": "Antony Starr",
+    "born": 1975,
+    "country": "New Zealand"
+   },
+   {
+    "name": "Erin Moriarty",
+    "born": 1994,
+    "country": "USA"
+   },
+   {
+    "name": "David Lee Smith",
+    "born": 1963,
+    "country": "USA"
+   },
+   {
+    "name": "Tony Todd",
+    "born": 1954,
+    "country": "USA"
+   },
+   {
+    "name": "John Billingsley",
+    "born": 1960,
+    "country": "USA"
+   },
+   {
+    "name": "Doona Bae",
+    "born": 1979,
+    "country": "South Korea"
+   },
+   {
+    "name": "Jamie Clayton",
+    "born": 1978,
+    "country": "USA"
+   },
+   {
+    "name": "Max Riemelt",
+    "born": 1984,
+    "country": "Germany"
+   },
+   {
+    "name": "Tuppence Middleton",
+    "born": 1987,
+    "country": "UK"
+   },
+   {
+    "name": "Hailee Steinfeld",
+    "born": 1996,
+    "country": "USA"
+   },
+   {
+    "name": "Kevin Alejandro",
+    "born": 1976,
+    "country": "USA"
+   },
+   {
+    "name": "Katie Leung",
+    "born": 1987,
+    "country": "UK"
+   },
+   {
+    "name": "Małgorzata Foremniak",
+    "born": 1967,
+    "country": "Poland"
+   },
+   {
+    "name": "Stephen Moyer",
+    "born": 1969,
+    "country": "UK"
+   },
+   {
+    "name": "Alexander Skarsgård",
+    "born": 1976,
+    "country": "Sweden"
+   },
+   {
+    "name": "Kit Harington",
+    "born": 1986,
+    "country": "UK"
+   },
+   {
+    "name": "Peter Dinklage",
+    "born": 1969,
+    "country": "USA"
+   },
+   {
+    "name": "Masi Oka",
+    "born": 1974,
+    "country": "Japan"
+   },
+   {
+    "name": "Hayden Panettiere",
+    "born": 1989,
+    "country": "USA"
+   },
+   {
+    "name": "Milo Ventimiglia",
+    "born": 1977,
+    "country": "USA"
+   },
+   {
+    "name": "Zachary Quinto",
+    "born": 1977,
+    "country": "USA"
+   },
+   {
+    "name": "Walton Goggins",
+    "born": 1971,
+    "country": "USA"
+   },
+   {
+    "name": "Aaron Moten",
+    "country": "USA"
+   },
+   {
+    "name": "Jovan Adepo",
+    "born": 1988,
+    "country": "UK"
+   },
+   {
+    "name": "Rosalind Chao",
+    "born": 1957,
+    "country": "USA"
+   },
+   {
+    "name": "Eiza González",
+    "born": 1990,
+    "country": "Mexico"
+   },
+   {
+    "name": "Jess Hong",
+    "country": "New Zealand"
+   },
+   {
+    "name": "Benedict Wong",
+    "born": 1971,
+    "country": "UK"
+   },
+   {
+    "name": "Tinatin Dalakishvili",
+    "born": 1991,
+    "country": "Georgia"
+   },
+   {
+    "name": "Eddie Marsan",
+    "born": 1968,
+    "country": "UK"
+   },
+   {
+    "name": "Atsuko Tanaka",
+    "born": 1962,
+    "country": "Japan"
+   },
+   {
+    "name": "Akio Ōtsuka",
+    "born": 1959,
+    "country": "Japan"
+   },
+   {
+    "name": "Mitsuo Iwata",
+    "born": 1967,
+    "country": "Japan"
+   },
+   {
+    "name": "Nozomu Sasaki",
+    "born": 1967,
+    "country": "Japan"
+   },
+   {
+    "name": "Coline Serreau",
+    "born": 1947,
+    "country": "France"
+   },
+   {
+    "name": "Vincent Lindon",
+    "born": 1959,
+    "country": "France"
+   },
+   {
+    "name": "Victoria Abril",
+    "born": 1959,
+    "country": "Spain"
+   },
+   {
+    "name": "Josiane Balasko",
+    "born": 1950,
+    "country": "France"
+   },
+   {
+    "name": "Alain Chabat",
+    "born": 1958,
+    "country": "France"
+   },
+   {
+    "name": "Thierry Lhermitte",
+    "born": 1952,
+    "country": "France"
+   },
+   {
+    "name": "Jacques Villeret",
+    "born": 1951,
+    "country": "France"
+   },
+   {
+    "name": "François Cluzet",
+    "born": 1955,
+    "country": "France"
+   },
+   {
+    "name": "Omar Sy",
+    "born": 1978,
+    "country": "France"
+   },
+   {
+    "name": "Benoît Magimel",
+    "born": 1974,
+    "country": "France"
+   },
+   {
+    "name": "Hélène Vincent",
+    "born": 1943,
+    "country": "France"
+   },
+   {
+    "name": "Everett McGill",
+    "born": 1945,
+    "country": "USA"
+   },
+   {
+    "name": "Ron Perlman",
+    "born": 1950,
+    "country": "USA"
+   },
+   {
+    "name": "Rae Dawn Chong",
+    "born": 1961,
+    "country": "Canada"
+   },
+   {
+    "name": "Judith Vittet",
+    "born": 1984,
+    "country": "France"
+   },
+   {
+    "name": "Daniel Emilfork",
+    "born": 1924,
+    "country": "Chile"
+   },
+   {
+    "name": "Anne Parillaud",
+    "born": 1960,
+    "country": "France"
+   },
+   {
+    "name": "Jean-Hugues Anglade",
+    "born": 1955,
+    "country": "France"
+   },
+   {
+    "name": "Jean Reno",
+    "born": 1948,
+    "country": "France"
+   },
+   {
+    "name": "Jamel Debbouze",
+    "born": 1975,
+    "country": "France"
+   },
+   {
+    "name": "Rie Rasmussen",
+    "born": 1976,
+    "country": "Denmark"
+   },
+   {
+    "name": "Pierre Richard",
+    "born": 1934,
+    "country": "France"
+   },
+   {
+    "name": "Mireille Darc",
+    "born": 1938,
+    "country": "France"
+   },
+   {
+    "name": "Jean Rochefort",
+    "born": 1930,
+    "country": "France"
+   },
+   {
+    "name": "Amir El Kacem",
+    "country": "France"
+   },
+   {
+    "name": "Marilou Aussilloux",
+    "country": "France"
+   },
+   {
+    "name": "Lionel Erdogan",
+    "country": "France"
+   },
+   {
+    "name": "Anémone",
+    "born": 1950,
+    "country": "France"
+   },
+   {
+    "name": "Gérard Jugnot",
+    "born": 1951,
+    "country": "France"
+   },
+   {
+    "name": "Christian Clavier",
+    "born": 1952,
+    "country": "France"
+   },
+   {
+    "name": "Marie-Anne Chazel",
+    "born": 1951,
+    "country": "France"
+   },
+   {
+    "name": "Jean-Marc Barr",
+    "born": 1960,
+    "country": "France"
+   },
+   {
+    "name": "Rosanna Arquette",
+    "born": 1959,
+    "country": "USA"
+   },
+   {
+    "name": "Gérard Depardieu",
+    "born": 1948,
+    "country": "France"
+   },
+   {
+    "name": "Anne Brochet",
+    "born": 1966,
+    "country": "France"
+   },
+   {
+    "name": "Vincent Perez",
+    "born": 1964,
+    "country": "Switzerland"
    }
   ],
   "director": [
@@ -843,6 +1227,62 @@
     "name": "Jean-Paul Rappeneau",
     "born": 1932,
     "country": "France"
+   },
+   {
+    "name": "Raelle Tucker",
+    "country": "USA"
+   },
+   {
+    "name": "Eric Kripke",
+    "born": 1974,
+    "country": "USA"
+   },
+   {
+    "name": "Christian Linke & Alex Yee",
+    "country": "USA"
+   },
+   {
+    "name": "Alan Ball",
+    "born": 1957,
+    "country": "USA"
+   },
+   {
+    "name": "David Benioff & D. B. Weiss",
+    "country": "USA"
+   },
+   {
+    "name": "Tim Kring",
+    "born": 1957,
+    "country": "USA"
+   },
+   {
+    "name": "David S. Goyer & Josh Friedman",
+    "country": "USA"
+   },
+   {
+    "name": "Laeta Kalogridis",
+    "born": 1965,
+    "country": "USA"
+   },
+   {
+    "name": "Graham Wagner & Geneva Robertson-Dworet",
+    "country": "USA"
+   },
+   {
+    "name": "David Benioff, D. B. Weiss & Alexander Woo",
+    "country": "USA"
+   },
+   {
+    "name": "Aleksandr Boguslavskiy",
+    "country": "Russia"
+   },
+   {
+    "name": "Steve Blackman",
+    "country": "Canada"
+   },
+   {
+    "name": "Aurélien Molas",
+    "country": "France"
    }
   ],
   "movie": [
@@ -859,6 +1299,10 @@
    {
     "title": "WALL·E",
     "director": 2,
+    "actors": [
+     63,
+     64
+    ],
     "pix": "movies/wall-e.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt0910970/"
@@ -875,12 +1319,26 @@
    },
    {
     "title": "The Power",
+    "director": 50,
+    "actors": [
+     65,
+     67,
+     66,
+     68
+    ],
     "pix": "movies/the-power.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt10369484/"
    },
    {
     "title": "The Boys",
+    "director": 51,
+    "actors": [
+     69,
+     70,
+     71,
+     72
+    ],
     "pix": "movies/boys.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt1190634/"
@@ -898,6 +1356,11 @@
    {
     "title": "The Man from Earth",
     "director": 5,
+    "actors": [
+     73,
+     74,
+     75
+    ],
     "pix": "movies/man-earth.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt0756683/"
@@ -957,6 +1420,13 @@
    },
    {
     "title": "Sense8",
+    "director": 7,
+    "actors": [
+     76,
+     77,
+     78,
+     79
+    ],
     "pix": "movies/sense8.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt2431438/"
@@ -973,6 +1443,13 @@
    },
    {
     "title": "Arcane",
+    "director": 52,
+    "actors": [
+     80,
+     48,
+     81,
+     82
+    ],
     "pix": "movies/arcane.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt11126994/"
@@ -1032,6 +1509,9 @@
    {
     "title": "Avalon",
     "director": 16,
+    "actors": [
+     83
+    ],
     "pix": "movies/avalon.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt0267287/"
@@ -1059,6 +1539,7 @@
    },
    {
     "title": "The Mandalorian",
+    "director": 35,
     "actors": [
      23
     ],
@@ -1068,6 +1549,7 @@
    },
    {
     "title": "True Blood",
+    "director": 53,
     "actors": [
      24
     ],
@@ -1077,6 +1559,7 @@
    },
    {
     "title": "Game of Thrones",
+    "director": 54,
     "actors": [
      25
     ],
@@ -1086,6 +1569,13 @@
    },
    {
     "title": "Heroes",
+    "director": 55,
+    "actors": [
+     88,
+     89,
+     90,
+     91
+    ],
     "pix": "movies/heroes.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt0813715/"
@@ -1104,6 +1594,7 @@
    },
    {
     "title": "Foundation",
+    "director": 56,
     "actors": [
      28,
      29
@@ -1148,6 +1639,7 @@
    },
    {
     "title": "Altered Carbon",
+    "director": 57,
     "actors": [
      35
     ],
@@ -1197,7 +1689,7 @@
     ],
     "pix": "movies/star-wars.jpg",
     "language": 1,
-    "imdb": "https://www.imdb.com/title/tt1185834/"
+    "imdb": "https://www.imdb.com/title/tt0076759/"
    },
    {
     "title": "Avatar",
@@ -1220,7 +1712,7 @@
     ],
     "pix": "movies/dune.jpg",
     "language": 1,
-    "imdb": "https://www.imdb.com/title/tt0087182//"
+    "imdb": "https://www.imdb.com/title/tt1160419/"
    },
    {
     "title": "K-PAX",
@@ -1246,6 +1738,7 @@
    },
    {
     "title": "Fallout",
+    "director": 58,
     "actors": [
      48
     ],
@@ -1255,6 +1748,14 @@
    },
    {
     "title": "3 Body Problem",
+    "director": 59,
+    "actors": [
+     94,
+     95,
+     96,
+     97,
+     98
+    ],
     "pix": "movies/3-body-prob.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt13016388/"
@@ -1318,12 +1819,18 @@
    },
    {
     "title": "Abigail",
+    "director": 60,
+    "actors": [
+     99,
+     100
+    ],
     "pix": "movies/abigail.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt7025388/"
    },
    {
     "title": "Umbrella Academy",
+    "director": 61,
     "actors": [
      47,
      54
@@ -1340,11 +1847,15 @@
     ],
     "pix": "movies/tron.jpg",
     "language": 1,
-    "imdb": "https://www.imdb.com/title/tt0084827//"
+    "imdb": "https://www.imdb.com/title/tt0084827/"
    },
    {
     "title": "Ghost in the Shell",
     "director": 16,
+    "actors": [
+     101,
+     102
+    ],
     "pix": "movies/ghost-in-shell.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt0113568/"
@@ -1352,6 +1863,10 @@
    {
     "title": "Akira",
     "director": 33,
+    "actors": [
+     103,
+     104
+    ],
     "pix": "movies/akira.jpg",
     "language": 1,
     "imdb": "https://www.imdb.com/title/tt0094625/"
@@ -1427,103 +1942,172 @@
    },
    {
     "title": "La belle verte",
-    "director": 40,
     "title_us": "Beautiful Green",
+    "director": 40,
+    "actors": [
+     105,
+     106
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0115650/"
    },
    {
     "title": "Gazon maudit",
-    "director": 41,
     "title_us": "French Twist",
+    "director": 41,
+    "actors": [
+     107,
+     108,
+     109
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0113149/"
    },
    {
     "title": "Le dîner de cons",
-    "director": 42,
     "title_us": "The Dinner Game",
+    "director": 42,
+    "actors": [
+     110,
+     111
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0119038/"
    },
    {
     "title": "Intouchables",
-    "director": 43,
     "title_us": "The Intouchables",
+    "director": 43,
+    "actors": [
+     112,
+     113
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt1675434/"
    },
    {
     "title": "La vie est un long fleuve tranquille",
-    "director": 44,
     "title_us": "Life Is a Long Quiet River",
+    "director": 44,
+    "actors": [
+     114,
+     115
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0096386/"
    },
    {
     "title": "La guerre du feu",
-    "director": 45,
     "title_us": "Quest for Fire",
+    "director": 45,
+    "actors": [
+     116,
+     117,
+     118
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0082484/"
    },
    {
     "title": "La cité des enfants perdus",
-    "director": 38,
     "title_us": "The city of lost children",
+    "director": 38,
+    "actors": [
+     117,
+     119,
+     120
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0112682/"
    },
    {
     "title": "Nikita",
-    "director": 8,
     "title_us": "Nikita",
+    "director": 8,
+    "actors": [
+     121,
+     122,
+     123
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0100263/"
    },
    {
     "title": "Angel-A",
-    "director": 8,
     "title_us": "Angel-A",
+    "director": 8,
+    "actors": [
+     124,
+     125
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0473753/"
    },
    {
     "title": "Le Grand Blond avec une chaussure noire",
-    "director": 46,
     "title_us": "The Tall Blond Man with One Black Shoe",
+    "director": 46,
+    "actors": [
+     126,
+     127,
+     128
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0068655/"
    },
    {
     "title": "La Planète Sauvage",
-    "director": 47,
     "title_us": "Fantastic Planet",
+    "director": 47,
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0070544/"
    },
    {
     "title": "La Révolution",
+    "director": 62,
+    "actors": [
+     129,
+     130,
+     131
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt13044528/"
    },
    {
     "title": "Le Père Noël est une ordure",
     "director": 48,
+    "actors": [
+     110,
+     132,
+     108,
+     133,
+     134,
+     135
+    ],
     "language": 2,
-    "imdb": "https://www.imdb.com/title/tt2433628/"
+    "imdb": "https://www.imdb.com/title/tt0084555/"
    },
    {
     "title": "Le Grand Bleu",
-    "director": 8,
     "title_us": "The Big Blue",
+    "director": 8,
+    "actors": [
+     136,
+     123,
+     137
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0095250/"
    },
    {
     "title": "Cyrano de Bergerac",
-    "director": 49,
     "title_us": "Cyrano",
+    "director": 49,
+    "actors": [
+     138,
+     139,
+     140
+    ],
     "language": 2,
     "imdb": "https://www.imdb.com/title/tt0099334/"
    }

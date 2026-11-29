@@ -1,12 +1,12 @@
 /*
-  Blueprints: app templates to pick from in the Setup page of the UI.
-  Each blueprint is a set of models (and their sample data).
-  "npm run codegen:blueprints" writes one JSON file per blueprint in
-  ./library/ (the blueprint library read by the API).
+  App templates to pick from in the Setup page of the UI.
+  Each template is a set of models (and their sample data).
+  "npm run codegen:templates" writes one JSON file per template in
+  ./library/ (the template library read by the API).
   (c) 2026 Olivier Giulieri
 */
 
-export interface BlueprintDef {
+export interface TemplateDef {
   id: string;
   name: string;
   description: string;
@@ -16,9 +16,16 @@ export interface BlueprintDef {
   category: string;
   // - ids of the models (parents first)
   models: string[];
+  // - values asked when the app is created (ex: a GitHub user name)
+  params?: { id: string; label: string; placeholder?: string }[];
+  // - data fetched when the app is created (instead of sample data), ex:
+  //   "github-repos" (see packages/core/src/template-fetch.ts)
+  fetch?: string;
+  // - where the data comes from (shown in the Setup page)
+  dataNote?: string;
 }
 
-export const blueprints: BlueprintDef[] = [
+export const templates: TemplateDef[] = [
   // - Organizer
   {
     id: "tasks",
@@ -103,6 +110,18 @@ export const blueprints: BlueprintDef[] = [
     category: "Fitness",
     models: ["exercise", "workout", "workout_set"],
   },
+  // - Developer
+  {
+    id: "github",
+    name: "GitHub repos",
+    description:
+      "The public repos of a GitHub user: languages, stars, forks, topics.",
+    category: "Developer",
+    models: ["github_repo"],
+    params: [{ id: "user", label: "GitHub user name", placeholder: "octocat" }],
+    fetch: "github-repos",
+    dataNote: "Repos fetched from GitHub",
+  },
 ];
 
-export default blueprints;
+export default templates;

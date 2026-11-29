@@ -230,6 +230,17 @@
    "namePlural": "tracks",
    "titleField": "name",
    "noStats": true,
+   "actions": [
+    {
+     "id": "addToPlaylist",
+     "type": "addTo",
+     "label": "Add to playlist",
+     "object": "playlist_track",
+     "field": "track",
+     "target": "playlist",
+     "order": "position"
+    }
+   ],
    "fields": [
     {
      "id": "name",

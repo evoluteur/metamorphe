@@ -7,14 +7,14 @@ import {
   missingNames,
   reportLines,
 } from "./setupUtils";
-import type { BlueprintInfo } from "types/api";
+import type { TemplateInfo } from "types/api";
 
 const bp = (
   id: string,
   category: string,
   models: [string, boolean][],
   requires: string[] = [],
-): BlueprintInfo => ({
+): TemplateInfo => ({
   id,
   name: id,
   description: "",
@@ -62,7 +62,7 @@ describe("setupUtils", () => {
     expect(
       reportLines([
         {
-          blueprint: "movies",
+          template: "movies",
           models: [
             { id: "actor", status: "exists" },
             { id: "movie", status: "created", rows: 3 },

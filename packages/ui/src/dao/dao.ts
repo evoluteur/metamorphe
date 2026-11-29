@@ -57,8 +57,8 @@ import type {
   ObjectCounts,
   DbTable,
   TableModel,
-  BlueprintInfo,
-  BlueprintReport,
+  TemplateInfo,
+  TemplateReport,
 } from "types/api";
 
 const { pageSize: defaultPageSize } = config;
@@ -664,19 +664,26 @@ export const getTableModel = (table: string, signal?: AbortSignal) =>
     signal,
   });
 
-// - blueprint library (app templates) of the Setup page
-export const getBlueprints = (signal?: AbortSignal) =>
-  apiGet<BlueprintInfo[]>("meta/blueprints", { signal });
+// - library of app templates of the Setup page
+export const getTemplates = (signal?: AbortSignal) =>
+  apiGet<TemplateInfo[]>("meta/templates", { signal });
 
-// - create apps from blueprints (models, tables and sample data)
-export const installBlueprints = (
+// - create apps from templates (models, tables and sample data)
+export const installTemplates = (
   ids: string[],
   sampleData = true,
   copies: Record<string, { name: string; newTables: boolean }> = {},
+  params: Record<string, Record<string, string>> = {},
 ) =>
-  apiPost<BlueprintReport[]>("meta/blueprints/install", {
-    body: { ids, sampleData, copies },
+  apiPost<TemplateReport[]>("meta/templates/install", {
+    body: { ids, sampleData, copies, params },
   });
+
+// - refresh the records of a model from its outside source (ex: GitHub)
+export const fetchFromSource = (entity: string) =>
+  apiPost<{ added: number; updated: number; total: number }>(
+    `${encodeURIComponent(entity)}/source/fetch`,
+  );
 
 // - delete a model (the server keeps its table and data)
 export const deleteModelDef = (id: string) =>

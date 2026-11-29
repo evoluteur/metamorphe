@@ -2,12 +2,12 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   readLibrary,
-  blueprintInfo,
+  templateInfo,
   installOrder,
   sqlInsertRow,
   sqlValue,
-  type Blueprint,
-} from "../src/blueprints.ts";
+  type Template,
+} from "../src/templates.ts";
 import { normalizeModel, validateModel } from "../src/model-validate.ts";
 import config from "../src/config.ts";
 import type { Field, Model } from "../src/types.ts";
@@ -25,9 +25,9 @@ const model = (id: string, fields: Partial<Field>[], extra = {}): Model =>
   }) as Model;
 
 const bp = (id: string, models: Model[], requires: string[] = []) =>
-  ({ id, name: id, description: "", models, requires }) as Blueprint;
+  ({ id, name: id, description: "", models, requires }) as Template;
 
-describe("blueprint library", () => {
+describe("template library", () => {
   const library = readLibrary();
 
   it("has the app templates", () => {
@@ -48,7 +48,7 @@ describe("blueprint library", () => {
   });
 
   it("lists models and sample rows", () => {
-    const info = blueprintInfo(library.find((b) => b.id === "dreams")!);
+    const info = templateInfo(library.find((b) => b.id === "dreams")!);
     assert.deepEqual(
       info.models.map((m) => m.id),
       ["dream", "dream_interpretation"],
@@ -66,7 +66,7 @@ describe("installOrder", () => {
     ["ma"],
   );
 
-  it("installs the required blueprints first", () => {
+  it("installs the required templates first", () => {
     assert.deepEqual(
       installOrder(["b"], [a, b]).map((x) => x.id),
       ["a", "b"],
@@ -77,7 +77,7 @@ describe("installOrder", () => {
     );
   });
 
-  it("fails for unknown blueprints or objects", () => {
+  it("fails for unknown templates or objects", () => {
     assert.throws(() => installOrder(["zz"], [a]), /not found/);
     assert.throws(() => installOrder(["b"], [b]), /needs the object "ma"/);
   });
@@ -120,7 +120,7 @@ describe("sample rows", () => {
 
 describe("modelsOrder", () => {
   it("creates the objects that lists point to first", async () => {
-    const { modelsOrder } = await import("../src/blueprints.ts");
+    const { modelsOrder } = await import("../src/templates.ts");
     const child = model("interp", [
       { id: "dream", type: "lov", object: "dream" },
     ]);
@@ -134,8 +134,8 @@ describe("modelsOrder", () => {
   });
 });
 
-describe("copyBlueprint", async () => {
-  const { copyBlueprint, appKey } = await import("../src/blueprints.ts");
+describe("copyTemplate", async () => {
+  const { copyTemplate, appKey } = await import("../src/templates.ts");
   const library = readLibrary();
   const dreams = library.find((b) => b.id === "dreams")!;
   const tasks = library.find((b) => b.id === "tasks")!;
@@ -143,11 +143,11 @@ describe("copyBlueprint", async () => {
   it("makes a key from the name", () => {
     assert.equal(appKey("Rêves de Nuit!"), "reves_de_nuit");
     assert.equal(appKey("2026 tasks"), "app_2026_tasks");
-    assert.throws(() => copyBlueprint(tasks, { name: "!!" }), /Invalid/);
+    assert.throws(() => copyTemplate(tasks, { name: "!!" }), /Invalid/);
   });
 
   it("copies an app w/ new tables", () => {
-    const c = copyBlueprint(dreams, { name: "Night dreams" });
+    const c = copyTemplate(dreams, { name: "Night dreams" });
     assert.deepEqual(
       c.models.map((m) => [m.id, m.table, m.world]),
       [
@@ -188,7 +188,7 @@ describe("copyBlueprint", async () => {
   });
 
   it("copies an app on the same tables (shared data)", () => {
-    const c = copyBlueprint(dreams, { name: "Night dreams", newTables: false });
+    const c = copyTemplate(dreams, { name: "Night dreams", newTables: false });
     assert.deepEqual(
       c.models.map((m) => m.table),
       dreams.models.map((m) => m.table),
@@ -201,8 +201,79 @@ describe("copyBlueprint", async () => {
   });
 
   it("names a single object after the app", () => {
-    const c = copyBlueprint(tasks, { name: "Work tasks" });
+    const c = copyTemplate(tasks, { name: "Work tasks" });
     assert.equal(c.models[0].id, "work_tasks");
     assert.equal(c.models[0].title, "Work tasks");
+  });
+
+  it("renames the link model of the actions (ex: Add to playlist)", () => {
+    const music = library.find((b) => b.id === "music")!;
+    const c = copyTemplate(music, { name: "Jazz" });
+    const track = c.models.find((m) => m.id === "jazz_track")!;
+    assert.equal(track.actions?.[0].object, "jazz_playlist_track");
+    assert.equal(track.actions?.[0].target, "playlist");
+  });
+});
+
+describe("GitHub repos (data fetched)", async () => {
+  const { githubRows, withFetchedData } =
+    await import("../src/template-fetch.ts");
+  const github = readLibrary().find((b) => b.id === "github")!;
+
+  it("is a template w/ a user name to ask", () => {
+    assert.equal(github.fetch, "github-repos");
+    assert.deepEqual(
+      github.params!.map((p) => p.id),
+      ["user"],
+    );
+  });
+
+  it("maps the repos to rows, languages to a list of values", () => {
+    const { rows, languages } = githubRows([
+      {
+        name: "a",
+        language: "Go",
+        stargazers_count: 5,
+        pushed_at: "2026-11-01T10:00:00Z",
+        topics: ["cli"],
+      },
+      { name: "b", language: "TypeScript", fork: true },
+      { name: "c", language: "TypeScript", description: "C" },
+      { name: "d" },
+    ]);
+    assert.deepEqual(languages, [
+      { id: 1, text: "TypeScript" },
+      { id: 2, text: "Go" },
+    ]);
+    assert.equal(rows[0].language, 2);
+    assert.equal(rows[0].stars, 5);
+    assert.equal(rows[0].pushed, "2026-11-01");
+    assert.deepEqual(rows[0].topics, ["cli"]);
+    assert.equal(rows[1].fork, true);
+    assert.equal(rows[3].language, null);
+  });
+
+  it("keeps the ids of the languages already there", () => {
+    const { languages, rows } = githubRows(
+      [
+        { name: "a", language: "Rust" },
+        { name: "b", language: "Go" },
+      ],
+      [{ id: 1, text: "Go" }],
+    );
+    assert.deepEqual(languages, [
+      { id: 1, text: "Go" },
+      { id: 2, text: "Rust" },
+    ]);
+    assert.equal(rows[0].language, 2);
+    assert.equal(rows[1].language, 1);
+  });
+
+  it("needs a valid user name", async () => {
+    await assert.rejects(withFetchedData(github, {}), /required/);
+    await assert.rejects(
+      withFetchedData(github, { user: "bad name!" }),
+      /Invalid GitHub user/,
+    );
   });
 });

@@ -21,11 +21,11 @@ export interface CoreConfig extends DbConfig {
   csvHeader: string;
   logToConsole: boolean;
   logToFile: boolean;
-  // - folder of the blueprint library (app templates, JSON files)
-  blueprintsDir: string;
+  // - folder of the library of app templates (JSON files)
+  templatesDir: string;
   auth: {
     enabled: boolean;
-    anonymousRole: "viewer" | "editor" | "admin" | null;
+    anonymousRole: "viewer" | "editor" | "designer" | "admin" | null;
     sessionDays: number;
     cookieName?: string;
     cookieSecure?: boolean;
@@ -47,8 +47,8 @@ export const config: CoreConfig = {
   logToConsole: true,
   logToFile: false,
 
-  blueprintsDir: fileURLToPath(
-    new URL("../../models/blueprints/library/", import.meta.url),
+  templatesDir: fileURLToPath(
+    new URL("../../models/templates/library/", import.meta.url),
   ),
 
   auth: {

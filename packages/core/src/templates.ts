@@ -1,11 +1,11 @@
 /*!
- * @metamorphe/core :: blueprints.ts
- * Blueprints: app templates (Tasks, Contacts, Music...) to create apps from,
- * in the Setup page. A blueprint is a JSON file w/ models (as stored in
+ * @metamorphe/core :: templates.ts
+ * App templates (Tasks, Contacts, Music...) to create apps from,
+ * in the Setup page. A template is a JSON file w/ models (as stored in
  * table "evol_model") and their sample data (generated in
- * packages/models w/ "npm run codegen:blueprints").
+ * packages/models w/ "npm run codegen:templates").
  *
- * Installing a blueprint creates its models (and their tables, see
+ * Installing a template creates its models (and their tables, see
  * model-store.ts), then adds its sample data to the new tables.
  */
 
@@ -19,11 +19,12 @@ import { fieldIsArray } from "./dico.ts";
 import mm from "./model-manager.ts";
 import store from "./model-store.ts";
 import { CoreError } from "./errors.ts";
+import { withFetchedData } from "./template-fetch.ts";
 import type { Field, Model } from "./types.ts";
 
 type Row = Record<string, unknown>;
 
-export interface Blueprint {
+export interface Template {
   id: string;
   name: string;
   description: string;
@@ -33,10 +34,15 @@ export interface Blueprint {
   models: Model[];
   data?: Record<string, Row[]>;
   requires?: string[];
+  // - values asked when the app is created (ex: a GitHub user name)
+  params?: { id: string; label: string; placeholder?: string }[];
+  // - data fetched when the app is created (see template-fetch.ts)
+  fetch?: string;
+  dataNote?: string;
 }
 
 // - what the Setup page shows (w/o the models)
-export interface BlueprintInfo {
+export interface TemplateInfo {
   id: string;
   name: string;
   description: string;
@@ -46,17 +52,19 @@ export interface BlueprintInfo {
   sampleRows: number;
   requires: string[];
   installed: boolean;
+  params?: { id: string; label: string; placeholder?: string }[];
+  dataNote?: string;
 }
 
-// - install a blueprint again, as another app (name), w/ its own tables or
+// - install a template again, as another app (name), w/ its own tables or
 // - on the tables of the first one (shared data)
-export interface BlueprintCopy {
+export interface TemplateCopy {
   name: string;
   newTables?: boolean;
 }
 
 export interface InstallReport {
-  blueprint: string;
+  template: string;
   models: {
     id: string;
     status: "created" | "exists" | "error";
@@ -67,7 +75,7 @@ export interface InstallReport {
 
 //#region ----- library -----
 
-export function readLibrary(dir = config.blueprintsDir): Blueprint[] {
+export function readLibrary(dir = config.templatesDir): Template[] {
   if (!dir || !fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
@@ -76,10 +84,10 @@ export function readLibrary(dir = config.blueprintsDir): Blueprint[] {
     .flatMap((f) => {
       try {
         const bp = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
-        if (bp?.id && Array.isArray(bp.models)) return [bp as Blueprint];
-        logger.logError(`Blueprint "${f}": no id or no models.`);
+        if (bp?.id && Array.isArray(bp.models)) return [bp as Template];
+        logger.logError(`Template "${f}": no id or no models.`);
       } catch (err) {
-        logger.logError(`Blueprint "${f}": ${(err as Error).message}`);
+        logger.logError(`Template "${f}": ${(err as Error).message}`);
       }
       return [];
     });
@@ -87,7 +95,7 @@ export function readLibrary(dir = config.blueprintsDir): Blueprint[] {
 
 const isInstalled = (id: string) => !!mm.models[id];
 
-export const blueprintInfo = (bp: Blueprint): BlueprintInfo => {
+export const templateInfo = (bp: Template): TemplateInfo => {
   const models = bp.models.map((m) => ({
     id: m.id,
     title: m.title || m.label || m.id,
@@ -106,29 +114,31 @@ export const blueprintInfo = (bp: Blueprint): BlueprintInfo => {
     ),
     requires: bp.requires || [],
     installed: models.every((m) => m.installed),
+    ...(bp.params ? { params: bp.params } : {}),
+    ...(bp.dataNote ? { dataNote: bp.dataNote } : {}),
   };
 };
 
-export const listBlueprints = (library = readLibrary()): BlueprintInfo[] =>
-  library.map(blueprintInfo);
+export const listTemplates = (library = readLibrary()): TemplateInfo[] =>
+  library.map(templateInfo);
 //#endregion
 
 //#region ----- install -----
 
-// - blueprints to install, in order: the ones w/ the models they require first
-export function installOrder(ids: string[], library: Blueprint[]): Blueprint[] {
+// - templates to install, in order: the ones w/ the models they require first
+export function installOrder(ids: string[], library: Template[]): Template[] {
   const byId = new Map(library.map((bp) => [bp.id, bp]));
-  const byModel = new Map<string, Blueprint>();
+  const byModel = new Map<string, Template>();
   library.forEach((bp) => bp.models.forEach((m) => byModel.set(m.id, bp)));
-  const out: Blueprint[] = [];
-  const visit = (bp: Blueprint, trail: string[]) => {
+  const out: Template[] = [];
+  const visit = (bp: Template, trail: string[]) => {
     if (out.includes(bp) || trail.includes(bp.id)) return;
     (bp.requires || []).forEach((mid) => {
       if (isInstalled(mid)) return;
       const dep = byModel.get(mid);
       if (!dep) {
         throw new CoreError(
-          `Blueprint "${bp.id}" needs the object "${mid}" (not in the library).`,
+          `Template "${bp.id}" needs the object "${mid}" (not in the library).`,
         );
       }
       visit(dep, [...trail, bp.id]);
@@ -137,7 +147,7 @@ export function installOrder(ids: string[], library: Blueprint[]): Blueprint[] {
   };
   ids.forEach((id) => {
     const bp = byId.get(id);
-    if (!bp) throw new CoreError(`Blueprint not found: "${id}".`, 404);
+    if (!bp) throw new CoreError(`Template not found: "${id}".`, 404);
     visit(bp, []);
   });
   return out;
@@ -209,8 +219,8 @@ async function addSampleData(
       const { sql, values } = sqlInsertRow(m, rows[i], i, sys);
       await tx.none(sql, values);
     }
-    // - next ids after the sample rows
-    await tx.none(
+    // - next ids after the sample rows (setval answers the new value: one row)
+    await tx.one(
       `SELECT setval(pg_get_serial_sequence($1, $2), (SELECT max("${pKey}") FROM ${t}))`,
       [t, pKey],
     );
@@ -230,9 +240,9 @@ export const appKey = (name: string): string => {
   return /^[0-9]/.test(k) ? "app_" + k : k;
 };
 
-// - a blueprint as another app: new ids (and tables, unless shared), its
+// - a template as another app: new ids (and tables, unless shared), its
 // - own section (world) named after the app
-export function copyBlueprint(bp: Blueprint, copy: BlueprintCopy): Blueprint {
+export function copyTemplate(bp: Template, copy: TemplateCopy): Template {
   const name = copy.name.trim();
   const key = appKey(name);
   if (!key) throw new CoreError(`Invalid app name: "${copy.name}".`);
@@ -272,6 +282,14 @@ export function copyBlueprint(bp: Blueprint, copy: BlueprintCopy): Blueprint {
           })),
         }
       : {}),
+    ...(m.actions
+      ? {
+          actions: m.actions.map((a) => ({
+            ...a,
+            ...(ids.has(a.object) ? { object: ids.get(a.object)! } : {}),
+          })),
+        }
+      : {}),
   })) as Model[];
   const data: Record<string, Row[]> = {};
   if (newTables) {
@@ -303,24 +321,31 @@ export function modelsOrder(models: Model[]): Model[] {
   return out;
 }
 
-export async function installBlueprints(
+export async function installTemplates(
   ids: string[],
   opts: {
     sampleData?: boolean;
     userId?: number | null;
-    // - blueprints installed as other apps (by blueprint id)
-    copies?: Record<string, BlueprintCopy>;
+    // - templates installed as other apps (by template id)
+    copies?: Record<string, TemplateCopy>;
+    // - values asked for the templates (by template id), ex: GitHub user
+    params?: Record<string, Record<string, string>>;
   } = {},
   library = readLibrary(),
 ): Promise<InstallReport[]> {
-  const { sampleData = true, userId = null, copies = {} } = opts;
-  const bps = installOrder(ids, library).map((bp) =>
-    copies[bp.id]?.name?.trim() ? copyBlueprint(bp, copies[bp.id]) : bp,
+  const { sampleData = true, userId = null, copies = {}, params = {} } = opts;
+  // - data fetched first (ex: from GitHub): nothing is created if it fails
+  const fetched: Template[] = [];
+  for (const bp of installOrder(ids, library)) {
+    fetched.push(await withFetchedData(bp, params[bp.id]));
+  }
+  const bps = fetched.map((bp) =>
+    copies[bp.id]?.name?.trim() ? copyTemplate(bp, copies[bp.id]) : bp,
   );
   const reports = new Map<string, InstallReport>(
-    bps.map((bp) => [bp.id, { blueprint: bp.id, models: [] }]),
+    bps.map((bp) => [bp.id, { template: bp.id, models: [] }]),
   );
-  const bpOf = new Map<string, Blueprint>();
+  const bpOf = new Map<string, Template>();
   bps.forEach((bp) => bp.models.forEach((m) => bpOf.set(m.id, bp)));
   const report = (mid: string, line: InstallReport["models"][number]) =>
     reports.get(bpOf.get(mid)!.id)!.models.push(line);
@@ -333,11 +358,12 @@ export async function installBlueprints(
     }),
   );
 
-  // - 1. the models (and their tables) w/o their collections
+  // - 1. the models (and their tables) w/o their collections and actions
+  // - (they can point to models created after)
   const created: Model[] = [];
   for (const m of modelsOrder(toCreate)) {
     try {
-      const { collections: _c, ...noCollecs } = m;
+      const { collections: _c, actions: _a, ...noCollecs } = m;
       await store.saveModel(noCollecs, { create: true });
       created.push(m);
     } catch (err) {
@@ -349,13 +375,16 @@ export async function installBlueprints(
       });
     }
   }
-  // - 2. their collections, and their sample data
+  // - 2. their collections and actions, and their sample data
   for (const m of created) {
     try {
-      const model = m.collections?.length
-        ? (await store.saveModel(m, { id: m.id, version: 1 })).model
-        : mm.models[m.id];
-      const rows = sampleData ? bpOf.get(m.id)!.data?.[m.id] || [] : [];
+      const model =
+        m.collections?.length || m.actions?.length
+          ? (await store.saveModel(m, { id: m.id, version: 1 })).model
+          : mm.models[m.id];
+      const bpm = bpOf.get(m.id)!;
+      // - fetched data (ex: GitHub repos) is the point of the app: always
+      const rows = sampleData || bpm.fetch ? bpm.data?.[m.id] || [] : [];
       report(m.id, {
         id: m.id,
         status: "created",
@@ -370,7 +399,7 @@ export async function installBlueprints(
       });
     }
   }
-  // - in the order of the blueprints
+  // - in the order of the templates
   return bps.map((bp) => {
     const r = reports.get(bp.id)!;
     const pos = (id: string) => bp.models.findIndex((m) => m.id === id);
@@ -380,4 +409,4 @@ export async function installBlueprints(
 }
 //#endregion
 
-export default { readLibrary, listBlueprints, installBlueprints };
+export default { readLibrary, listTemplates, installTemplates };

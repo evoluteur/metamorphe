@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import pkg from "../../../package.json";
 import { Link } from "react-router-dom";
 import { i18n_home as i18n, i18n_setup } from "i18n/i18n";
-import { useBlueprints } from "dao/queries";
+import { useTemplates } from "dao/queries";
 import { useCan } from "utils/session";
 
 import "./Home.scss";
@@ -26,9 +26,9 @@ const rows: [string, string | null, string][] = [
 
 // - first time (admins): no app yet, a link to the Setup page
 const Welcome = () => {
-  const canDesign = useCan("admin");
-  const blueprints = useBlueprints(canDesign);
-  const list = blueprints.data || [];
+  const canDesign = useCan("designer");
+  const templates = useTemplates(canDesign);
+  const list = templates.data || [];
   const noApps =
     list.length > 0 && list.every((b) => b.models.every((m) => !m.installed));
   if (!canDesign || !noApps) return null;

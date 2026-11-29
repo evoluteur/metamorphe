@@ -1,10 +1,10 @@
 /*!
- *  Blueprint library: one JSON file per blueprint (app template) in
- *  blueprints/library/, w/ its models (as stored in the database) and their
+ *  Template library: one JSON file per app template in
+ *  templates/library/, w/ its models (as stored in the database) and their
  *  sample data. The API reads these files for the Setup page of the UI.
  *
- *  Other blueprints can be added to the library as JSON files of the same
- *  shape (see "Blueprint" below).
+ *  Other templates can be added to the library as JSON files of the same
+ *  shape (see "Template" below).
  *
  *  https://github.com/evoluteur/metamorphe
  *  (c) 2026 Olivier Giulieri
@@ -12,26 +12,28 @@
 
 import fs from "fs";
 import * as modelsNS from "../models/all_models.ts";
+import * as appsNS from "../models/all_apps.ts";
+import * as templateModelsNS from "../templates/models/index.ts";
 import * as dataNS from "../data/all_data.js";
 import { storedModel } from "./models-mapping.ts";
 import { makeDirectoryPath } from "./utils.ts";
-import { blueprints, type BlueprintDef } from "../blueprints/blueprints.ts";
+import { templates, type TemplateDef } from "../templates/templates.ts";
 import pkg from "../package.json" with { type: "json" };
 import type { Model } from "./types.ts";
 
 type Row = Record<string, unknown>;
 
-export interface Blueprint extends Omit<BlueprintDef, "models"> {
+export interface Template extends Omit<TemplateDef, "models"> {
   version: string;
   // - models (full models, as stored in table "evol_model"), parents first
   models: Model[];
   // - sample data of the models (the id of a row is its position, from 1)
   data: Record<string, Row[]>;
-  // - models of other blueprints that these models use
+  // - models of other templates that these models use
   requires: string[];
 }
 
-const dir = "blueprints/library/";
+const dir = "templates/library/";
 
 // - objects used by a model (lists of values and collections)
 export const usedObjects = (m: Model): string[] => [
@@ -43,13 +45,13 @@ export const usedObjects = (m: Model): string[] => [
   ),
 ];
 
-export function buildBlueprint(
-  def: BlueprintDef,
+export function buildTemplate(
+  def: TemplateDef,
   all: Record<string, Model>,
   data: Record<string, Row[]>,
-): Blueprint {
+): Template {
   const models = def.models.map((id) => {
-    if (!all[id]) throw new Error(`Blueprint "${def.id}": no model "${id}".`);
+    if (!all[id]) throw new Error(`Template "${def.id}": no model "${id}".`);
     return storedModel(all[id], all);
   });
   const ids = new Set(def.models);
@@ -66,6 +68,9 @@ export function buildBlueprint(
     description: def.description,
     icon: def.icon || models[0].icon,
     category: def.category,
+    ...(def.params ? { params: def.params } : {}),
+    ...(def.fetch ? { fetch: def.fetch } : {}),
+    ...(def.dataNote ? { dataNote: def.dataNote } : {}),
     version: pkg.version,
     models,
     data: sample,
@@ -74,11 +79,17 @@ export function buildBlueprint(
 }
 
 const build = () => {
-  const all = modelsNS as unknown as Record<string, Model>;
+  // - models of the demo database, all the apps, and the ones only in
+  // - templates
+  const all = {
+    ...(modelsNS as unknown as Record<string, Model>),
+    ...(appsNS as unknown as Record<string, Model>),
+    ...(templateModelsNS as unknown as Record<string, Model>),
+  };
   const data = dataNS as unknown as Record<string, Row[]>;
   makeDirectoryPath(dir);
-  blueprints.forEach((def) => {
-    const bp = buildBlueprint(def, all, data);
+  templates.forEach((def) => {
+    const bp = buildTemplate(def, all, data);
     fs.writeFileSync(`${dir}${bp.id}.json`, JSON.stringify(bp, null, 1) + "\n");
     const nbRows = Object.values(bp.data).reduce((n, r) => n + r.length, 0);
     console.log(
@@ -86,7 +97,7 @@ const build = () => {
         (bp.requires.length ? ` (requires ${bp.requires.join(", ")})` : ""),
     );
   });
-  console.log(`${blueprints.length} blueprints saved in ${dir}.`);
+  console.log(`${templates.length} templates saved in ${dir}.`);
 };
 
 build();

@@ -1,0 +1,173 @@
+{
+ "id": "github",
+ "name": "GitHub repos",
+ "description": "The public repos of a GitHub user: languages, stars, forks, topics.",
+ "icon": "repo.svg",
+ "category": "Developer",
+ "params": [
+  {
+   "id": "user",
+   "label": "GitHub user name",
+   "placeholder": "octocat"
+  }
+ ],
+ "fetch": "github-repos",
+ "dataNote": "Repos fetched from GitHub",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "github_repo",
+   "active": true,
+   "position": 10,
+   "world": "github",
+   "icon": "repo.svg",
+   "title": "GitHub repos",
+   "table": "github_repo",
+   "name": "repo",
+   "namePlural": "repos",
+   "titleField": "name",
+   "defaultViewMany": "list",
+   "groups": [
+    {
+     "type": "panel",
+     "label": "Repo",
+     "width": 7,
+     "fields": [
+      "name",
+      "description",
+      "language",
+      "topics",
+      "url",
+      "homepage"
+     ]
+    },
+    {
+     "type": "panel",
+     "label": "Activity",
+     "width": 5,
+     "fields": [
+      "stars",
+      "forks",
+      "open_issues",
+      "created",
+      "pushed",
+      "fork",
+      "archived"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "column": "name",
+     "required": true,
+     "maxLength": 200,
+     "width": 12,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "description",
+     "type": "textmultiline",
+     "label": "Description",
+     "column": "description",
+     "width": 12,
+     "height": 3,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "language",
+     "type": "lov",
+     "label": "Language",
+     "column": "language_id",
+     "width": 6,
+     "inMany": true,
+     "list": [],
+     "lovTable": "github_repo_language"
+    },
+    {
+     "id": "topics",
+     "type": "text",
+     "label": "Topics",
+     "column": "topics",
+     "isArray": true,
+     "width": 6,
+     "inSearch": true
+    },
+    {
+     "id": "url",
+     "type": "url",
+     "label": "GitHub",
+     "column": "url",
+     "width": 6
+    },
+    {
+     "id": "homepage",
+     "type": "url",
+     "label": "Home page",
+     "column": "homepage",
+     "width": 6
+    },
+    {
+     "id": "stars",
+     "type": "integer",
+     "label": "Stars",
+     "column": "stars",
+     "width": 4,
+     "inMany": true
+    },
+    {
+     "id": "forks",
+     "type": "integer",
+     "label": "Forks",
+     "column": "forks",
+     "width": 4,
+     "inMany": true
+    },
+    {
+     "id": "open_issues",
+     "type": "integer",
+     "label": "Open issues",
+     "column": "open_issues",
+     "width": 4
+    },
+    {
+     "id": "created",
+     "type": "date",
+     "label": "Created",
+     "column": "created",
+     "width": 6
+    },
+    {
+     "id": "pushed",
+     "type": "date",
+     "label": "Last push",
+     "column": "pushed",
+     "width": 6,
+     "inMany": true
+    },
+    {
+     "id": "fork",
+     "type": "boolean",
+     "label": "Fork",
+     "column": "fork",
+     "width": 6,
+     "inMany": true
+    },
+    {
+     "id": "archived",
+     "type": "boolean",
+     "label": "Archived",
+     "column": "archived",
+     "width": 6
+    }
+   ],
+   "pKey": "id"
+  }
+ ],
+ "data": {},
+ "requires": []
+}

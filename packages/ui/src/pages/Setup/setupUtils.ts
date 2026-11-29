@@ -1,8 +1,8 @@
 // Metamorphe :: pages/Setup/setupUtils.ts
-// Helpers of the Setup page: blueprints by category, messages of the results.
+// Helpers of the Setup page: templates by category, messages of the results.
 // (c) 2026 Olivier Giulieri
 
-import type { BlueprintInfo, BlueprintReport } from "types/api";
+import type { TemplateInfo, TemplateReport } from "types/api";
 
 export const fill = (txt: string, ...values: (string | number)[]) =>
   values.reduce<string>(
@@ -10,9 +10,9 @@ export const fill = (txt: string, ...values: (string | number)[]) =>
     txt,
   );
 
-// - blueprints by category (in the order of the library)
-export const byCategory = (list: BlueprintInfo[]) => {
-  const groups: { category: string; items: BlueprintInfo[] }[] = [];
+// - templates by category (in the order of the library)
+export const byCategory = (list: TemplateInfo[]) => {
+  const groups: { category: string; items: TemplateInfo[] }[] = [];
   list.forEach((bp) => {
     const category = bp.category || "";
     let g = groups.find((x) => x.category === category);
@@ -22,13 +22,13 @@ export const byCategory = (list: BlueprintInfo[]) => {
   return groups;
 };
 
-export const isPartly = (bp: BlueprintInfo) =>
+export const isPartly = (bp: TemplateInfo) =>
   !bp.installed && bp.models.some((m) => m.installed);
 
-// - objects of other blueprints that the picked ones create too
+// - objects of other templates that the picked ones create too
 export const extraObjects = (
   picked: string[],
-  list: BlueprintInfo[],
+  list: TemplateInfo[],
 ): string[] => {
   const inPicked = new Set(
     list.filter((b) => picked.includes(b.id)).flatMap((b) => b.models),
@@ -51,7 +51,7 @@ export type ReportLine = {
   error?: string;
 };
 
-export const reportLines = (reports: BlueprintReport[]): ReportLine[] =>
+export const reportLines = (reports: TemplateReport[]): ReportLine[] =>
   reports.flatMap((r) =>
     r.models.map((m) => ({
       type:
@@ -87,7 +87,7 @@ export const copiesToSend = (
 // - first picked app already installed w/o a new name (its name), or ""
 export const missingNames = (
   picked: string[],
-  list: BlueprintInfo[],
+  list: TemplateInfo[],
   copies: Record<string, AppCopy>,
 ): string => {
   const bp = list.find(
@@ -98,3 +98,34 @@ export const missingNames = (
   );
   return bp ? bp.name : "";
 };
+
+// - first picked app w/ a value to ask that is empty (its name and the
+//   label of the value), or null
+export const missingParam = (
+  picked: string[],
+  list: TemplateInfo[],
+  params: Record<string, Record<string, string>>,
+): { app: string; label: string } | null => {
+  for (const b of list) {
+    if (!picked.includes(b.id)) continue;
+    const p = (b.params || []).find((x) => !params[b.id]?.[x.id]?.trim());
+    if (p) return { app: b.name, label: p.label };
+  }
+  return null;
+};
+
+// - the values of the picked apps (trimmed)
+export const paramsToSend = (
+  picked: string[],
+  params: Record<string, Record<string, string>>,
+): Record<string, Record<string, string>> =>
+  Object.fromEntries(
+    picked
+      .filter((id) => params[id])
+      .map((id) => [
+        id,
+        Object.fromEntries(
+          Object.entries(params[id]).map(([k, v]) => [k, v.trim()]),
+        ),
+      ]),
+  );

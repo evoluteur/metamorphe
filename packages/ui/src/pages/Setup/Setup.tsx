@@ -1,5 +1,5 @@
 // Metamorphe :: pages/Setup/Setup.tsx
-// Setup page: creates apps from the blueprint library (app templates: Tasks,
+// Setup page: creates apps from the library of app templates (Tasks,
 // Contacts, Music...). For each app picked, the server creates its objects
 // (models) and tables, and adds sample data (if asked).
 // (c) 2026 Olivier Giulieri
@@ -8,13 +8,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import classnames from "classnames";
 import { toast } from "react-toastify";
-import { useBlueprints, useInstallBlueprints } from "dao/queries";
+import { useTemplates, useInstallTemplates } from "dao/queries";
 import { i18n_designer, i18n_setup as i18n } from "i18n/i18n";
 import { evoPath, pixPath } from "utils/format";
 import { getModel } from "utils/moMa";
 import Alert from "components/ui/Alert/Alert";
 import Spinner from "components/ui/Spinner/Spinner";
-import type { BlueprintReport } from "types/api";
+import type { TemplateReport } from "types/api";
 import {
   byCategory,
   copiesToSend,
@@ -22,6 +22,8 @@ import {
   fill,
   isPartly,
   missingNames,
+  missingParam,
+  paramsToSend,
   reportLines,
   type AppCopy,
 } from "./setupUtils";
@@ -33,31 +35,44 @@ const Setup = () => {
     document.title = i18n.title;
   }, []);
 
-  const blueprints = useBlueprints();
-  const install = useInstallBlueprints();
+  const templates = useTemplates();
+  const install = useInstallTemplates();
   const [picked, setPicked] = useState<string[]>([]);
   const [sampleData, setSampleData] = useState(true);
-  // - apps installed again, or under another name (by blueprint id)
+  // - apps installed again, or under another name (by template id)
   const [copies, setCopies] = useState<Record<string, AppCopy>>({});
   const setCopy = (id: string, c: AppCopy) =>
     setCopies((cs) => ({ ...cs, [id]: c }));
-  const [reports, setReports] = useState<BlueprintReport[] | null>(null);
+  // - values asked by apps (ex: GitHub user name), by template id
+  const [params, setParams] = useState<Record<string, Record<string, string>>>(
+    {},
+  );
+  const setParam = (id: string, pid: string, v: string) =>
+    setParams((ps) => ({ ...ps, [id]: { ...ps[id], [pid]: v } }));
+  const [reports, setReports] = useState<TemplateReport[] | null>(null);
 
-  const list = blueprints.data || [];
+  const list = templates.data || [];
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const extra = extraObjects(picked, list);
   const missingName = missingNames(picked, list, copies);
+  const missing = missingParam(picked, list, params);
 
   const create = () => {
     if (!picked.length) return;
     install.mutate(
-      { ids: picked, sampleData, copies: copiesToSend(picked, copies) },
+      {
+        ids: picked,
+        sampleData,
+        copies: copiesToSend(picked, copies),
+        params: paramsToSend(picked, params),
+      },
       {
         onSuccess: (r) => {
           setReports(r);
           setPicked([]);
           setCopies({});
+          setParams({});
           const nbErrors = reportLines(r).filter(
             (l) => l.type === "danger",
           ).length;
@@ -76,11 +91,11 @@ const Setup = () => {
       </div>
       <p className="evo-setup-intro">{i18n.intro}</p>
 
-      {blueprints.isLoading && <Spinner />}
-      {blueprints.error && (
+      {templates.isLoading && <Spinner />}
+      {templates.error && (
         <Alert
           title={i18n_designer.errors}
-          message={(blueprints.error as Error).message}
+          message={(templates.error as Error).message}
         />
       )}
       {install.error && (
@@ -89,7 +104,7 @@ const Setup = () => {
           message={(install.error as Error).message}
         />
       )}
-      {blueprints.data && !list.length && (
+      {templates.data && !list.length && (
         <Alert type="info" message={i18n.empty} />
       )}
 
@@ -138,7 +153,7 @@ const Setup = () => {
                     picked: on,
                     installed: bp.installed,
                   })}
-                  data-testid={"blueprint-" + bp.id}
+                  data-testid={"template-" + bp.id}
                 >
                   <label className="evo-setup-pick">
                     <input
@@ -171,11 +186,28 @@ const Setup = () => {
                         {bp.sampleRows > 0 && (
                           <> · {fill(i18n.rows, bp.sampleRows)}</>
                         )}
+                        {bp.dataNote && <> · {bp.dataNote}</>}
                       </div>
                     </div>
                   </label>
                   {on && (
                     <div className="evo-setup-options">
+                      {(bp.params || []).map((p) => (
+                        <label key={p.id}>
+                          {p.label}
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={params[bp.id]?.[p.id] || ""}
+                            placeholder={p.placeholder}
+                            disabled={install.isPending}
+                            onChange={(e) =>
+                              setParam(bp.id, p.id, e.target.value)
+                            }
+                            data-testid={`param-${bp.id}-${p.id}`}
+                          />
+                        </label>
+                      ))}
                       <label>
                         {again ? i18n.newName : i18n.appName}
                         <input
@@ -233,9 +265,14 @@ const Setup = () => {
               checked={sampleData}
               disabled={install.isPending}
               onChange={(e) => setSampleData(e.target.checked)}
-            />{" "}
+            />
             {i18n.sampleData}
           </label>
+          {missing && (
+            <span className="evo-setup-extra">
+              {fill(i18n.paramNeeded, missing.label, missing.app)}
+            </span>
+          )}
           {missingName && (
             <span className="evo-setup-extra">
               {fill(i18n.nameNeeded, missingName)}
@@ -249,7 +286,9 @@ const Setup = () => {
           <button
             type="button"
             className="btn btn-primary"
-            disabled={!picked.length || !!missingName || install.isPending}
+            disabled={
+              !picked.length || !!missingName || !!missing || install.isPending
+            }
             onClick={create}
             data-testid="setup-create"
           >
