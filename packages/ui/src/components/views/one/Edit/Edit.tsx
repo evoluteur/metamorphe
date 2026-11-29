@@ -12,7 +12,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { i18n_actions, i18n_validation } from "i18n/i18n";
-import { fieldTypes as ft } from "utils/dico";
+import { fieldTypes as ft, fieldIsArray } from "utils/dico";
 import { validate, validateField } from "utils/validation";
 import Button from "components/ui/Button/Button";
 import Field from "components/Field/Field";
@@ -74,7 +74,10 @@ const Edit = ({
         "target" in evt ? evt.target.id : (obj as { name: string }).name;
       const f = model.fieldsH[fid];
       let v: unknown;
-      if (f.type === ft.bool) {
+      if (fieldIsArray(f)) {
+        // - many values (isArray, ex: actors of a movie): the whole list
+        v = "target" in evt ? evt.target.value : undefined;
+      } else if (f.type === ft.bool) {
         v = "target" in evt ? evt.target.checked : undefined;
       } else if (f.type === ft.lov) {
         if (f.object) {
