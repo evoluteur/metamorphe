@@ -48,7 +48,7 @@ export const todo = {
       maxLength: 255,
       inMany: true,
       inSearch: true,
-      width: 100,
+      width: 12,
     },
     {
       id: "duedate",
@@ -56,7 +56,7 @@ export const todo = {
       label: "Due Date",
       type: "date",
       inMany: true,
-      width: 38,
+      width: 5,
     },
     {
       id: "category",
@@ -165,7 +165,7 @@ The API returns a lov field as three flat columns (`category`,
 | `labelEdit` | Label in Edit view. | X | |
 | `labelCharts` / `labelCards` | Label in Charts / Cards. | X | |
 | `labelTrue` / `labelFalse` | Labels for boolean values. | X | |
-| `width` | Width in Browse and Edit, in % of the group. Default: 100. | X | |
+| `width` | Width in Browse and Edit, in columns of a grid of 12 (1 to 12). Default: 12 (whole width). | X | |
 | `height` | Number of lines (`textmultiline`). | X | |
 | `format` | Display format (e.g. `"0000"`). | X | |
 | `widget` | Input in Edit: `slider` (integer and decimal fields w/ `min` and `max`; shown w/ a bar in Browse, List and Cards). | X | |
@@ -235,7 +235,7 @@ Groups lay out fields in Browse and Edit. Optional, UI only.
 | `type` | `panel` (default) or `tab`. |
 | `label` | Group title (title of the tab). |
 | `fields` | Array of field ids (panels only). |
-| `width` | Width in % of the page. |
+| `width` | Width in columns of a grid of 12 (1 to 12). Default: 12. |
 | `header` / `footer` | Text above / below the fields. |
 | `help` | Help text. |
 

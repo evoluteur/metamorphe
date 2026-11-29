@@ -107,7 +107,7 @@ const field = {
       description: "Default chart type for the field.",
     },
     width: size(
-      "Field width in Browse and Edit views (in % of the panel). Default: 100.",
+      "Field width in Browse and Edit views (columns of a grid of 12, from 1 to 12). Default: 12.",
     ),
     height: size('Number of lines (fields of type "textmultiline").'),
     format: str(
@@ -161,7 +161,9 @@ const group = {
     },
     label: str("Group title."),
     title: str('Same as "label".'),
-    width: size("Width of the group (in % of the page)."),
+    width: size(
+      "Width of the group (columns of a grid of 12, from 1 to 12). Default: 12.",
+    ),
     help: str("Help on the group."),
     header: str("Text displayed at the top of the group."),
     footer: str("Text displayed below the group."),
@@ -267,6 +269,18 @@ export const modelSchema = {
         "Records come from the stored models, not from a table (Designer objects and fields).",
     },
     noActivity: bool("Don't track activity for this model."),
+    source: {
+      type: "object",
+      description:
+        'Outside source of the records, to refresh them (ex: { "fetch": "github-repos", "params": { "user": "octocat" }, "label": "GitHub" }).',
+      properties: {
+        fetch: { type: "string" },
+        params: { type: "object", additionalProperties: { type: "string" } },
+        label: { type: "string" },
+      },
+      required: ["fetch"],
+      additionalProperties: false,
+    },
     help: str("Help on the model."),
     searchFields: {
       type: "array",

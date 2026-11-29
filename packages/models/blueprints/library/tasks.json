@@ -23,7 +23,7 @@
      "id": "title",
      "label": "Title",
      "type": "text",
-     "width": 100,
+     "width": 12,
      "required": true,
      "inMany": true,
      "inSearch": true,
@@ -34,7 +34,7 @@
      "id": "duedate",
      "type": "date",
      "label": "Due date",
-     "width": 38,
+     "width": 5,
      "inMany": true,
      "column": "duedate"
     },
@@ -72,7 +72,7 @@
        "text": "Misc."
       }
      ],
-     "width": 62,
+     "width": 7,
      "inMany": true,
      "column": "category_id",
      "lovTable": "task_category"
@@ -81,7 +81,7 @@
      "id": "priority",
      "type": "lov",
      "label": "Priority",
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "list": [
       {
@@ -114,7 +114,7 @@
      "id": "complete",
      "type": "boolean",
      "label": "Complete",
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "column": "complete"
     },
@@ -134,7 +134,7 @@
      "id": "p1",
      "type": "panel",
      "label": "Task",
-     "width": 62,
+     "width": 7,
      "fields": [
       "title",
       "duedate",
@@ -145,7 +145,7 @@
      "id": "p2",
      "type": "panel",
      "label": "Status",
-     "width": 38,
+     "width": 5,
      "fields": [
       "priority",
       "complete"
@@ -155,7 +155,7 @@
      "id": "p3",
      "type": "panel",
      "label": "Task description",
-     "width": 100,
+     "width": 12,
      "fields": [
       "description"
      ]

@@ -24,7 +24,7 @@
      "type": "text",
      "label": "Name",
      "required": true,
-     "width": 62,
+     "width": 7,
      "inMany": true,
      "inSearch": true,
      "column": "name"
@@ -34,7 +34,7 @@
      "type": "lov",
      "column": "cuisine_id",
      "label": "Cuisine",
-     "width": 38,
+     "width": 5,
      "list": [
       {
        "id": "1",
@@ -101,7 +101,7 @@
      "type": "lov",
      "column": "price_id",
      "label": "Price",
-     "width": 38,
+     "width": 5,
      "list": [
       {
        "id": "1",
@@ -131,14 +131,14 @@
      "id": "web",
      "type": "url",
      "label": "web",
-     "width": 100,
+     "width": 12,
      "column": "web"
     },
     {
      "id": "yelp",
      "type": "url",
      "label": "Yelp",
-     "width": 62,
+     "width": 7,
      "column": "yelp"
     },
     {
@@ -146,7 +146,7 @@
      "type": "textmultiline",
      "label": "Favorite dish",
      "maxLength": 2000,
-     "width": 62,
+     "width": 7,
      "height": 2,
      "column": "favorite",
      "inSearch": true
@@ -155,7 +155,7 @@
      "id": "hours",
      "type": "textmultiline",
      "label": "Hours",
-     "width": 38,
+     "width": 5,
      "height": 2,
      "column": "hours"
     },
@@ -164,7 +164,7 @@
      "type": "textmultiline",
      "label": "Notes",
      "maxLength": 2000,
-     "width": 100,
+     "width": 12,
      "height": 3,
      "column": "notes",
      "inSearch": true
@@ -174,7 +174,7 @@
      "type": "text",
      "label": "Phone",
      "maxLength": 20,
-     "width": 100,
+     "width": 12,
      "column": "phone"
     },
     {
@@ -182,7 +182,7 @@
      "type": "textmultiline",
      "label": "Address",
      "maxLength": 150,
-     "width": 100,
+     "width": 12,
      "height": 2,
      "column": "address",
      "inSearch": true
@@ -192,7 +192,7 @@
      "type": "text",
      "label": "City",
      "maxLength": 100,
-     "width": 50,
+     "width": 6,
      "inMany": true,
      "inSearch": true,
      "column": "city"
@@ -201,7 +201,7 @@
      "id": "state",
      "type": "text",
      "label": "State",
-     "width": 15,
+     "width": 2,
      "column": "state"
     },
     {
@@ -209,7 +209,7 @@
      "type": "text",
      "label": "Zip",
      "maxLength": 12,
-     "width": 20,
+     "width": 2,
      "column": "zip"
     }
    ],
@@ -218,7 +218,7 @@
      "id": "pResto",
      "type": "panel",
      "label": "Restaurant",
-     "width": 62,
+     "width": 7,
      "fields": [
       "name",
       "cuisine",
@@ -233,7 +233,7 @@
      "id": "pContact",
      "type": "panel",
      "label": "Contact",
-     "width": 38,
+     "width": 5,
      "fields": [
       "phone",
       "web",

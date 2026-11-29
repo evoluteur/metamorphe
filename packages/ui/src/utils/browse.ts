@@ -18,6 +18,7 @@ import type {
   Model,
   RecordData,
 } from "types/model";
+import { gridCols, toCols } from "utils/width";
 
 /** True when the field has no value to show */
 export const isEmptyValue = (f: Field, v: unknown): boolean => {
@@ -34,10 +35,10 @@ export const isEmptyValue = (f: Field, v: unknown): boolean => {
   return false;
 };
 
-/** Width of a field in its panel (%), as in the Edit view: a field alone in
- *  its group takes the whole width */
+/** Width of a field in its panel (columns, 1 to 12), as in the Edit view: a
+ *  field alone in its group takes the whole width */
 export const browseFieldWidth = (f: Field, alone: boolean): number =>
-  alone ? 100 : Math.min(100, Number(f.width) || 100);
+  alone ? gridCols : toCols(f.width);
 
 export interface BrowseGroup {
   group: FieldGroup;

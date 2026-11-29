@@ -31,7 +31,7 @@ export const user_group = {
       maxLength: 100,
       inMany: true,
       inSearch: true,
-      width: 100,
+      width: 12,
     },
     {
       id: "description",
@@ -41,7 +41,7 @@ export const user_group = {
       maxLength: 1000,
       inMany: true,
       inSearch: true,
-      width: 100,
+      width: 12,
       height: 3,
     },
   ],

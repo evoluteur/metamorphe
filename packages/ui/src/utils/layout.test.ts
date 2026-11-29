@@ -7,10 +7,8 @@ import {
   applyLayout,
   layoutFromModel,
   moveField,
-  colsToWidth,
   setFieldCols,
   snapCols,
-  widthToCols,
   type LayoutDraft,
 } from "./layout";
 import type { Model } from "types/model";
@@ -37,14 +35,9 @@ describe("layout", () => {
       ["d", "b", "e"],
     ]);
   });
-  it("converts widths to columns of the grid, and back", () => {
-    expect(widthToCols(50)).toBe(6);
-    expect(widthToCols(33)).toBe(4);
-    expect(widthToCols(2)).toBe(1);
-    expect(widthToCols(140)).toBe(12);
-    expect(colsToWidth(4)).toBe(33);
-    expect(colsToWidth(12)).toBe(100);
+  it("snaps widths to columns of the grid", () => {
     expect(snapCols(5.4)).toBe(5);
+    expect(snapCols(0)).toBe(1);
     expect(setFieldCols(draft(), "a", 20).cols.a).toBe(12);
   });
   it("applies the layout to the stored model", () => {
@@ -52,14 +45,14 @@ describe("layout", () => {
       id: "m",
       fields: [
         { id: "a", type: "text", label: "A" },
-        { id: "b", type: "text", label: "B", width: 50 },
-        { id: "c", type: "text", label: "C", width: 50 },
+        { id: "b", type: "text", label: "B", width: 6 },
+        { id: "c", type: "text", label: "C", width: 6 },
         { id: "d", type: "text", label: "D" },
         { id: "e", type: "text", label: "E" },
       ],
       groups: [
-        { id: "g1", label: "G1", width: 60, fields: ["a", "b", "c"] },
-        { id: "g2", label: "G2", width: 40, fields: ["d", "e"] },
+        { id: "g1", label: "G1", width: 7, fields: ["a", "b", "c"] },
+        { id: "g2", label: "G2", width: 5, fields: ["d", "e"] },
       ],
     } as unknown as ModelDef;
     let d = moveField(draft(), "e", 0, 0);
@@ -67,14 +60,14 @@ describe("layout", () => {
     d = setFieldCols(d, "a", 4);
     const out = applyLayout(def, {} as Model, d);
     expect(out.groups).toEqual([
-      { id: "g1", label: "G1", width: 60, fields: ["e", "a", "b", "c"] },
-      { id: "g2", label: "G2", width: 40, fields: ["d"] },
+      { id: "g1", label: "G1", width: 7, fields: ["e", "a", "b", "c"] },
+      { id: "g2", label: "G2", width: 5, fields: ["d"] },
     ]);
     const w = Object.fromEntries(out.fields.map((f) => [f.id, f.width]));
     expect(w).toEqual({
-      a: 33,
+      a: 4,
       b: undefined,
-      c: 50,
+      c: 6,
       d: undefined,
       e: undefined,
     });
@@ -99,22 +92,22 @@ describe("layout", () => {
   it("keeps the width of the fields not resized", () => {
     const def = {
       id: "m",
-      fields: [{ id: "a", type: "text", label: "A", width: 35 }],
+      fields: [{ id: "a", type: "text", label: "A", width: 4 }],
       groups: [{ id: "g1", fields: ["a"] }],
     } as unknown as ModelDef;
     const out = applyLayout(def, {} as Model, {
       groups: [["a"]],
-      cols: { a: widthToCols(35) },
+      cols: { a: 4 },
     });
-    expect(out.fields[0].width).toBe(35);
+    expect(out.fields[0].width).toBe(4);
   });
   it("gives the whole width to a field alone in its group", () => {
     const model = {
       groups: [{ fields: ["a", "b"] }, { fields: ["pix"] }],
       fieldsH: {
-        a: { id: "a", width: 50 },
-        b: { id: "b", width: 50 },
-        pix: { id: "pix", width: 30 },
+        a: { id: "a", width: 6 },
+        b: { id: "b", width: 6 },
+        pix: { id: "pix", width: 4 },
       },
     } as unknown as Model;
     expect(layoutFromModel(model).cols).toEqual({ a: 6, b: 6, pix: 12 });
@@ -125,7 +118,7 @@ describe("layout", () => {
     expect(d.groups).toEqual([["a", "b", "c"], [], ["d", "e"]]);
     expect(d.panels).toEqual([
       { src: 0 },
-      { label: "New panel", width: 100 },
+      { label: "New panel", width: 12 },
       { src: 1 },
     ]);
     d = setPanelLabel(d, 1, "Notes");
@@ -153,7 +146,7 @@ describe("layout", () => {
     const out = applyLayout(def, {} as Model, d);
     expect(out.groups).toEqual([
       { id: "g1", type: "panel", label: "One", fields: ["a", "b"] },
-      { type: "panel", width: 100, label: "Notes", fields: ["c"] },
+      { type: "panel", width: 12, label: "Notes", fields: ["c"] },
       { id: "g2", type: "panel", label: "Two", fields: ["d", "e"] },
     ]);
   });
@@ -179,15 +172,15 @@ describe("layout", () => {
       id: "m",
       fields: [],
       groups: [
-        { id: "g1", type: "panel", width: 62, fields: ["a", "b", "c"] },
-        { id: "g2", type: "panel", width: 38, fields: ["d", "e"] },
+        { id: "g1", type: "panel", width: 7, fields: ["a", "b", "c"] },
+        { id: "g2", type: "panel", width: 5, fields: ["d", "e"] },
       ],
     } as unknown as ModelDef;
     const d = setPanelWidth(draft(), 0, 6);
-    expect(d.panels![0].width).toBe(50);
+    expect(d.panels![0].width).toBe(6);
     const out = applyLayout(def, {} as Model, d);
     expect(out.groups!.map((g) => (g as { width?: number }).width)).toEqual([
-      50, 38,
+      6, 5,
     ]);
   });
 });

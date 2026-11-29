@@ -9,7 +9,7 @@
   {
    "id": "winecellar",
    "oid": 5,
-   "world": "organizer",
+   "world": "collections",
    "active": true,
    "position": 50,
    "table": "wine",
@@ -22,7 +22,7 @@
     {
      "type": "panel",
      "label": "Wine",
-     "width": 80,
+     "width": 10,
      "fields": [
       "name",
       "vintage",
@@ -39,7 +39,7 @@
     {
      "type": "panel",
      "label": "Bottle label",
-     "width": 20,
+     "width": 2,
      "fields": [
       "label_img"
      ]
@@ -47,7 +47,7 @@
     {
      "type": "panel",
      "label": "Purchase",
-     "width": 100,
+     "width": 12,
      "fields": [
       "buying_date",
       "price",
@@ -60,7 +60,7 @@
     {
      "type": "panel",
      "label": "Drinking",
-     "width": 62,
+     "width": 7,
      "fields": [
       "drink_from",
       "drink_to",
@@ -72,7 +72,7 @@
     {
      "type": "panel",
      "label": "Score",
-     "width": 38,
+     "width": 5,
      "fields": [
       "score",
       "score_parker",
@@ -82,7 +82,7 @@
     {
      "type": "panel",
      "label": "Comments",
-     "width": 100,
+     "width": 12,
      "fields": [
       "comments"
      ]
@@ -98,7 +98,7 @@
      "maxLength": 150,
      "inMany": true,
      "inSearch": true,
-     "width": 62,
+     "width": 7,
      "help": "Name of the wine as indicated on the label."
     },
     {
@@ -110,7 +110,7 @@
      "format": "0000",
      "maxLength": 4,
      "inMany": true,
-     "width": 38,
+     "width": 5,
      "min": 1950,
      "max": 2022,
      "help": "Year the wine was produced."
@@ -123,7 +123,7 @@
      "maxLength": 100,
      "required": true,
      "inMany": true,
-     "width": "62",
+     "width": 7,
      "help": "The establishment where this wine is made.",
      "inSearch": true
     },
@@ -133,7 +133,7 @@
      "type": "lov",
      "label": "Bottle size",
      "labelShort": "Bottle",
-     "width": 38,
+     "width": 5,
      "list": [
       {
        "id": 1,
@@ -172,7 +172,7 @@
      "type": "lov",
      "label": "Grape",
      "inMany": false,
-     "width": 62,
+     "width": 7,
      "list": [
       {
        "id": 1,
@@ -495,7 +495,7 @@
      "type": "lov",
      "label": "Type",
      "inMany": true,
-     "width": 38,
+     "width": 5,
      "list": [
       {
        "id": 1,
@@ -531,7 +531,7 @@
      "column": "appellation",
      "type": "text",
      "label": "Appellation",
-     "width": 100,
+     "width": 12,
      "help": "An appellation is a legally defined and protected geographical indication used to identify where the grapes for a wine were grown.",
      "inSearch": true
     },
@@ -540,7 +540,7 @@
      "column": "country_id",
      "type": "lov",
      "label": "Country",
-     "width": 32,
+     "width": 4,
      "list": [
       {
        "id": 1,
@@ -642,7 +642,7 @@
      "type": "text",
      "label": "Region",
      "maxLength": 100,
-     "width": 30,
+     "width": 4,
      "inSearch": true
     },
     {
@@ -651,7 +651,7 @@
      "type": "text",
      "label": "Area",
      "maxLength": 100,
-     "width": 38
+     "width": 4
     },
     {
      "id": "label_img",
@@ -660,7 +660,7 @@
      "label": "Label",
      "labelCards": "",
      "maxLength": 200,
-     "width": 100,
+     "width": 12,
      "inMany": true
     },
     {
@@ -668,7 +668,7 @@
      "column": "buying_date",
      "type": "date",
      "label": "Buying date",
-     "width": 40
+     "width": 5
     },
     {
      "id": "price",
@@ -676,14 +676,14 @@
      "type": "money",
      "label": "Price",
      "inMany": true,
-     "width": 30
+     "width": 4
     },
     {
      "id": "value",
      "column": "value",
      "type": "money",
      "label": "Value",
-     "width": 30
+     "width": 3
     },
     {
      "id": "purchased",
@@ -693,7 +693,7 @@
      "label": "Bottles purchased",
      "labelShort": "Purchased",
      "maxLength": 10,
-     "width": 40
+     "width": 5
     },
     {
      "id": "remaining",
@@ -702,7 +702,7 @@
      "label": "Remaining",
      "labelEdit": "Bottles remaining",
      "maxLength": 10,
-     "width": 60,
+     "width": 7,
      "inCharts": false
     },
     {
@@ -711,7 +711,7 @@
      "type": "textmultiline",
      "label": "Notes",
      "maxLength": 150,
-     "width": 100,
+     "width": 12,
      "height": 2,
      "inSearch": true
     },
@@ -724,7 +724,7 @@
      "labelCharts": "Wines by Start drinking period",
      "placeholder": "2012",
      "maxLength": 10,
-     "width": 50,
+     "width": 6,
      "min": 1900,
      "max": 2100
     },
@@ -735,7 +735,7 @@
      "label": "to",
      "labelCharts": "Wines by End drinking period",
      "maxLength": 4,
-     "width": 50,
+     "width": 6,
      "min": 1900,
      "max": 2100
     },
@@ -746,7 +746,7 @@
      "label": "Peak from",
      "labelCharts": "Wines by Start peak period",
      "maxLength": 4,
-     "width": 50,
+     "width": 6,
      "min": 1900,
      "max": 2100
     },
@@ -757,7 +757,7 @@
      "label": "to",
      "labelCharts": "Wines by End peak period",
      "maxLength": 4,
-     "width": 50,
+     "width": 6,
      "min": 1900,
      "max": 2100
     },
@@ -767,7 +767,7 @@
      "type": "textmultiline",
      "label": "Meal",
      "maxLength": 200,
-     "width": 100,
+     "width": 12,
      "height": 2
     },
     {
@@ -809,7 +809,7 @@
      "min": 50,
      "max": 100,
      "maxLength": 3,
-     "width": 100
+     "width": 12
     },
     {
      "id": "score_winespectator",
@@ -820,7 +820,7 @@
      "min": 0,
      "max": 100,
      "maxLength": 3,
-     "width": 100
+     "width": 12
     },
     {
      "id": "comments",
@@ -828,7 +828,7 @@
      "type": "textmultiline",
      "label": "Comments",
      "maxLength": 500,
-     "width": 100,
+     "width": 12,
      "height": 8
     }
    ],
@@ -856,7 +856,7 @@
   {
    "id": "winetasting",
    "oid": 6,
-   "world": "organizer",
+   "world": "collections",
    "active": true,
    "position": 55,
    "table": "wine_tasting",
@@ -873,7 +873,7 @@
      "type": "date",
      "label": "Date",
      "inMany": true,
-     "width": 38,
+     "width": 5,
      "required": true
     },
     {
@@ -883,7 +883,7 @@
      "type": "lov",
      "label": "Wine",
      "inMany": true,
-     "width": 62,
+     "width": 7,
      "required": true,
      "lovTable": "wine",
      "deleteTrigger": true
@@ -895,7 +895,7 @@
      "label": "Taste",
      "maxLength": 100,
      "inMany": true,
-     "width": 100,
+     "width": 12,
      "inSearch": true
     },
     {
@@ -905,7 +905,7 @@
      "label": "Robe",
      "maxLength": 100,
      "inMany": true,
-     "width": 100,
+     "width": 12,
      "inSearch": true
     },
     {
@@ -915,7 +915,7 @@
      "label": "Nose",
      "maxLength": 100,
      "inMany": true,
-     "width": 100,
+     "width": 12,
      "inSearch": true
     },
     {
@@ -926,7 +926,7 @@
      "inMany": true,
      "inSearch": true,
      "height": 5,
-     "width": 100
+     "width": 12
     }
    ],
    "groups": [
@@ -934,7 +934,7 @@
      "id": "p1",
      "type": "panel",
      "label": "Degustation",
-     "width": 62,
+     "width": 7,
      "fields": [
       "drink_date",
       "wine",
@@ -945,7 +945,7 @@
      "id": "p2",
      "type": "panel",
      "label": "Evaluation",
-     "width": 38,
+     "width": 5,
      "fields": [
       "taste",
       "robe",

@@ -248,7 +248,7 @@ export const fieldMeta: ObjectMeta = {
     {
       id: "width",
       description:
-        "Field width in Browse and Edit views (in percent of parent width). Default: 100%",
+        "Field width in Browse and Edit views (columns of a grid of 12, from 1 to 12). Default: 12 (whole width).",
       ui: true,
       db: false,
     },
@@ -480,7 +480,8 @@ export const fieldGroupMeta: ObjectMeta = {
     },
     {
       id: "width",
-      description: "Width (in % of the container total width). ",
+      description:
+        "Width (columns of a grid of 12, from 1 to 12). Default: 12.",
       ui: true,
       db: false,
     },

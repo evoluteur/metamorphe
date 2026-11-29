@@ -465,7 +465,7 @@ export function modelFromTable(
       nbInMany++;
     }
     if (f === titleF || f.type === "email") f.inSearch = true;
-    f.width = big ? 100 : 50;
+    f.width = big ? 12 : 6;
     if (big) f.height = 4;
   });
   // - the title first

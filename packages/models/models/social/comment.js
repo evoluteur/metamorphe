@@ -23,7 +23,7 @@ export const comment = {
       type: "text",
       maxLength: 200,
       inMany: true,
-      width: 62,
+      width: 7,
       //"required": true,
       inSearch: true,
     },
@@ -34,7 +34,7 @@ export const comment = {
       type: "lov",
       object: "comment",
       inMany: true,
-      width: 20,
+      width: 2,
       inSearch: true,
     },
     {
@@ -45,7 +45,7 @@ export const comment = {
       object: "user",
       lovColumn: "login",
       inMany: true,
-      width: 20,
+      width: 2,
       inSearch: true,
     },
     {
@@ -54,7 +54,7 @@ export const comment = {
       label: "Object type",
       type: "lov",
       inMany: true,
-      width: 20,
+      width: 2,
       inSearch: true,
     },
     {
@@ -63,7 +63,7 @@ export const comment = {
       label: "Object id",
       type: "integer",
       inMany: true,
-      width: 18,
+      width: 2,
     },
     {
       id: "message",
@@ -71,7 +71,7 @@ export const comment = {
       type: "textmultiline",
       column: "message",
       maxLength: 2000,
-      width: 100,
+      width: 12,
       height: 5,
       inSearch: true,
     },

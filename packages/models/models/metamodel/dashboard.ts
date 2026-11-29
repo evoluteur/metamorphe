@@ -26,7 +26,7 @@ export const dashboard = {
     {
       type: "panel",
       label: "Dashboard",
-      width: 100,
+      width: 12,
       fields: ["name", "columns", "position", "description"],
     },
   ],
@@ -40,7 +40,7 @@ export const dashboard = {
       maxLength: 100,
       inMany: true,
       inSearch: true,
-      width: 62,
+      width: 8,
     },
     {
       id: "columns",
@@ -51,7 +51,7 @@ export const dashboard = {
       max: 4,
       defaultValue: 2,
       inMany: true,
-      width: 19,
+      width: 2,
       help: "Number of graphs side by side (1 to 4).",
     },
     {
@@ -60,7 +60,7 @@ export const dashboard = {
       label: "Position",
       column: "position",
       inMany: true,
-      width: 19,
+      width: 2,
       help: "Order in the list of dashboards.",
     },
     {
@@ -71,7 +71,7 @@ export const dashboard = {
       maxLength: 1000,
       height: 3,
       inSearch: true,
-      width: 100,
+      width: 12,
     },
   ],
   collections: [

@@ -11,7 +11,7 @@
    "oid": 26,
    "active": true,
    "position": 51,
-   "world": "organizer",
+   "world": "collections",
    "icon": "actor.svg",
    "title": "Actors",
    "table": "movie_actor",
@@ -26,7 +26,7 @@
      "column": "name",
      "required": true,
      "maxLength": 200,
-     "width": 62,
+     "width": 8,
      "inMany": true,
      "inSearch": true
     },
@@ -36,7 +36,7 @@
      "label": "Born",
      "help": "Year of birth.",
      "column": "born",
-     "width": 19,
+     "width": 2,
      "inMany": true
     },
     {
@@ -45,7 +45,7 @@
      "label": "Country",
      "column": "country",
      "maxLength": 100,
-     "width": 19,
+     "width": 2,
      "inMany": true,
      "inSearch": true
     },
@@ -54,7 +54,16 @@
      "type": "textmultiline",
      "label": "Notes",
      "column": "notes",
-     "width": 100,
+     "width": 12,
+     "height": 4,
+     "inSearch": true
+    },
+    {
+     "id": "profile",
+     "type": "markdown",
+     "label": "Profile",
+     "column": "profile",
+     "width": 12,
      "height": 4,
      "inSearch": true
     }
@@ -81,7 +90,7 @@
    "oid": 32,
    "active": true,
    "position": 52,
-   "world": "organizer",
+   "world": "collections",
    "icon": "director.svg",
    "title": "Directors",
    "table": "movie_director",
@@ -96,7 +105,7 @@
      "column": "name",
      "required": true,
      "maxLength": 200,
-     "width": 62,
+     "width": 8,
      "inMany": true,
      "inSearch": true
     },
@@ -106,7 +115,7 @@
      "label": "Born",
      "help": "Year of birth.",
      "column": "born",
-     "width": 19,
+     "width": 2,
      "inMany": true
     },
     {
@@ -115,7 +124,7 @@
      "label": "Country",
      "column": "country",
      "maxLength": 100,
-     "width": 19,
+     "width": 2,
      "inMany": true,
      "inSearch": true
     },
@@ -124,7 +133,16 @@
      "type": "textmultiline",
      "label": "Notes",
      "column": "notes",
-     "width": 100,
+     "width": 12,
+     "height": 4,
+     "inSearch": true
+    },
+    {
+     "id": "profile",
+     "type": "markdown",
+     "label": "Profile",
+     "column": "profile",
+     "width": 12,
      "height": 4,
      "inSearch": true
     }
@@ -151,7 +169,7 @@
    "oid": 12,
    "active": true,
    "position": 50,
-   "world": "organizer",
+   "world": "collections",
    "icon": "movie.svg",
    "title": "Movies",
    "table": "movie",
@@ -166,7 +184,7 @@
      "column": "title",
      "required": true,
      "maxLength": 255,
-     "width": 62,
+     "width": 7,
      "inMany": true,
      "inSearch": true
     },
@@ -176,7 +194,7 @@
      "label": "English title",
      "column": "title_us",
      "maxLength": 255,
-     "width": 38,
+     "width": 5,
      "inMany": true,
      "inSearch": true
     },
@@ -185,7 +203,7 @@
      "type": "lov",
      "label": "Language",
      "column": "language_id",
-     "width": 25,
+     "width": 3,
      "inMany": true,
      "lovTable": "movie_language",
      "lovIcon": true,
@@ -207,7 +225,7 @@
      "type": "integer",
      "label": "Year",
      "column": "year",
-     "width": 25,
+     "width": 3,
      "inMany": true
     },
     {
@@ -219,7 +237,7 @@
      "object": "director",
      "lovTable": "movie_director",
      "lovColumn": "name",
-     "width": 50,
+     "width": 6,
      "inMany": true
     },
     {
@@ -232,7 +250,7 @@
      "lovTable": "movie_actor",
      "lovColumn": "name",
      "isArray": true,
-     "width": 100,
+     "width": 12,
      "inMany": true
     },
     {
@@ -240,7 +258,7 @@
      "type": "image",
      "label": "Poster",
      "column": "pix",
-     "width": 50,
+     "width": 6,
      "inMany": true
     },
     {
@@ -248,14 +266,14 @@
      "type": "url",
      "label": "IMDb",
      "column": "imdb",
-     "width": 100
+     "width": 12
     },
     {
      "id": "seen",
      "type": "boolean",
      "label": "Seen",
      "column": "seen",
-     "width": 25,
+     "width": 3,
      "inMany": true
     },
     {
@@ -263,7 +281,7 @@
      "type": "textmultiline",
      "label": "Notes",
      "column": "notes",
-     "width": 100,
+     "width": 12,
      "height": 5,
      "inSearch": true
     }

@@ -11,13 +11,14 @@ import Icon from "components/ui/Icon/Icon";
 import classnames from "classnames";
 
 import "./Panel.scss";
+import { colsPercent } from "utils/width";
 
 export interface PanelProps {
   /** Panel title (text, or an element: ex: in-place edit) */
   title?: ReactNode;
   /** Number shown in a pill beside the title (hidden when 0 or missing) */
   count?: number | null;
-  /** Panel width (% width of parent) */
+  /** Panel width (columns of a grid of 12: 1 to 12) */
   width?: number;
   /** Panel can be collapsed */
   collapsible?: boolean;
@@ -41,7 +42,7 @@ const Panel = ({
   title = null,
   count = null,
   header = null,
-  width = 100,
+  width = 12,
   collapsible = false,
   children = null,
   footer = null,
@@ -59,7 +60,7 @@ const Panel = ({
   return (
     <div
       className={classnames("evol-pnl", className || undefined)}
-      style={{ width: width + "%" }}
+      style={{ width: colsPercent(width) }}
       role="group"
       data-testid="panel"
       {...rootProps}

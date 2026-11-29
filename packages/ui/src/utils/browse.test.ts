@@ -23,9 +23,9 @@ describe("browse", () => {
   });
 
   it("uses the widths of the Edit view", () => {
-    expect(browseFieldWidth(f("text", { width: 38 }), false)).toBe(38);
-    expect(browseFieldWidth(f("text", { width: 38 }), true)).toBe(100);
-    expect(browseFieldWidth(f("text"), false)).toBe(100);
+    expect(browseFieldWidth(f("text", { width: 5 }), false)).toBe(5);
+    expect(browseFieldWidth(f("text", { width: 5 }), true)).toBe(12);
+    expect(browseFieldWidth(f("text"), false)).toBe(12);
   });
 
   it("has the panels of the Edit view, w/o the empty fields and panels", () => {

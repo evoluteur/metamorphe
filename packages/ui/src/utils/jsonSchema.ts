@@ -94,7 +94,7 @@ export const schemaFields = (
       type: ft.text as FieldType,
       required: !!schema.required?.includes(key),
       help: prop.description,
-      width: 50,
+      width: 6,
     };
     if (prop.minimum !== undefined) field.min = prop.minimum;
     if (prop.maximum !== undefined) field.max = prop.maximum;
@@ -108,7 +108,7 @@ export const schemaFields = (
       if (prop.enum) {
         field.list = prop.enum.map((v) => ({ id: v, text: String(v) }));
       }
-      if (simple === ft.textml) field.width = 100;
+      if (simple === ft.textml) field.width = 12;
     } else if (type === "array") {
       const itemType = prop.items && !prop.items.enum && simpleType(prop.items);
       if (itemType && arrayTypes.includes(itemType)) {
@@ -117,12 +117,12 @@ export const schemaFields = (
       } else {
         field.type = ft.json as FieldType;
       }
-      field.width = 100;
+      field.width = 12;
     } else {
       // - object (nested form) or anything else (edited as JSON)
       field.type = ft.json as FieldType;
       if (type === "object" && prop.properties) field.schema = prop;
-      field.width = 100;
+      field.width = 12;
     }
     return { key, field };
   });

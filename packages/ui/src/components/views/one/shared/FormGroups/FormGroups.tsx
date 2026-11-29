@@ -35,7 +35,6 @@ import {
   addPanel,
   movePanel,
   setPanelWidth,
-  widthToCols,
   panelsOf,
   removePanel,
   setPanelLabel,
@@ -45,6 +44,7 @@ import {
   setFieldCols,
   type LayoutDraft,
 } from "utils/layout";
+import { colsPercent, toCols } from "utils/width";
 import type { Field, Model } from "types/model";
 
 import "./FormGroups.scss";
@@ -166,7 +166,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
     const parentW = pnl?.parentElement?.getBoundingClientRect().width || 0;
     if (!parentW) return;
     const startX = e.clientX;
-    const startCols = (width / 100) * gridCols;
+    const startCols = toCols(width);
     const colWidth = parentW / gridCols;
     resizing.current = true;
     const onMove = (ev: PointerEvent) => {
@@ -189,7 +189,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
     const delta = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
     if (delta) {
       e.preventDefault();
-      setDraft(setPanelWidth(draft, idx, widthToCols(width) + delta));
+      setDraft(setPanelWidth(draft, idx, toCols(width) + delta));
     }
   };
 
@@ -335,7 +335,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
         data-testid={"layout-" + fid}
       >
         <div className="evo-layout-fld-content" aria-hidden="true">
-          {renderField({ ...f, width: 100 })}
+          {renderField({ ...f, width: gridCols })}
         </div>
         <span className="evo-layout-width">
           {cols}/{gridCols}
@@ -373,8 +373,8 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
         const isNew = p.src === undefined;
         const label = p.label ?? (g?.label || g?.title || "");
         const empty = !draft.groups[gIdx]?.length;
-        const width = p.width ?? g?.width ?? 100;
-        const wCols = Math.round((width / 100) * gridCols);
+        const width = p.width ?? g?.width ?? gridCols;
+        const wCols = toCols(width);
         return (
           <Panel
             key={isNew ? "new" + gIdx : g?.id || "g" + p.src}
@@ -532,7 +532,7 @@ const FieldsEditor = ({ model, renderField }: FormGroupsProps) => {
         className={classnames("evo-layout-fld evo-fields-fld", {
           active: fid === id,
         })}
-        style={{ width: `${fd.width ?? 100}%` }}
+        style={{ width: colsPercent(fd.width) }}
         role="button"
         tabIndex={0}
         aria-label={label}
@@ -547,7 +547,7 @@ const FieldsEditor = ({ model, renderField }: FormGroupsProps) => {
         data-testid={"fields-" + id}
       >
         <div className="evo-layout-fld-content" aria-hidden="true">
-          {renderField({ ...fd, width: 100 })}
+          {renderField({ ...fd, width: gridCols })}
         </div>
       </div>
     );
@@ -632,7 +632,9 @@ const FormGroups = ({ model, renderField, invalids }: FormGroupsProps) => {
               const f = model.fieldsH?.[fid];
               // - alone in its group: the whole width (ex: an image)
               return f
-                ? renderField(g.fields.length === 1 ? { ...f, width: 100 } : f)
+                ? renderField(
+                    g.fields.length === 1 ? { ...f, width: gridCols } : f,
+                  )
                 : null;
             })}
           </div>

@@ -36,20 +36,20 @@
      "label": "Web site",
      "type": "url",
      "column": "url",
-     "width": 70
+     "width": 8
     },
     {
      "id": "bdate",
      "column": "bdate",
      "label": "Birth date",
      "type": "date",
-     "width": 30
+     "width": 4
     },
     {
      "id": "photo",
      "type": "image",
      "label": "Photo",
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "column": "photo"
     },
@@ -67,7 +67,7 @@
      "id": "g1",
      "type": "panel",
      "label": "Artist",
-     "width": 70,
+     "width": 8,
      "fields": [
       "name",
       "url",
@@ -79,7 +79,7 @@
      "id": "g2",
      "type": "panel",
      "label": "Photo",
-     "width": 30,
+     "width": 4,
      "fields": [
       "photo"
      ]
@@ -124,7 +124,7 @@
      "label": "Title",
      "column": "title",
      "required": true,
-     "width": 62,
+     "width": 7,
      "inMany": true,
      "inSearch": true
     },
@@ -134,7 +134,7 @@
      "label": "Artist",
      "column": "artist_id",
      "required": true,
-     "width": 38,
+     "width": 5,
      "inMany": true,
      "object": "artist",
      "lovTable": "music_artist",
@@ -145,14 +145,14 @@
      "label": "Amazon",
      "type": "url",
      "column": "url",
-     "width": 62
+     "width": 7
     },
     {
      "id": "length",
      "type": "text",
      "label": "Length",
      "column": "length",
-     "width": 38,
+     "width": 5,
      "inMany": true
     },
     {
@@ -161,7 +161,7 @@
      "type": "textmultiline",
      "label": "Description",
      "maxLength": 1000,
-     "width": 100,
+     "width": 12,
      "height": 8,
      "inMany": false,
      "inSearch": true
@@ -170,7 +170,7 @@
      "id": "cover",
      "type": "image",
      "label": "Cover",
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "column": "cover"
     }
@@ -180,7 +180,7 @@
      "id": "p-album",
      "type": "panel",
      "label": "Album",
-     "width": 70,
+     "width": 8,
      "fields": [
       "title",
       "artist",
@@ -193,7 +193,7 @@
      "id": "p-cover",
      "type": "panel",
      "label": "Cover",
-     "width": 30,
+     "width": 4,
      "fields": [
       "cover"
      ]
@@ -238,7 +238,7 @@
      "column": "name",
      "required": true,
      "height": 3,
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "inSearch": true
     },
@@ -249,7 +249,7 @@
      "column": "album_id",
      "object": "album",
      "height": 1,
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "lovTable": "music_album",
      "lovColumn": "title"
@@ -259,7 +259,7 @@
      "type": "text",
      "label": "Length",
      "column": "length",
-     "width": 38,
+     "width": 5,
      "inMany": true
     },
     {
@@ -267,7 +267,7 @@
      "type": "lov",
      "label": "Genre",
      "column": "genre_id",
-     "width": 62,
+     "width": 7,
      "inMany": true,
      "lovTable": "music_genre",
      "list": [
@@ -355,7 +355,7 @@
      "column": "name",
      "required": true,
      "maxLength": 100,
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "inSearch": true
     },
@@ -365,7 +365,7 @@
      "type": "textmultiline",
      "label": "Description",
      "maxLength": 1000,
-     "width": 100,
+     "width": 12,
      "height": 3,
      "inMany": true,
      "inSearch": true
@@ -408,7 +408,7 @@
      "column": "playlist_id",
      "object": "playlist",
      "required": true,
-     "width": 50,
+     "width": 6,
      "inMany": true,
      "lovTable": "music_playlist",
      "lovColumn": "name"
@@ -420,7 +420,7 @@
      "column": "track_id",
      "object": "track",
      "required": true,
-     "width": 50,
+     "width": 6,
      "inMany": true,
      "lovTable": "music_track",
      "lovColumn": "name"
@@ -431,7 +431,7 @@
      "label": "#",
      "column": "position",
      "min": 1,
-     "width": 20,
+     "width": 2,
      "inMany": true
     }
    ],

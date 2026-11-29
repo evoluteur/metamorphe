@@ -17,7 +17,7 @@ export const friendship = {
       type: "lov",
       object: "user",
       inMany: true,
-      width: 20,
+      width: 2,
       inSearch: true,
     },
     {
@@ -27,7 +27,7 @@ export const friendship = {
       type: "lov",
       object: "user",
       inMany: true,
-      width: 20,
+      width: 2,
     },
     {
       id: "status",
@@ -41,7 +41,7 @@ export const friendship = {
         { id: 4, text: "Cancelled" },
       ],
       inMany: true,
-      width: 20,
+      width: 2,
       inSearch: true,
     },
   ],

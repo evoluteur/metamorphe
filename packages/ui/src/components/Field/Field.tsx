@@ -7,6 +7,7 @@ import FieldElemBrowse from "./browse/FieldElemBrowse";
 import type { Field as FieldDef, FieldOnChange } from "types/model";
 
 import "./Field.scss";
+import { colsPercent } from "utils/width";
 
 export interface FieldProps {
   /** Field metadata */
@@ -41,7 +42,7 @@ const Field = ({
   return (
     <div
       className={classnames("evol-fld", { "has-error": invalid })}
-      style={{ width: `${fieldDef.width || 100}%` }}
+      style={{ width: colsPercent(fieldDef.width) }}
     >
       <FieldLabel
         label={label || fieldDef.label}

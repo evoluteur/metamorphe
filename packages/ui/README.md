@@ -121,7 +121,7 @@ Code: [/src/components/views/one/Edit/Edit.tsx](https://github.com/evoluteur/evo
 Route: "/{entity}/edit/{id}"
 
 #### Edit layout
-In Browse and Edit, the menu (⋮) has "Edit layout" (admins). In this mode, drag fields to move them (also to another panel) and drag their right edge to resize them (or use the arrow keys on it, by 5%). "Save" saves the fields order and widths in the model (groups and field widths), "Cancel" drops the changes. Route: "/{entity}/browse/{id}?layout=1" (or edit).
+In Browse and Edit, the menu (⋮) has "Edit layout" (admins). In this mode, drag fields to move them (also to another panel) and drag their right edge to resize them (or use the arrow keys on it, by 1 column of 12). "Save" saves the fields order and widths in the model (groups and field widths), "Cancel" drops the changes. Route: "/{entity}/browse/{id}?layout=1" (or edit).
 
 Code: [/src/components/views/one/shared/FormGroups/FormGroups.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/one/shared/FormGroups/FormGroups.tsx)
 
@@ -265,7 +265,7 @@ Objects have fields.
 | inMany       | Determines if the field is present (by default) in lists of records. |
 | inSearch     | Determine if the field is used in text searches.  |
 | height       | For fields of type "textmultiline", number of lines used in the field (in Browse and Edit views). |
-| width        | Field width in Browse and Edit views (in percent of parent width). |
+| width        | Field width in Browse and Edit views (columns of a grid of 12, 1 to 12). |
 | help         | Optional help on the field. |
 | chartType    | Default charts type used for the field ("Bars", "Pie", or "Table"). "Bars" is used if not specified. |
 | noCharts     | Exclude field from charts (only applies to fields of type integer, decimal, money, boolean, list of values which are "chartable"). |
@@ -282,7 +282,7 @@ Field Groups are used to separate Fields into panels in the Edit and Browse view
 | type         | Type of fields group. Only "panel" is currently supported (tab and other types of groups will be added later). |
 | label        | Group title displayed in the group header.      |
 | fields       | Array of field ids.       |
-| width        | Width (in % of the container total width).        |
+| width        | Width (columns of a grid of 12, 1 to 12).         |
 | help         | Optional help tooltip text.|
 | header       | Optional text displayed at the top of the group (just below the group title).|
 | footer       | Optional text displayed below the group.    |
@@ -327,18 +327,18 @@ The following example is the model for a simple graphic novels inventory app.
           id: "title", type: "text",
           label: "Title",
           required: true, maxLength: 255,
-          width: 100, inMany: true,
+          width: 12, inMany: true,
       },
       {
           id: "authors", type: "text",
           label: "Authors",
-          inMany: true, width: 62,
+          inMany: true, width: 7,
 
       },
       {
           id: "genre", type: "lov",
           label: "Genre",
-          width: 38, inMany: true,
+          width: 5, inMany: true,
           list: [
             {id: 1, text: "Adventure"},
             {id: 2, text: "Fairy tale"},
@@ -358,22 +358,22 @@ The following example is the model for a simple graphic novels inventory app.
       {
           id: "serie_nb", type: "integer",
           label: "Albums", noCharts: true,
-          width: 15, inMany: false
+          width: 2, inMany: false
       },
       {
           id: "have_nb", type: "integer",
           label: "Owned",
-          width: 15, inMany: false, noCharts: true
+          width: 2, inMany: false, noCharts: true
       },
       {
           id: "have", type: "text",
           label: "Have",
-          width: 15, inMany: false
+          width: 2, inMany: false
       },
       {
           id: "language", type: "lov",
           label: "Language",
-          width: 17, inMany: true,
+          width: 2, inMany: true,
           lovIcon: true,
           list: [
             {id: 2, text: 'French', icon:'comics/flags/fr.png'},
@@ -383,36 +383,36 @@ The following example is the model for a simple graphic novels inventory app.
       {
           id: "complete", type: "boolean",
           label: "Complete",
-          width: 19, inMany: false
+          width: 2, inMany: false
       },
       {
           id: "finished", type: "boolean",
           label: "Finished",
-          width: 19, inMany: false
+          width: 2, inMany: false
       },
       {
           id: "pix", type: "image",
           label: "Cover",
-          width: 30, inMany: true
+          width: 4, inMany: true
       },
       {
           id: "notes", type: "textmultiline",
           label: "Notes",
-          width: 70, height: 7, maxLength: 5000,
+          width: 8, height: 7, maxLength: 5000,
           inMany: false
       }
   ],
 
   groups: [
       {
-        id:"serie", type: "panel", label: "Serie", width: 70,
+        id:"serie", type: "panel", label: "Serie", width: 8,
         fields: ["title", "authors", "genre",
               "serie_nb", "have_nb", "have",
               "language", "complete", "finished", "notes"
         ]
       },
       {
-        id:"pix", type: "panel", label: "Cover", width: 30,
+        id:"pix", type: "panel", label: "Cover", width: 4,
         fields: ["pix"]
       }
   ]

@@ -3,15 +3,17 @@
 
   Layout of the Browse and Edit views (fields order in groups, fields width),
   edited in "Edit layout" mode and saved in the model.
-  While editing, the fields are on a grid of 12 columns (smoother drag and
-  drop and resize); once saved, widths are back to % (standard model).
+  Fields and panels are on a grid of 12 columns (width: 1 to 12).
 
   https://github.com/evoluteur/evolutility-ui-react
   (c) 2026 Olivier Giulieri
 */
 
-import type { Field, FieldGroup, Model } from "types/model";
+import type { FieldGroup, Model } from "types/model";
 import type { ModelDef } from "types/api";
+import { gridCols, snapCols, toCols } from "utils/width";
+
+export { gridCols, snapCols };
 
 // - a panel of the layout: a group of the model ("src": its index in
 //   model.groups) or a new panel; "label": its new title
@@ -42,7 +44,7 @@ export const addPanel = (
 ): LayoutDraft => {
   const panels = [...panelsOf(draft)];
   const groups = [...draft.groups];
-  panels.splice(after + 1, 0, { label, width: 100 });
+  panels.splice(after + 1, 0, { label, width: gridCols });
   groups.splice(after + 1, 0, []);
   return { ...draft, groups, panels };
 };
@@ -77,7 +79,7 @@ export const removePanel = (draft: LayoutDraft, idx: number): LayoutDraft => {
   };
 };
 
-// - width of a panel (in %, by columns of the grid)
+// - width of a panel (columns of the grid)
 export const setPanelWidth = (
   draft: LayoutDraft,
   idx: number,
@@ -85,7 +87,7 @@ export const setPanelWidth = (
 ): LayoutDraft => ({
   ...draft,
   panels: panelsOf(draft).map((p, i) =>
-    i === idx ? { ...p, width: colsToWidth(cols) } : p,
+    i === idx ? { ...p, width: snapCols(cols) } : p,
   ),
 });
 
@@ -99,25 +101,6 @@ export const setPanelLabel = (
   panels: panelsOf(draft).map((p, i) => (i === idx ? { ...p, label } : p)),
 });
 
-export const gridCols = 12;
-
-// - number of columns, between 1 and gridCols
-export const snapCols = (c: number): number =>
-  Math.min(gridCols, Math.max(1, Math.round(c)));
-
-// - width in % -> columns of the grid
-export const widthToCols = (w: number): number =>
-  snapCols((w / 100) * gridCols);
-
-// - columns of the grid -> width in % (integer)
-export const colsToWidth = (c: number): number =>
-  Math.round((snapCols(c) / gridCols) * 100);
-
-const fieldWidth = (f: Field | undefined): number => {
-  const w = Number(f?.width);
-  return Number.isFinite(w) && w > 0 ? Math.min(100, w) : 100;
-};
-
 // - layout of a (prepared) model
 export const layoutFromModel = (model: Model): LayoutDraft => {
   const groups = (model.groups || []).map((g) => [...(g.fields || [])]);
@@ -126,9 +109,7 @@ export const layoutFromModel = (model: Model): LayoutDraft => {
     fids.forEach((fid) => {
       // - alone in its group: the whole width (as in the views)
       cols[fid] =
-        fids.length === 1
-          ? gridCols
-          : widthToCols(fieldWidth(model.fieldsH?.[fid]));
+        fids.length === 1 ? gridCols : toCols(model.fieldsH?.[fid]?.width);
     }),
   );
   return { groups, cols, panels: groups.map((_, src) => ({ src })) };
@@ -188,7 +169,7 @@ export const applyLayout = (
       const base: Partial<FieldGroup> =
         p.src !== undefined
           ? baseGroups[p.src] || { type: "panel" }
-          : { type: "panel", width: p.width ?? 100 };
+          : { type: "panel", width: p.width ?? gridCols };
       const g: FieldGroup = { ...base, fields: fids };
       if (p.src !== undefined && p.width !== undefined) g.width = p.width;
       if (p.label !== undefined && p.label.trim()) {
@@ -203,10 +184,9 @@ export const applyLayout = (
   const fields = (def.fields || []).map((f) => {
     const c = draft.cols[f.id];
     // - fields not resized keep their width
-    if (c === undefined || c === widthToCols(fieldWidth(f))) return f;
-    const w = colsToWidth(c);
-    const nf: Record<string, unknown> = { ...f, width: w };
-    if (w === 100) delete nf.width;
+    if (c === undefined || c === toCols(f.width)) return f;
+    const nf: Record<string, unknown> = { ...f, width: c };
+    if (c === gridCols) delete nf.width;
     return nf as unknown as typeof f;
   });
   return { ...def, groups, fields };

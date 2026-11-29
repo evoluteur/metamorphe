@@ -24,6 +24,7 @@ import Comments from "../shared/Comments/Comments";
 import JsonView, { useJsonMode } from "../shared/JsonView/JsonView";
 import BrowseValue from "./BrowseValue";
 import { browseFieldWidth, browseGroups } from "utils/browse";
+import { colsPercent } from "utils/width";
 import type { Field as FieldDef, Model, RecordData } from "types/model";
 // #endregion
 
@@ -85,7 +86,9 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
                       <div
                         key={f.id}
                         className="evol-fld evo-browse-fld"
-                        style={{ width: `${browseFieldWidth(f, alone)}%` }}
+                        style={{
+                          width: colsPercent(browseFieldWidth(f, alone)),
+                        }}
                       >
                         <FieldLabel field={f} readOnly />
                         <div className="evo-browse-value">

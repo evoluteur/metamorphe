@@ -34,7 +34,7 @@ export const user_group_member = {
       required: true,
       deleteTrigger: true,
       inMany: true,
-      width: 50,
+      width: 6,
     },
     {
       // - users: no model (see the Users page), their email
@@ -46,7 +46,7 @@ export const user_group_member = {
       lovColumn: "email",
       required: true,
       inMany: true,
-      width: 50,
+      width: 6,
     },
   ],
 } satisfies Model;

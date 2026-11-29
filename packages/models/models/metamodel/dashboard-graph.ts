@@ -24,7 +24,7 @@ export const dashboard_graph = {
     {
       type: "panel",
       label: "Graph",
-      width: 100,
+      width: 12,
       fields: [
         "title",
         "dashboard",
@@ -38,7 +38,7 @@ export const dashboard_graph = {
     {
       type: "panel",
       label: "Filters",
-      width: 100,
+      width: 12,
       fields: ["filters"],
     },
   ],
@@ -52,7 +52,7 @@ export const dashboard_graph = {
       maxLength: 100,
       inMany: true,
       inSearch: true,
-      width: 62,
+      width: 7,
     },
     {
       id: "dashboard",
@@ -65,7 +65,7 @@ export const dashboard_graph = {
       required: true,
       deleteTrigger: true,
       inMany: true,
-      width: 38,
+      width: 5,
     },
     {
       id: "entity",
@@ -77,7 +77,7 @@ export const dashboard_graph = {
       inMany: true,
       inSearch: true,
       noCharts: true,
-      width: 34,
+      width: 4,
       help: 'Id of the object (ex: "todo").',
     },
     {
@@ -88,7 +88,7 @@ export const dashboard_graph = {
       required: true,
       maxLength: 100,
       inMany: true,
-      width: 33,
+      width: 4,
       help: 'Id of the field to chart: lov, boolean or number (ex: "category").',
     },
     {
@@ -103,7 +103,7 @@ export const dashboard_graph = {
         { id: 3, text: "Table" },
       ],
       inMany: true,
-      width: 33,
+      width: 4,
     },
     {
       id: "width",
@@ -113,7 +113,7 @@ export const dashboard_graph = {
       min: 1,
       max: 4,
       defaultValue: 1,
-      width: 50,
+      width: 6,
       help: "Number of columns of the dashboard used by the graph.",
     },
     {
@@ -122,7 +122,7 @@ export const dashboard_graph = {
       label: "Position",
       column: "position",
       inMany: true,
-      width: 50,
+      width: 6,
       help: "Order of the graph in the dashboard.",
     },
     {
@@ -131,7 +131,7 @@ export const dashboard_graph = {
       label: "Filters",
       column: "filters",
       maxLength: 1000,
-      width: 100,
+      width: 12,
       help: 'Filters of the records, as in the url of a list (ex: "complete=0&priority=in.1,2").',
     },
   ],

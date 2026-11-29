@@ -9,7 +9,7 @@
   {
    "id": "comics",
    "oid": 3,
-   "world": "organizer",
+   "world": "collections",
    "active": true,
    "position": 40,
    "name": "serie",
@@ -25,7 +25,7 @@
      "label": "Title",
      "required": true,
      "maxLength": 255,
-     "width": 100,
+     "width": 12,
      "inMany": true,
      "inSearch": true,
      "column": "title"
@@ -33,7 +33,7 @@
     {
      "id": "authors",
      "type": "text",
-     "width": 62,
+     "width": 7,
      "inMany": true,
      "label": "Authors",
      "column": "authors",
@@ -43,7 +43,7 @@
      "id": "genre",
      "type": "lov",
      "label": "Genre",
-     "width": 38,
+     "width": 5,
      "inMany": true,
      "list": [
       {
@@ -125,7 +125,7 @@
      "id": "serie_nb",
      "type": "integer",
      "min": 0,
-     "width": 15,
+     "width": 2,
      "inMany": true,
      "label": "Albums",
      "noCharts": true,
@@ -136,7 +136,7 @@
      "id": "have_nb",
      "type": "integer",
      "min": 0,
-     "width": 15,
+     "width": 2,
      "inMany": true,
      "label": "Owned",
      "noCharts": true,
@@ -146,7 +146,7 @@
     {
      "id": "have",
      "type": "text",
-     "width": 15,
+     "width": 2,
      "inMany": false,
      "label": "Have",
      "column": "have"
@@ -155,7 +155,7 @@
      "id": "language",
      "type": "lov",
      "label": "Language",
-     "width": 17,
+     "width": 2,
      "inMany": true,
      "list": [
       {
@@ -176,7 +176,7 @@
     {
      "id": "complete",
      "type": "boolean",
-     "width": 19,
+     "width": 2,
      "inMany": true,
      "label": "Complete",
      "column": "complete",
@@ -186,7 +186,7 @@
     {
      "id": "finished",
      "type": "boolean",
-     "width": 19,
+     "width": 2,
      "inMany": true,
      "label": "Finished",
      "column": "finished",
@@ -197,21 +197,21 @@
     {
      "id": "url_bdfugue",
      "type": "url",
-     "width": 62,
+     "width": 7,
      "label": "BDFugue",
      "column": "url_bdfugue"
     },
     {
      "id": "url_amazon",
      "type": "url",
-     "width": 38,
+     "width": 5,
      "label": "Amazon",
      "column": "url_amazon"
     },
     {
      "id": "pix",
      "type": "image",
-     "width": 30,
+     "width": 4,
      "inMany": true,
      "label": "Cover",
      "column": "pix"
@@ -221,7 +221,7 @@
      "type": "textmultiline",
      "label": "Notes",
      "maxLength": 1000,
-     "width": 100,
+     "width": 12,
      "height": 7,
      "inMany": false,
      "column": "notes",
@@ -233,7 +233,7 @@
      "id": "serie",
      "type": "panel",
      "label": "Serie",
-     "width": 70,
+     "width": 8,
      "fields": [
       "title",
       "authors",
@@ -253,7 +253,7 @@
      "id": "pix",
      "type": "panel",
      "label": "Cover",
-     "width": 30,
+     "width": 4,
      "fields": [
       "pix"
      ]

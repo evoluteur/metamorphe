@@ -5,7 +5,7 @@ describe("panel props test", () => {
   const props = {
     title: "my panel",
     collapsible: true,
-    width: 120,
+    width: 6,
   };
   it("should render title in h2", () => {
     render(<Panel {...props} />);

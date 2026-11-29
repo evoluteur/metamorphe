@@ -61,7 +61,7 @@ export const prepModel = (m: ModelInput): Model => {
           id: "g1",
           type: "panel",
           label: capitalize(model.name),
-          width: 100,
+          width: 12,
           fields: Object.keys(model.fieldsH),
         },
       ];

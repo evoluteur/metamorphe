@@ -12,7 +12,7 @@ export const workout_set = {
   oid: 31,
   active: true,
   position: 82,
-  world: "fitness",
+  world: "organizer",
   icon: "dumbbell.svg",
   title: "Sets",
   table: "fit_set",
@@ -30,7 +30,7 @@ export const workout_set = {
       lovColumn: "title",
       required: true,
       deleteTrigger: true,
-      width: 50,
+      width: 6,
       inMany: true,
     },
     {
@@ -42,7 +42,7 @@ export const workout_set = {
       lovTable: "fit_exercise",
       lovColumn: "name",
       required: true,
-      width: 50,
+      width: 6,
       inMany: true,
     },
     {
@@ -51,7 +51,7 @@ export const workout_set = {
       label: "Set #",
       column: "set_num",
       min: 1,
-      width: 20,
+      width: 3,
       inMany: true,
     },
     {
@@ -60,7 +60,7 @@ export const workout_set = {
       label: "Reps",
       column: "reps",
       min: 0,
-      width: 20,
+      width: 3,
       inMany: true,
     },
     {
@@ -69,7 +69,7 @@ export const workout_set = {
       label: "Weight (kg)",
       column: "weight",
       min: 0,
-      width: 20,
+      width: 2,
       inMany: true,
     },
     {
@@ -78,7 +78,7 @@ export const workout_set = {
       label: "Time (min)",
       column: "minutes",
       min: 0,
-      width: 20,
+      width: 2,
       inMany: true,
     },
     {
@@ -87,7 +87,7 @@ export const workout_set = {
       label: "Distance (km)",
       column: "distance",
       min: 0,
-      width: 20,
+      width: 2,
       inMany: true,
     },
     {
@@ -96,7 +96,7 @@ export const workout_set = {
       label: "Notes",
       column: "notes",
       maxLength: 500,
-      width: 100,
+      width: 12,
     },
   ],
 } satisfies Model;

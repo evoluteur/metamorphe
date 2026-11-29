@@ -86,7 +86,7 @@ Object.keys(models).forEach((mid, idx) => {
     ( '${sqlString(f.label)}','${sqlString(f.labelShort)}',
     ${fType[f.type] || 1},
     '${f.column || "c" + f.fid}','${f.id}',${oid},${(idx + 1) * 10},
-    ${f.width || 100},
+    ${f.width || 12},
     ${sqlBool(f.required)},
     '${sqlString(f.format)}',${f.height || 1},'${sqlString(f.help)}',${sqlBool(
       f.inMany,
@@ -126,7 +126,7 @@ Object.keys(models).forEach((mid, idx) => {
 ) VALUES
 ( '${sqlString(g.label)}',
     1,${oid},${g.position || (idx + 1) * 10},
-    ${g.width || 100},
+    ${g.width || 12},
     ${sqlBool(g.readOnly)},
     '${g.css || ""}',
     '${sqlString(g.help)}','${sqlString(g.header)}','${sqlString(

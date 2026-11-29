@@ -119,7 +119,7 @@ modelIDs.forEach((mid, idx) => {
       ?.map((g, idx) => {
         return `(${sqlString(g.label)},
           1, ${oid}, ${g.position || (idx + 1) * 10},
-          ${g.width || 100},
+          ${g.width || 12},
           ${sqlString(g.header)}, ${sqlString(g.footer)}, ${sqlString(
             g.description,
           )},

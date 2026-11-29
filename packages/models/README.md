@@ -55,7 +55,7 @@ export default {
       id: "title",
       label: "Title",
       type: "text",
-      width: 100,
+      width: 12,
       required: true,
       inMany: true,
       inSearch: true,
@@ -66,7 +66,7 @@ export default {
       id: "duedate",
       type: "date",
       label: "Due Date",
-      width: 38,
+      width: 5,
       inMany: true,
       column: "due_date"
     },
@@ -129,7 +129,7 @@ For the frontend, fields are textboxes, checkboxes, datepickers... in Edit view,
 | inMany               | Determines if the field is present (by default) in lists of records.                     | X   | X   |
 | inSearch             | Determines if the field is used in text searches.                                         |     | X   |
 | height               | For fields of type "textmultiline", number of lines used in the field (in Browse and Edit views).                                                      | X   |     |
-| width                | Field width in Browse and Edit views (in percent of parent width). Default: 100%         | X   |     |
+| width                | Field width in Browse and Edit views (columns of a grid of 12, 1 to 12). Default: 12     | X   |     |
 | help                 | Optional help on the field.      | X   |     |
 | chartType            | Default charts type used for the field ("Bars", "Pie", or "Table"). The default value is "Bars".                                                       | X   |     |
 | search               | Include field in search.         | X   | X   |
@@ -165,7 +165,7 @@ Field Groups are only used in UI models and are optional. By default a single gr
 | type     | Type of group. Only "panel" is currently implemented ("tab" and "accordion" will be added later). | X   |     |
 | label    | Group title as displayed to the user.   | X   |     |
 | fields   | Array of [field](#Field) ids.     | X   |     |
-| width    | Width (in % of the container total width).   | X   |     |
+| width    | Width (columns of a grid of 12, 1 to 12).    | X   |     |
 | help     | Optional help tooltip text.| X  ||
 | header   | Text to be displayed at the top of the group (just below the group title).      | X   |     |
 | footer   | Text to be displayed below the group.      | X   |     |
