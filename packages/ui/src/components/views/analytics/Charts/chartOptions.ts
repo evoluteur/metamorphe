@@ -1,4 +1,5 @@
-export const colors = { scheme: "category10" } as const;
+// - Tableau 10: softer than category10, readable w/ white labels, light and dark
+export const colors = { scheme: "tableau10" } as const;
 
 // CSS variable so chart labels follow the light/dark theme
 export const labelColor = "var(--evo-chart-label)";

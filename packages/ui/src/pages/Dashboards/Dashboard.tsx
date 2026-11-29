@@ -2,6 +2,10 @@
 // One dashboard (record of "dashboard", table "evol_dashboard"): its graphs
 // (records of "dashboard_graph") side by side, in its number of columns,
 // each graph w/ its width (in columns), type and filters.
+// Filters of the dashboard: one filters bar for each object of its graphs,
+// applied to all the graphs of that object (on top of their own filters;
+// for the same field, the dashboard filter wins). Kept in the url as
+// "f.{object}={filters}".
 // Editors: the setup icon (top right) shows an "x" on the graphs, to remove
 // them from the dashboard (after a confirmation), and lets them be moved
 // (drag and drop) and resized (drag their right edge, by column). The new
@@ -20,10 +24,10 @@ import {
 import classnames from "classnames";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { i18n_actions, i18n_charts, i18n_dashboard as i18n } from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
-import { evoPath } from "utils/format";
+import { capitalize, evoPath } from "utils/format";
 import { useCan } from "utils/session";
 import url from "utils/url";
 import { useDeleteOne, useMany, useOne } from "dao/queries";
@@ -41,6 +45,7 @@ import Spinner from "components/ui/Spinner/Spinner";
 import Button from "components/ui/Button/Button";
 import Modal from "components/ui/Modal/Modal";
 import Chart from "components/views/analytics/Charts/Chart";
+import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
 import type { ChartType } from "components/views/analytics/Charts/chartProps";
 import type { RecordData } from "types/model";
 import type { ManyQueryOptions } from "types/api";
@@ -53,8 +58,38 @@ const chartTypeOf: Record<string, ChartType> = {
   "2": "pie",
   "3": "table",
 };
+// - url param of the filters of the dashboard for an object ("f.task")
+const filtersParam = "f.";
 const lovId = (v: unknown) =>
   String((v as { id?: unknown } | null)?.id ?? v ?? "");
+
+// - filters of the dashboard for one object: a filters bar w/ the filter
+// - button (icon and object name) first, then the chips of its filters
+const DashboardFilter = ({
+  entity,
+  query,
+  onChange,
+}: {
+  entity: string;
+  query: ManyQueryOptions;
+  onChange: (q: ManyQueryOptions) => void;
+}) => {
+  const m = getModel(entity);
+  if (!m) return null;
+  return (
+    <div className="evo-dashboard-filter">
+      <FiltersBar
+        entity={entity}
+        model={m}
+        view="charts"
+        noSearch
+        addLabel={capitalize(m.namePlural || m.title)}
+        query={query}
+        onChange={onChange}
+      />
+    </div>
+  );
+};
 
 // - one graph of the dashboard
 interface SetupProps {
@@ -76,8 +111,11 @@ const DashboardGraph = ({
   columns,
   span,
   setup,
+  filters,
 }: {
   graph: RecordData;
+  /** Filters of the dashboard for the object of the graph */
+  filters?: ManyQueryOptions;
   columns: number;
   /** Width in columns */
   span: number;
@@ -86,6 +124,14 @@ const DashboardGraph = ({
 }) => {
   const m = getModel(String(graph.entity ?? ""));
   const f = m?.fieldsH?.[String(graph.field ?? "")];
+  // - filters of the graph: in the list of the graphs ("inMany"), or, w/ a
+  // - model not migrated yet (034), from the graph record itself
+  const inList = "filters" in graph;
+  const { data: full } = useOne(
+    inList ? "" : "dashboard_graph",
+    inList ? "" : String(graph.id),
+  );
+  const graphFilters = inList ? graph.filters : full?.filters;
   const style = { gridColumn: `span ${span}` };
   const title = String(graph.title ?? "");
   const css = classnames("evo-dashboard-graph", {
@@ -150,21 +196,27 @@ const DashboardGraph = ({
       </div>
     );
   }
-  const query = (url.parseQuery(String(graph.filters ?? "")) ||
-    {}) as ManyQueryOptions;
+  const query = {
+    ...(url.parseQuery(String(graphFilters ?? "")) || {}),
+    ...filters,
+  } as ManyQueryOptions;
   return (
     <div className={css} style={style} {...boxProps}>
       {removeButton}
       {setupTools}
-      <Chart
-        entity={m.id}
-        field={f}
-        title={String(graph.title || f.label)}
-        query={query}
-        chartType={chartTypeOf[lovId(graph.chartType)] || "bars"}
-        size={span > 1 || columns === 1 ? "large" : "small"}
-        className="panel"
-      />
+      {!inList && !full ? (
+        <Spinner />
+      ) : (
+        <Chart
+          entity={m.id}
+          field={f}
+          title={String(graph.title || f.label)}
+          query={query}
+          chartType={chartTypeOf[lovId(graph.chartType)] || "bars"}
+          size={span > 1 || columns === 1 ? "large" : "small"}
+          className="panel"
+        />
+      )}
     </div>
   );
 };
@@ -181,6 +233,18 @@ const Dashboard = () => {
   const [dragged, setDragged] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const resizing = useRef(false);
+  // - filters of the dashboard (by object), in the url
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filtersOf = (entity: string) =>
+    (url.parseQuery(searchParams.get(filtersParam + entity)) ||
+      {}) as ManyQueryOptions;
+  const setFilters = (entity: string, q: ManyQueryOptions) => {
+    const next = new URLSearchParams(searchParams);
+    const qs = url.querySearch(q);
+    if (qs) next.set(filtersParam + entity, qs);
+    else next.delete(filtersParam + entity);
+    setSearchParams(next, { replace: true });
+  };
   const queryClient = useQueryClient();
   const deleteGraph = useDeleteOne("dashboard_graph");
   const removeGraph = () => {
@@ -204,6 +268,10 @@ const Dashboard = () => {
   });
   const name = String(dashboard?.name ?? "");
   const rows = graphs?.rows || [];
+  // - objects of the graphs (once each, in the order of the graphs)
+  const entities = [...new Set(rows.map((g) => String(g.entity ?? "")))].filter(
+    (e) => !!getModel(e),
+  );
   const columns = Math.min(4, Math.max(1, Number(dashboard?.columns) || 2));
 
   // - layout shown: the draft (setup), w/ the graphs added or removed since
@@ -397,6 +465,18 @@ const Dashboard = () => {
       {canEdit && setup && rows.length > 0 && (
         <p className="evo-dashboard-help">{i18n.setupHelp}</p>
       )}
+      {entities.length > 0 && (
+        <div className="evo-dashboard-filters">
+          {entities.map((e) => (
+            <DashboardFilter
+              key={e}
+              entity={e}
+              query={filtersOf(e)}
+              onChange={(q) => setFilters(e, q)}
+            />
+          ))}
+        </div>
+      )}
       {rows.length === 0 ? (
         <Alert type="info" message={i18n.empty} />
       ) : (
@@ -416,6 +496,7 @@ const Dashboard = () => {
                   columns={columns}
                   span={spanOf(gid)}
                   setup={setupOf(g, index)}
+                  filters={filtersOf(String(g.entity ?? ""))}
                 />
               ) : null;
             })}

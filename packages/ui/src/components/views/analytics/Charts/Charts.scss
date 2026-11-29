@@ -64,8 +64,8 @@ $chart-gap: 5px;
     font-weight: 400;
     font-size: 1.2em;
     text-align: center;
-    padding: 10px 40px 30px;
-    margin-right: 70px;
+    // - room for the expand icon (left) and the type button (right)
+    padding: 10px 70px 30px;
     @include ellipsis();
   }
   > i {
@@ -115,22 +115,18 @@ $chart-gap: 5px;
   left: $chart-gap;
 }
 // - Pie / Bars / Table toggle (segmented control)
-.chart-actions-right.chart-toggle {
+.chart-actions-right.chart-type-split {
   display: inline-flex;
-  gap: 2px;
-  padding: 2px;
   border: $border;
-  border-radius: 20px;
+  border-radius: 16px;
   margin-top: 5px;
   > button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
     height: 26px;
     padding: 0;
     border: none;
-    border-radius: 16px;
     background-color: transparent;
     cursor: pointer;
     > svg {
@@ -139,17 +135,68 @@ $chart-gap: 5px;
       height: 16px;
       fill: $color-icon;
     }
-    &:hover:not(.active) {
+    &:hover,
+    &[aria-expanded="true"] {
       background-color: $bgcolor-header;
       > svg {
         fill: $color-icon-hover;
       }
     }
-    &.active {
-      cursor: default;
-      background-color: $bgcolor-badge;
+  }
+  > .chart-type-main {
+    width: 32px;
+    border-radius: 16px 0 0 16px;
+    > svg {
+      fill: $color-text;
+    }
+  }
+  > .chart-type-caret {
+    width: 22px;
+    border-left: $border;
+    border-radius: 0 16px 16px 0;
+    > svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  .chart-type-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    min-width: 120px;
+    padding: 4px;
+    border: $border;
+    border-radius: $radius;
+    background-color: $bgcolor-main;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    > button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: $color-text;
+      text-align: left;
+      cursor: pointer;
       > svg {
-        fill: $color-text;
+        top: 0;
+        width: 16px;
+        height: 16px;
+        fill: $color-icon;
+      }
+      &:hover {
+        background-color: $bgcolor-header;
+      }
+      &.active {
+        font-weight: 600;
+        > svg {
+          fill: $color-text;
+        }
       }
     }
   }
@@ -190,5 +237,13 @@ $chart-gap: 5px;
     width: 12px;
     height: 12px;
     margin-right: 7px;
+  }
+}
+
+// - drill-through: bars and slices open the List of their records
+.chart-clickable {
+  svg rect,
+  svg path {
+    cursor: pointer;
   }
 }

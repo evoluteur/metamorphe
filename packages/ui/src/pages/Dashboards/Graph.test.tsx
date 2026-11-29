@@ -71,10 +71,7 @@ describe("Graph (Dashboards)", () => {
     await waitFor(() =>
       expect(localStorage.getItem("evol-todo-charts-priority")).toBe("table"),
     );
-    expect(screen.getByRole("button", { name: "Table" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: "Table" })).toBeInTheDocument();
     // - not a filter: the graph gets the filters only
     expect(fetchedUrls().some((u) => u.includes("_type"))).toBe(false);
   });

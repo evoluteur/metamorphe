@@ -10,4 +10,6 @@ export interface ChartCommonProps {
   data?: ChartDatum[] | null;
   size?: ChartSize;
   showLegend?: boolean;
+  /** Click on a value (bar, slice): drill-through to its records */
+  onClickDatum?: (d: ChartDatum) => void;
 }

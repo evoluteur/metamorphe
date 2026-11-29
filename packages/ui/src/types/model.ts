@@ -90,6 +90,8 @@ export interface Field {
   widget?: "slider";
   help?: string;
   noFilters?: boolean;
+  /** Text field in charts (grouped by its values) */
+  inCharts?: boolean;
   noCharts?: boolean;
   noStats?: boolean;
   chartType?: "bars" | "pie" | "table";

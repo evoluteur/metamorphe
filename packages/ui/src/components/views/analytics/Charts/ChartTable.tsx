@@ -5,6 +5,7 @@
 import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { i18n_charts } from "i18n/i18n";
+import { chartOtherId } from "dao/mapping";
 import type { ChartDatum } from "types/model";
 
 import "./ChartTable.scss";
@@ -22,6 +23,8 @@ export interface ChartTableProps {
   data?: ChartDatum[] | null;
   /** Add a last row w/ total */
   showTotal?: boolean;
+  /** Url of the list of the records of a value (drill-through) */
+  linkOf?: (d: ChartDatum) => string | null;
 }
 
 const ChartTable = ({
@@ -30,11 +33,14 @@ const ChartTable = ({
   sortTable = null,
   data = null,
   showTotal = true,
+  linkOf,
 }: ChartTableProps) => {
   const sLink = `../${entity}/list?${field.id}=`;
-  const makeLink = (d: ChartDatum) => {
+  const makeLink = (d: ChartDatum): string | null => {
+    if (linkOf) return linkOf(d);
+    if (d.id === chartOtherId) return null;
     let param = "" + (d.id || d.label);
-    param = param === "null" ? "null" : "eq." + param;
+    param = param === "null" ? "null" : "eq." + encodeURIComponent(param);
     return sLink + param;
   };
   let totalCount = 0;
@@ -59,15 +65,18 @@ const ChartTable = ({
           </tr>
         </thead>
         <tbody>
-          {data?.map((d) => (
-            <tr key={d.label}>
-              <td>
-                <Link to={makeLink(d)}>{d.label || "N/A"}</Link>
-              </td>
-              <td className="align-right">{d.value}</td>
-              <td className="align-right">{percent(d.value, totalCount)}</td>
-            </tr>
-          ))}
+          {data?.map((d) => {
+            const link = makeLink(d);
+            return (
+              <tr key={d.label}>
+                <td>
+                  {link ? <Link to={link}>{d.label || "N/A"}</Link> : d.label}
+                </td>
+                <td className="align-right">{d.value}</td>
+                <td className="align-right">{percent(d.value, totalCount)}</td>
+              </tr>
+            );
+          })}
           {showTotal && totalCount && (
             <tr className="footer">
               <td>{i18n_charts.total}</td>

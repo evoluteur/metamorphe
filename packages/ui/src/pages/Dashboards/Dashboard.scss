@@ -46,6 +46,31 @@
     color: var(--evo-text-secondary);
     font-size: $label-font-size;
   }
+  .evo-dashboard-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin: 0 0 12px;
+  }
+  .evo-dashboard-filter {
+    position: relative;
+    // - the filters bar inline (not sticky, no band)
+    .evo-filters-bar {
+      position: relative;
+      top: auto;
+      margin: 0;
+      padding: 0;
+      &::after {
+        display: none;
+      }
+    }
+    // - popup as wide as on the List page (the bar is only as wide as its
+    // - button and chips)
+    .evo-filter-popup {
+      width: min(640px, 90vw);
+    }
+  }
   .evo-dashboard-grid {
     display: grid;
     gap: 16px;

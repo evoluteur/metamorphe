@@ -85,11 +85,8 @@ describe("Dashboard", () => {
     renderAt("/dashboards/4");
     expect(await screen.findByText("Main")).toBeInTheDocument();
     expect(await screen.findByText("Tasks by Priority")).toBeInTheDocument();
-    // - its type (Pie) is pressed in its toggle
-    expect(screen.getByRole("button", { name: "Pie" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    // - its type (Pie) is shown in its split button
+    expect(screen.getByRole("button", { name: "Pie" })).toBeInTheDocument();
     // - the graphs of the dashboard, in order
     expect(
       urls.some(

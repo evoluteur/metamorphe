@@ -1,13 +1,22 @@
 // Evolutility-UI-React :: /views/Charts/Chart.tsx
 
-// Parent Component for charts w/ togglee Bars, Pie, or table
+// Parent Component for charts w/ a split button for Bars, Pie, or table
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------
-import { useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import classnames from "classnames";
+import { chartLink } from "utils/chartLink";
+import { chartOtherId } from "dao/mapping";
+import ChartDrill from "./ChartDrill";
 import Icon from "components/ui/Icon/Icon";
 import { i18n_charts, i18n_actions, i18n_errors } from "i18n/i18n";
 import Alert from "components/ui/Alert/Alert";
@@ -29,25 +38,82 @@ const sortByLabel = (a: ChartDatum, b: ChartDatum) =>
   (a.label || "").localeCompare(b.label || "");
 const sortByCount = (a: ChartDatum, b: ChartDatum) => a.value - b.value;
 
-// - option of the Pie / Bars / Table toggle
-interface ChartIconProps {
-  chartType: ChartType;
+// - type of chart: a split button, the icon of the current type (a click
+// - switches to the next one) and a caret w/ the menu of the types
+const chartTypesList: ChartType[] = ["pie", "bars", "table"];
+const chartIcon = (t: ChartType) => (t === "table" ? "list" : t);
+
+interface ChartTypeButtonProps {
   curChartType: ChartType;
   onClick: (t: ChartType) => void;
 }
-const ChartIcon = ({ chartType, curChartType, onClick }: ChartIconProps) => {
-  const isActive = chartType === curChartType;
+const ChartTypeButton = ({ curChartType, onClick }: ChartTypeButtonProps) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: globalThis.MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const next =
+    chartTypesList[
+      (chartTypesList.indexOf(curChartType) + 1) % chartTypesList.length
+    ];
   return (
-    <button
-      type="button"
-      className={isActive ? "active" : undefined}
-      aria-pressed={isActive}
-      aria-label={i18n_charts[chartType]}
-      title={isActive ? undefined : i18n_charts[chartType]}
-      onClick={() => !isActive && onClick(chartType)}
-    >
-      <Icon name={chartType === "table" ? "list" : chartType} theme="none" />
-    </button>
+    <div className="chart-actions-right chart-type-split" ref={ref}>
+      <button
+        type="button"
+        className="chart-type-main"
+        aria-label={i18n_charts[curChartType]}
+        title={i18n_charts.switchTo.replace("{0}", i18n_charts[next])}
+        onClick={() => onClick(next)}
+      >
+        <Icon name={chartIcon(curChartType)} theme="none" />
+      </button>
+      <button
+        type="button"
+        className="chart-type-caret"
+        aria-label={i18n_charts.chartType}
+        title={i18n_charts.chartType}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="chevron-down" theme="none" />
+      </button>
+      {open && (
+        <div className="chart-type-menu" role="menu">
+          {chartTypesList.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="menuitemradio"
+              aria-checked={t === curChartType}
+              className={t === curChartType ? "active" : undefined}
+              onClick={() => {
+                setOpen(false);
+                if (t !== curChartType) onClick(t);
+              }}
+            >
+              <Icon name={chartIcon(t)} theme="none" />
+              {i18n_charts[t]}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 //#endregion
@@ -124,11 +190,22 @@ const Chart = ({
     }
   };
 
+  // - drill-through: a click on a value (bar, slice) shows its records in a
+  // - panel at the bottom of the page (w/ the filters of the chart), rows of
+  // - the table link to the List of its records
+  const [drill, setDrill] = useState<ChartDatum | null>(null);
+  const closeDrill = useCallback(() => setDrill(null), []);
+  const linkOf = (d: ChartDatum) => chartLink(entity, field, query, d);
+  const onClickDatum = (d: ChartDatum) => {
+    if (String(d.id) !== chartOtherId) setDrill(d);
+  };
+
   const params = {
     data,
     entity,
     sortTable,
     className,
+    onClickDatum,
   };
 
   let body;
@@ -157,16 +234,11 @@ const Chart = ({
     body = <Pie {...params} showLegend={size === "large"} />;
   } else if (curChartType === "table") {
     // - Table view
-    body = <ChartTable {...params} field={field} />;
+    body = <ChartTable {...params} field={field} linkOf={linkOf} />;
   } else {
     // - Bars charts
     body = <Bars {...params} />;
   }
-
-  const iconProps = {
-    onClick: clickView,
-    curChartType,
-  };
 
   const actionsIcons = (
     <>
@@ -180,11 +252,7 @@ const Chart = ({
           />
         </div>
       )}
-      <div className="chart-actions-right chart-toggle" role="group">
-        <ChartIcon chartType="pie" {...iconProps} />
-        <ChartIcon chartType="bars" {...iconProps} />
-        <ChartIcon chartType="table" {...iconProps} />
-      </div>
+      <ChartTypeButton curChartType={curChartType} onClick={clickView} />
     </>
   );
 
@@ -199,6 +267,15 @@ const Chart = ({
         {body}
       </div>
       {actionsIcons}
+      {drill && (
+        <ChartDrill
+          entity={entity}
+          field={field}
+          query={query}
+          datum={drill}
+          onClose={closeDrill}
+        />
+      )}
     </div>
   );
 };

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { ResponsiveBar } from "@nivo/bar";
+import classnames from "classnames";
 import type { ChartCommonProps } from "./chartProps";
 import {
   colors,
@@ -21,7 +22,11 @@ const theme = {
   tooltip: tooltipTheme,
 };
 
-const Bars = ({ data = [], showLegend = true }: ChartCommonProps) => {
+const Bars = ({
+  data = [],
+  showLegend = true,
+  onClickDatum,
+}: ChartCommonProps) => {
   const { cleanData, keys } = useMemo(() => {
     const cleanData: Record<string, string | number> = {};
     data?.forEach((row) => {
@@ -35,7 +40,12 @@ const Bars = ({ data = [], showLegend = true }: ChartCommonProps) => {
   }, [data]);
 
   return (
-    <div className="i-chart chart-bars" role="contentinfo">
+    <div
+      className={classnames("i-chart chart-bars", {
+        "chart-clickable": !!onClickDatum,
+      })}
+      role="contentinfo"
+    >
       <ResponsiveBar
         data={[cleanData]}
         keys={keys}
@@ -84,6 +94,10 @@ const Bars = ({ data = [], showLegend = true }: ChartCommonProps) => {
             {id}: <strong>{value}</strong>
           </div>
         )}
+        onClick={(bar) => {
+          const d = data?.find((x) => x.label === String(bar.id));
+          if (d) onClickDatum?.(d);
+        }}
         animate={false}
         role="application"
         ariaLabel="Bar chart"

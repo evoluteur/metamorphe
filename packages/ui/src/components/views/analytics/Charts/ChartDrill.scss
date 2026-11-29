@@ -1,0 +1,83 @@
+@import "variables";
+
+// - floating panel at the bottom of the page (drill-through of a chart)
+.evo-chart-drill {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  width: min(900px, calc(100vw - 32px));
+  max-height: 45vh;
+  text-align: left;
+  border: $border;
+  border-radius: $radius;
+  background-color: $bgcolor-main;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  .evo-chart-drill-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 12px 8px 16px;
+    border-bottom: $border;
+    > h3 {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      font-size: 1.1em;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  .evo-chart-drill-count {
+    margin-left: 4px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background-color: $bgcolor-badge;
+    font-size: 0.85em;
+    font-weight: 400;
+  }
+  .evo-chart-drill-link {
+    flex: none;
+    white-space: nowrap;
+  }
+  .evo-chart-drill-close {
+    flex: none;
+    padding: 0 6px;
+    border: none;
+    background: none;
+    color: $color-icon;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    &:hover {
+      color: $color-text;
+    }
+  }
+  .evo-chart-drill-body {
+    overflow: auto;
+    padding: 0 4px;
+    > .table {
+      margin: 0;
+      th {
+        position: sticky;
+        top: 0;
+        background-color: $bgcolor-main;
+        // - above the icons of the rows (positioned)
+        z-index: 2;
+      }
+    }
+    > .alert {
+      margin: 12px;
+    }
+  }
+  .evo-chart-drill-more {
+    margin: 8px 12px;
+    color: $color-text-secondary;
+    font-size: $label-font-size;
+  }
+}

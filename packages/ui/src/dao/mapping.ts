@@ -11,6 +11,7 @@
 import { fieldTypes as ft, fieldIsText, fieldIsArray } from "utils/dico";
 import { dateString, decimalString } from "utils/format";
 import JSON5 from "json5";
+import { i18n_charts } from "i18n/i18n";
 import { parseJsonProps } from "utils/jsonSchema";
 import type {
   ChartDatum,
@@ -210,12 +211,17 @@ export const recordToRest = (
 //#region  ----- Analytics ----------------------------
 
 // - the chart end-point returns rows of { id, label, value }
+// - id of the group of the other values (text fields: the values after the
+// - most frequent ones)
+export const chartOtherId = "_other";
+
 export const restToChart = (rows: RecordData[] | null): ChartDatum[] =>
   (rows || [])
     .filter((row) => row.label !== null && row.label !== undefined)
     .map((row) => ({
       id: row.id ?? row.label,
-      label: String(row.label),
+      label:
+        String(row.id) === chartOtherId ? i18n_charts.other : String(row.label),
       value: Number(row.value),
     }))
     .filter((datum) => datum.value > 0);

@@ -1,6 +1,7 @@
 // - Wrapper for @nivo ResponsivePie
 
 import { ResponsivePie } from "@nivo/pie";
+import classnames from "classnames";
 import type { ChartCommonProps } from "./chartProps";
 import {
   colors,
@@ -11,7 +12,11 @@ import {
 
 const theme = { tooltip: tooltipTheme };
 
-const Pie = ({ data = [], showLegend = true }: ChartCommonProps) => {
+const Pie = ({
+  data = [],
+  showLegend = true,
+  onClickDatum,
+}: ChartCommonProps) => {
   const pData =
     data?.map((d) => ({
       id: d.label,
@@ -19,7 +24,12 @@ const Pie = ({ data = [], showLegend = true }: ChartCommonProps) => {
       value: d.value,
     })) || [];
   return (
-    <div className="i-chart chart-pie" role="contentinfo">
+    <div
+      className={classnames("i-chart chart-pie", {
+        "chart-clickable": !!onClickDatum,
+      })}
+      role="contentinfo"
+    >
       <ResponsivePie
         data={pData}
         margin={{ top: 40, right: 80, bottom: 80, left: 80 }}
@@ -38,6 +48,10 @@ const Pie = ({ data = [], showLegend = true }: ChartCommonProps) => {
         arcLinkLabelsColor={{ from: "color" }}
         arcLabelsSkipAngle={10}
         arcLabelsTextColor={innerLabelColor}
+        onClick={(slice) => {
+          const d = data?.find((x) => x.id === slice.data._id);
+          if (d) onClickDatum?.(d);
+        }}
         animate
         motionConfig="stiff"
         legends={
