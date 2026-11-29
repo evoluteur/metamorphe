@@ -123,6 +123,18 @@
 }
 .evo-filters-add {
   line-height: 0;
+  // - icon and label (ex: Dashboard)
+  &.with-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: normal;
+    font-size: inherit;
+    > svg {
+      height: 22px;
+      width: 22px;
+    }
+  }
   > svg {
     height: 28px;
     width: 28px;

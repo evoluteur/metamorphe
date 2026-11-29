@@ -541,10 +541,16 @@ export async function getChart(
 // - get statistics on all the fields of a model
 export async function getStats(
   entity: string,
+  options?: ManyQueryOptions,
   signal?: AbortSignal,
 ): Promise<StatsData> {
   const model = modelOrThrow(entity);
-  const stats = await apiGet<StatsData>(`${entity}/stats`, { signal });
+  // - same filters and search as the list (paging and sorting don't apply)
+  const params: ManyQueryOptions = { ...options };
+  delete params.order;
+  delete params.page;
+  delete params.pageSize;
+  const stats = await apiGet<StatsData>(`${entity}/stats`, { params, signal });
   return restToStats(model, stats || {});
 }
 //#endregion

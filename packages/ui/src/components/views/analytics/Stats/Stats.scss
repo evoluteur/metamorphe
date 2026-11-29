@@ -20,9 +20,9 @@ $label2-width: 100px;
   .evo-label {
     margin-bottom: 7px;
   }
-  // - subtitle under the page title (like timestamps in Browse/Edit)
+  // - number of records (matching the filters), under the filters bar
   .label-count {
-    margin: -24px 0 24px;
+    margin: 0 0 16px;
     color: $color-text-secondary;
     font-size: $label-font-size;
   }

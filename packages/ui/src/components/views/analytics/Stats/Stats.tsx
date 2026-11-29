@@ -7,19 +7,22 @@
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import { getModel } from "utils/moMa";
 import { i18n_stats } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import { useLOVs, useStats } from "dao/queries";
 import { numString, pixPath } from "utils/format";
+import url from "utils/url";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
+import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
 import Spinner from "components/ui/Spinner/Spinner";
 import Alert from "components/ui/Alert/Alert";
 import FieldValue from "components/Field/browse/FieldValue";
 import PercentBar from "./PercentBar";
 import type { Field, LovListItem } from "types/model";
+import type { ManyQueryOptions } from "types/api";
 // #endregion
 
 import "./Stats.scss";
@@ -116,7 +119,13 @@ const Stats = () => {
   const { entity } = useParams<{ entity: string }>();
   const model = getModel(entity);
   const title = i18n_stats.statsTitle.replace("{0}", model?.title || "");
-  const { data, isLoading, error } = useStats(entity as string);
+  // - filters and search (from the URL), as in the List view
+  const { search } = useLocation();
+  const query = useMemo(
+    () => (url.parseQuery(search) || {}) as ManyQueryOptions,
+    [search],
+  );
+  const { data, isLoading, error } = useStats(entity as string, query);
   // - lists of values of lov fields (when not in the model already)
   const { data: lovs } = useLOVs(entity as string, model?._lovNoList);
   // - field selected in the left nav (defaults to the first one)
@@ -207,6 +216,15 @@ const Stats = () => {
   return (
     <>
       <ViewHeader entity={entity as string} title={title} view="stats" />
+      {model && (
+        <FiltersBar
+          key={entity}
+          entity={entity as string}
+          model={model}
+          view="stats"
+          query={query}
+        />
+      )}
       {body}
     </>
   );

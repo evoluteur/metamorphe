@@ -30,7 +30,12 @@ import {
 import FilterForm from "../FiltersBar/FilterForm";
 import { useMany } from "dao/queries";
 import { getModel } from "utils/moMa";
-import { selectionQuery, sortedQuery } from "components/shell/SideBar/navPicks";
+import {
+  applySelections,
+  selectedSelections,
+  selectionOp,
+  type SelectionOp,
+} from "utils/selections";
 import type { Field, LovListItem } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -81,6 +86,9 @@ const FilterPopup = ({
     pageSize: 100,
   });
   const selections = selectionsData?.rows || [];
+  // - selections applied (url), and AND / OR (kept when none is applied)
+  const selIds = selectedSelections(query);
+  const [op, setOp] = useState<SelectionOp>(selectionOp(query));
   const showSelections = selectedId === selectionsId && selections.length > 0;
   const field = fields.find((f) => f.id === selectedId) || fields[0];
   const filters = parseFilters(query, fields);
@@ -118,34 +126,66 @@ const FilterPopup = ({
 
   if (!field) return null;
 
-  // - list of the selections: a click applies its filters (instead of the
-  //   current ones)
-  const currentQuery = sortedQuery(
-    new URLSearchParams(
-      Object.entries(query)
-        .filter(([, v]) => v !== undefined && v !== "")
-        .map(([k, v]) => [k, String(v)]),
-    ).toString(),
-  );
-  const selectionsList = () => (
-    <div className="evo-filter-popup-selections">
-      {selections.map((r) => {
-        const q = selectionQuery(r.filters);
-        const active = sortedQuery(q) === currentQuery;
-        return (
-          <button
-            key={String(r.id)}
-            type="button"
-            className={classnames({ active })}
-            aria-current={active ? "true" : undefined}
-            title={r.description ? String(r.description) : undefined}
-            onClick={() => onChange(Object.fromEntries(new URLSearchParams(q)))}
-          >
-            {String(r.name || r.id)}
-          </button>
-        );
-      })}
-    </div>
+  // - selections: several can be applied, w/ AND or OR (instead of the
+  //   current filters)
+  const toggleSelection = (id: string) => {
+    const ids = selIds.includes(id)
+      ? selIds.filter((x) => x !== id)
+      : [...selIds, id];
+    onChange(applySelections(query, selections, ids, op));
+  };
+  const changeOp = (newOp: SelectionOp) => {
+    setOp(newOp);
+    if (selIds.length > 1) {
+      onChange(applySelections(query, selections, selIds, newOp));
+    }
+  };
+  const selectionsPanel = () => (
+    <>
+      <div className="evo-filter-popup-selhead">
+        <h3>{i18n.selections}</h3>
+        <div
+          className="evo-filter-popup-op"
+          role="group"
+          aria-label={i18n.selectionsOp}
+        >
+          {(["and", "or"] as SelectionOp[]).map((o) => (
+            <button
+              key={o}
+              type="button"
+              className={classnames({ active: op === o })}
+              aria-pressed={op === o}
+              title={o === "and" ? i18n.matchAll : i18n.matchAny}
+              onClick={() => changeOp(o)}
+            >
+              {o === "and" ? i18n.and : i18n.or}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div
+        className="evo-filter-popup-values evo-filter-popup-selections"
+        role="group"
+        aria-label={i18n.selections}
+      >
+        {selections.map((r) => {
+          const id = String(r.id);
+          return (
+            <label
+              key={id}
+              title={r.description ? String(r.description) : undefined}
+            >
+              <input
+                type="checkbox"
+                checked={selIds.includes(id)}
+                onChange={() => toggleSelection(id)}
+              />
+              {String(r.name || r.id)}
+            </label>
+          );
+        })}
+      </div>
+    </>
   );
 
   const values = () => {
@@ -231,10 +271,7 @@ const FilterPopup = ({
         )}
       </nav>
       {showSelections ? (
-        <div className="evo-filter-popup-field">
-          <h3>{i18n.selections}</h3>
-          {selectionsList()}
-        </div>
+        <div className="evo-filter-popup-field">{selectionsPanel()}</div>
       ) : (
         <div className="evo-filter-popup-field">
           <h3>{field.label}</h3>

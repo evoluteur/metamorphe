@@ -4,12 +4,14 @@
   TanStack Query hooks for the REST API (see "src/dao/dao.ts").
 */
 
+import { useCallback } from "react";
 import {
   keepPreviousData,
   useMutation,
   useQueries,
   useQuery,
   useQueryClient,
+  type UseQueryResult,
 } from "@tanstack/react-query";
 import {
   addComment,
@@ -71,7 +73,12 @@ import {
 import { setSession } from "utils/session";
 import { staleTime } from "./queryClient";
 import type { RecordData } from "types/model";
-import type { ManyQueryOptions, ModelDef, RecordId } from "types/api";
+import type {
+  ManyQueryOptions,
+  ManyResult,
+  ModelDef,
+  RecordId,
+} from "types/api";
 import type { Model } from "types/model";
 import { applyLayout, type LayoutDraft } from "utils/layout";
 
@@ -93,7 +100,8 @@ export const queryKeys = {
     ["evol", entity, "lov-search", search] as const,
   chart: (entity: string, fieldId: string, options?: ManyQueryOptions) =>
     ["evol", entity, "chart", fieldId, options || {}] as const,
-  stats: (entity: string) => ["evol", entity, "stats"] as const,
+  stats: (entity: string, options?: ManyQueryOptions) =>
+    ["evol", entity, "stats", options || {}] as const,
   comments: (entity: string, id: RecordId) =>
     ["evol", entity, "comments", id] as const,
   favorite: (entity: string, id: RecordId) =>
@@ -130,7 +138,30 @@ export const useWorldRecords = (
   // - search and filters of each object (Network page)
   queries: Record<string, ManyQueryOptions> = {},
 ) => {
-  const results = useQueries({
+  // - the same objects (records, totals) while the data doesn't change: the
+  // - Network graph isn't redrawn on every render (ex: a card on hover)
+  const entitiesKey = entities.join(",");
+  const combine = useCallback(
+    (results: UseQueryResult<ManyResult>[]) => {
+      const ids = entitiesKey ? entitiesKey.split(",") : [];
+      const records: Record<string, RecordData[]> = {};
+      // - number of all the records of each object (w/o search and filters)
+      const totals: Record<string, number> = {};
+      ids.forEach((entity, i) => {
+        const data = results[i]?.data;
+        records[entity] = data?.rows || [];
+        totals[entity] = data ? (data.totalAll ?? data.fullCount ?? 0) : 0;
+      });
+      return {
+        records,
+        totals,
+        isLoading: results.some((r) => r.isLoading),
+        error: results.find((r) => r.error)?.error as Error | undefined,
+      };
+    },
+    [entitiesKey],
+  );
+  return useQueries({
     queries: entities.map((entity) => {
       const q = { ...queries[entity], pageSize: limit };
       return {
@@ -139,21 +170,8 @@ export const useWorldRecords = (
           getMany(entity, q, signal),
       };
     }),
+    combine,
   });
-  const records: Record<string, RecordData[]> = {};
-  // - number of all the records of each object (w/o search and filters)
-  const totals: Record<string, number> = {};
-  entities.forEach((entity, i) => {
-    const data = results[i]?.data;
-    records[entity] = data?.rows || [];
-    totals[entity] = data ? (data.totalAll ?? data.fullCount ?? 0) : 0;
-  });
-  return {
-    records,
-    totals,
-    isLoading: results.some((r) => r.isLoading),
-    error: results.find((r) => r.error)?.error as Error | undefined,
-  };
 };
 
 // - single record (Browse and Edit views)
@@ -241,10 +259,10 @@ export const useChart = (
   });
 
 // - statistics on all the fields of a model
-export const useStats = (entity: string) =>
+export const useStats = (entity: string, options?: ManyQueryOptions) =>
   useQuery({
-    queryKey: queryKeys.stats(entity),
-    queryFn: ({ signal }) => getStats(entity, signal),
+    queryKey: queryKeys.stats(entity, options),
+    queryFn: ({ signal }) => getStats(entity, options, signal),
     enabled: !!entity,
   });
 //#endregion

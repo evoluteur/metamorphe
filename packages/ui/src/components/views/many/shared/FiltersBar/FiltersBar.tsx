@@ -27,7 +27,8 @@ import {
   removeFilter,
   setSearch,
 } from "utils/advancedFilter";
-import { useLOVs } from "dao/queries";
+import { useLOVs, useMany } from "dao/queries";
+import { removeAnySelections, selectedSelections } from "utils/selections";
 import Icon from "components/ui/Icon/Icon";
 import classnames from "classnames";
 import FilterPopup from "../FilterPopup/FilterPopup";
@@ -49,6 +50,11 @@ export interface FiltersBarProps {
   query: ManyQueryOptions;
   /** New filters and search (default: to the url of the view) */
   onChange?: (query: ManyQueryOptions) => void;
+  /** Hide the search box (default: shown) */
+  noSearch?: boolean;
+  /** Label of the filter button, shown w/ its icon, first in the bar
+   *  (default: the icon only, after the filters) */
+  addLabel?: string;
 }
 
 const FiltersBar = ({
@@ -57,6 +63,8 @@ const FiltersBar = ({
   view,
   query,
   onChange,
+  noSearch = false,
+  addLabel,
 }: FiltersBarProps) => {
   const navigate = useNavigate();
   const barRef = useRef<HTMLDivElement>(null);
@@ -137,14 +145,42 @@ const FiltersBar = ({
     return f?.labelShort || f?.label || fid;
   };
 
+  // - selections applied w/ OR ("_any"): one chip w/ their names
+  const anySel = !!query._any;
+  const { data: selData } = useMany(anySel ? "selection" : "", {
+    entity: "eq." + entity,
+    order: "name.asc",
+    pageSize: 100,
+  });
+  const anySelNames = selectedSelections(query)
+    .map((id) => selData?.rows?.find((r) => String(r.id) === id)?.name)
+    .filter(Boolean)
+    .join(" " + i18n.orWord + " ");
+
   // - (a tag, set by a click on a tag of a record, is one of the filters)
-  const hasCriteria = !!filters.length || !!urlSearch;
+  const hasCriteria = !!filters.length || !!urlSearch || anySel;
 
   // - menu ⋯ of the filters: save them as a selection (editors)
   const canEdit = useCan("editor");
   const [addSelection, setAddSelection] = useState(false);
   const canSelect =
     canEdit && entity !== "selection" && !!getModel("selection");
+
+  const addButton = (
+    <button
+      type="button"
+      className={classnames("evo-filters-add", { "with-label": !!addLabel })}
+      data-filter-toggle
+      onClick={() => setPopup(popup ? null : {})}
+      aria-label={addLabel ? undefined : i18n.addFilter}
+      title={i18n.addFilter}
+      aria-expanded={!!popup}
+      aria-haspopup="dialog"
+    >
+      <Icon name="filter" theme="none" />
+      {addLabel && <span>{addLabel}</span>}
+    </button>
+  );
 
   return (
     <div
@@ -153,33 +189,41 @@ const FiltersBar = ({
       ref={barRef}
     >
       <div className="evo-filters-row">
-        <form className="evo-filters-search" onSubmit={onSearch} role="search">
-          <Icon name="search" theme="none" />
-          <input
-            type="search"
-            className="form-control"
-            aria-label={i18n_actions.search}
-            placeholder={i18n_actions.searchX.replace(
-              "{0}",
-              model.namePlural || "",
+        {!noSearch && (
+          <form
+            className="evo-filters-search"
+            onSubmit={onSearch}
+            role="search"
+          >
+            <Icon name="search" theme="none" />
+            <input
+              type="search"
+              className="form-control"
+              aria-label={i18n_actions.search}
+              placeholder={i18n_actions.searchX.replace(
+                "{0}",
+                model.namePlural || "",
+              )}
+              value={searchText}
+              onChange={(evt) =>
+                setTyped({ source: urlSearch, text: evt.target.value })
+              }
+            />
+            {urlSearch && (
+              <button
+                type="button"
+                className="evo-filters-x"
+                aria-label={i18n.clearSearch}
+                title={i18n.clearSearch}
+                onClick={() => go(setSearch(query, ""))}
+              >
+                ×
+              </button>
             )}
-            value={searchText}
-            onChange={(evt) =>
-              setTyped({ source: urlSearch, text: evt.target.value })
-            }
-          />
-          {urlSearch && (
-            <button
-              type="button"
-              className="evo-filters-x"
-              aria-label={i18n.clearSearch}
-              title={i18n.clearSearch}
-              onClick={() => go(setSearch(query, ""))}
-            >
-              ×
-            </button>
-          )}
-        </form>
+          </form>
+        )}
+
+        {addLabel && addButton}
 
         {/* - the filters: a chip each (a click opens the popup on it) */}
         {filters.map((flt) => {
@@ -218,18 +262,29 @@ const FiltersBar = ({
           );
         })}
 
-        <button
-          type="button"
-          className="evo-filters-add"
-          data-filter-toggle
-          onClick={() => setPopup(popup ? null : {})}
-          aria-label={i18n.addFilter}
-          title={i18n.addFilter}
-          aria-expanded={!!popup}
-          aria-haspopup="dialog"
-        >
-          <Icon name="filter" theme="none" />
-        </button>
+        {anySel && (
+          <span className="evo-filter-chip">
+            <button
+              type="button"
+              className="evo-filter-chip-txt"
+              data-filter-toggle
+              onClick={() => setPopup({})}
+            >
+              <b>{i18n.selections}</b> {anySelNames || "..."}
+            </button>
+            <button
+              type="button"
+              className="evo-filters-x"
+              aria-label={i18n.removeFilter.replace("{0}", i18n.selections)}
+              title={i18n.remove}
+              onClick={() => go(removeAnySelections(query))}
+            >
+              ×
+            </button>
+          </span>
+        )}
+
+        {!addLabel && addButton}
 
         {hasCriteria && canSelect && (
           <span className="evo-filters-menu">
