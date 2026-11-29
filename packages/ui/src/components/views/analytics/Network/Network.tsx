@@ -438,13 +438,16 @@ const Network = ({ world: worldProp }: NetworkProps = {}) => {
           </label>
         )}
         <span className="net-count">
-          {(truncated ? i18n_network.recordsMax : i18n_network.records)
-            .replace("{0}", String(recordsNetwork.nodes.length))
-            .replace(
-              "{total}",
-              String(Object.values(totals).reduce((a, n) => a + n, 0)),
-            )
-            .replace("{1}", String(MAX_RECORDS))}
+          {(() => {
+            const shown = recordsNetwork.nodes.length;
+            const total = Object.values(totals).reduce((a, n) => a + n, 0);
+            // - "114 records" when all are shown, "50 / 114 records" if not
+            const count =
+              shown === total ? String(shown) : `${shown} / ${total}`;
+            return (truncated ? i18n_network.recordsMax : i18n_network.records)
+              .replace("{0}", count)
+              .replace("{1}", String(MAX_RECORDS));
+          })()}
         </span>
       </div>
       {allModels.length > 0 && (

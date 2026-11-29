@@ -60,6 +60,11 @@
         top: -5px;
         right: 100%;
         margin-right: 2px;
+        // - long sub-menus (ex: the fields of a model) scroll
+        &.evo-action-menu-scroll {
+          max-height: 60vh;
+          overflow-y: auto;
+        }
       }
     }
     > .evo-action-menu-sep {

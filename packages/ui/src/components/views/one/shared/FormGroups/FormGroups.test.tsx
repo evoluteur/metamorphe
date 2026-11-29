@@ -116,23 +116,9 @@ describe("FormGroups", () => {
     const put = calls.find((c) => c.method === "PUT");
     expect(put?.url).toContain("meta/models/todo");
     const fields = (put?.body as Model).fields;
+    // - widths in columns of the grid (1 to 12)
     expect(fields.find((f) => f.id === "title")?.width).toBe(
-      Math.round((Number(handle.getAttribute("aria-valuenow")) / 12) * 100),
+      Number(handle.getAttribute("aria-valuenow")),
     );
-  });
-
-  it("Edit fields: opens the definition of a field in a side panel", () => {
-    renderGroups("?fields=1");
-    fireEvent.click(screen.getByTestId("fields-title"));
-    expect(screen.getByText("Field: Title")).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText("Close"));
-    expect(screen.queryByText("Field: Title")).toBeNull();
-  });
-
-  it("Edit fields: Done leaves the mode", () => {
-    renderGroups("?fields=1");
-    fireEvent.click(screen.getByText("Done"));
-    expect(screen.getByTestId("search").textContent).toBe("");
-    expect(screen.queryByRole("toolbar")).toBeNull();
   });
 });

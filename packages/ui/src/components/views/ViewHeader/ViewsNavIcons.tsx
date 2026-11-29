@@ -19,6 +19,7 @@ import ActionMenu, {
 import DeleteRecordModal from "./DeleteRecordModal";
 import { useHandpickMenu } from "./useHandpickMenu";
 import { useAddToMenus } from "./useAddToMenus";
+import FieldDrawer from "components/views/one/shared/FieldDrawer/FieldDrawer";
 import "components/views/many/shared/FiltersBar/FiltersBar.scss";
 import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
 
@@ -43,6 +44,8 @@ const ViewsNavIcons = ({
   const isAdmin = useCan("admin");
   const canDesign = useCan("designer");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // - field whose definition is edited in a side panel ("Edit field")
+  const [editFieldId, setEditFieldId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   // - "addTo" actions of the model (ex: "Add to playlist"), Browse and Edit
   const addToMenus = useAddToMenus(
@@ -50,7 +53,7 @@ const ViewsNavIcons = ({
     id,
     canWrite && (view === "edit" || view === "browse"),
   );
-  // - "Add to handpicked list" (Browse and Edit)
+  // - "Handpick" (Browse and Edit)
   const handpick = useHandpickMenu(
     entity,
     id,
@@ -83,23 +86,39 @@ const ViewsNavIcons = ({
     if (handpick.item) {
       menu.push({ ...handpick.item, group: "picks" });
     }
-    // - "Edit layout" mode: designers, not for the Designer models
+    // - "Designer" (designers, not for the Designer models): a sub-menu w/
+    //   "Edit layout" and "Edit field" (a sub-menu of the fields, in the
+    //   order of the panels, a click edits its definition in a side panel)
     if (canDesign && !getModel(entity)?.dataSource) {
-      menu.push({
-        id: "layout",
-        group: "design",
-        label: i18n_actions.editLayout,
-        onClick: () => navigate({ search: "?layout=1" }),
-      });
-      // - "Edit fields" mode: field definitions in a side panel
-      if (getModel("field")) {
-        menu.push({
+      const designItems: ActionMenuItem[] = [
+        {
+          id: "layout",
+          label: i18n_actions.editLayout,
+          onClick: () => navigate({ search: "?layout=1" }),
+        },
+      ];
+      const m = getModel(entity);
+      if (getModel("field") && m) {
+        const inGroups = (m.groups || []).flatMap((g) => g.fields || []);
+        const fids = [
+          ...new Set([...inGroups, ...m.fields.map((f) => f.id)]),
+        ].filter((fid) => m.fieldsH?.[fid]);
+        designItems.push({
           id: "fields",
-          group: "design",
-          label: i18n_actions.editFields,
-          onClick: () => navigate({ search: "?fields=1" }),
+          label: i18n_actions.editField,
+          items: fids.map((fid) => ({
+            id: "f-" + fid,
+            label: m.fieldsH[fid].label,
+            onClick: () => setEditFieldId(fid),
+          })),
         });
       }
+      menu.push({
+        id: "designer",
+        group: "design",
+        label: i18n_actions.designer,
+        items: designItems,
+      });
     }
     if (!getModel(entity)?.readOnly) {
       menu.push({
@@ -135,6 +154,13 @@ const ViewsNavIcons = ({
           <ActionMenu label={i18n_actions.moreActions} items={menu} />
         )}
         {handpick.dialog}
+        {editFieldId && getModel(entity) && (
+          <FieldDrawer
+            model={getModel(entity)!}
+            fid={editFieldId}
+            onClose={() => setEditFieldId(null)}
+          />
+        )}
         {confirmDelete && (
           <DeleteRecordModal
             entity={entity}

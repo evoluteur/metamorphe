@@ -68,13 +68,14 @@ describe("ViewsNavIcons (List and Cards)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("has Edit layout in the menu of Browse and Edit", () => {
+  it("has Designer > Edit layout in the menu of Browse and Edit", () => {
     render(
       <MemoryRouter>
         <ViewsNavIcons entity="todo" view="browse" id="1" />
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByLabelText("More actions"));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Designer/ }));
     expect(
       screen.getByRole("menuitem", { name: "Edit layout" }),
     ).toBeInTheDocument();

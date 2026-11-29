@@ -1,5 +1,6 @@
-// Menu of a row (edit in a side panel, duplicate, delete) for the rows of
-// the List view and of the collections of the Edit view.
+// Menu of a row (edit in a side panel, duplicate, handpick, delete) for the
+// rows of the List and Cards views and of the collections of the Edit view
+// (w/o handpick).
 import { useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import {
@@ -16,6 +17,7 @@ import Button from "components/ui/Button/Button";
 import Drawer from "components/ui/Drawer/Drawer";
 import Modal from "components/ui/Modal/Modal";
 import One from "components/views/one/One";
+import { useHandpicks } from "components/views/ViewHeader/useHandpickMenu";
 import type { RecordData } from "types/model";
 
 /**
@@ -41,6 +43,8 @@ export const useRowActions = (
   // - new record (collections): its values filled in (ex: the parent)
   const [toAdd, setToAdd] = useState<{ prefill?: RecordData } | null>(null);
   const name = capitalize(model?.name || "");
+  // - "Handpick" (rows of the List and Cards views, not in collections)
+  const handpicks = useHandpicks(entity, show && !parentEntity);
 
   const onDuplicate = (d: RecordData) =>
     duplicateRow.mutate(toRecordId(String(d.id)), {
@@ -74,6 +78,10 @@ export const useRowActions = (
           label: i18n_actions.duplicate,
           onClick: () => onDuplicate(d),
         },
+        ...(() => {
+          const hp = handpicks.itemFor(d.id as string | number);
+          return hp ? [hp] : [];
+        })(),
         {
           id: "delete",
           label: i18n_actions.delete1,
@@ -90,6 +98,7 @@ export const useRowActions = (
   /** Side panel (edit) and confirmation (delete): to render once, anywhere */
   const dialogs = show ? (
     <>
+      {handpicks.dialog}
       <Drawer
         isOpen={!!toAdd}
         onClose={() => setToAdd(null)}

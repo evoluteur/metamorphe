@@ -1,5 +1,5 @@
-// Menu item "Add to handpicked list" of the Browse and Edit views (editors):
-// a sub-menu of the handpicks of the object, and "New handpicked list..." (a
+// Menu item "Handpick" of the Browse and Edit views (editors):
+// a sub-menu of the handpicks of the object, and "New list" (a
 // right panel w/ its name and description). The record is added as an item
 // of the handpick (model "handpick_item"), at the end of the list.
 // https://github.com/evoluteur/evolutility-ui-react
@@ -118,17 +118,19 @@ const NewHandpick = ({
   );
 };
 
-export const useHandpickMenu = (
+/** Handpick menu items of any record of the object (ex: rows of a list) */
+export const useHandpicks = (
   entity: string,
-  recordId: string | null,
   enabled: boolean,
-): { item: ActionMenuItem | null; dialog: ReactNode } => {
+): {
+  itemFor: (recordId: string | number) => ActionMenuItem | null;
+  dialog: ReactNode;
+} => {
   const queryClient = useQueryClient();
-  const [newList, setNewList] = useState(false);
+  // - record of "New list" (its side panel)
+  const [newListFor, setNewListFor] = useState<string | null>(null);
   const on =
     enabled &&
-    !!recordId &&
-    recordId !== "0" &&
     entity !== listEntity &&
     entity !== itemEntity &&
     !!getModel(listEntity) &&
@@ -138,13 +140,12 @@ export const useHandpickMenu = (
     order: "name.asc",
     pageSize: 100,
   });
-  if (!on || !recordId) return { item: null, dialog: null };
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["evol", itemEntity] });
     queryClient.invalidateQueries({ queryKey: ["evol", listEntity] });
   };
-  const add = async (list: RecordData) => {
+  const add = async (list: RecordData, recordId: string) => {
     const name = String(list.name ?? list.id);
     try {
       const r = await addToHandpick(String(list.id), recordId);
@@ -159,29 +160,45 @@ export const useHandpickMenu = (
     }
   };
 
-  const item: ActionMenuItem = {
-    id: "handpick",
-    label: i18n.addTo,
-    items: [
-      ...(data?.rows || []).map((l) => ({
-        id: "h" + l.id,
-        label: String(l.name ?? l.id),
-        onClick: () => add(l),
-      })),
-      {
-        id: "new",
-        label: i18n.newList + "...",
-        onClick: () => setNewList(true),
-      },
-    ],
+  const itemFor = (recordId: string | number): ActionMenuItem | null => {
+    const rid = String(recordId ?? "");
+    if (!on || !rid || rid === "0") return null;
+    return {
+      id: "handpick",
+      label: i18n.addTo,
+      items: [
+        ...(data?.rows || []).map((l) => ({
+          id: "h" + l.id,
+          label: String(l.name ?? l.id),
+          onClick: () => add(l, rid),
+        })),
+        {
+          id: "new",
+          label: i18n.newListItem,
+          separator: true,
+          onClick: () => setNewListFor(rid),
+        },
+      ],
+    };
   };
-  const dialog = newList ? (
-    <NewHandpick
-      entity={entity}
-      recordId={recordId}
-      onDone={refresh}
-      onClose={() => setNewList(false)}
-    />
-  ) : null;
-  return { item, dialog };
+  const dialog =
+    on && newListFor ? (
+      <NewHandpick
+        entity={entity}
+        recordId={newListFor}
+        onDone={refresh}
+        onClose={() => setNewListFor(null)}
+      />
+    ) : null;
+  return { itemFor, dialog };
+};
+
+/** Handpick menu item of one record (Browse and Edit) */
+export const useHandpickMenu = (
+  entity: string,
+  recordId: string | null,
+  enabled: boolean,
+): { item: ActionMenuItem | null; dialog: ReactNode } => {
+  const { itemFor, dialog } = useHandpicks(entity, enabled && !!recordId);
+  return { item: recordId ? itemFor(recordId) : null, dialog };
 };

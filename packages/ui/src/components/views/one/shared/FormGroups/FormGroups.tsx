@@ -5,8 +5,6 @@
 // columns. They can be moved (drag and drop, also to another group) and
 // resized (drag their right edge, by column), then the layout is saved in the
 // model (admins) w/ widths in % (standard model).
-// In "Edit fields" mode (url "?fields=1"), a click on a field opens its
-// definition (record of the Designer model "field") in a side panel.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
@@ -23,11 +21,9 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import classnames from "classnames";
 import { useSaveLayout } from "dao/queries";
-import { i18n_actions, i18n_fieldsMode, i18n_layout as i18n } from "i18n/i18n";
+import { i18n_actions, i18n_layout as i18n } from "i18n/i18n";
 import Button from "components/ui/Button/Button";
-import Drawer from "components/ui/Drawer/Drawer";
 import Panel from "components/ui/Panel/Panel";
-import One from "components/views/one/One";
 import TabbedGroups from "../TabbedGroups/TabbedGroups";
 import { isTab } from "utils/tabs";
 import {
@@ -44,13 +40,12 @@ import {
   setFieldCols,
   type LayoutDraft,
 } from "utils/layout";
-import { colsPercent, toCols } from "utils/width";
+import { toCols } from "utils/width";
 import type { Field, Model } from "types/model";
 
 import "./FormGroups.scss";
 
 export const layoutParam = "layout";
-export const fieldsParam = "fields";
 
 // - true when the view is in "Edit layout" mode
 export const useLayoutMode = (): boolean => {
@@ -58,19 +53,10 @@ export const useLayoutMode = (): boolean => {
   return searchParams.get(layoutParam) === "1";
 };
 
-// - true when the view is in "Edit fields" mode
-export const useFieldsMode = (): boolean => {
-  const [searchParams] = useSearchParams();
-  return searchParams.get(fieldsParam) === "1";
-};
-
-// - true in "Edit layout" or "Edit fields" mode (no form buttons, comments)
+// - true in "Edit layout" mode (no form buttons, comments)
 export const useDesignMode = (): boolean => {
   const [searchParams] = useSearchParams();
-  return (
-    searchParams.get(layoutParam) === "1" ||
-    searchParams.get(fieldsParam) === "1"
-  );
+  return searchParams.get(layoutParam) === "1";
 };
 
 export interface FormGroupsProps {
@@ -81,7 +67,7 @@ export interface FormGroupsProps {
   invalids?: Record<string, string> | null;
 }
 
-// - "Edit layout" and "Edit fields" modes: a tab is a heading (all the
+// - "Edit layout" mode: a tab is a heading (all the
 // - panels are shown, fields can move to any of them)
 const tabHeading = (label: string | undefined, idx: number) => (
   <div key={"tab" + idx} className="evo-tab-heading">
@@ -508,105 +494,10 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
   );
 };
 
-const FieldsEditor = ({ model, renderField }: FormGroupsProps) => {
-  const [, setSearchParams] = useSearchParams();
-  const [fid, setFid] = useState<string | null>(null);
-  const f = fid ? model.fieldsH?.[fid] : undefined;
-
-  const exitMode = () =>
-    setSearchParams(
-      (sp) => {
-        sp.delete(fieldsParam);
-        return sp;
-      },
-      { replace: true },
-    );
-
-  const fieldBox = (id: string) => {
-    const fd = model.fieldsH?.[id];
-    if (!fd) return null;
-    const label = i18n_fieldsMode.editField.replace("{0}", fd.label);
-    return (
-      <div
-        key={id}
-        className={classnames("evo-layout-fld evo-fields-fld", {
-          active: fid === id,
-        })}
-        style={{ width: colsPercent(fd.width) }}
-        role="button"
-        tabIndex={0}
-        aria-label={label}
-        title={label}
-        onClick={() => setFid(id)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setFid(id);
-          }
-        }}
-        data-testid={"fields-" + id}
-      >
-        <div className="evo-layout-fld-content" aria-hidden="true">
-          {renderField({ ...fd, width: gridCols })}
-        </div>
-      </div>
-    );
-  };
-
-  return (
-    <>
-      <div className="evo-layout-bar noprint" role="toolbar">
-        <span>{i18n_fieldsMode.help}</span>
-        <Button
-          type="primary"
-          label={i18n_fieldsMode.done}
-          onClick={exitMode}
-        />
-      </div>
-      {model.groups?.map((g, gIdx) =>
-        isTab(g) ? (
-          tabHeading(g.label || g.title, gIdx)
-        ) : (
-          <Panel
-            key={g.id || "g" + gIdx}
-            title={g.label || g.title || ""}
-            header={g.header}
-            footer={g.footer}
-            width={g.width}
-            className="evo-layout-pnl"
-          >
-            <div className="evol-fset">{g.fields.map(fieldBox)}</div>
-          </Panel>
-        ),
-      )}
-      <Drawer
-        isOpen={!!f}
-        onClose={() => setFid(null)}
-        title={f ? i18n_fieldsMode.title.replace("{0}", f.label) : ""}
-      >
-        {f && (
-          <One
-            key={fid}
-            entity="field"
-            id={`${model.id}.${fid}`}
-            view="edit"
-            onSaved={() => setFid(null)}
-            onCancel={() => setFid(null)}
-          />
-        )}
-      </Drawer>
-    </>
-  );
-};
-
 const FormGroups = ({ model, renderField, invalids }: FormGroupsProps) => {
   const layoutMode = useLayoutMode();
-  const fieldsMode = useFieldsMode();
   if (layoutMode && !model.dataSource) {
     return <LayoutEditor model={model} renderField={renderField} />;
-  }
-  if (fieldsMode && !model.dataSource) {
-    return <FieldsEditor model={model} renderField={renderField} />;
   }
   const groups = model.groups || [];
   // - panels w/ invalid fields (their tab is flagged)

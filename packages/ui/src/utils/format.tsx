@@ -51,6 +51,11 @@ const numFormatters: Record<string, Intl.NumberFormat> = {
     style: "currency",
     currency: "USD",
   }),
+  // year (no thousands separator, ex: 1962)
+  year: new Intl.NumberFormat(_locale, {
+    useGrouping: false,
+    maximumFractionDigits: 0,
+  }),
   // legacy numeral format strings used in field definitions
   "0,0": new Intl.NumberFormat(_locale, { maximumFractionDigits: 0 }),
   "0,0.00": new Intl.NumberFormat(_locale, {

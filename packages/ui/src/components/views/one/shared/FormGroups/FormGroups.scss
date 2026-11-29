@@ -80,17 +80,6 @@
   }
 }
 
-// - "Edit fields" mode: click a field to edit its definition
-.evo-fields-fld {
-  cursor: pointer;
-  &.active {
-    outline: solid 2px $color-btn-primary;
-  }
-  &:focus-visible {
-    outline: solid 2px $color-btn-primary;
-  }
-}
-
 // - panels: buttons "+" (add a panel after) and "×" (remove an empty panel)
 .evo-layout-pnl {
   position: relative;

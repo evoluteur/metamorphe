@@ -280,6 +280,13 @@ export const fieldMeta: ObjectMeta = {
       db: true,
     },
     {
+      id: "inCharts",
+      description:
+        'A text field in charts, grouped by its values: the 10 most frequent ones and the rest as "Other" (ex: a state, not a title).',
+      ui: true,
+      db: true,
+    },
+    {
       id: "noCharts",
       description:
         'Exclude field from charts (only applies to fields of type integer, decimal, money, boolean, list of values which are "chartable").',

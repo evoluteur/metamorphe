@@ -3,7 +3,7 @@
 // Read-only view to browse one record. Same panels as the Edit view (groups,
 // widths, order of the fields); all fields are shown, even empty ones.
 // The editing actions are in the header (pencil and menu).
-// In "Edit layout" or "Edit fields" mode: the panels of the form.
+// In "Edit layout" mode: the panels of the form.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri

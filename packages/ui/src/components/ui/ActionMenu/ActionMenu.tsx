@@ -15,6 +15,8 @@ export interface ActionMenuItem {
   danger?: boolean;
   /** Items of the same group have no separator between them */
   group?: string;
+  /** Item of a sub-menu w/ a separator above it */
+  separator?: boolean;
 }
 
 export interface ActionMenuProps {
@@ -27,6 +29,100 @@ export interface ActionMenuProps {
   horizontal?: boolean;
 }
 
+// - a list of items (the menu, or a sub-menu, at any depth)
+const MenuList = ({
+  items,
+  close,
+  top = false,
+  label,
+  className,
+}: {
+  items: ActionMenuItem[];
+  close: () => void;
+  /** The menu itself (separators by group), not a sub-menu */
+  top?: boolean;
+  label?: string;
+  className?: string;
+}) => {
+  // - id of the open sub-menu
+  const [sub, setSub] = useState<string | null>(null);
+  return (
+    <div
+      className={classnames("evo-action-menu-list", className)}
+      role="menu"
+      aria-label={label}
+    >
+      {items.map((item, idx) => (
+        <Fragment key={item.id}>
+          {idx > 0 &&
+            (top
+              ? !(item.group && item.group === items[idx - 1].group)
+              : item.separator) && (
+              <div role="separator" className="evo-action-menu-sep" />
+            )}
+          {item.items?.length ? (
+            <div
+              className="evo-action-menu-sub"
+              onMouseEnter={() => setSub(item.id)}
+              onMouseLeave={() => setSub(null)}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded={sub === item.id}
+                // - opens (it may be open already by the hover of the mouse)
+                onClick={() => setSub(item.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                    setSub(item.id);
+                  }
+                }}
+              >
+                {item.label}
+                <svg
+                  className="evo-action-menu-arrow"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </button>
+              {sub === item.id && (
+                <MenuList
+                  items={item.items}
+                  close={close}
+                  label={item.label}
+                  className={classnames("evo-action-menu-sublist", {
+                    // - long sub-menus scroll (not w/ sub-menus: clipped)
+                    "evo-action-menu-scroll": !item.items.some(
+                      (i) => i.items?.length,
+                    ),
+                  })}
+                />
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              className={classnames({ danger: item.danger })}
+              onClick={() => {
+                close();
+                item.onClick?.();
+              }}
+            >
+              {item.label}
+            </button>
+          )}
+        </Fragment>
+      ))}
+    </div>
+  );
+};
+
 const ActionMenu = ({
   items,
   label,
@@ -34,14 +130,9 @@ const ActionMenu = ({
   horizontal = false,
 }: ActionMenuProps) => {
   const [open, setOpen] = useState(false);
-  // - id of the open sub-menu
-  const [sub, setSub] = useState<string | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
-  const close = () => {
-    setOpen(false);
-    setSub(null);
-  };
+  const close = () => setOpen(false);
 
   // - close on click outside or Escape
   useEffect(() => {
@@ -102,83 +193,7 @@ const ActionMenu = ({
           </svg>
         </button>
       )}
-      {open && (
-        <div className="evo-action-menu-list" role="menu">
-          {items.map((item, idx) => (
-            <Fragment key={item.id}>
-              {idx > 0 &&
-                !(item.group && item.group === items[idx - 1].group) && (
-                  <div role="separator" className="evo-action-menu-sep" />
-                )}
-              {item.items?.length ? (
-                <div
-                  className="evo-action-menu-sub"
-                  onMouseEnter={() => setSub(item.id)}
-                  onMouseLeave={() => setSub(null)}
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    aria-haspopup="menu"
-                    aria-expanded={sub === item.id}
-                    onClick={() => setSub(sub === item.id ? null : item.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                        setSub(item.id);
-                      }
-                    }}
-                  >
-                    {item.label}
-                    <svg
-                      className="evo-action-menu-arrow"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="M9 6l6 6-6 6" />
-                    </svg>
-                  </button>
-                  {sub === item.id && (
-                    <div
-                      className="evo-action-menu-list evo-action-menu-sublist"
-                      role="menu"
-                      aria-label={item.label}
-                    >
-                      {item.items.map((si) => (
-                        <button
-                          key={si.id}
-                          type="button"
-                          role="menuitem"
-                          className={classnames({ danger: si.danger })}
-                          onClick={() => {
-                            close();
-                            si.onClick?.();
-                          }}
-                        >
-                          {si.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={classnames({ danger: item.danger })}
-                  onClick={() => {
-                    close();
-                    item.onClick?.();
-                  }}
-                >
-                  {item.label}
-                </button>
-              )}
-            </Fragment>
-          ))}
-        </div>
-      )}
+      {open && <MenuList items={items} close={close} top />}
     </span>
   );
 };

@@ -3,17 +3,23 @@
 // - number between min and max (widget "slider")
 .evo-fld-slider {
   max-width: 420px;
+  min-width: 0;
   .evo-fld-slider-row {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
+    // - shrinks in a narrow field (a range input has a minimum width)
     > input[type="range"] {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
       accent-color: $color-btn-primary;
       cursor: pointer;
     }
   }
   .evo-fld-slider-value {
+    flex: none;
     min-width: 2.5em;
     padding: 2px 8px;
     border: $border;

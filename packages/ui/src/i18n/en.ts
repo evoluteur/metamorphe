@@ -56,8 +56,9 @@ export const i18n_actions: Record<string, string> = {
   // import: 'Import',
   massUpdate: "Mass update",
   addValue: "Add",
+  designer: "Designer",
   editLayout: "Edit layout",
-  editFields: "Edit fields",
+  editField: "Edit field",
   removeValue: "Remove value",
   expend: "Expend",
   collapse: "Collapse",
@@ -122,6 +123,13 @@ export const i18n_filters: Record<string, string> = {
   selectionDesc: "Description",
   selectionAdded: 'Selection "{0}" added.',
   selections: "Selections",
+  // - several selections: all of them (AND) or any of them (OR)
+  selectionsOp: "Combine the selections",
+  and: "AND",
+  or: "OR",
+  orWord: "or",
+  matchAll: "All of them (AND)",
+  matchAny: "Any of them (OR)",
   title: "Filter",
   fields: "Fields",
   removeThis: "Remove filter",
@@ -233,6 +241,11 @@ export const i18n_charts: Record<string, string> = {
   pie: "Pie",
   bars: "Bars",
   table: "Table",
+  chartType: "Type of graph",
+  other: "Other",
+  drillList: "See the {0} in the list",
+  drillMore: "First {0} of {1}.",
+  switchTo: "Switch to {0}",
   percentage: "Percentage",
   count: "Count",
 };
@@ -350,8 +363,9 @@ export const i18n_network: Record<string, string> = {
   collection: "Collection",
   tags: "Tags (records linked to their tags)",
   // - records shown / all the records of the objects shown
-  records: "{0} / {total} records",
-  recordsMax: "{0} / {total} records (max {1} per object)",
+  // - {0}: "114", or "50 / 114" when not all are shown
+  records: "{0} records",
+  recordsMax: "{0} records (max {1} per object)",
   help: "Dots are records. Drag to move, scroll to zoom, click to open.",
 };
 
@@ -409,10 +423,11 @@ export const i18n_errors: Record<string, string> = {
     "Could not get the models from the server. Check that evolutility-server-node is running and its database has the models.",
 };
 
-// --- "Add to handpicked list" (Browse and Edit views) ---
+// --- "Handpick" (Browse and Edit views) ---
 export const i18n_handpick: Record<string, string> = {
-  addTo: "Add to handpicked list",
+  addTo: "Handpick",
   newList: "New handpicked list",
+  newListItem: "New list",
   name: "Name",
   description: "Description",
   added: 'Added to "{0}".',
@@ -787,11 +802,8 @@ export const i18n_layout: Record<string, string> = {
   dropHere: "Drop fields here",
 };
 
-// --- "Edit fields" mode of Browse and Edit ---
+// --- "Edit field" of Browse and Edit: the side panel of a field ---
 export const i18n_fieldsMode: Record<string, string> = {
-  help: "Click a field to edit its definition.",
-  done: "Done",
-  editField: "Edit the field {0}",
   title: "Field: {0}",
 };
 
