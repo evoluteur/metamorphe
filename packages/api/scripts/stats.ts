@@ -1,6 +1,7 @@
 /*!
  * @metamorphe/api :: stats.ts
  * GET /:entity/stats — min, max, average... of the fields (see core/stats.ts).
+ * Accepts the same filters and search as the list (ex: ?complete=0).
  *
  * (c) 2026 Olivier Giulieri
  */
@@ -17,6 +18,7 @@ export async function getStats(req: Request, res: Response) {
       entity: req.params.entity as string,
       user: req.user,
       role: req.role,
+      query: req.query as Record<string, unknown>,
     });
     return sendRows(res, data, true);
   } catch (err) {

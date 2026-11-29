@@ -293,13 +293,22 @@ export function sqlFilters(
   sqlParams: unknown[],
   // - who asks (filter "_favorite": the favorites of this user)
   viewer?: Viewer,
+  // - a group of "_any" (the deleted records are left out once, outside)
+  inGroup = false,
 ): string[] {
   const pKey = m.pKey!;
   // ---- FILTERING
   const sqlWs: string[] = [];
   // - not the deleted records (soft delete)
-  const sqlDel = sqlNotDeleted(m);
+  const sqlDel = inGroup ? null : sqlNotDeleted(m);
   if (sqlDel) sqlWs.push(sqlDel);
+  // - any of several groups of filters ("_any": JSON list of objects as the
+  // - query string, ex: [{"category":"in.1"},{"complete":"0","search":"milk"}])
+  // - each group: all its filters (AND), the groups: any of them (OR)
+  if (query._any && !inGroup) {
+    const w = sqlAnyFilter(m, query._any, sqlParams, viewer);
+    if (w) sqlWs.push(w);
+  }
   // - records w/ a tag ("_tag=name")
   if (query._tag && !m.dataSource) {
     sqlWs.push(sqlTagFilter(m, String(query._tag), sqlParams));
@@ -414,6 +423,45 @@ export function sqlFilters(
     }
   }
   return sqlWs;
+}
+
+export const maxAnyGroups = 20;
+
+// - SQL of "_any": groups of filters, any of them (OR)
+function sqlAnyFilter(
+  m: Model,
+  any: string,
+  sqlParams: unknown[],
+  viewer?: Viewer,
+): string | null {
+  let groups: unknown;
+  try {
+    groups = JSON.parse(any);
+  } catch {
+    throw new CoreError('"_any" must be a JSON list of filters.', 400);
+  }
+  if (
+    !Array.isArray(groups) ||
+    groups.length > maxAnyGroups ||
+    groups.some((g) => !g || typeof g !== "object" || Array.isArray(g))
+  ) {
+    throw new CoreError(
+      `"_any" must be a list of objects (filters), at most ${maxAnyGroups}.`,
+      400,
+    );
+  }
+  if (!groups.length) return null;
+  const ors = (groups as Record<string, unknown>[]).map((g) => {
+    const q: Record<string, string> = {};
+    Object.entries(g).forEach(([k, v]) => {
+      // - not the sort, paging, or other "_any"
+      if (["order", "page", "pageSize", "_any"].includes(k)) return;
+      if (v !== null && v !== undefined && v !== "") q[k] = String(v);
+    });
+    const ws = sqlFilters(m, q, sqlParams, viewer, true);
+    return ws.length ? "(" + ws.join(" AND ") + ")" : "true";
+  });
+  return "(" + ors.join(" OR ") + ")";
 }
 
 // - returns SQL for query returning a set of records

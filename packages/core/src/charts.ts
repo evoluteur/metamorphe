@@ -16,6 +16,9 @@ import type { Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;
+// - text fields: number of values shown (the others are grouped as "Other")
+export const chartTextTop = 10;
+export const chartOtherId = "_other";
 
 // - returns data for a single chart
 // - sample REST url: http://localhost:2000/api/v1/todo/chart/category
@@ -103,8 +106,16 @@ export function SQLchartField(
     const numbersColType = f.type === ft.int ? "::integer" : "";
     sql = `SELECT ${col}${numbersColType} AS id, ${col}::text AS label, ${sqlCount}${sqlFrom}${sqlWhere} GROUP BY ${col}`;
   } else {
-    // TODO: buckets
-    sql = `SELECT ${col}::text AS label, ${sqlCount}${sqlFrom}${sqlWhere} GROUP BY ${col}`;
+    // - text ("inCharts"): the most frequent values, and the rest as one
+    // - group (id "_other"), by count
+    sql =
+      `WITH g AS (SELECT ${col}::text AS label, ${sqlCount}${sqlFrom}${sqlWhere} GROUP BY ${col}),` +
+      ` r AS (SELECT label, value, row_number() OVER (ORDER BY value DESC, label) AS n FROM g WHERE label IS NOT NULL AND label <> '')` +
+      ` SELECT id, label, value FROM (` +
+      `SELECT label AS id, label, value, n FROM r WHERE n <= ${chartTextTop}` +
+      ` UNION ALL SELECT '${chartOtherId}', '${chartOtherId}', sum(value)::integer, ${chartTextTop + 1} FROM r WHERE n > ${chartTextTop} HAVING count(*) > 0` +
+      `) AS x ORDER BY n;`;
+    return { sql, params };
   }
 
   sql += " ORDER BY label ASC LIMIT " + defaultPageSize + ";";

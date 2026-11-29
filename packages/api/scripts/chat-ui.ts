@@ -16,7 +16,11 @@ import records from "@metamorphe/core/records";
 import sqls from "@metamorphe/core/sql-select";
 import { CoreError } from "@metamorphe/core/errors";
 import { hasRole } from "@metamorphe/core/roles";
-import { fieldInCharts, fieldTypes as ft } from "@metamorphe/core/dico";
+import {
+  fieldInCharts,
+  fieldIsNumber,
+  fieldTypes as ft,
+} from "@metamorphe/core/dico";
 import type { Field } from "@metamorphe/core/types";
 import type { Ctx } from "@metamorphe/core/tools";
 import type { Model } from "@metamorphe/core/types";
@@ -127,7 +131,7 @@ export const uiTools: Anthropic.Tool[] = [
         field: {
           type: "string",
           description:
-            "Field to chart, for the graph view: a list of values or a boolean (see model_describe)",
+            "Field to chart, for the graph view: a field w/ chart: true in model_describe (list of values, boolean, or text w/ inCharts)",
         },
         chartType: {
           type: "string",
@@ -226,9 +230,10 @@ async function show(ctx: Ctx, a: Record<string, unknown>) {
     }
     const fid = String(a.field || "");
     const f = m.fieldsH?.[fid];
-    if (!f || !fieldInCharts(f)) {
+    // - the Graph page: not the number fields (yet)
+    if (!f || !fieldInCharts(f) || fieldIsNumber(f)) {
       throw new CoreError(
-        `"${fid}" is not a field to chart of "${m.id}" (lists of values or booleans). See model_describe.`,
+        `"${fid}" is not a field to chart of "${m.id}" (fields w/ chart: true in model_describe). See model_describe.`,
         400,
       );
     }

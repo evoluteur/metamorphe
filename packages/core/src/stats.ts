@@ -11,7 +11,7 @@ import { CoreError } from "./errors.ts";
 import type { Role } from "./roles.ts";
 import config from "./config.ts";
 import { sqlVisibility, viewerOf } from "./visibility.ts";
-import { sqlNotDeleted } from "./soft-delete.ts";
+import { sqlFilters } from "./list.ts";
 import type { Field } from "./types.ts";
 
 function sqlAggregate(fn: string, f: Field) {
@@ -85,10 +85,13 @@ const fnPrep = (fields: Field[]) => (data: Record<string, unknown>) => {
 };
 
 // - returns a summary on a single table
+// - accepts the same filters and search as the list end-point
+//   (ex: /todo/stats?complete=0&search=abc)
 export async function getStats(req: {
   entity: string;
   user?: { id: number } | null;
   role?: Role | null;
+  query?: Record<string, unknown>;
 }) {
   const mid = req.entity,
     m = getModel(mid);
@@ -100,12 +103,19 @@ export async function getStats(req: {
     throw new CoreError(`noStats=true on model "${mid}".`, 400);
   }
 
-  // - only the records the user can see
+  // - only the records the user can see, matching the filters (and not
+  // - deleted: in sqlFilters)
   const params: unknown[] = [];
-  // - (and not deleted)
-  const sqlWs = [sqlVisibility(viewerOf(req), params), sqlNotDeleted(m)].filter(
-    Boolean,
-  );
+  const viewer = viewerOf(req);
+  const sqlWs = [
+    ...sqlFilters(
+      m,
+      (req.query || {}) as Record<string, string | undefined>,
+      params,
+      viewer,
+    ),
+    sqlVisibility(viewer, params),
+  ].filter(Boolean);
   const sqlFROM = sqlWs.length
     ? ` FROM (SELECT * FROM ${m.schemaTable} AS t1 WHERE ${sqlWs.join(" AND ")}) AS t0`
     : " FROM " + m.schemaTable;

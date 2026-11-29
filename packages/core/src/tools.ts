@@ -25,6 +25,7 @@ import tags from "./tags.ts";
 import store from "./model-store.ts";
 import sqls from "./sql-select.ts";
 import { CoreError } from "./errors.ts";
+import { fieldInCharts } from "./dico.ts";
 import { hasRole, type Role } from "./roles.ts";
 import type { Model } from "./types.ts";
 
@@ -97,6 +98,8 @@ const describeField = (f: Model["fields"][number]) => ({
   ...(f.readOnly ? { readOnly: true } : {}),
   ...(f.isArray ? { isArray: true } : {}),
   ...(f.pii ? { pii: true } : {}),
+  // - can be charted (tools chart, ui_show w/ view graph)
+  ...(fieldInCharts(f) && !f.pii ? { chart: true } : {}),
   ...(f.object ? { object: f.object } : {}),
   ...(Array.isArray(f.list)
     ? {
@@ -135,7 +138,7 @@ export const tools: Tool[] = [
     name: "model_describe",
     title: "Describe an object",
     description:
-      "The fields of an object (id, label, type, list of values) and its collections. Use the field ids in filters and values.",
+      "The fields of an object (id, label, type, list of values; chart: true for the fields that can be charted) and its collections. Use the field ids in filters and values.",
     input: { object: objectArg },
     run: async (_ctx, a) => {
       const m = modelOf(a.object);
@@ -249,7 +252,8 @@ export const tools: Tool[] = [
     name: "chart",
     title: "Chart data",
     description:
-      "Number of records by value of a field (lov, boolean or number), w/ the same filters as records_list. Rows: { id, label, value }.",
+      'Number of records by value of a field (a field w/ chart: true in model_describe: lov, boolean, number, or text w/ "inCharts" — its 10 most frequent values, the rest as id "_other"), w/ the same filters as records_list. Rows: { id, label, value }.',
+
     input: {
       object: objectArg,
       field: z.string().describe("Id of the field"),

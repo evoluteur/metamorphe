@@ -104,9 +104,14 @@ export const fieldIsDateOrTime = (f: Field) =>
 export const fieldIsNumeric = (f: Field) =>
   fieldIsNumber(f) || fieldIsDateOrTime(f);
 
+// - text fields only w/ "inCharts" (most have a different value for each
+// - record, ex: a title; some have only a few, ex: a state)
 export const fieldChartable = (f: Field) =>
   !fieldIsArray(f) &&
-  (f.type === ft.lov || f.type === ft.bool || fieldIsNumber(f));
+  (f.type === ft.lov ||
+    f.type === ft.bool ||
+    fieldIsNumber(f) ||
+    (f.type === ft.text && !!f.inCharts));
 export const fieldInCharts = (f: Field) => fieldChartable(f) && !f.noCharts;
 
 export default {

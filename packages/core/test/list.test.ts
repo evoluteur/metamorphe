@@ -370,3 +370,44 @@ describe("filter by ids", () => {
     assert.equal(listModule.sqlFilters(m2, { id: "in.x" }, []).length, n);
   });
 });
+
+describe("sqlFilters _any (OR of groups of filters)", () => {
+  const todo = getModel("todo")!;
+  const base = listModule.sqlFilters(todo, {}, []).length;
+
+  it("ORs the groups, ANDs the filters of each group", () => {
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(
+      todo,
+      {
+        _any: JSON.stringify([
+          { category: "in.1", complete: "0" },
+          { priority: "in.2" },
+        ]),
+      },
+      p,
+    );
+    assert.equal(ws.length, base + 1);
+    const w = ws[ws.length - 1];
+    assert.match(w, /^\(\(.+ AND .+\) OR \(.+\)\)$/);
+    assert.deepEqual(p, ["1", "2"]);
+  });
+
+  it("ignores the sort and paging of the groups, and empty lists", () => {
+    const ws = listModule.sqlFilters(
+      todo,
+      { _any: JSON.stringify([{ order: "title.asc", page: "2" }]) },
+      [],
+    );
+    assert.equal(ws[ws.length - 1], "(true)");
+    assert.equal(listModule.sqlFilters(todo, { _any: "[]" }, []).length, base);
+  });
+
+  it("refuses what is not a list of objects", () => {
+    assert.throws(() => listModule.sqlFilters(todo, { _any: "x" }, []), /JSON/);
+    assert.throws(
+      () => listModule.sqlFilters(todo, { _any: '["a"]' }, []),
+      /list of objects/,
+    );
+  });
+});

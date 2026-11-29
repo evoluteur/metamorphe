@@ -83,7 +83,9 @@ const field = {
     ),
     inList: bool('Same as "inMany".'),
     inSearch: bool("The field is used in text searches."),
-    inCharts: bool("The field is shown in charts."),
+    inCharts: bool(
+      'A text field is in charts (grouped by its values: the most frequent ones, and the rest as "Other").',
+    ),
     noCharts: bool(
       'Exclude the field from charts ("chartable" fields: numbers, booleans, lists of values).',
     ),

@@ -53,6 +53,7 @@ export const fieldProps = [
   "readOnly",
   "inMany",
   "inSearch",
+  "inCharts",
   "unique",
   "isArray",
   "pii",
