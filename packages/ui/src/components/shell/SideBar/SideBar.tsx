@@ -113,7 +113,8 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       return next;
     });
   const canAdd = useCan("editor");
-  const canDesign = useCan("admin");
+  const canDesign = useCan("designer");
+  const canAdmin = useCan("admin");
   // - sections (worlds) w/o apps yet ("Add Section"), kept in the browser
   const [emptySections, setEmptySections] = useState(readEmptySections);
   const changeEmptySections = (fn: (list: string[]) => string[]) =>
@@ -147,7 +148,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     page === "admin" ||
     page === "users" ||
     (!!entity && getModel(entity)?.world === adminWorld);
-  const inAdmin = canDesign && isAdminPage;
+  const inAdmin = canAdmin && isAdminPage;
 
   // - Dashboards: its page and its models (dashboards, graphs), for everyone
   const inDashboards =
@@ -162,6 +163,8 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
   const { picks: selections, total: nbSelections } = useNavSelections(inApps);
   // - page of the selections (list, browse, edit: model "selection")
   const canSelect = inApps && !!getModel("selection");
+  // - page of the favorites (model "favorite"), shown even w/o any
+  const canFavorite = inApps && !!getModel("favorite");
   const { picks: handpicks, total: nbHandpicks } = useNavHandpicks(inApps);
 
   // - main links, always the same, at the top (active one highlighted)
@@ -198,7 +201,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
         "e-icon",
       ),
     // - admin (users...): admins, when the server has logins
-    canDesign &&
+    canAdmin &&
       session.authEnabled &&
       mainLink(
         i18n_nav.admin,
@@ -381,6 +384,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       allUrl: `/${evoPath}/favorite/list`,
       first: true,
       search,
+      alwaysAll: canFavorite,
     });
     const sels = pickGroup({
       key: "*selections",
@@ -487,16 +491,10 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
   } else if (inDesigner) {
     menus = [
       <li className={classnames({ active: page === "setup" })} key="setup">
-        {sLink(
-          i18n_setup.title,
-          "/setup",
-          pixPath + "blueprint.svg",
-          "e-icon",
-          {
-            active: page === "setup",
-            collapsed,
-          },
-        )}
+        {sLink(i18n_setup.title, "/setup", pixPath + "template.svg", "e-icon", {
+          active: page === "setup",
+          collapsed,
+        })}
       </li>,
       ...getDesignerMenu().map((m) => menuLinkDemo(m)),
       <li

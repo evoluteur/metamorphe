@@ -5,7 +5,8 @@
  * - Passwords are hashed w/ scrypt (Node's crypto, no dependency).
  * - A session is a random token in an httpOnly cookie. The database keeps
  *   only a hash of it (table "evol_session"), so it can be revoked.
- * - Roles: viewer (read), editor (+ write records), admin (+ edit models).
+ * - Roles: viewer (read), editor (+ write records), designer (+ edit
+ *   models), admin (+ users, admin apps, mass update).
  *
  * The tables are created by @metamorphe/models ("005_create_metamorphe").
  *
@@ -25,7 +26,7 @@ const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_USER = `${schema}.evol_user`;
 const T_SESSION = `${schema}.evol_session`;
 
-// - roles (viewer, editor, admin) are in core
+// - roles (viewer, editor, designer, admin) are in core
 import { roles, hasRole, type Role } from "@metamorphe/core/roles";
 export { roles, hasRole, type Role };
 // - users and passwords are in core
@@ -173,20 +174,22 @@ export function requiredRole(method: string, path: string): Role | null {
   if (p === "chat") return "viewer";
   // - favorites: of the user, any logged-in user
   if (/^[^/]+\/\d+\/favorite$/.test(p)) return "viewer";
+  // - design: tables of the database (to map them), templates
   if (
     p.startsWith("db/") ||
     p.startsWith("meta/db/") ||
-    p.startsWith("meta/blueprints")
+    p.startsWith("meta/templates")
   ) {
-    return "admin";
+    return "designer";
   }
   // - Admin section (world "admin", ex: groups of users): admins only
   if (getModel(p.split("/")[0])?.world === "admin") return "admin";
   // - mass update changes many records at once
   if (/^[^/]+\/massupdate$/.test(p)) return "admin";
-  if (p.startsWith("meta/") && !read) return "admin";
+  // - changes to the models (and sections): designers
+  if (p.startsWith("meta/") && !read) return "designer";
   // - Designer objects and fields: changing them changes the models
-  if (!read && getModel(p.split("/")[0])?.dataSource) return "admin";
+  if (!read && getModel(p.split("/")[0])?.dataSource) return "designer";
   return read ? "viewer" : "editor";
 }
 

@@ -22,7 +22,7 @@ import type { Role, UserInfo, UserSaveResult } from "types/api";
 
 import "./Users.scss";
 
-const roles: Role[] = ["viewer", "editor", "admin"];
+const roles: Role[] = ["viewer", "editor", "designer", "admin"];
 
 const fill = (txt: string, ...values: string[]) =>
   values.reduce((t, v, i) => t.replace(`{${i}}`, v), txt);

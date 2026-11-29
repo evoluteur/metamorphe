@@ -537,7 +537,7 @@ export const tools: Tool[] = [
       confirm: confirmArg,
     },
     run: async (ctx, a) => {
-      need(ctx, "admin");
+      need(ctx, "designer");
       const model = a.model as Record<string, unknown>;
       const r = await store.saveModel(model, {
         create: !!a.create,

@@ -52,27 +52,35 @@ describe("sessions and cookies", () => {
 
   it("sets an httpOnly SameSite cookie", () => {
     const c = sessionCookie("tok", 3600);
-    assert.match(c, /^evol_session=tok; Path=\/; HttpOnly; SameSite=Strict; Max-Age=3600/);
+    assert.match(
+      c,
+      /^evol_session=tok; Path=\/; HttpOnly; SameSite=Strict; Max-Age=3600/,
+    );
     assert.match(sessionCookie("", 0), /Max-Age=0/);
   });
 });
 
 describe("roles", () => {
   const p = config.apiPath;
-  it("needs viewer to read, editor to write, admin for models and db", () => {
+  it("needs viewer to read, editor to write, designer for models and db", () => {
     assert.equal(requiredRole("GET", p + "todo"), "viewer");
     assert.equal(requiredRole("GET", p + "meta/models"), "viewer");
     assert.equal(requiredRole("POST", p + "todo"), "editor");
     assert.equal(requiredRole("PATCH", p + "todo/1"), "editor");
     assert.equal(requiredRole("DELETE", p + "todo/1"), "editor");
     assert.equal(requiredRole("POST", p + "todo/upload/1"), "editor");
-    assert.equal(requiredRole("PUT", p + "meta/models/todo"), "admin");
-    assert.equal(requiredRole("DELETE", p + "meta/models/todo"), "admin");
-    assert.equal(requiredRole("GET", p + "db/tables"), "admin");
-    assert.equal(requiredRole("GET", p + "meta/db/tables"), "admin");
+    assert.equal(requiredRole("PUT", p + "meta/models/todo"), "designer");
+    assert.equal(requiredRole("DELETE", p + "meta/models/todo"), "designer");
+    assert.equal(requiredRole("GET", p + "db/tables"), "designer");
+    assert.equal(requiredRole("GET", p + "meta/db/tables"), "designer");
     assert.equal(
       requiredRole("GET", p + "meta/db/tables/customers/model"),
-      "admin",
+      "designer",
+    );
+    assert.equal(requiredRole("GET", p + "meta/templates"), "designer");
+    assert.equal(
+      requiredRole("POST", p + "meta/templates/install"),
+      "designer",
     );
   });
 
@@ -87,10 +95,15 @@ describe("roles", () => {
       id: "user_group_member",
       world: "admin",
       table: "evol_user_group_member",
-      fields: [{ id: "user", type: "lov", column: "user_id", lovTable: "evol_user" }],
+      fields: [
+        { id: "user", type: "lov", column: "user_id", lovTable: "evol_user" },
+      ],
     } as unknown as Model);
     assert.equal(requiredRole("GET", p + "user_group"), "admin");
-    assert.equal(requiredRole("GET", p + "user_group_member/lov/user"), "admin");
+    assert.equal(
+      requiredRole("GET", p + "user_group_member/lov/user"),
+      "admin",
+    );
     assert.equal(requiredRole("POST", p + "user_group"), "admin");
   });
 
@@ -125,6 +138,9 @@ describe("roles", () => {
     assert.equal(hasRole("editor", "editor"), true);
     assert.equal(hasRole("viewer", "editor"), false);
     assert.equal(hasRole(null, "viewer"), false);
+    assert.equal(hasRole("designer", "editor"), true);
+    assert.equal(hasRole("designer", "admin"), false);
+    assert.equal(hasRole("admin", "designer"), true);
   });
 });
 
@@ -148,7 +164,12 @@ describe("API w/ login required", () => {
 
   after(() => server.close());
 
-  const call = (path: string, method = "GET", headers: Record<string, string> = {}, body?: unknown) =>
+  const call = (
+    path: string,
+    method = "GET",
+    headers: Record<string, string> = {},
+    body?: unknown,
+  ) =>
     fetch(base + path, {
       method,
       headers: { "Content-Type": "application/json", ...headers },
@@ -170,14 +191,20 @@ describe("API w/ login required", () => {
   });
 
   it("needs email and password to log in", async () => {
-    assert.equal((await call("auth/login", "POST", {}, { email: "a@b.c" })).status, 400);
+    assert.equal(
+      (await call("auth/login", "POST", {}, { email: "a@b.c" })).status,
+      400,
+    );
   });
 
   it("lets anonymous visitors read w/ anonymousRole viewer", async () => {
     config.auth.anonymousRole = "viewer";
     try {
       assert.equal((await call("meta/schema")).status, 200);
-      assert.equal((await call("todo", "POST", {}, { title: "x" })).status, 401);
+      assert.equal(
+        (await call("todo", "POST", {}, { title: "x" })).status,
+        401,
+      );
       assert.equal((await call("meta/models/todo", "PUT", {}, {})).status, 401);
     } finally {
       config.auth.anonymousRole = null;
@@ -191,12 +218,19 @@ describe("API w/ login required", () => {
   });
 
   it("refuses writes from other sites", async () => {
-    const r = await call("auth/login", "POST", { Origin: "https://evil.example" }, {
-      email: "a@b.c",
-      password: "x",
-    });
+    const r = await call(
+      "auth/login",
+      "POST",
+      { Origin: "https://evil.example" },
+      {
+        email: "a@b.c",
+        password: "x",
+      },
+    );
     assert.equal(r.status, 403);
-    const read = await call("version", "GET", { Origin: "https://evil.example" });
+    const read = await call("version", "GET", {
+      Origin: "https://evil.example",
+    });
     assert.equal(read.headers.get("access-control-allow-origin"), null);
   });
 });

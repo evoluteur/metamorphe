@@ -136,7 +136,7 @@ const AppRoutes = () => (
     <Route
       path="/import"
       element={
-        <RequireRole role="admin">
+        <RequireRole role="designer">
           <Suspense fallback={<Spinner />}>
             <Import />
           </Suspense>
@@ -146,7 +146,7 @@ const AppRoutes = () => (
     <Route
       path="/import/sheet"
       element={
-        <RequireRole role="admin">
+        <RequireRole role="designer">
           <Suspense fallback={<Spinner />}>
             <Import key="sheet" source="sheet" />
           </Suspense>
@@ -156,7 +156,7 @@ const AppRoutes = () => (
     <Route
       path="/setup"
       element={
-        <RequireRole role="admin">
+        <RequireRole role="designer">
           <Suspense fallback={<Spinner />}>
             <Setup />
           </Suspense>
@@ -166,7 +166,7 @@ const AppRoutes = () => (
     <Route
       path="/designer/*"
       element={
-        <RequireRole role="admin">
+        <RequireRole role="designer">
           <Suspense fallback={<Spinner />}>
             <DesignerRoutes />
           </Suspense>

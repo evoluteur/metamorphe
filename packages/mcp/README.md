@@ -11,7 +11,7 @@ personal information, soft delete).
 METAMORPHE_USER=you@example.com npm start -w @metamorphe/mcp
 ```
 
-The tools act as that user: its role (viewer, editor, admin) and what it
+The tools act as that user: its role (viewer, editor, designer, admin) and what it
 can see. The database is the shared one (`packages/shared/db-config.ts`, or
 `DATABASE_URL` and `DB_SCHEMA`). Logs go to a file with `METAMORPHE_LOG=1`
 (never to stdout, which carries the MCP messages).

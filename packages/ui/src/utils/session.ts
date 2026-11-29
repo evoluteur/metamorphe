@@ -2,7 +2,8 @@
 
 // Who is logged in, and w/ which role (from the server: "auth/me").
 // Components use it to hide what the role can't do (the server checks anyway).
-// Roles: viewer (read), editor (+ write records), admin (+ edit models).
+// Roles: viewer (read), editor (+ write records), designer (+ edit models),
+// admin (+ users, admin apps, mass update).
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
@@ -10,7 +11,7 @@
 import { useSyncExternalStore } from "react";
 import type { Role, Session } from "types/api";
 
-const roles: Role[] = ["viewer", "editor", "admin"];
+const roles: Role[] = ["viewer", "editor", "designer", "admin"];
 
 // - until the server says otherwise: no login, everything allowed
 const noAuth: Session = { authEnabled: false, user: null, role: "admin" };

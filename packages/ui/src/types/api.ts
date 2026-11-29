@@ -100,7 +100,7 @@ export interface TableModel {
 }
 
 // - Login
-export type Role = "viewer" | "editor" | "admin";
+export type Role = "viewer" | "editor" | "designer" | "admin";
 
 export interface AuthUser {
   id: number;
@@ -194,8 +194,8 @@ export type ChatUiAction =
       values: Record<string, unknown>;
     };
 
-// - blueprint (app template) of the Setup page
-export interface BlueprintInfo {
+// - app template of the Setup page
+export interface TemplateInfo {
   id: string;
   name: string;
   description: string;
@@ -205,11 +205,15 @@ export interface BlueprintInfo {
   sampleRows: number;
   requires: string[];
   installed: boolean;
+  /** values asked when the app is created (ex: a GitHub user name) */
+  params?: { id: string; label: string; placeholder?: string }[];
+  /** where the data comes from (ex: "Repos fetched from GitHub") */
+  dataNote?: string;
 }
 
-// - result of the creation of apps from blueprints
-export interface BlueprintReport {
-  blueprint: string;
+// - result of the creation of apps from templates
+export interface TemplateReport {
+  template: string;
   models: {
     id: string;
     status: "created" | "exists" | "error";

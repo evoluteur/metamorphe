@@ -144,11 +144,11 @@ describe("designer queries", () => {
 
 describe("designer access", () => {
   const p = config.apiPath;
-  it("needs the admin role to change objects and fields", () => {
+  it("needs the designer role to change objects and fields", () => {
     assert.equal(requiredRole("GET", p + "object"), "viewer");
-    assert.equal(requiredRole("PATCH", p + "object/todo"), "admin");
-    assert.equal(requiredRole("POST", p + "field"), "admin");
-    assert.equal(requiredRole("DELETE", p + "field/todo.title"), "admin");
+    assert.equal(requiredRole("PATCH", p + "object/todo"), "designer");
+    assert.equal(requiredRole("POST", p + "field"), "designer");
+    assert.equal(requiredRole("DELETE", p + "field/todo.title"), "designer");
     assert.equal(requiredRole("POST", p + "todo"), "editor");
   });
 });

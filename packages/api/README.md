@@ -707,7 +707,7 @@ The answer to POST and PUT has the saved model, the SQL run, and warnings:
 }
 ```
 
-Note: POST, PUT, and DELETE must be enabled in the configuration with `{ apiDesigner: true }`, and need the admin role (see [Users and Login](#Auth)).
+Note: POST, PUT, and DELETE must be enabled in the configuration with `{ apiDesigner: true }`, and need the designer role (see [Users and Login](#Auth)).
 
 #### Schema tables and columns
 
@@ -747,7 +747,8 @@ Users have a role:
 |--------|---------------------------------------------------------------------|
 | viewer | Read records, models, charts, and stats.                            |
 | editor | Viewer, plus create, update, delete, and upload records.            |
-| admin  | Editor, plus mass update, edit models (Designer) and query the database structure. |
+| designer | Editor, plus edit models (Designer, templates, imports) and query the database structure. |
+| admin  | Designer, plus users, the admin apps (world "admin") and mass update. |
 
 Users and sessions are stored in the tables "evol_user" and "evol_session" (created by the SQL script `005_create_evol` from [Evolutility-Models](https://github.com/evoluteur/evolutility-models)). Passwords are stored as scrypt hashes.
 
