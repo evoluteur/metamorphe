@@ -47,9 +47,6 @@ export const sysColumns: Record<string, boolean> = {
   updated_by: true,
   visibility: true,
   deleted_at: true,
-  nb_comments: true,
-  nb_ratings: true,
-  avg_ratings: true,
 };
 
 export const stringValue = (v: string | null | undefined) =>
@@ -246,15 +243,6 @@ export function sqlCreateTable(m: Model, ifNotExists = false): string {
   if (m.softDelete) {
     fs.push(" deleted_at timestamp without time zone");
   }
-  // - tracking number of comments.
-  if (config.wComments) {
-    fs.push(" nb_comments integer DEFAULT 0");
-  }
-  // - tracking ratings.
-  if (config.wRating) {
-    fs.push(" nb_ratings integer DEFAULT 0");
-    fs.push(" avg_ratings integer DEFAULT NULL");
-  }
 
   let sql =
     "\nCREATE TABLE " +
@@ -316,13 +304,6 @@ export function sqlAddSysColumns(m: Model): string {
       "visibility text NOT NULL DEFAULT 'public' CHECK (visibility IN ('private', 'managed', 'public'))",
     );
     sql += `ALTER TABLE ${t} ALTER COLUMN visibility SET DEFAULT 'private';\n`;
-  }
-  if (config.wComments) {
-    sql += add("nb_comments integer DEFAULT 0");
-  }
-  if (config.wRating) {
-    sql += add("nb_ratings integer DEFAULT 0");
-    sql += add("avg_ratings integer DEFAULT NULL");
   }
   return sql;
 }

@@ -26,15 +26,6 @@ if (config.wWhoIs) {
 if (config.wVisibility && config.wWhoIs) {
   systemFields.push({ type: ft.text, column: "visibility" });
 }
-if (config.wComments) {
-  systemFields.push({ type: ft.integer, column: "nb_comments" });
-}
-if (config.wRating) {
-  systemFields.push(
-    { type: ft.integer, column: "nb_ratings" },
-    { type: ft.integer, column: "avg_ratings" },
-  );
-}
 
 export const fieldInMany = (f: Field): boolean => !!(f.inList || f.inMany);
 // - types which can hold many values (isArray: true)

@@ -74,24 +74,6 @@ if (config.wVisibility && config.wWhoIs) {
     column: "visibility",
   });
 }
-if (config.wComments) {
-  systemFields.push({
-    // - number of comments about the record
-    type: "integer",
-    column: "nb_comments",
-  });
-}
-// - tracking ratings.
-if (config.wRating) {
-  systemFields.push({
-    type: "integer",
-    column: "nb_ratings",
-  });
-  systemFields.push({
-    type: "integer",
-    column: "avg_ratings",
-  });
-}
 
 // - types which can hold many values (isArray: true); lov: records of
 // - another object (w/ "object"), stored as a list of ids (integer[])

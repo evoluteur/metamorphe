@@ -304,8 +304,6 @@ not declared in models:
 | `wTimestamp` | `created_at`, `updated_at` |
 | `wWhoIs` | `created_by`, `updated_by` (user ids) |
 | `wVisibility` | `visibility` (see [Visibility](#visibility)) |
-| `wComments` | `nb_comments` |
-| `wRating` | `nb_ratings`, `avg_ratings` |
 | `softDelete` (on the object) | `deleted_at` (see [Soft delete](#soft-delete)) |
 
 ## Where models live

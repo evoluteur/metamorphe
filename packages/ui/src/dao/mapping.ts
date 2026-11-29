@@ -257,7 +257,6 @@ export const restToStats = (model: Model, data: StatsData): StatsData => {
     stats[f.id] = fieldStats;
   });
   stats.count = data?.count || 0;
-  stats.nb_comments = data?.nb_comments;
   stats.updated_at_max = data?.u_date_max;
   stats.updated_at_week_count = data?.u_date_week_count;
   stats.created_at_min = data?.c_date_min;

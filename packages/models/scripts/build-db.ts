@@ -75,9 +75,6 @@ const sysColumns: Record<string, boolean> = {
   created_by: true,
   updated_by: true,
   deleted_at: true,
-  nb_comments: true,
-  nb_ratings: true,
-  avg_ratings: true,
 };
 
 const schemaDot = schema ? schema + "." : "";
@@ -318,15 +315,6 @@ const sqlModel = (mid: string): [string, string] => {
   // - soft delete: date the record was deleted (the record stays)
   if (m.softDelete) {
     colDefs.push(` deleted_at timestamp ${noTZ}`);
-  }
-  if (config.wComments) {
-    colDefs.push(" nb_comments integer DEFAULT 0");
-  }
-  if (config.wRating) {
-    colDefs.push(
-      " nb_ratings integer DEFAULT 0",
-      " avg_ratings integer DEFAULT NULL",
-    );
   }
 
   sql =

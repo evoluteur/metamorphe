@@ -62,9 +62,6 @@ const reservedIds = [
   "updated_at",
   "created_by",
   "updated_by",
-  "nb_comments",
-  "nb_ratings",
-  "avg_ratings",
 ];
 
 /** "Release Date (UTC)" => "release_date_utc" (valid SQL identifier) */

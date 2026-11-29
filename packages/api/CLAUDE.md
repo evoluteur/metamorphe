@@ -122,7 +122,7 @@ Never use one where the other belongs.
 ## Config (`config.ts`)
 
 `connectionString`, `schema`, `apiPath`, `apiPort`, `pageSize`, `lovSize`,
-`csvSize`, `uploadPath`, `wTimestamp` / `wWhoIs` / `wComments` / `wRating`,
+`csvSize`, `uploadPath`, `wTimestamp` / `wWhoIs` / `wVisibility`,
 `createdDateColumn` / `updatedDateColumn`, `apiInfo`, `apiDesigner`,
 `schemaQueries`, `rateLimit` / `trustProxy`, logging.
 

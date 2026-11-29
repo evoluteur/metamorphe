@@ -10,10 +10,10 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getModel } from "utils/moMa";
-import { i18n_stats, i18n_comments } from "i18n/i18n";
+import { i18n_stats } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import { useLOVs, useStats } from "dao/queries";
-import { xItemsCount, numString, pixPath } from "utils/format";
+import { numString, pixPath } from "utils/format";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Spinner from "components/ui/Spinner/Spinner";
 import Alert from "components/ui/Alert/Alert";
@@ -26,9 +26,8 @@ import "./Stats.scss";
 
 // #region ---------------- Helpers ----------------
 // TODO:
-// const { withTimestamp, withComments } = config;
+// const { withTimestamp } = config;
 const withTimestamp = false; // not implemented in Stats yet
-const withComments = false; // not implemented yet
 
 const fieldTitle = (f: Field) => (
   <>
@@ -153,11 +152,6 @@ const Stats = () => {
       .replace("{0}", String(data.count))
       .replace("{1}", String(model.fields.length));
     //.replace("{2}", model?.collections.length || 0)
-    const commentsCount = xItemsCount(
-      data.nb_comments,
-      i18n_comments.comment,
-      i18n_comments.comments,
-    );
     const statFields = model.fields.filter((f) => data[f.id] !== undefined);
     const curField =
       statFields.find((f) => f.id === selectedId) || statFields[0];
@@ -166,9 +160,6 @@ const Stats = () => {
         <div className="cols-2">
           <div className="label-count">
             {recCount}
-            {withComments && (
-              <label className="evo-label">{commentsCount}</label>
-            )}
             {withTimestamp && (
               <label className="evo-label">
                 {data.updated_at_week_count || "No"} {i18n_stats.weekUpdates}

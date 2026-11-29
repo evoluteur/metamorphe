@@ -224,7 +224,7 @@ records only, as a CSV file.
 
 | File | Main settings |
 |---|---|
-| `packages/shared/db-config.ts` | Database settings shared by `models` and `api`: `connectionString` (or env `DATABASE_URL`), `schema` (or env `DB_SCHEMA`), system columns (`wTimestamp`, `wWhoIs`, `wVisibility`, `wComments`, `wRating`) and the names of the created and updated date columns |
+| `packages/shared/db-config.ts` | Database settings shared by `models` and `api`: `connectionString` (or env `DATABASE_URL`), `schema` (or env `DB_SCHEMA`), system columns (`wTimestamp`, `wWhoIs`, `wVisibility`) and the names of the created and updated date columns |
 | `packages/api/config.ts` | `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth`, `apiDesigner`, page sizes, `uploadPath`, `rateLimit` |
 | `packages/models/config.ts` | Settings to generate the SQL: logs and `customFields` |
 | `packages/ui/src/config.ts` | `apiPath` (the API's url), `pageSize`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs`, `withVisibility`, `withComments` |
@@ -234,8 +234,9 @@ and the system columns are set once: they decide which columns the tables have
 and every query reads. Run the codegen again after changing them.
 
 The UI runs in the browser and can't import that file: keep its `with...`
-options (`withTimestamp`, `withWhoIs`, `withVisibility`, `withComments`) in line
-with the `w...` ones.
+options (`withTimestamp`, `withWhoIs`, `withVisibility`) in line with the
+`w...` ones. `withComments` is UI only: it shows the comments (stored in
+`evol_comment`, no columns in the tables).
 
 Each package's README has the full list of options.
 

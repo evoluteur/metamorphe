@@ -26,9 +26,6 @@ export interface DbConfig {
   // - public (everyone can see). Needs wWhoIs (the owner is "created_by").
   // - Demo data is public.
   wVisibility: boolean;
-  // - Comments & Ratings (community feature): count of comments in the tables
-  wComments: boolean;
-  wRating: boolean;
   // - Columns containing created and last updated dates
   createdDateColumn: string;
   updatedDateColumn: string;
@@ -38,13 +35,11 @@ export const dbConfig: DbConfig = {
   connectionString:
     process.env.DATABASE_URL ||
     "postgres://evol:love@localhost:5434/metamorphe",
-  schema: process.env.DB_SCHEMA || "metamorphe",
+  schema: process.env.DB_SCHEMA || "metamorphe3",
 
-  wTimestamp: true,
   wWhoIs: true,
+  wTimestamp: true,
   wVisibility: true,
-  wComments: false,
-  wRating: false,
   createdDateColumn: "created_at",
   updatedDateColumn: "updated_at",
 };

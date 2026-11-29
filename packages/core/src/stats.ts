@@ -58,9 +58,6 @@ const fnPrep = (fields: Field[]) => (data: Record<string, unknown>) => {
     // - first insert
     pStats.c_date_min = data.c_date_min;
   }
-  if (config.wComments) {
-    pStats.nb_comments = data.nb_comments;
-  }
   fields.forEach((f) => {
     if (!f.noStats) {
       // - every field gets its own stats object, starting with the nulls count
@@ -167,9 +164,6 @@ export async function getStats(req: {
       " > NOW() - interval '7 days') AS u_date_week_count" +
       // - first insert
       `, min(${config.createdDateColumn}) AS c_date_min`;
-  }
-  if (config.wComments) {
-    sql += ", sum(nb_comments::integer)::integer AS nb_comments";
   }
   sql += ", " + sqlNulls.join(", ");
   sql += sqlFROM;

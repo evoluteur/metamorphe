@@ -55,9 +55,6 @@ const sysColumns = {
   [updatedDateCol]: true,
   created_by: true,
   updated_by: true,
-  nb_comments: true,
-  nb_ratings: true,
-  avg_ratings: true,
 };
 
 const stringValue = (v) => (v ? "'" + v.replace(/'/g, "''") + "'" : "NULL");
@@ -318,18 +315,6 @@ function sqlModel(mid) {
     fs.push(" created_by integer", " updated_by integer");
   }
 
-  // - tracking number of comments.
-  if (config.wComments) {
-    fs.push(" nb_comments integer DEFAULT 0");
-  }
-
-  // - tracking ratings.
-  if (config.wRating) {
-    fs.push(
-      " nb_ratings integer DEFAULT 0",
-      " avg_ratings integer DEFAULT NULL",
-    ); // smallint ?
-  }
   /*
     // subCollecs - as json columns
     if(subCollecs){

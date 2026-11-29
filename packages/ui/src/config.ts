@@ -42,9 +42,8 @@ interface Config {
   // max number of activity records tracked
   activityListSize: number;
 
-  // - Comments & Ratings (community feature)
+  // - Comments on records (community feature)
   withComments: boolean;
-  withRating: boolean; // not implemented yet
 }
 
 const config: Config = {
@@ -90,9 +89,8 @@ const config: Config = {
   // max number of activity records tracked
   activityListSize: 50,
 
-  // - Comments & Ratings (community feature)
+  // - Comments on records (community feature)
   withComments: true,
-  withRating: false, // not implemented yet
 };
 
 export default config;
