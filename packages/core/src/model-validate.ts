@@ -375,6 +375,46 @@ export function validateModel(
     }
   }
 
+  // - Actions ("addTo": the record added to a list, in a link model)
+  if (m.actions !== undefined) {
+    if (!Array.isArray(m.actions)) {
+      bad("actions", m.actions, "must be a list");
+    } else {
+      m.actions.forEach((a, idx) => {
+        const p = `actions[${idx}]`;
+        if (!a?.id) bad(`${p}.id`, a?.id, "required");
+        if (a?.type !== "addTo") bad(`${p}.type`, a?.type, 'must be "addTo"');
+        if (!a?.label) bad(`${p}.label`, a?.label, "required");
+        const link = a?.object ? otherModels[a.object] : undefined;
+        if (!link) {
+          bad(`${p}.object`, a?.object, "must be the id of a model");
+          return;
+        }
+        const linkField = (id: unknown) =>
+          link.fields?.find((f) => f.id === id);
+        const fRecord = linkField(a.field);
+        if (!fRecord || fRecord.type !== "lov" || fRecord.object !== m.id) {
+          bad(
+            `${p}.field`,
+            a.field,
+            `must be a field of "${a.object}" linking to "${m.id}"`,
+          );
+        }
+        const fList = linkField(a.target);
+        if (!fList || fList.type !== "lov" || !fList.object) {
+          bad(
+            `${p}.target`,
+            a.target,
+            `must be a field of "${a.object}" linking to an object`,
+          );
+        }
+        if (a.order !== undefined && !linkField(a.order)) {
+          bad(`${p}.order`, a.order, `must be a field of "${a.object}"`);
+        }
+      });
+    }
+  }
+
   return { invalids, warnings };
 }
 

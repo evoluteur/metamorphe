@@ -19,6 +19,18 @@ export const track = {
   namePlural: "tracks",
   titleField: "name",
   noStats: true,
+  // - menu of a track: "Add to playlist" (a record of "playlist_track")
+  actions: [
+    {
+      id: "addToPlaylist",
+      type: "addTo",
+      label: "Add to playlist",
+      object: "playlist_track",
+      field: "track",
+      target: "playlist",
+      order: "position",
+    },
+  ],
   fields: [
     {
       id: "name",

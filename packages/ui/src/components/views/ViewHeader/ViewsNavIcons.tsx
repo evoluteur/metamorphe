@@ -7,7 +7,10 @@ import { capitalize } from "utils/format";
 import { onClickNew } from "utils/newRecord";
 import { useCan } from "utils/session";
 import url from "utils/url";
-import { downloadMany } from "dao/dao";
+import { useQueryClient } from "@tanstack/react-query";
+import { downloadMany, fetchFromSource, getModelDefs } from "dao/dao";
+import { restToModel } from "dao/mapping";
+import { setModels } from "utils/moMa";
 import type { ManyQueryOptions } from "types/api";
 import { i18n_actions } from "i18n/i18n";
 import ActionMenu, {
@@ -15,6 +18,7 @@ import ActionMenu, {
 } from "components/ui/ActionMenu/ActionMenu";
 import DeleteRecordModal from "./DeleteRecordModal";
 import { useHandpickMenu } from "./useHandpickMenu";
+import { useAddToMenus } from "./useAddToMenus";
 import "components/views/many/shared/FiltersBar/FiltersBar.scss";
 import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
 
@@ -37,7 +41,15 @@ const ViewsNavIcons = ({
 }: ViewsNavIconsProps) => {
   const canWrite = useCan("editor");
   const isAdmin = useCan("admin");
+  const canDesign = useCan("designer");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const queryClient = useQueryClient();
+  // - "addTo" actions of the model (ex: "Add to playlist"), Browse and Edit
+  const addToMenus = useAddToMenus(
+    entity,
+    id,
+    canWrite && (view === "edit" || view === "browse"),
+  );
   // - "Add to handpicked list" (Browse and Edit)
   const handpick = useHandpickMenu(
     entity,
@@ -65,12 +77,14 @@ const ViewsNavIcons = ({
         onClick: () => navigate({ search: "?json=1" }),
       },
     ];
+    // - actions of the model (ex: "Add to playlist")
+    addToMenus.forEach((m) => menu.push({ ...m, group: "picks" }));
     // - "handpick"
     if (handpick.item) {
       menu.push({ ...handpick.item, group: "picks" });
     }
-    // - "Edit layout" mode: admins, not for the Designer models
-    if (isAdmin && !getModel(entity)?.dataSource) {
+    // - "Edit layout" mode: designers, not for the Designer models
+    if (canDesign && !getModel(entity)?.dataSource) {
       menu.push({
         id: "layout",
         group: "design",
@@ -150,6 +164,35 @@ const ViewsNavIcons = ({
         id: views.massupdate.id,
         label: views.massupdate.label,
         onClick: () => navigate(`../${entity}/${views.massupdate.id}${params}`),
+      });
+    }
+    // - refresh the records from the outside source (ex: GitHub repos)
+    if (canWrite && model?.source?.fetch) {
+      const src = model.source.label || i18n_actions.source;
+      viewsMenu.push({
+        id: "source-fetch",
+        label: i18n_actions.fetchFrom.replace("{0}", src),
+        onClick: () => {
+          const tid = toast.info(i18n_actions.fetching.replace("{0}", src), {
+            autoClose: false,
+          });
+          fetchFromSource(entity)
+            .then(async (r) => {
+              toast.dismiss(tid);
+              toast.success(
+                i18n_actions.fetched
+                  .replace("{0}", String(r.added))
+                  .replace("{1}", String(r.updated)),
+              );
+              // - new values of lists (ex: languages) are in the model
+              setModels(((await getModelDefs()) || []).map(restToModel));
+              queryClient.invalidateQueries({ queryKey: ["evol"] });
+            })
+            .catch((err: Error) => {
+              toast.dismiss(tid);
+              toast.error(err.message);
+            });
+        },
       });
     }
     // - exports: the records of the list (w/ its filters, search and sort)

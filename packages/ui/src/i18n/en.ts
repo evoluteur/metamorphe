@@ -85,6 +85,14 @@ export const i18n_actions: Record<string, string> = {
   network: "Relationships",
   activity: "Activity",
   save: "Save",
+  fetchFrom: "Fetch from {0}",
+  fetching: "Fetching from {0}...",
+  fetched: "{0} added, {1} updated.",
+  // - "addTo" actions of the models (ex: "Add to playlist")
+  addedTo: 'Added to "{0}".',
+  alreadyIn: 'Already in "{0}".',
+  noLists: "(none yet)",
+  source: "source",
   ok: "OK",
   cancel: "Cancel",
   openUrl: "Open link in a new tab",
@@ -426,7 +434,8 @@ export const i18n_setup: Record<string, string> = {
   objects: "Objects",
   rows: "{0} sample records",
   needs: "Also creates: {0}",
-  empty: "No templates in the library. Run \"npm run codegen:blueprints\" in packages/models.",
+  empty:
+    'No templates in the library. Run "npm run codegen:templates" in packages/models.',
   done: "Done",
   created: "{0} created",
   exists: "{0} already there",
@@ -443,6 +452,7 @@ export const i18n_setup: Record<string, string> = {
   newTables: "New tables (its own data)",
   sameTables: "Same tables (shared data)",
   nameNeeded: '"{0}" is already installed: give the new app a name.',
+  paramNeeded: '"{0}" is needed for "{1}".',
 };
 
 export const i18n_mapTable: Record<string, string> = {
@@ -530,6 +540,16 @@ export const i18n_designer: Record<string, string> = {
   models: "Models",
   exportModels: "Export models (JSON)",
   exported: "{0} models exported.",
+  importModels: "Import models (JSON)",
+  importing: "Importing models...",
+  importDone: "Models imported.",
+  importErrors: "{0} models could not be imported.",
+  noId: "no id",
+  import_created: "created",
+  import_updated: "updated",
+  import_unchanged: "unchanged",
+  import_skipped: "skipped (part of the Designer)",
+  import_error: "not imported",
   importCsv: "Upload a CSV or JSON file",
   importSheet: "Import a Google Sheet",
   intro:
@@ -615,7 +635,7 @@ export const i18n_404: Record<string, string> = {
 export const i18n_users: Record<string, string> = {
   title: "Users",
   intro:
-    "People who can log in, and what they can do: viewer (read), editor (also add, edit, and delete records), admin (also edit models and users).",
+    "People who can log in, and what they can do: viewer (read), editor (also add, edit, and delete records), designer (also edit models: Designer, templates, imports), admin (also users, admin apps, mass update).",
   newUser: "New user",
   email: "Email",
   name: "Name",
@@ -638,6 +658,7 @@ export const i18n_users: Record<string, string> = {
     'Password for "{0}": {1} (shown only once: copy it now, and send it to the user safely).',
   viewer: "viewer",
   editor: "editor",
+  designer: "designer",
   admin: "admin",
 };
 

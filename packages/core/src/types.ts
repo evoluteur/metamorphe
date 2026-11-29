@@ -135,6 +135,24 @@ export interface Collection extends CollectionBase {
   fields?: (Field | string)[];
 }
 
+// - action in the menu of a record (Browse and Edit). "addTo": adds the
+//   record to a list (ex: a track to a playlist) by creating a record in a
+//   link model (ex: "playlist_track")
+export interface ModelAction {
+  id: string;
+  type: "addTo";
+  label: string;
+  // - link model (many-to-many) where the record is created
+  object: string;
+  // - field of the link model for this record (ex: "track")
+  field: string;
+  // - field of the link model for the list (ex: "playlist"): a sub-menu of
+  //   its records
+  target: string;
+  // - field of the link model set to the last value + 1 in the list
+  order?: string;
+}
+
 export interface ModelBase {
   id: string;
   title?: string;
@@ -154,6 +172,11 @@ export interface ModelBase {
   // - "models" (one record per model), "fields" (one record per field),
   // - "json" (one record per model w/ the whole model in a JSON field)
   dataSource?: "models" | "fields" | "json";
+  // - data fetched from an outside source (ex: GitHub repos of a user), to
+  //   refresh the records ("Fetch from GitHub")
+  source?: { fetch: string; params?: Record<string, string>; label?: string };
+  // - actions in the menu of a record (ex: "Add to playlist")
+  actions?: ModelAction[];
 }
 
 export interface Model extends ModelBase {

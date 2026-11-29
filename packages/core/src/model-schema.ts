@@ -178,6 +178,27 @@ const group = {
   additionalProperties: false,
 };
 
+const action = {
+  type: "object",
+  description:
+    'Action in the menu of a record (Browse and Edit). "addTo": adds the record to a list (ex: a track to a playlist) by creating a record in a link model.',
+  properties: {
+    id: { type: "string", description: "Unique key of the action." },
+    type: { type: "string", enum: ["addTo"], description: "Type of action." },
+    label: str('Label in the menu (ex: "Add to playlist").'),
+    object: str('Id of the link model (ex: "playlist_track").'),
+    field: str('Field of the link model for this record (ex: "track").'),
+    target: str(
+      'Field of the link model for the list (ex: "playlist"): a sub-menu of its records.',
+    ),
+    order: str(
+      'Field of the link model set to the last value + 1 in the list (ex: "position").',
+    ),
+  },
+  required: ["id", "type", "label", "object", "field", "target"],
+  additionalProperties: false,
+};
+
 const collection = {
   type: "object",
   description:
@@ -304,10 +325,16 @@ export const modelSchema = {
       items: { $ref: "#/definitions/collection" },
       description: "Nested collections (lists of related records).",
     },
+    actions: {
+      type: "array",
+      items: { $ref: "#/definitions/action" },
+      description:
+        'Actions in the menu of a record (ex: "Add to playlist", type "addTo").',
+    },
   },
   required: ["id", "name", "namePlural", "fields"],
   additionalProperties: false,
-  definitions: { field, group, collection },
+  definitions: { field, group, collection, action },
 };
 
 export default modelSchema;

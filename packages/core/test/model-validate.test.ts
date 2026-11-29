@@ -213,3 +213,51 @@ describe("normalizeModel lovTable", () => {
     assert.equal(n.fields[3].lovTable, "people");
   });
 });
+
+describe("validateModel actions (addTo)", () => {
+  // - a link model: lists of books (shelf <-> book)
+  const shelf = {
+    id: "shelf",
+    name: "shelf",
+    namePlural: "shelves",
+    fields: [{ id: "name", type: "text", label: "Name" }],
+  } as Model;
+  const shelfBook = {
+    id: "shelf_book",
+    name: "shelf book",
+    namePlural: "shelf books",
+    fields: [
+      { id: "shelf", type: "lov", label: "Shelf", object: "shelf" },
+      { id: "book", type: "lov", label: "Book", object: "book" },
+      { id: "position", type: "integer", label: "#" },
+    ],
+  } as Model;
+  const others = { shelf, shelf_book: shelfBook };
+  const action = {
+    id: "addToShelf",
+    type: "addTo" as const,
+    label: "Add to shelf",
+    object: "shelf_book",
+    field: "book",
+    target: "shelf",
+    order: "position",
+  };
+
+  it("accepts an addTo action on a link model", () => {
+    const m = { ...base(), actions: [action] };
+    assert.deepEqual(conditions(m, others), []);
+  });
+
+  it("refuses wrong models and fields", () => {
+    const ids = (a: object) =>
+      conditions(
+        { ...base(), actions: [{ ...action, ...a }] } as Model,
+        others,
+      );
+    assert.deepEqual(ids({ object: "nope" }), ["actions[0].object"]);
+    assert.deepEqual(ids({ field: "shelf" }), ["actions[0].field"]);
+    assert.deepEqual(ids({ target: "position" }), ["actions[0].target"]);
+    assert.deepEqual(ids({ order: "nope" }), ["actions[0].order"]);
+    assert.deepEqual(ids({ type: "other" }), ["actions[0].type"]);
+  });
+});
