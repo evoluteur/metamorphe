@@ -88,6 +88,10 @@
     select {
       width: auto;
     }
+    input.form-control,
+    select.form-control {
+      min-width: 100px;
+    }
     .col-name {
       white-space: nowrap;
     }

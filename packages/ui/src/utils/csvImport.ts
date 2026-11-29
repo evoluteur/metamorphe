@@ -123,6 +123,9 @@ export const inferType = (values: string[]): ImportFieldType => {
 };
 // #endregion
 
+/** Columns always imported as multi-line text */
+const longTextColumns = ["notes", "description", "content"];
+
 /** Config guessed from the CSV (ids from the headers, types from the values) */
 export const inferConfig = (
   csv: CsvData,
@@ -140,14 +143,19 @@ export const inferConfig = (
       include: h !== "",
       id: unique,
       label: h || "Column " + (i + 1),
-      type: inferType(csv.rows.map((r) => r[i])),
+      type: longTextColumns.includes(h.trim().toLowerCase())
+        ? "textmultiline"
+        : inferType(csv.rows.map((r) => r[i])),
     };
   });
   const base = slug(fileName.replace(/\.[^.]+$/, "")) || "import";
+  const label = base.replace(/_/g, " ");
+  // Singular name: drop a final "s" (but not "ss", like "address")
+  const single = /[^s]s$/.test(label) ? label.slice(0, -1) : label;
   return {
     id: base,
-    name: base.replace(/_/g, " "),
-    namePlural: base.replace(/_/g, " ") + (base.endsWith("s") ? "" : "s"),
+    name: single,
+    namePlural: label.endsWith("s") ? label : label + "s",
     world: "",
     fields,
   };
