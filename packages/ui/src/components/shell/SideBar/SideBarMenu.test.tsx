@@ -54,24 +54,15 @@ const renderAt = (path: string) =>
   );
 
 describe("SideBar favorites", () => {
-  it("shows the favorites first, w/ a link to all", () => {
+  it("are not shown (in the sitemap menu of the top bar)", () => {
     renderAt("/apps/app1/browse/5");
-    const sidebar = screen.getByTestId("sidebar");
-    const fav = screen.getByText("Château Margaux").closest("a");
-    expect(fav?.getAttribute("href")).toBe("/apps/app1/browse/5");
-    expect(fav?.getAttribute("aria-current")).toBe("page");
-    expect(sidebar.querySelector("ul > li")).toHaveTextContent("Favorites");
-    expect(screen.getByText("All favorites")).toBeTruthy();
-  });
-
-  it("are not in the Users page", () => {
-    renderAt("/users");
     expect(screen.queryByText("Château Margaux")).toBeNull();
+    expect(screen.queryByText("All favorites")).toBeNull();
   });
 });
 
 describe("SideBar filter", () => {
-  it("filters the apps and the favorites", () => {
+  it("filters the apps", () => {
     renderAt("/apps");
     const input = screen.getByLabelText("Filter apps");
     fireEvent.change(input, { target: { value: "wine" } });

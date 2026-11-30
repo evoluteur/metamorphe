@@ -43,6 +43,10 @@ import SectionDialog, { type SectionAction } from "./SectionDialog";
 import { maxFavorites, useNavFavorites } from "./navFavorites";
 import { sortedQuery, useNavHandpicks, useNavSelections } from "./navPicks";
 
+// - favorites, selections and handpicks at the top of the menu of the apps:
+// - off (they are in the sitemap menu of the top bar)
+const withPicksInNav = false;
+
 import demoSVG from "./svg/eye.svg";
 // import docSVG from "./svg/book.svg";
 
@@ -159,13 +163,17 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     inDashboards && getModel("dashboard") ? "dashboard" : "",
     { order: "position.asc", pageSize: 100 },
   );
-  const { favorites, total: nbFavorites } = useNavFavorites(inApps);
-  const { picks: selections, total: nbSelections } = useNavSelections(inApps);
+  // - favorites, selections and handpicks: in the sitemap menu of the top
+  // - bar now (not here, the code is kept)
+  const withPicks = inApps && withPicksInNav;
+  const { favorites, total: nbFavorites } = useNavFavorites(withPicks);
+  const { picks: selections, total: nbSelections } =
+    useNavSelections(withPicks);
   // - page of the selections (list, browse, edit: model "selection")
   const canSelect = inApps && !!getModel("selection");
   // - page of the favorites (model "favorite"), shown even w/o any
   const canFavorite = inApps && !!getModel("favorite");
-  const { picks: handpicks, total: nbHandpicks } = useNavHandpicks(inApps);
+  const { picks: handpicks, total: nbHandpicks } = useNavHandpicks(withPicks);
 
   // - main links, always the same, at the top (active one highlighted)
   const mainLink = (
@@ -600,7 +608,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
           }))
           .filter((g) => g.items.length)
       : groups;
-    const favs = picksGroups(search);
+    const favs = withPicksInNav ? picksGroups(search) : [];
     menus = [
       ...favs,
       ...shown.flatMap((g, idx, list) =>
