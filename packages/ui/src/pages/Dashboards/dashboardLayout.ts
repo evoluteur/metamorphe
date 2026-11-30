@@ -6,6 +6,10 @@
 
 import type { RecordData } from "types/model";
 
+/** "Object" of a graph which is the network of an app (its "field": the
+ *  app, "-" for the objects w/o an app); no filters apply to it */
+export const networkGraph = "_network";
+
 export interface DashboardLayout {
   /** Ids of the graphs, in order */
   order: string[];

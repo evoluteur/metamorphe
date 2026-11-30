@@ -222,6 +222,13 @@ const Graph = ({ entity }: GraphProps) => {
                 query={query}
               />
             )}
+            {/* - network of the app: added w/o filters */}
+            {isNetwork && w && (
+              <AddToDashboard
+                network={w.world}
+                title={i18n.networkTitle.replace("{0}", worldLabel(w.world))}
+              />
+            )}
           </div>
           <p>{i18n.intro}</p>
         </>

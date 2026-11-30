@@ -88,6 +88,7 @@
     gap: 16px;
     .evo-dashboard-graph {
       position: relative;
+      min-width: 250px;
       // - setup mode: graphs to drag (move) and resize
       &.in-setup {
         cursor: grab;
@@ -188,6 +189,43 @@
     .evo-dashboard-graph > .chart-card {
       width: 100%;
       margin: 0;
+    }
+    // - tables: no taller than the other charts (same height), w/ a
+    // - vertical scroll; header and total stay visible
+    .evo-dashboard-graph .chartTable {
+      height: auto;
+      max-height: 300px;
+      overflow-y: auto;
+      th,
+      .footer > td {
+        position: sticky;
+        z-index: 1;
+        background-color: $bgcolor-header;
+      }
+      th {
+        top: 0;
+      }
+      .footer > td {
+        bottom: 0;
+      }
+    }
+    .evo-dashboard-graph .chart-card.size-large .chartTable {
+      max-height: 500px;
+    }
+    // - network of an app: as high as the other charts
+    .evo-dashboard-network .net-svg {
+      max-height: 300px;
+    }
+    .evo-dashboard-network.size-large .net-svg {
+      max-height: 500px;
+    }
+    // - its hover card (a record) can go out of the card, above the others
+    .evo-dashboard-network,
+    .evo-dashboard-network > .chart-content {
+      overflow: visible;
+    }
+    .evo-dashboard-graph:has(.net-hover-card) {
+      z-index: 5;
     }
   }
 }

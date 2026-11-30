@@ -1,7 +1,8 @@
 // Evolutility-UI-React :: pages/Dashboards/AddToDashboard.tsx
 // Ellipsis menu (⋮) of the page "Graph" (editors): "Add to Dashboard" w/ a
 // sub-menu of the dashboards; a click adds the graph (object, field, type, filters) to one,
-// as a record of "dashboard_graph" (its last graph). "New dashboard..." opens
+// as a record of "dashboard_graph" (its last graph). Also for the network of
+// an app (w/o filters). "New dashboard..." opens
 // a right panel (name, description): the dashboard is created w/ the graph.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
@@ -20,6 +21,7 @@ import Drawer from "components/ui/Drawer/Drawer";
 import ActionMenu, {
   type ActionMenuItem,
 } from "components/ui/ActionMenu/ActionMenu";
+import { networkGraph } from "./dashboardLayout";
 import type { Field, Model, RecordData } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -33,12 +35,15 @@ export const chartTypeIds: Record<string, number> = {
 };
 
 export interface AddToDashboardProps {
-  model: Model;
-  field: Field;
+  model?: Model | null;
+  field?: Field | null;
   /** Title of the graph */
   title: string;
   /** Filters and search of the graph */
-  query: ManyQueryOptions;
+  query?: ManyQueryOptions;
+  /** Network of this app instead of a graph of a field ("": the objects
+   *  w/o an app), w/o filters */
+  network?: string;
 }
 
 // - right panel of "New dashboard...": creates the dashboard, then adds the
@@ -124,7 +129,8 @@ const AddToDashboard = ({
   model,
   field,
   title,
-  query,
+  query = {},
+  network,
 }: AddToDashboardProps) => {
   const canAdd = useCan("editor");
   const queryClient = useQueryClient();
@@ -142,14 +148,29 @@ const AddToDashboard = ({
 
   // - adds the graph (as it is shown) as the last one of the dashboard
   const addGraph = async (dashboardId: string | number) => {
-    // - the type picked in the toggle of the graph (as it is shown)
-    const type =
-      lcRead(`${model.id}-charts-${field.id}`) || field.chartType || "bars";
     // - last graph of the dashboard
     const graphs = await getMany(graphEntity, {
       dashboard: "in." + dashboardId,
       pageSize: 1,
     });
+    const position = (graphs.fullCount || 0) + 1;
+    if (network !== undefined) {
+      // - network of the app: no type nor filters
+      await insertOne(graphEntity, {
+        title,
+        dashboard: dashboardId,
+        entity: networkGraph,
+        field: network || "-",
+        width: 1,
+        position,
+        filters: null,
+      });
+      return;
+    }
+    if (!model || !field) return;
+    // - the type picked in the toggle of the graph (as it is shown)
+    const type =
+      lcRead(`${model.id}-charts-${field.id}`) || field.chartType || "bars";
     await insertOne(graphEntity, {
       title,
       dashboard: dashboardId,
@@ -157,7 +178,7 @@ const AddToDashboard = ({
       field: field.id,
       chartType: chartTypeIds[type] || 1,
       width: 1,
-      position: (graphs.fullCount || 0) + 1,
+      position,
       filters: url.querySearch(query) || null,
     });
   };

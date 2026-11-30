@@ -267,6 +267,7 @@ export const i18n_graph: Record<string, string> = {
   splitNone: "(none)",
   // - last choice of the fields: the network of the app
   network: "Network",
+  networkTitle: "{0} Network",
   noObjects: "No objects w/ fields to chart.",
   addToDashboard: "Add to Dashboard",
   newDashboard: "New dashboard...",

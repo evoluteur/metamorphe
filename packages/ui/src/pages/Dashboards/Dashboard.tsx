@@ -6,6 +6,7 @@
 // applied to all the graphs of that object (on top of their own filters;
 // for the same field, the dashboard filter wins). Kept in the url as
 // "f.{object}={filters}".
+// A graph can also be the network of an app (no filters apply to it).
 // Editors: the setup icon (top right) shows a bar w/ Cancel and Save on top,
 // an "x" on the graphs to remove them from the dashboard, lets their titles
 // be edited inline, and lets them be moved (drag and drop) and resized (drag
@@ -26,7 +27,12 @@ import classnames from "classnames";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { i18n_actions, i18n_charts, i18n_dashboard as i18n } from "i18n/i18n";
+import {
+  i18n_actions,
+  i18n_charts,
+  i18n_dashboard as i18n,
+  i18n_graph,
+} from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
 import { capitalize, evoPath } from "utils/format";
 import { useCan } from "utils/session";
@@ -38,6 +44,7 @@ import {
   layoutChanges,
   layoutOf,
   moveGraph,
+  networkGraph,
   type DashboardLayout,
 } from "./dashboardLayout";
 import ErrorBoundary from "components/ErrorBoundary";
@@ -45,6 +52,7 @@ import Alert from "components/ui/Alert/Alert";
 import Spinner from "components/ui/Spinner/Spinner";
 import Button from "components/ui/Button/Button";
 import Chart from "components/views/analytics/Charts/Chart";
+import Network from "components/views/analytics/Network/Network";
 import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
 import type { ChartType } from "components/views/analytics/Charts/chartProps";
 import type { RecordData } from "types/model";
@@ -237,6 +245,39 @@ const DashboardGraph = ({
       </svg>
     </button>
   );
+  // - title (an input in the setup mode)
+  const titleOf = (fallback: string) =>
+    setup ? (
+      <GraphTitleInput
+        title={title || fallback}
+        onRename={setup.onRename}
+        onEditing={setEditing}
+      />
+    ) : (
+      title || fallback
+    );
+  // - network of an app (its "field"; "-": the objects w/o an app), no
+  // - filters
+  if (graph.entity === networkGraph) {
+    const world = graph.field === "-" ? "" : String(graph.field ?? "");
+    return (
+      <div className={css} style={style} {...boxProps}>
+        {removeButton}
+        {setupTools}
+        <div
+          className={classnames(
+            "chart-card panel evo-dashboard-network",
+            "size-" + (span > 1 || columns === 1 ? "large" : "small"),
+          )}
+        >
+          <div className="chart-content">
+            <h2 className="panel-title">{titleOf(i18n_graph.network)}</h2>
+            <Network world={world} compact />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!m || !f) {
     return (
       <div className={css} style={style} {...boxProps}>
@@ -266,17 +307,7 @@ const DashboardGraph = ({
         <Chart
           entity={m.id}
           field={f}
-          title={
-            setup ? (
-              <GraphTitleInput
-                title={title || f.label}
-                onRename={setup.onRename}
-                onEditing={setEditing}
-              />
-            ) : (
-              title || f.label
-            )
-          }
+          title={titleOf(f.label)}
           query={query}
           chartType={chartTypeOf[lovId(graph.chartType)] || "bars"}
           size={span > 1 || columns === 1 ? "large" : "small"}
@@ -588,7 +619,8 @@ const Dashboard = () => {
           <div
             className="evo-dashboard-grid"
             style={{
-              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+              // - graphs: 250px wide at least
+              gridTemplateColumns: `repeat(${columns}, minmax(250px, 1fr))`,
             }}
           >
             {layout.order.map((gid, index) => {

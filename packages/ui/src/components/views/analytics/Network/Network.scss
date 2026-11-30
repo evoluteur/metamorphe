@@ -98,6 +98,10 @@
       }
     }
   }
+  // - in a card (dashboards): the card is the border
+  &.net-compact .net-svg {
+    border: none;
+  }
   .net-legend {
     display: flex;
     flex-wrap: wrap;

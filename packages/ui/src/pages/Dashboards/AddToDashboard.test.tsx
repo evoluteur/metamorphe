@@ -110,6 +110,27 @@ describe("AddToDashboard", () => {
     });
   });
 
+  it("adds the network of an app (w/o filters)", async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <AddToDashboard network="music" title="Music Network" />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Add to Dashboard/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Main" }));
+    await waitFor(() => expect(posted).not.toBeNull());
+    expect(posted).toMatchObject({
+      title: "Music Network",
+      dashboard: 4,
+      entity: "_network",
+      field: "music",
+      filters: null,
+    });
+  });
+
   it("is not shown to viewers", () => {
     setSession({
       authEnabled: true,

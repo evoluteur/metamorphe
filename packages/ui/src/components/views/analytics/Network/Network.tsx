@@ -97,9 +97,11 @@ export interface NetworkProps {
   /** World shown, in another page (ex: page "Graph" of the Dashboards): no
    *  title nor world dropdown (default: the world of the url) */
   world?: string;
+  /** In a card (dashboards): no filters, count, tags, legend nor border */
+  compact?: boolean;
 }
 
-const Network = ({ world: worldProp }: NetworkProps = {}) => {
+const Network = ({ world: worldProp, compact = false }: NetworkProps = {}) => {
   const embedded = worldProp !== undefined;
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -132,8 +134,11 @@ const Network = ({ world: worldProp }: NetworkProps = {}) => {
   );
   const world = embedded ? worldProp : searchParams.get("world") || worlds[0];
   const params = useMemo(
-    () => Object.fromEntries(searchParams.entries()),
-    [searchParams],
+    () =>
+      compact
+        ? ({} as Record<string, string>)
+        : Object.fromEntries(searchParams.entries()),
+    [searchParams, compact],
   );
   const hidden = hiddenObjects(params);
   const hiddenKey = hidden.join(",");
@@ -170,7 +175,7 @@ const Network = ({ world: worldProp }: NetworkProps = {}) => {
     ? records[hovered.entity]?.find((r) => String(r.id) === String(hovered.id))
     : undefined;
   // - tags of the records (checkbox "Tags"), linked to their records
-  const showTags = searchParams.get(tagsParam) === "1";
+  const showTags = !compact && searchParams.get(tagsParam) === "1";
   const tagsNetwork = useMemo(
     () => (showTags ? buildTagsNetwork(models, records) : null),
     [showTags, models, records],
@@ -400,57 +405,70 @@ const Network = ({ world: worldProp }: NetworkProps = {}) => {
     root.call(
       zoom<SVGSVGElement, unknown>()
         .scaleExtent([0.3, 3])
+        // - in a card (dashboards): the wheel scrolls the page (no zoom),
+        // - dragging the background still moves the graph
+        .filter(
+          (e: Event) =>
+            !(compact && e.type === "wheel") &&
+            // - d3's default: ctrl + wheel (pinch) zooms, ctrl + click not
+            (!(e as MouseEvent).ctrlKey || e.type === "wheel") &&
+            !(e as MouseEvent).button,
+        )
         .on("zoom", (e) => g.attr("transform", e.transform.toString())),
     );
 
     return () => {
       sim.stop();
     };
-  }, [network, recordsNetwork, tagsNetwork, navigate, world]);
+  }, [network, recordsNetwork, tagsNetwork, navigate, world, compact]);
 
   return (
-    <div className="evo-network">
-      <div className="evo-page-header net-header">
-        {!embedded && <h1 className="page-title">{i18n_network.page}</h1>}
-        {!embedded && (
-          <label>
-            {i18n_network.world}{" "}
-            <select
-              className="form-control"
-              value={world || ""}
-              onChange={(e) =>
-                // - another world: its filters are cleared (not the options)
-                setSearchParams(
-                  {
-                    world: e.target.value,
-                    ...(showTags ? { [tagsParam]: "1" } : {}),
-                  },
-                  { replace: true },
-                )
-              }
-            >
-              {worlds.map((w) => (
-                <option key={w} value={w}>
-                  {capitalize(w)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <span className="net-count">
-          {(() => {
-            const shown = recordsNetwork.nodes.length;
-            const total = Object.values(totals).reduce((a, n) => a + n, 0);
-            // - "114 records" when all are shown, "50 / 114 records" if not
-            const count =
-              shown === total ? String(shown) : `${shown} / ${total}`;
-            return (truncated ? i18n_network.recordsMax : i18n_network.records)
-              .replace("{0}", count)
-              .replace("{1}", String(MAX_RECORDS));
-          })()}
-        </span>
-      </div>
-      {allModels.length > 0 && (
+    <div className={compact ? "evo-network net-compact" : "evo-network"}>
+      {!compact && (
+        <div className="evo-page-header net-header">
+          {!embedded && <h1 className="page-title">{i18n_network.page}</h1>}
+          {!embedded && (
+            <label>
+              {i18n_network.world}{" "}
+              <select
+                className="form-control"
+                value={world || ""}
+                onChange={(e) =>
+                  // - another world: its filters are cleared (not the options)
+                  setSearchParams(
+                    {
+                      world: e.target.value,
+                      ...(showTags ? { [tagsParam]: "1" } : {}),
+                    },
+                    { replace: true },
+                  )
+                }
+              >
+                {worlds.map((w) => (
+                  <option key={w} value={w}>
+                    {capitalize(w)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <span className="net-count">
+            {(() => {
+              const shown = recordsNetwork.nodes.length;
+              const total = Object.values(totals).reduce((a, n) => a + n, 0);
+              // - "114 records" when all are shown, "50 / 114 records" if not
+              const count =
+                shown === total ? String(shown) : `${shown} / ${total}`;
+              return (
+                truncated ? i18n_network.recordsMax : i18n_network.records
+              )
+                .replace("{0}", count)
+                .replace("{1}", String(MAX_RECORDS));
+            })()}
+          </span>
+        </div>
+      )}
+      {!compact && allModels.length > 0 && (
         <NetworkFilters
           models={allModels}
           params={params}
@@ -490,15 +508,21 @@ const Network = ({ world: worldProp }: NetworkProps = {}) => {
               </div>
             )}
           </div>
-          <div className="net-legend">
-            <span className="lov">{i18n_network.lov}</span>
-            <span className="collection">{i18n_network.collection}</span>
-            <label className="net-tags-check">
-              <input type="checkbox" checked={showTags} onChange={toggleTags} />
-              {i18n_network.tags}
-            </label>
-            <span>{i18n_network.help}</span>
-          </div>
+          {!compact && (
+            <div className="net-legend">
+              <span className="lov">{i18n_network.lov}</span>
+              <span className="collection">{i18n_network.collection}</span>
+              <label className="net-tags-check">
+                <input
+                  type="checkbox"
+                  checked={showTags}
+                  onChange={toggleTags}
+                />
+                {i18n_network.tags}
+              </label>
+              <span>{i18n_network.help}</span>
+            </div>
+          )}
         </>
       )}
       <Drawer
