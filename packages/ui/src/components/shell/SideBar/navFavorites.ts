@@ -16,11 +16,11 @@ export interface NavFavorite {
 }
 
 // - only if the model "favorite" is there (it is in the database)
-export const useNavFavorites = (enabled: boolean) => {
+export const useNavFavorites = (enabled: boolean, pageSize = maxFavorites) => {
   const on = enabled && !!getModel("favorite");
   const { data } = useMany(on ? "favorite" : "", {
     order: "title.asc",
-    pageSize: maxFavorites,
+    pageSize,
   });
   const favorites: NavFavorite[] = on
     ? (data?.rows || [])

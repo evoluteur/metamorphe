@@ -22,6 +22,8 @@ export const i18n_nav: Record<string, string> = {
   allSelections: "All selections",
   handpicked: "Handpicked",
   allHandpicked: "All handpicked",
+  // - sitemap icon of the top bar: menu of the apps, favorites...
+  goTo: "Go to",
   filterApps: "Filter apps",
   noMatch: "No match",
   collapseNav: "Collapse menu",

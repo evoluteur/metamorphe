@@ -8,6 +8,7 @@ import config from "config";
 import { useSession } from "utils/session";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
+import NavMenu from "./NavMenu";
 
 import "./TopBar.scss";
 
@@ -45,6 +46,16 @@ const TopBar = () => {
           </div>
         </div>
       )}
+      {/* - sitemap: menu of the apps (objects), favorites, selections... left
+          of the user menu (or of the log in link and theme toggle) */}
+      <div
+        className={
+          "evo-nav-menu-pos " +
+          (user ? "with-user" : authEnabled ? "with-login" : "with-theme")
+        }
+      >
+        <NavMenu withPicks={!authEnabled || !!user} />
+      </div>
       <UserMenu />
       {/* - logged in: the theme is in the user menu */}
       {!user && <ThemeToggle alone={!authEnabled} />}

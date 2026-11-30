@@ -1,6 +1,7 @@
 // Vertical ellipsis button (⋮) w/ a menu of actions (and sub-menus)
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import classnames from "classnames";
+import Icon from "components/ui/Icon/Icon";
 
 import "./ActionMenu.scss";
 
@@ -17,6 +18,14 @@ export interface ActionMenuItem {
   group?: string;
   /** Item of a sub-menu w/ a separator above it */
   separator?: boolean;
+  /** A row of icons (ex: views) instead of a label (label: of the row) */
+  icons?: {
+    id: string;
+    label: string;
+    icon: string;
+    onClick: () => void;
+    className?: string;
+  }[];
 }
 
 export interface ActionMenuProps {
@@ -27,6 +36,8 @@ export interface ActionMenuProps {
   buttonText?: string;
   /** Icon ⋯ (horizontal) instead of ⋮ */
   horizontal?: boolean;
+  /** Icon of the button instead of ⋮ (ex: an svg) */
+  icon?: ReactNode;
   /** Side the menu is aligned to (default: "right", it opens to the left) */
   align?: "left" | "right";
 }
@@ -62,7 +73,31 @@ const MenuList = ({
               : item.separator) && (
               <div role="separator" className="evo-action-menu-sep" />
             )}
-          {item.items?.length ? (
+          {item.icons?.length ? (
+            // - row of icons (each one an action, its label as tooltip)
+            <div
+              className="evo-action-menu-icons"
+              role="group"
+              aria-label={item.label}
+            >
+              {item.icons.map((ic) => (
+                <button
+                  key={ic.id}
+                  type="button"
+                  role="menuitem"
+                  className={ic.className}
+                  aria-label={ic.label}
+                  title={ic.label}
+                  onClick={() => {
+                    close();
+                    ic.onClick();
+                  }}
+                >
+                  <Icon name={ic.icon} theme="none" />
+                </button>
+              ))}
+            </div>
+          ) : item.items?.length ? (
             <div
               className="evo-action-menu-sub"
               onMouseEnter={() => setSub(item.id)}
@@ -131,6 +166,7 @@ const ActionMenu = ({
   buttonText,
   horizontal = false,
   align = "right",
+  icon,
 }: ActionMenuProps) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -190,15 +226,17 @@ const ActionMenu = ({
           aria-expanded={open}
           onClick={() => (open ? close() : setOpen(true))}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            {[5, 12, 19].map((p) =>
-              horizontal ? (
-                <circle key={p} cx={p} cy="12" r="2" />
-              ) : (
-                <circle key={p} cx="12" cy={p} r="2" />
-              ),
-            )}
-          </svg>
+          {icon || (
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              {[5, 12, 19].map((p) =>
+                horizontal ? (
+                  <circle key={p} cx={p} cy="12" r="2" />
+                ) : (
+                  <circle key={p} cx="12" cy={p} r="2" />
+                ),
+              )}
+            </svg>
+          )}
         </button>
       )}
       {open && <MenuList items={items} close={close} top />}

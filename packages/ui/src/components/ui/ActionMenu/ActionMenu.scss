@@ -101,6 +101,40 @@
         }
       }
     }
+    // - row of icons (ex: the views of an object); "+" (new) last, apart
+    > .evo-action-menu-icons {
+      > .evo-action-menu-icon-new {
+        margin-left: auto;
+        padding-left: 12px;
+        svg {
+          fill: $color-link;
+        }
+      }
+      display: flex;
+      gap: 2px;
+      padding: 2px 8px;
+      > button {
+        display: inline-flex;
+        padding: 6px;
+        border: 0;
+        border-radius: $radius;
+        background: none;
+        line-height: 0;
+        cursor: pointer;
+        svg {
+          width: 20px;
+          height: 20px;
+          fill: $color-icon;
+        }
+        &:hover,
+        &:focus-visible {
+          background-color: $bgcolor-menu-hover;
+          svg {
+            fill: $color-menu-hover;
+          }
+        }
+      }
+    }
     // - item w/ a sub-menu: label on the left, chevron on the right
     > .evo-action-menu-sub > button {
       display: flex;

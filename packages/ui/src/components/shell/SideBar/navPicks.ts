@@ -22,6 +22,8 @@ export interface NavPick {
   recordId?: string;
   /** Selections: the query of the list (to know if it is the current one) */
   query?: string;
+  /** Object of the selection or handpick (also for empty handpicks) */
+  object?: string;
 }
 
 // - filters of a selection (JSON object, or a query string) as a query
@@ -72,11 +74,12 @@ const usePicks = (
   entity: "selection" | "handpick",
   enabled: boolean,
   toPick: (r: RecordData) => NavPick,
+  pageSize = maxFavorites,
 ) => {
   const on = enabled && !!getModel(entity);
   const { data } = useMany(on ? entity : "", {
     order: "name.asc",
-    pageSize: maxFavorites,
+    pageSize,
   });
   const picks: NavPick[] = on
     ? (data?.rows || [])
@@ -88,19 +91,25 @@ const usePicks = (
 };
 
 /** Selections of the user (saved filters of lists) */
-export const useNavSelections = (enabled: boolean) =>
-  usePicks("selection", enabled, (r) => {
-    const e = String(r.entity ?? "");
-    const query = selectionQuery(r.filters);
-    return {
-      id: String(r.id),
-      entity: e,
-      title: String(r.name || e),
-      url: selectionUrl(e, r.filters),
-      icon: getModel(e)?.icon,
-      query: sortedQuery(query),
-    };
-  });
+export const useNavSelections = (enabled: boolean, pageSize = maxFavorites) =>
+  usePicks(
+    "selection",
+    enabled,
+    (r) => {
+      const e = String(r.entity ?? "");
+      const query = selectionQuery(r.filters);
+      return {
+        id: String(r.id),
+        entity: e,
+        title: String(r.name || e),
+        url: selectionUrl(e, r.filters),
+        icon: getModel(e)?.icon,
+        query: sortedQuery(query),
+        object: e,
+      };
+    },
+    pageSize,
+  );
 
 // - page of a handpick: its record (one item), the list of its records (by
 //   their ids), or the handpick itself (no items yet)
@@ -130,27 +139,33 @@ export const itemsByHandpick = (
 };
 
 /** Handpicks of the user (sets of records picked by hand) */
-export const useNavHandpicks = (enabled: boolean) => {
+export const useNavHandpicks = (enabled: boolean, pageSize = maxFavorites) => {
   const on = enabled && !!getModel("handpick_item");
   const { data: items } = useMany(on ? "handpick_item" : "", {
     order: "position.asc",
     pageSize: 1000,
   });
   const ids = itemsByHandpick(items?.rows || []);
-  return usePicks("handpick", enabled, (r) => {
-    const e = String(r.entity ?? "");
-    const hid = String(r.id);
-    const recIds = ids[hid] || [];
-    const url = handpickUrl(hid, e, recIds);
-    return {
-      id: hid,
-      entity: recIds.length ? e : "handpick",
-      title: String(r.name || hid),
-      url,
-      icon: getModel(e)?.icon,
-      recordId: recIds.length === 1 ? recIds[0] : undefined,
-      query:
-        recIds.length > 1 ? sortedQuery(url.split("?")[1] || "") : undefined,
-    };
-  });
+  return usePicks(
+    "handpick",
+    enabled,
+    (r) => {
+      const e = String(r.entity ?? "");
+      const hid = String(r.id);
+      const recIds = ids[hid] || [];
+      const url = handpickUrl(hid, e, recIds);
+      return {
+        id: hid,
+        entity: recIds.length ? e : "handpick",
+        title: String(r.name || hid),
+        url,
+        icon: getModel(e)?.icon,
+        recordId: recIds.length === 1 ? recIds[0] : undefined,
+        query:
+          recIds.length > 1 ? sortedQuery(url.split("?")[1] || "") : undefined,
+        object: e,
+      };
+    },
+    pageSize,
+  );
 };

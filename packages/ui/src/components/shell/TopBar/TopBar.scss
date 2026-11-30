@@ -192,6 +192,33 @@ $topbar-height: 50px;
     }
   }
 }
+// - sitemap: menu of the apps (objects), favorites, selections, handpicks
+.evo-nav-menu-pos {
+  position: absolute;
+  top: 9px;
+  right: 58px;
+  &.with-login {
+    right: 120px;
+  }
+  .evo-action-menu-btn {
+    padding: 4px;
+    > svg {
+      fill: $color-almostwhite;
+    }
+    &:hover,
+    &[aria-expanded="true"] {
+      background-color: rgba(255, 255, 255, 0.15);
+      > svg {
+        fill: $color-blue1;
+      }
+    }
+  }
+  .evo-action-menu-list {
+    top: calc(100% + 6px);
+    min-width: 180px;
+  }
+}
+
 // - "Log in" link (anonymous visitors)
 a.evo-user {
   right: 62px;
