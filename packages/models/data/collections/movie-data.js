@@ -1,6 +1,7 @@
 export const movie = [
   {
     title: "I Am Legend",
+    genre: [1, 6, 8],
     director: 1,
     actors: [1],
     pix: "movies/i-legend.jpg",
@@ -9,6 +10,7 @@ export const movie = [
   },
   {
     title: "WALL·E",
+    genre: [3, 2, 13],
     director: 2,
     actors: [63, 64],
     pix: "movies/wall-e.jpg",
@@ -17,6 +19,7 @@ export const movie = [
   },
   {
     title: "The Chronicles of Riddick",
+    genre: [1, 2, 11],
     director: 3,
     actors: [2],
     pix: "movies/riddick.jpg",
@@ -25,6 +28,7 @@ export const movie = [
   },
   {
     title: "The Power",
+    genre: [6, 11],
     director: 50,
     actors: [65, 67, 66, 68],
     pix: "movies/the-power.jpg",
@@ -33,6 +37,7 @@ export const movie = [
   },
   {
     title: "The Boys",
+    genre: [1, 4, 5],
     director: 51,
     actors: [69, 70, 71, 72],
     pix: "movies/boys.jpg",
@@ -41,6 +46,7 @@ export const movie = [
   },
   {
     title: "Underworld",
+    genre: [1, 7, 12],
     director: 4,
     actors: [3],
     pix: "movies/underworld.jpg",
@@ -49,6 +55,7 @@ export const movie = [
   },
   {
     title: "The Man from Earth",
+    genre: [6, 7, 11],
     director: 5,
     actors: [73, 74, 75],
     pix: "movies/man-earth.jpg",
@@ -57,6 +64,7 @@ export const movie = [
   },
   {
     title: "Limitless",
+    genre: [9, 11, 12],
     director: 6,
     actors: [4],
     pix: "movies/limitless.jpg",
@@ -65,6 +73,7 @@ export const movie = [
   },
   {
     title: "Cloud Atlas",
+    genre: [6, 9, 11],
     director: 7,
     actors: [5, 6, 7],
     pix: "movies/cloud-atlas.jpg",
@@ -73,6 +82,7 @@ export const movie = [
   },
   {
     title: "Valerian and the City of a Thousand Planets",
+    genre: [1, 2, 7],
     director: 8,
     actors: [8, 9],
     pix: "movies/valerian.jpg",
@@ -81,6 +91,7 @@ export const movie = [
   },
   {
     title: "Wonder Woman",
+    genre: [1, 2, 7],
     director: 9,
     actors: [10],
     pix: "movies/wwoman.jpg",
@@ -89,6 +100,7 @@ export const movie = [
   },
   {
     title: "The Butterfly Effect",
+    genre: [6, 11, 12],
     director: 10,
     actors: [11],
     pix: "movies/butterfly.jpg",
@@ -97,6 +109,7 @@ export const movie = [
   },
   {
     title: "Sense8",
+    genre: [6, 9, 11],
     director: 7,
     actors: [76, 77, 78, 79],
     pix: "movies/sense8.jpg",
@@ -105,6 +118,7 @@ export const movie = [
   },
   {
     title: "Serenity",
+    genre: [1, 2, 11],
     director: 11,
     actors: [12],
     pix: "movies/serenity.jpg",
@@ -113,6 +127,7 @@ export const movie = [
   },
   {
     title: "Arcane",
+    genre: [3, 1, 2],
     director: 52,
     actors: [80, 48, 81, 82],
     pix: "movies/arcane.jpg",
@@ -121,6 +136,7 @@ export const movie = [
   },
   {
     title: "The Giver",
+    genre: [6, 10, 11],
     director: 12,
     actors: [13, 14],
     pix: "movies/giver.jpg",
@@ -129,6 +145,7 @@ export const movie = [
   },
   {
     title: "Alita: Battle Angel",
+    genre: [1, 2, 11],
     director: 13,
     actors: [15],
     pix: "movies/alita.jpg",
@@ -137,6 +154,7 @@ export const movie = [
   },
   {
     title: "WarGames",
+    genre: [11, 12],
     director: 14,
     actors: [16],
     pix: "movies/wargames.jpg",
@@ -145,6 +163,7 @@ export const movie = [
   },
   {
     title: "Alien",
+    genre: [8, 11],
     director: 15,
     actors: [17],
     pix: "movies/alien.jpg",
@@ -153,6 +172,7 @@ export const movie = [
   },
   {
     title: "Jupiter Ascending",
+    genre: [1, 2, 11],
     director: 7,
     actors: [18, 19],
     pix: "movies/jupiter.jpg",
@@ -161,6 +181,7 @@ export const movie = [
   },
   {
     title: "Avalon",
+    genre: [1, 6, 7],
     director: 16,
     actors: [83],
     pix: "movies/avalon.jpg",
@@ -169,6 +190,7 @@ export const movie = [
   },
   {
     title: "Ready Player One",
+    genre: [1, 2, 11],
     director: 17,
     actors: [20],
     pix: "movies/rp1.jpg",
@@ -177,6 +199,7 @@ export const movie = [
   },
   {
     title: "eXistenZ",
+    genre: [8, 11, 12],
     director: 18,
     actors: [21, 22],
     pix: "movies/existenz.jpg",
@@ -185,6 +208,7 @@ export const movie = [
   },
   {
     title: "The Mandalorian",
+    genre: [1, 2, 7],
     director: 35,
     actors: [23],
     pix: "movies/mandolorian.jpg",
@@ -193,6 +217,7 @@ export const movie = [
   },
   {
     title: "True Blood",
+    genre: [6, 7, 9],
     director: 53,
     actors: [24],
     pix: "movies/true-blood.jpg",
@@ -201,6 +226,7 @@ export const movie = [
   },
   {
     title: "Game of Thrones",
+    genre: [1, 2, 6],
     director: 54,
     actors: [25],
     pix: "movies/game-of-thrones.jpg",
@@ -209,6 +235,7 @@ export const movie = [
   },
   {
     title: "Heroes",
+    genre: [6, 11, 12],
     director: 55,
     actors: [88, 89, 90, 91],
     pix: "movies/heroes.jpg",
@@ -217,6 +244,7 @@ export const movie = [
   },
   {
     title: "Don't Look Up",
+    genre: [4, 6, 11],
     director: 19,
     actors: [26, 27, 14],
     pix: "movies/dontlookup.jpg",
@@ -225,6 +253,7 @@ export const movie = [
   },
   {
     title: "Foundation",
+    genre: [6, 11],
     director: 56,
     actors: [28, 29],
     pix: "movies/foundation.jpg",
@@ -233,6 +262,7 @@ export const movie = [
   },
   {
     title: "Matrix",
+    genre: [1, 11],
     director: 7,
     actors: [30, 31, 7],
     pix: "movies/matrix.jpg",
@@ -241,6 +271,7 @@ export const movie = [
   },
   {
     title: "Dark City",
+    genre: [9, 11, 12],
     director: 20,
     actors: [32],
     pix: "movies/dark-city.jpg",
@@ -249,6 +280,7 @@ export const movie = [
   },
   {
     title: "Gattaca",
+    genre: [6, 11, 12],
     director: 21,
     actors: [33, 34, 21],
     pix: "movies/gattaca.jpg",
@@ -257,6 +289,7 @@ export const movie = [
   },
   {
     title: "Altered Carbon",
+    genre: [1, 6, 11],
     director: 57,
     actors: [35],
     pix: "movies/altered-carbon.jpg",
@@ -265,6 +298,7 @@ export const movie = [
   },
   {
     title: "Blade Runner",
+    genre: [1, 6, 11],
     director: 15,
     actors: [36],
     pix: "movies/bladerunner.jpg",
@@ -273,6 +307,7 @@ export const movie = [
   },
   {
     title: "V for Vendetta",
+    genre: [1, 6, 11],
     director: 22,
     actors: [37, 7],
     pix: "movies/vendetta.jpg",
@@ -281,6 +316,7 @@ export const movie = [
   },
   {
     title: "The Fifth Element",
+    genre: [1, 2, 11],
     director: 8,
     actors: [38, 39],
     pix: "movies/fifthelem.jpg",
@@ -289,6 +325,7 @@ export const movie = [
   },
   {
     title: "Star Wars",
+    genre: [1, 2, 7],
     director: 23,
     actors: [40, 36, 41],
     pix: "movies/star-wars.jpg",
@@ -297,6 +334,7 @@ export const movie = [
   },
   {
     title: "Avatar",
+    genre: [1, 2, 7],
     director: 24,
     actors: [42, 43, 17],
     pix: "movies/avatar.jpg",
@@ -305,6 +343,7 @@ export const movie = [
   },
   {
     title: "Dune",
+    genre: [1, 2, 6],
     director: 25,
     actors: [44, 45],
     pix: "movies/dune.jpg",
@@ -313,6 +352,7 @@ export const movie = [
   },
   {
     title: "K-PAX",
+    genre: [6, 11],
     director: 26,
     actors: [13],
     pix: "movies/kpax.jpg",
@@ -321,6 +361,7 @@ export const movie = [
   },
   {
     title: "Inception",
+    genre: [1, 2, 11],
     director: 27,
     actors: [26, 46, 47],
     pix: "movies/inception.jpg",
@@ -329,6 +370,7 @@ export const movie = [
   },
   {
     title: "Fallout",
+    genre: [1, 2, 6],
     director: 58,
     actors: [48],
     pix: "movies/fallout.jpg",
@@ -337,6 +379,7 @@ export const movie = [
   },
   {
     title: "3 Body Problem",
+    genre: [2, 6, 9],
     director: 59,
     actors: [94, 95, 96, 97, 98],
     pix: "movies/3-body-prob.jpg",
@@ -345,6 +388,7 @@ export const movie = [
   },
   {
     title: "Stargate",
+    genre: [1, 2, 11],
     director: 28,
     actors: [49],
     pix: "movies/stargate.jpg",
@@ -353,6 +397,7 @@ export const movie = [
   },
   {
     title: "Ender's Game",
+    genre: [1, 2, 11],
     director: 29,
     actors: [50, 36],
     pix: "movies/enders.jpg",
@@ -361,6 +406,7 @@ export const movie = [
   },
   {
     title: "Guardians of the Galaxy",
+    genre: [1, 2, 4],
     director: 30,
     actors: [51, 43, 2, 4, 29],
     pix: "movies/guardian-galaxy.jpg",
@@ -369,6 +415,7 @@ export const movie = [
   },
   {
     title: "X-Men",
+    genre: [1, 2, 11],
     director: 31,
     actors: [52, 6, 24],
     pix: "movies/xmen.jpg",
@@ -377,6 +424,7 @@ export const movie = [
   },
   {
     title: "John Carter",
+    genre: [1, 2, 11],
     director: 2,
     actors: [53],
     pix: "movies/johncarter.jpg",
@@ -385,6 +433,7 @@ export const movie = [
   },
   {
     title: "Abigail",
+    genre: [2, 7],
     director: 60,
     actors: [99, 100],
     pix: "movies/abigail.jpg",
@@ -393,6 +442,7 @@ export const movie = [
   },
   {
     title: "Umbrella Academy",
+    genre: [1, 2, 4],
     director: 61,
     actors: [47, 54],
     pix: "movies/umbrella.jpg",
@@ -401,6 +451,7 @@ export const movie = [
   },
   {
     title: "TRON",
+    genre: [1, 2, 11],
     director: 32,
     actors: [13],
     pix: "movies/tron.jpg",
@@ -409,6 +460,7 @@ export const movie = [
   },
   {
     title: "Ghost in the Shell",
+    genre: [3, 1, 5],
     director: 16,
     actors: [101, 102],
     pix: "movies/ghost-in-shell.jpg",
@@ -417,6 +469,7 @@ export const movie = [
   },
   {
     title: "Akira",
+    genre: [3, 1, 6],
     director: 33,
     actors: [103, 104],
     pix: "movies/akira.jpg",
@@ -425,6 +478,7 @@ export const movie = [
   },
   {
     title: "Doctor Strange",
+    genre: [1, 2, 7],
     director: 34,
     actors: [55],
     pix: "movies/dr-strange.jpg",
@@ -433,6 +487,7 @@ export const movie = [
   },
   {
     title: "Iron Man",
+    genre: [1, 2, 11],
     director: 35,
     actors: [56],
     pix: "movies/ironman.jpg",
@@ -441,6 +496,7 @@ export const movie = [
   },
   {
     title: "The Island",
+    genre: [1, 2, 11],
     director: 36,
     actors: [57, 58],
     pix: "movies/island.jpg",
@@ -449,6 +505,7 @@ export const movie = [
   },
   {
     title: "Déjà Vu",
+    genre: [1, 5, 11],
     director: 37,
     actors: [59],
     pix: "movies/dejavu.jpg",
@@ -457,6 +514,7 @@ export const movie = [
   },
   {
     title: "Minority Report",
+    genre: [1, 5, 9],
     director: 17,
     actors: [60],
     pix: "movies/minority-report.jpg",
@@ -465,6 +523,7 @@ export const movie = [
   },
   {
     title: "Amélie",
+    genre: [4, 10],
     director: 38,
     actors: [61],
     language: 2,
@@ -472,6 +531,7 @@ export const movie = [
   },
   {
     title: "Ridicule",
+    genre: [4, 6, 14],
     director: 39,
     actors: [62],
     language: 2,
@@ -479,6 +539,7 @@ export const movie = [
   },
   {
     title: "La belle verte",
+    genre: [4, 11],
     title_us: "Beautiful Green",
     director: 40,
     actors: [105, 106],
@@ -487,6 +548,7 @@ export const movie = [
   },
   {
     title: "Gazon maudit",
+    genre: [4, 10],
     title_us: "French Twist",
     director: 41,
     actors: [107, 108, 109],
@@ -495,6 +557,7 @@ export const movie = [
   },
   {
     title: "Le dîner de cons",
+    genre: [4],
     title_us: "The Dinner Game",
     director: 42,
     actors: [110, 111],
@@ -503,6 +566,7 @@ export const movie = [
   },
   {
     title: "Intouchables",
+    genre: [15, 4, 6],
     title_us: "The Intouchables",
     director: 43,
     actors: [112, 113],
@@ -511,6 +575,7 @@ export const movie = [
   },
   {
     title: "La vie est un long fleuve tranquille",
+    genre: [4],
     title_us: "Life Is a Long Quiet River",
     director: 44,
     actors: [114, 115],
@@ -519,6 +584,7 @@ export const movie = [
   },
   {
     title: "La guerre du feu",
+    genre: [2, 6],
     title_us: "Quest for Fire",
     director: 45,
     actors: [116, 117, 118],
@@ -527,6 +593,7 @@ export const movie = [
   },
   {
     title: "La cité des enfants perdus",
+    genre: [7, 11],
     title_us: "The city of lost children",
     director: 38,
     actors: [117, 119, 120],
@@ -535,6 +602,7 @@ export const movie = [
   },
   {
     title: "Nikita",
+    genre: [1, 5, 12],
     title_us: "Nikita",
     director: 8,
     actors: [121, 122, 123],
@@ -543,6 +611,7 @@ export const movie = [
   },
   {
     title: "Angel-A",
+    genre: [4, 6, 7],
     title_us: "Angel-A",
     director: 8,
     actors: [124, 125],
@@ -551,6 +620,7 @@ export const movie = [
   },
   {
     title: "Le Grand Blond avec une chaussure noire",
+    genre: [4, 12],
     title_us: "The Tall Blond Man with One Black Shoe",
     director: 46,
     actors: [126, 127, 128],
@@ -559,6 +629,7 @@ export const movie = [
   },
   {
     title: "La Planète Sauvage",
+    genre: [3, 11],
     title_us: "Fantastic Planet",
     director: 47,
     language: 2,
@@ -566,6 +637,7 @@ export const movie = [
   },
   {
     title: "La Révolution",
+    genre: [6, 7, 14],
     director: 62,
     actors: [129, 130, 131],
     language: 2,
@@ -573,6 +645,7 @@ export const movie = [
   },
   {
     title: "Le Père Noël est une ordure",
+    genre: [4, 5],
     director: 48,
     actors: [110, 132, 108, 133, 134, 135],
     language: 2,
@@ -580,6 +653,7 @@ export const movie = [
   },
   {
     title: "Le Grand Bleu",
+    genre: [2, 6, 16],
     title_us: "The Big Blue",
     director: 8,
     actors: [136, 123, 137],
@@ -588,6 +662,7 @@ export const movie = [
   },
   {
     title: "Cyrano de Bergerac",
+    genre: [4, 6, 10],
     title_us: "Cyrano",
     director: 49,
     actors: [138, 139, 140],
