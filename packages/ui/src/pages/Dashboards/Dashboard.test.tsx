@@ -97,7 +97,7 @@ describe("Dashboard", () => {
     expect(screen.getByText(/Unknown object or field/)).toBeInTheDocument();
   });
 
-  it("removes a graph in setup mode (editors), after a confirmation", async () => {
+  it("removes a graph in setup mode (editors), on Save", async () => {
     setSession({
       authEnabled: true,
       user: { id: 1, email: "a@b.c", role: "editor" },
@@ -115,16 +115,63 @@ describe("Dashboard", () => {
     fireEvent.click(
       screen.getByRole("button", { name: 'Remove "Tasks by Priority"' }),
     );
-    expect(
-      screen.getByText(
-        'Remove the graph "Tasks by Priority" from the dashboard?',
-      ),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    // - gone from the draft, not deleted yet
+    expect(screen.queryByTestId("graph-1")).toBeNull();
+    expect(urls.some((u) => u.startsWith("DELETE"))).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(
         urls.some(
           (u) => u.startsWith("DELETE") && u.includes("dashboard_graph/1"),
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("drops the changes on Cancel", async () => {
+    setSession({
+      authEnabled: true,
+      user: { id: 1, email: "a@b.c", role: "editor" },
+      role: "editor",
+    });
+    renderAt("/dashboards/4");
+    await screen.findByText("Tasks by Priority");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Set up the dashboard" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: 'Remove "Tasks by Priority"' }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByTestId("graph-1")).toBeInTheDocument();
+    expect(urls.some((u) => u.startsWith("DELETE"))).toBe(false);
+  });
+
+  it("renames a graph inline in setup mode (editors)", async () => {
+    setSession({
+      authEnabled: true,
+      user: { id: 1, email: "a@b.c", role: "editor" },
+      role: "editor",
+    });
+    renderAt("/dashboards/4");
+    await screen.findByText("Tasks by Priority");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Set up the dashboard" }),
+    );
+    const input = screen.getByRole("textbox", { name: "Title of the graph" });
+    expect(input).toHaveValue("Tasks by Priority");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "Open tasks" } });
+    fireEvent.blur(input);
+    // - saved on Save (not before)
+    expect(patches).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(
+        patches.some(
+          (p) =>
+            p.path.includes("dashboard_graph/1") &&
+            p.body.title === "Open tasks",
         ),
       ).toBe(true),
     );
@@ -143,7 +190,7 @@ describe("Dashboard", () => {
     ).toBeNull();
   });
 
-  it("moves (drag and drop) and resizes the graphs in setup mode", async () => {
+  it("moves (drag and drop) and resizes the graphs in setup mode, on Save", async () => {
     setSession({
       authEnabled: true,
       user: { id: 1, email: "a@b.c", role: "editor" },
@@ -158,24 +205,20 @@ describe("Dashboard", () => {
     const edge = screen.getByRole("slider", { name: "Width of Gone" });
     expect(edge).toHaveAttribute("aria-valuenow", "1");
     fireEvent.keyDown(edge, { key: "ArrowRight" });
-    await waitFor(() =>
-      expect(patches).toContainEqual({
-        path: expect.stringContaining("dashboard_graph/2"),
-        body: { width: 2 },
-      }),
-    );
     expect(
       screen.getByRole("slider", { name: "Width of Gone" }),
     ).toHaveAttribute("aria-valuenow", "2");
     // - move: "Gone" dropped before "Tasks by Priority"
-    patches = [];
     fireEvent.dragStart(screen.getByTestId("graph-2"));
     fireEvent.dragOver(screen.getByTestId("graph-1"));
     fireEvent.drop(screen.getByTestId("graph-1"));
+    // - saved on Save (not before)
+    expect(patches).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(patches.length).toBe(2));
     expect(patches).toContainEqual({
       path: expect.stringContaining("dashboard_graph/2"),
-      body: { position: 1 },
+      body: { position: 1, width: 2 },
     });
     expect(patches).toContainEqual({
       path: expect.stringContaining("dashboard_graph/1"),

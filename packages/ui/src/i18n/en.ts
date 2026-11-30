@@ -281,12 +281,11 @@ export const i18n_dashboard: Record<string, string> = {
   badGraph: 'Unknown object or field: "{0}" / "{1}".',
   setup: "Set up the dashboard",
   removeGraph: 'Remove "{0}"',
-  removeTitle: "Remove graph",
-  removeConfirm: 'Remove the graph "{0}" from the dashboard?',
-  removed: "Graph removed.",
+  saved: "Dashboard saved.",
   width: "Width of {0}",
+  graphTitle: "Title of the graph",
   setupHelp:
-    "Drag the graphs to move them, drag their right edge to resize them, x to remove them.",
+    "Drag the graphs to move them, drag their right edge to resize them, click their title to rename them, x to remove them. Save to keep the changes.",
 };
 
 // --- comments ---

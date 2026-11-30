@@ -6,10 +6,11 @@
 // applied to all the graphs of that object (on top of their own filters;
 // for the same field, the dashboard filter wins). Kept in the url as
 // "f.{object}={filters}".
-// Editors: the setup icon (top right) shows an "x" on the graphs, to remove
-// them from the dashboard (after a confirmation), and lets them be moved
-// (drag and drop) and resized (drag their right edge, by column). The new
-// layout is saved right away (positions and widths of the graphs).
+// Editors: the setup icon (top right) shows a bar w/ Cancel and Save on top,
+// an "x" on the graphs to remove them from the dashboard, lets their titles
+// be edited inline, and lets them be moved (drag and drop) and resized (drag
+// their right edge, by column). The changes are kept as a draft until Save
+// (Cancel: dropped).
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
@@ -30,8 +31,8 @@ import { getModel, useModelsVersion } from "utils/moMa";
 import { capitalize, evoPath } from "utils/format";
 import { useCan } from "utils/session";
 import url from "utils/url";
-import { useDeleteOne, useMany, useOne } from "dao/queries";
-import { updateOne } from "dao/dao";
+import { useMany, useOne } from "dao/queries";
+import { deleteOne, updateOne } from "dao/dao";
 import {
   clampWidth,
   layoutChanges,
@@ -43,7 +44,6 @@ import ErrorBoundary from "components/ErrorBoundary";
 import Alert from "components/ui/Alert/Alert";
 import Spinner from "components/ui/Spinner/Spinner";
 import Button from "components/ui/Button/Button";
-import Modal from "components/ui/Modal/Modal";
 import Chart from "components/views/analytics/Charts/Chart";
 import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
 import type { ChartType } from "components/views/analytics/Charts/chartProps";
@@ -95,6 +95,8 @@ const DashboardFilter = ({
 interface SetupProps {
   /** "x" to remove the graph */
   onRemove: () => void;
+  /** New title of the graph (edited inline) */
+  onRename: (title: string) => void;
   onDragStart: (e: DragEvent) => void;
   onDragEnd: () => void;
   onDragOver: (e: DragEvent) => void;
@@ -106,12 +108,62 @@ interface SetupProps {
   dropAfter: boolean;
 }
 
+// - title of a graph in the setup mode: an input, saved on Enter or blur
+// - (Escape: back to the saved title)
+const GraphTitleInput = ({
+  title,
+  onRename,
+  onEditing,
+}: {
+  title: string;
+  onRename: (title: string) => void;
+  /** true while the input has the focus (the graph is not draggable then) */
+  onEditing: (editing: boolean) => void;
+}) => {
+  const [value, setValue] = useState(title);
+  const [prev, setPrev] = useState(title);
+  // - saved title changed (ex: after the save): shown
+  if (title !== prev) {
+    setPrev(title);
+    setValue(title);
+  }
+  const save = () => {
+    const v = value.trim();
+    if (v && v !== title) onRename(v);
+    else setValue(title);
+  };
+  return (
+    <input
+      type="text"
+      className="evo-dashboard-title"
+      value={value}
+      maxLength={200}
+      aria-label={i18n.graphTitle}
+      onChange={(e) => setValue(e.target.value)}
+      onFocus={() => onEditing(true)}
+      onBlur={() => {
+        onEditing(false);
+        save();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+        else if (e.key === "Escape") {
+          setValue(title);
+          // - blur after the reset (no save)
+          setTimeout(() => (e.target as HTMLInputElement).blur());
+        }
+      }}
+    />
+  );
+};
+
 const DashboardGraph = ({
   graph,
   columns,
   span,
   setup,
   filters,
+  titleDraft,
 }: {
   graph: RecordData;
   /** Filters of the dashboard for the object of the graph */
@@ -121,6 +173,8 @@ const DashboardGraph = ({
   span: number;
   /** Setup mode (editors) */
   setup?: SetupProps;
+  /** Title edited (setup mode, not saved yet) */
+  titleDraft?: string;
 }) => {
   const m = getModel(String(graph.entity ?? ""));
   const f = m?.fieldsH?.[String(graph.field ?? "")];
@@ -133,7 +187,9 @@ const DashboardGraph = ({
   );
   const graphFilters = inList ? graph.filters : full?.filters;
   const style = { gridColumn: `span ${span}` };
-  const title = String(graph.title ?? "");
+  const title = titleDraft ?? String(graph.title ?? "");
+  // - title being edited: the graph is not draggable (text selection)
+  const [editing, setEditing] = useState(false);
   const css = classnames("evo-dashboard-graph", {
     "in-setup": !!setup,
     dragged: setup?.dragged,
@@ -142,7 +198,7 @@ const DashboardGraph = ({
   });
   const boxProps = setup
     ? {
-        draggable: true,
+        draggable: !editing,
         onDragStart: setup.onDragStart,
         onDragEnd: setup.onDragEnd,
         onDragOver: setup.onDragOver,
@@ -172,8 +228,8 @@ const DashboardGraph = ({
     <button
       type="button"
       className="evo-dashboard-remove"
-      aria-label={i18n.removeGraph.replace("{0}", String(graph.title ?? ""))}
-      title={i18n.removeGraph.replace("{0}", String(graph.title ?? ""))}
+      aria-label={i18n.removeGraph.replace("{0}", title)}
+      title={i18n.removeGraph.replace("{0}", title)}
       onClick={setup.onRemove}
     >
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
@@ -188,7 +244,7 @@ const DashboardGraph = ({
         {setupTools}
         <Alert
           type="warning"
-          title={String(graph.title ?? "")}
+          title={title}
           message={i18n.badGraph
             .replace("{0}", String(graph.entity ?? ""))
             .replace("{1}", String(graph.field ?? ""))}
@@ -210,7 +266,17 @@ const DashboardGraph = ({
         <Chart
           entity={m.id}
           field={f}
-          title={String(graph.title || f.label)}
+          title={
+            setup ? (
+              <GraphTitleInput
+                title={title || f.label}
+                onRename={setup.onRename}
+                onEditing={setEditing}
+              />
+            ) : (
+              title || f.label
+            )
+          }
           query={query}
           chartType={chartTypeOf[lovId(graph.chartType)] || "bars"}
           size={span > 1 || columns === 1 ? "large" : "small"}
@@ -225,11 +291,14 @@ const Dashboard = () => {
   useModelsVersion(); // - re-render when the models change
   const { id = "" } = useParams<{ id: string }>();
   const canEdit = useCan("editor");
-  // - setup mode (editors): an "x" on the graphs to remove them
+  // - setup mode (editors): changes kept as a draft until Save
   const [setup, setSetup] = useState(false);
-  const [toRemove, setToRemove] = useState<RecordData | null>(null);
   // - setup mode: layout being changed (null: as saved)
   const [draft, setDraft] = useState<DashboardLayout | null>(null);
+  // - setup mode: new titles (by graph id) and graphs removed
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
   const [dragged, setDragged] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const resizing = useRef(false);
@@ -246,15 +315,6 @@ const Dashboard = () => {
     setSearchParams(next, { replace: true });
   };
   const queryClient = useQueryClient();
-  const deleteGraph = useDeleteOne("dashboard_graph");
-  const removeGraph = () => {
-    if (!toRemove) return;
-    deleteGraph.mutate(String(toRemove.id), {
-      onSuccess: () => toast.success(i18n.removed),
-      onError: (err) => toast.error(err.message),
-      onSettled: () => setToRemove(null),
-    });
-  };
   const ok = !!getModel("dashboard") && !!getModel("dashboard_graph");
   const {
     data: dashboard,
@@ -275,8 +335,9 @@ const Dashboard = () => {
   const columns = Math.min(4, Math.max(1, Number(dashboard?.columns) || 2));
 
   // - layout shown: the draft (setup), w/ the graphs added or removed since
+  // - (w/o the graphs removed in the draft)
   const saved = layoutOf(rows);
-  const layout: DashboardLayout = draft
+  const shown = draft
     ? {
         order: [
           ...draft.order.filter((gid) => saved.order.includes(gid)),
@@ -285,30 +346,59 @@ const Dashboard = () => {
         widths: { ...saved.widths, ...draft.widths },
       }
     : saved;
+  const layout: DashboardLayout = {
+    ...shown,
+    order: shown.order.filter((gid) => !removed.includes(gid)),
+  };
   const spanOf = (gid: string) => clampWidth(layout.widths[gid] || 1, columns);
 
-  // - saves the changes of the layout (positions and widths of the graphs)
-  const saveLayout = async (next: DashboardLayout) => {
-    setDraft(next);
-    const changes = layoutChanges(rows, next);
+  // - changes of the layout (positions and widths of the graphs): draft
+  const saveLayout = (next: DashboardLayout) => setDraft(next);
+  const renameGraph = (gid: string, title: string) =>
+    setTitles((t) => ({ ...t, [gid]: title }));
+  const resetDraft = () => {
+    setDraft(null);
+    setTitles({});
+    setRemoved([]);
+  };
+  const toggleSetup = () => {
+    setSetup(!setup);
+    resetDraft();
+  };
+  // - saves the draft: graphs removed, then positions, widths and titles
+  const saveSetup = async () => {
+    const changes: Record<string, RecordData> = layoutChanges(rows, layout);
+    Object.entries(titles).forEach(([gid, title]) => {
+      const row = rows.find((g) => String(g.id) === gid);
+      if (row && !removed.includes(gid) && title !== String(row.title ?? "")) {
+        changes[gid] = { ...changes[gid], title };
+      }
+    });
+    if (!removed.length && !Object.keys(changes).length) {
+      toggleSetup();
+      return;
+    }
+    setSaving(true);
     try {
+      await Promise.all(
+        removed.map((gid) => deleteOne("dashboard_graph", gid)),
+      );
       await Promise.all(
         Object.entries(changes).map(([gid, c]) =>
           updateOne("dashboard_graph", gid, c),
         ),
       );
-      if (Object.keys(changes).length) {
-        queryClient.invalidateQueries({
-          queryKey: ["evol", "dashboard_graph"],
-        });
-      }
+      await queryClient.invalidateQueries({
+        queryKey: ["evol", "dashboard_graph"],
+      });
+      toast.success(i18n.saved);
+      setSetup(false);
+      resetDraft();
     } catch (err) {
       toast.error((err as Error).message);
+    } finally {
+      setSaving(false);
     }
-  };
-  const toggleSetup = () => {
-    setSetup(!setup);
-    setDraft(null);
   };
 
   // - move (drag and drop): before or after the graph under the pointer
@@ -377,7 +467,8 @@ const Dashboard = () => {
     if (!canEdit || !setup) return undefined;
     const gid = String(g.id);
     return {
-      onRemove: () => setToRemove(g),
+      onRemove: () => setRemoved((r) => [...r, gid]),
+      onRename: (title) => renameGraph(gid, title),
       onDragStart: (e) => {
         if (resizing.current) {
           e.preventDefault();
@@ -462,8 +553,21 @@ const Dashboard = () => {
           {String(dashboard.description)}
         </p>
       ) : null}
-      {canEdit && setup && rows.length > 0 && (
-        <p className="evo-dashboard-help">{i18n.setupHelp}</p>
+      {canEdit && setup && (
+        <div className="evo-dashboard-bar noprint" role="toolbar">
+          <span>{i18n.setupHelp}</span>
+          <Button
+            type="default"
+            label={i18n_actions.cancel}
+            onClick={toggleSetup}
+          />
+          <Button
+            type="primary"
+            icon="save"
+            label={i18n_actions.save}
+            onClick={saving ? null : saveSetup}
+          />
+        </div>
       )}
       {entities.length > 0 && (
         <div className="evo-dashboard-filters">
@@ -477,7 +581,7 @@ const Dashboard = () => {
           ))}
         </div>
       )}
-      {rows.length === 0 ? (
+      {layout.order.length === 0 ? (
         <Alert type="info" message={i18n.empty} />
       ) : (
         <ErrorBoundary>
@@ -497,34 +601,12 @@ const Dashboard = () => {
                   span={spanOf(gid)}
                   setup={setupOf(g, index)}
                   filters={filtersOf(String(g.entity ?? ""))}
+                  titleDraft={titles[gid]}
                 />
               ) : null;
             })}
           </div>
         </ErrorBoundary>
-      )}
-      {toRemove && (
-        <Modal
-          isOpen
-          onClose={() => setToRemove(null)}
-          title={i18n.removeTitle}
-          width={380}
-          footer={
-            <>
-              <Button
-                label={i18n_actions.cancel}
-                onClick={() => setToRemove(null)}
-              />
-              <Button
-                type="primary"
-                label={i18n_actions.ok}
-                onClick={removeGraph}
-              />
-            </>
-          }
-        >
-          {i18n.removeConfirm.replace("{0}", String(toRemove.title ?? ""))}
-        </Modal>
       )}
     </div>
   );

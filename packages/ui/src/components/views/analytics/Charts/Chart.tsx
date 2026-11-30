@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import classnames from "classnames";
 import { chartLink } from "utils/chartLink";
@@ -125,8 +126,8 @@ export interface ChartProps {
   entity: string;
   /** Field to aggregate data by */
   field: Field;
-  /** Chart title */
-  title: string;
+  /** Chart title (or an element, ex: an input to edit it) */
+  title: ReactNode;
   /** Filters and search (from the URL) */
   query?: ManyQueryOptions;
   size?: ChartSize;
