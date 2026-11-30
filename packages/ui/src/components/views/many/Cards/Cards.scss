@@ -51,6 +51,20 @@
   }
 }
 
+// - title of a card: only its text is cut ("..."), the comments and the
+// - favorite star stay visible on its right
+.evol-cards > .panel > div.card-title > h2 {
+  display: flex;
+  align-items: center;
+  > a:first-child {
+    min-width: 0;
+    @include ellipsis();
+  }
+  > .card-comments,
+  > .card-favorite {
+    flex-shrink: 0;
+  }
+}
 .card-title {
   margin-bottom: 20px;
   // - room for the menu (⋮) on the right of the title
