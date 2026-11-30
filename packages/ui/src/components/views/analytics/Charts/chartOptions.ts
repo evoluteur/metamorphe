@@ -16,6 +16,27 @@ export const tooltipTheme = {
   },
 };
 
+// - value axis w/ integers only (ex: counts): ticks at integers (no 0.5,
+// - 1.5...), at a "nice" step (1, 2, 5, 10, 20...), ~8 ticks at most.
+// - Returns null if a value is not an integer (default ticks then).
+export const integerAxis = (
+  values: number[],
+  maxTicks = 8,
+): { tickValues: number[]; max: number } | null => {
+  if (!values.every((v) => Number.isInteger(v))) return null;
+  const top = Math.max(1, ...values);
+  const raw = top / maxTicks;
+  const pow = Math.pow(10, Math.floor(Math.log10(Math.max(1, raw))));
+  const step =
+    raw <= 1
+      ? 1
+      : ([1, 2, 5, 10].map((m) => m * pow).find((x) => x >= raw) ?? 10 * pow);
+  const max = Math.ceil(top / step) * step;
+  const tickValues: number[] = [];
+  for (let v = 0; v <= max; v += step) tickValues.push(v);
+  return { tickValues, max };
+};
+
 const chartOptions = {
   colors,
 };

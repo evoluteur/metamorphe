@@ -13,6 +13,7 @@ import {
   innerLabelColor,
   gridColor,
   tooltipTheme,
+  integerAxis,
 } from "./chartOptions";
 
 const theme = {
@@ -30,9 +31,18 @@ const BarsBy = ({
   showLegend = true,
   onClickDatum,
 }: ChartCommonProps) => {
-  const { rows, keys } = useMemo(() => {
+  const { rows, keys, intAxis } = useMemo(() => {
     const { mains, bys } = byGroups(data || []);
+    // - stacked: the axis goes to the highest total of a bar
+    const totals = mains.map((m) =>
+      m.cells.reduce((sum, d) => sum + (Number(d.value) || 0), 0),
+    );
+    const allInts = (data || []).every((d) =>
+      Number.isInteger(Number(d.value) || 0),
+    );
     return {
+      // - integers only (ex: counts): no ticks at 0.5, 1.5...
+      intAxis: allInts ? integerAxis(totals) : null,
       rows: mains.map((m) => {
         const row: Record<string, string | number> = { _label: m.label };
         m.cells.forEach((d) => {
@@ -63,7 +73,16 @@ const BarsBy = ({
           tickPadding: 5,
           tickRotation: rows.length > 6 ? -35 : 0,
         }}
-        axisLeft={{ tickSize: 5, tickPadding: 5, tickRotation: 0 }}
+        {...(intAxis && {
+          valueScale: { type: "linear", min: 0, max: intAxis.max },
+          gridYValues: intAxis.tickValues,
+        })}
+        axisLeft={{
+          ...(intAxis && { tickValues: intAxis.tickValues }),
+          tickSize: 5,
+          tickPadding: 5,
+          tickRotation: 0,
+        }}
         borderColor={{ from: "color", modifiers: [["darker", 1.6]] }}
         padding={0.25}
         labelSkipWidth={12}

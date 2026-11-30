@@ -10,6 +10,7 @@ import {
   innerLabelColor,
   gridColor,
   tooltipTheme,
+  integerAxis,
 } from "./chartOptions";
 
 const theme = {
@@ -27,7 +28,7 @@ const Bars = ({
   showLegend = true,
   onClickDatum,
 }: ChartCommonProps) => {
-  const { cleanData, keys } = useMemo(() => {
+  const { cleanData, keys, intAxis } = useMemo(() => {
     const cleanData: Record<string, string | number> = {};
     data?.forEach((row) => {
       cleanData[row.label] = row.value;
@@ -36,6 +37,8 @@ const Bars = ({
     return {
       cleanData,
       keys: Object.keys(cleanData),
+      // - integers only (ex: counts): no ticks at 0.5, 1.5...
+      intAxis: integerAxis((data || []).map((d) => Number(d.value) || 0)),
     };
   }, [data]);
 
@@ -53,7 +56,12 @@ const Bars = ({
         margin={{ top: 50, right: 130, bottom: 50, left: 60 }}
         colors={colors}
         groupMode="grouped"
+        {...(intAxis && {
+          valueScale: { type: "linear", min: 0, max: intAxis.max },
+          gridYValues: intAxis.tickValues,
+        })}
         axisLeft={{
+          ...(intAxis && { tickValues: intAxis.tickValues }),
           tickSize: 5,
           tickPadding: 5,
           tickRotation: 0,
