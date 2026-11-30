@@ -41,6 +41,14 @@
 }
 
 // - view "Graph" of an object: "Add to Dashboard" at the end of the choices
+// - "+" next to "Group by": a second field ("Split by")
+.evo-graph-page .evo-graph-choices > .evo-graph-add-by {
+  align-self: flex-end;
+  min-width: 36px;
+  padding: 6px 10px;
+  font-size: 1.2em;
+  line-height: 1;
+}
 .evo-graph-page .evo-graph-choices > .evo-graph-add {
   display: flex;
   align-items: flex-end;

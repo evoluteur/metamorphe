@@ -266,6 +266,7 @@ export const i18n_graph: Record<string, string> = {
   field: "Group by",
   objectTitle: "{0} Graph",
   splitBy: "Split by",
+  addSplit: "Split by another field",
   splitNone: "(none)",
   // - last choice of the fields: the network of the app
   network: "Network",

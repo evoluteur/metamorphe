@@ -9,7 +9,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { i18n_charts, i18n_graph as i18n, i18n_nav } from "i18n/i18n";
 import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
@@ -64,9 +64,9 @@ export const graphWorlds = (): { world: string; models: Model[] }[] => {
   return [...worlds.filter((w) => w.world), ...worlds.filter((w) => !w.world)];
 };
 
-// - second field ("Split by", "_by" in the url): off for now (a single
-// - field, "Group by"); the code is kept for later
-export const withSplitBy = false;
+// - "+" next to "Group by" for a second field ("Split by"): hidden for now
+// - (the code is kept; "Split by" is still shown when "_by" is in the url)
+const withAddSplit = false;
 
 // - type of graph asked in the url ("_type=pie", ex: by the chat): set as the
 // - choice of the toggle of the graph, then removed from the url
@@ -90,12 +90,13 @@ const Graph = ({ entity }: GraphProps) => {
   const params = useParams<{ world: string; object: string; field: string }>();
   const { search, pathname } = useLocation();
   const navigate = useNavigate();
+  // - second field ("Split by") asked w/ the "+" (not picked yet)
+  const [byOpen, setByOpen] = useState(false);
   // - filters and search of the object (as in the List view)
   const { query, askedType } = useMemo(() => {
     const q = (url.parseQuery(search) || {}) as ManyQueryOptions;
     const t = q[chartTypeParam] as ChartType | undefined;
     delete q[chartTypeParam];
-    if (!withSplitBy) delete q._by;
     return {
       query: q,
       askedType: t && chartTypes.includes(t) ? t : null,
@@ -131,14 +132,15 @@ const Graph = ({ entity }: GraphProps) => {
     fields.find(fieldInCharts) ||
     fields[0];
   // - second field ("_by"): the counts split by its values (stacked bars)
-  const byFields =
-    withSplitBy && m
-      ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
-      : [];
+  // - shown w/ the "+" next to "Group by" (or when in the url)
+  const byFields = m
+    ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
+    : [];
   const byId =
     query._by && byFields.some((x) => x.id === query._by)
       ? String(query._by)
       : "";
+  const showBy = byFields.length > 0 && (!!byId || byOpen);
   // - type of graph: the last one picked in its toggle (as in the Charts
   // - view), or the one of the field
   const typeKey = m && f ? `${m.id}-charts-${f.id}` : null;
@@ -284,16 +286,33 @@ const Graph = ({ entity }: GraphProps) => {
             </select>
           </label>
         )}
-        {!isNetwork && byFields.length > 0 && (
+        {/* - "+": a second field (the counts split by its values) */}
+        {withAddSplit && !isNetwork && byFields.length > 0 && !showBy && (
+          <button
+            type="button"
+            className="btn btn-default evo-graph-add-by"
+            aria-label={i18n.addSplit}
+            title={i18n.addSplit}
+            onClick={() => setByOpen(true)}
+          >
+            +
+          </button>
+        )}
+        {!isNetwork && showBy && (
           <label>
             <span>{i18n.splitBy}</span>
             <select
               className="form-control"
               value={byId}
+              autoFocus={!byId}
               onChange={(e) => {
                 const q: ManyQueryOptions = { ...query };
                 if (e.target.value) q._by = e.target.value;
-                else delete q._by;
+                else {
+                  // - "(none)": back to the "+"
+                  delete q._by;
+                  setByOpen(false);
+                }
                 go(w?.world ?? "", m?.id, f?.id, q);
               }}
             >

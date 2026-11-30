@@ -64,6 +64,19 @@ describe("Graph (Dashboards)", () => {
     expect(screen.getByText("Tasks by Category")).toBeInTheDocument();
   });
 
+  it("has no + for a second field (hidden for now)", () => {
+    renderAt("/dashboards/graph/demos/todo/priority");
+    expect(screen.queryByLabelText("Split by")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Split by another field" }),
+    ).toBeNull();
+  });
+
+  it("shows Split by when it is in the url", () => {
+    renderAt("/dashboards/graph/demos/todo/priority?_by=category");
+    expect(screen.getByLabelText("Split by")).toHaveValue("category");
+  });
+
   it("takes the type of graph from the url (chat), as a click on its toggle", async () => {
     localStorage.clear();
     renderAt("/dashboards/graph/demos/todo/priority?complete=0&_type=table");
