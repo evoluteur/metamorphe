@@ -13,7 +13,7 @@
    "position": 51,
    "world": "collections",
    "icon": "actor.svg",
-   "title": "Actors",
+   "title": "Movie Actors",
    "table": "movie_actor",
    "name": "actor",
    "namePlural": "actors",
@@ -33,6 +33,7 @@
     {
      "id": "born",
      "type": "integer",
+     "format": "year",
      "label": "Born",
      "help": "Year of birth.",
      "column": "born",
@@ -54,15 +55,6 @@
      "type": "textmultiline",
      "label": "Notes",
      "column": "notes",
-     "width": 12,
-     "height": 4,
-     "inSearch": true
-    },
-    {
-     "id": "profile",
-     "type": "markdown",
-     "label": "Profile",
-     "column": "profile",
      "width": 12,
      "height": 4,
      "inSearch": true
@@ -92,7 +84,7 @@
    "position": 52,
    "world": "collections",
    "icon": "director.svg",
-   "title": "Directors",
+   "title": "Movie Directors",
    "table": "movie_director",
    "name": "director",
    "namePlural": "directors",
@@ -112,6 +104,7 @@
     {
      "id": "born",
      "type": "integer",
+     "format": "year",
      "label": "Born",
      "help": "Year of birth.",
      "column": "born",
@@ -227,6 +220,83 @@
      "column": "year",
      "width": 3,
      "inMany": true
+    },
+    {
+     "id": "genre",
+     "type": "lov",
+     "label": "Genre",
+     "help": "Genres of the movie (one or several).",
+     "column": "genre_ids",
+     "lovTable": "movie_genre",
+     "isArray": true,
+     "width": 6,
+     "inMany": true,
+     "list": [
+      {
+       "id": 1,
+       "text": "Action"
+      },
+      {
+       "id": 2,
+       "text": "Adventure"
+      },
+      {
+       "id": 3,
+       "text": "Animation"
+      },
+      {
+       "id": 4,
+       "text": "Comedy"
+      },
+      {
+       "id": 5,
+       "text": "Crime"
+      },
+      {
+       "id": 6,
+       "text": "Drama"
+      },
+      {
+       "id": 7,
+       "text": "Fantasy"
+      },
+      {
+       "id": 8,
+       "text": "Horror"
+      },
+      {
+       "id": 9,
+       "text": "Mystery"
+      },
+      {
+       "id": 10,
+       "text": "Romance"
+      },
+      {
+       "id": 11,
+       "text": "Sci-Fi"
+      },
+      {
+       "id": 12,
+       "text": "Thriller"
+      },
+      {
+       "id": 13,
+       "text": "Family"
+      },
+      {
+       "id": 14,
+       "text": "History"
+      },
+      {
+       "id": 15,
+       "text": "Biography"
+      },
+      {
+       "id": 16,
+       "text": "Sport"
+      }
+     ]
     },
     {
      "id": "director",
@@ -1288,6 +1358,11 @@
   "movie": [
    {
     "title": "I Am Legend",
+    "genre": [
+     1,
+     6,
+     8
+    ],
     "director": 1,
     "actors": [
      1
@@ -1298,6 +1373,11 @@
    },
    {
     "title": "WALL·E",
+    "genre": [
+     3,
+     2,
+     13
+    ],
     "director": 2,
     "actors": [
      63,
@@ -1309,6 +1389,11 @@
    },
    {
     "title": "The Chronicles of Riddick",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 3,
     "actors": [
      2
@@ -1319,6 +1404,10 @@
    },
    {
     "title": "The Power",
+    "genre": [
+     6,
+     11
+    ],
     "director": 50,
     "actors": [
      65,
@@ -1332,6 +1421,11 @@
    },
    {
     "title": "The Boys",
+    "genre": [
+     1,
+     4,
+     5
+    ],
     "director": 51,
     "actors": [
      69,
@@ -1345,6 +1439,11 @@
    },
    {
     "title": "Underworld",
+    "genre": [
+     1,
+     7,
+     12
+    ],
     "director": 4,
     "actors": [
      3
@@ -1355,6 +1454,11 @@
    },
    {
     "title": "The Man from Earth",
+    "genre": [
+     6,
+     7,
+     11
+    ],
     "director": 5,
     "actors": [
      73,
@@ -1367,6 +1471,11 @@
    },
    {
     "title": "Limitless",
+    "genre": [
+     9,
+     11,
+     12
+    ],
     "director": 6,
     "actors": [
      4
@@ -1377,6 +1486,11 @@
    },
    {
     "title": "Cloud Atlas",
+    "genre": [
+     6,
+     9,
+     11
+    ],
     "director": 7,
     "actors": [
      5,
@@ -1389,6 +1503,11 @@
    },
    {
     "title": "Valerian and the City of a Thousand Planets",
+    "genre": [
+     1,
+     2,
+     7
+    ],
     "director": 8,
     "actors": [
      8,
@@ -1400,6 +1519,11 @@
    },
    {
     "title": "Wonder Woman",
+    "genre": [
+     1,
+     2,
+     7
+    ],
     "director": 9,
     "actors": [
      10
@@ -1410,6 +1534,11 @@
    },
    {
     "title": "The Butterfly Effect",
+    "genre": [
+     6,
+     11,
+     12
+    ],
     "director": 10,
     "actors": [
      11
@@ -1420,6 +1549,11 @@
    },
    {
     "title": "Sense8",
+    "genre": [
+     6,
+     9,
+     11
+    ],
     "director": 7,
     "actors": [
      76,
@@ -1433,6 +1567,11 @@
    },
    {
     "title": "Serenity",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 11,
     "actors": [
      12
@@ -1443,6 +1582,11 @@
    },
    {
     "title": "Arcane",
+    "genre": [
+     3,
+     1,
+     2
+    ],
     "director": 52,
     "actors": [
      80,
@@ -1456,6 +1600,11 @@
    },
    {
     "title": "The Giver",
+    "genre": [
+     6,
+     10,
+     11
+    ],
     "director": 12,
     "actors": [
      13,
@@ -1467,6 +1616,11 @@
    },
    {
     "title": "Alita: Battle Angel",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 13,
     "actors": [
      15
@@ -1477,6 +1631,10 @@
    },
    {
     "title": "WarGames",
+    "genre": [
+     11,
+     12
+    ],
     "director": 14,
     "actors": [
      16
@@ -1487,6 +1645,10 @@
    },
    {
     "title": "Alien",
+    "genre": [
+     8,
+     11
+    ],
     "director": 15,
     "actors": [
      17
@@ -1497,6 +1659,11 @@
    },
    {
     "title": "Jupiter Ascending",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 7,
     "actors": [
      18,
@@ -1508,6 +1675,11 @@
    },
    {
     "title": "Avalon",
+    "genre": [
+     1,
+     6,
+     7
+    ],
     "director": 16,
     "actors": [
      83
@@ -1518,6 +1690,11 @@
    },
    {
     "title": "Ready Player One",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 17,
     "actors": [
      20
@@ -1528,6 +1705,11 @@
    },
    {
     "title": "eXistenZ",
+    "genre": [
+     8,
+     11,
+     12
+    ],
     "director": 18,
     "actors": [
      21,
@@ -1539,6 +1721,11 @@
    },
    {
     "title": "The Mandalorian",
+    "genre": [
+     1,
+     2,
+     7
+    ],
     "director": 35,
     "actors": [
      23
@@ -1549,6 +1736,11 @@
    },
    {
     "title": "True Blood",
+    "genre": [
+     6,
+     7,
+     9
+    ],
     "director": 53,
     "actors": [
      24
@@ -1559,6 +1751,11 @@
    },
    {
     "title": "Game of Thrones",
+    "genre": [
+     1,
+     2,
+     6
+    ],
     "director": 54,
     "actors": [
      25
@@ -1569,6 +1766,11 @@
    },
    {
     "title": "Heroes",
+    "genre": [
+     6,
+     11,
+     12
+    ],
     "director": 55,
     "actors": [
      88,
@@ -1582,6 +1784,11 @@
    },
    {
     "title": "Don't Look Up",
+    "genre": [
+     4,
+     6,
+     11
+    ],
     "director": 19,
     "actors": [
      26,
@@ -1594,6 +1801,10 @@
    },
    {
     "title": "Foundation",
+    "genre": [
+     6,
+     11
+    ],
     "director": 56,
     "actors": [
      28,
@@ -1605,6 +1816,10 @@
    },
    {
     "title": "Matrix",
+    "genre": [
+     1,
+     11
+    ],
     "director": 7,
     "actors": [
      30,
@@ -1617,6 +1832,11 @@
    },
    {
     "title": "Dark City",
+    "genre": [
+     9,
+     11,
+     12
+    ],
     "director": 20,
     "actors": [
      32
@@ -1627,6 +1847,11 @@
    },
    {
     "title": "Gattaca",
+    "genre": [
+     6,
+     11,
+     12
+    ],
     "director": 21,
     "actors": [
      33,
@@ -1639,6 +1864,11 @@
    },
    {
     "title": "Altered Carbon",
+    "genre": [
+     1,
+     6,
+     11
+    ],
     "director": 57,
     "actors": [
      35
@@ -1649,6 +1879,11 @@
    },
    {
     "title": "Blade Runner",
+    "genre": [
+     1,
+     6,
+     11
+    ],
     "director": 15,
     "actors": [
      36
@@ -1659,6 +1894,11 @@
    },
    {
     "title": "V for Vendetta",
+    "genre": [
+     1,
+     6,
+     11
+    ],
     "director": 22,
     "actors": [
      37,
@@ -1670,6 +1910,11 @@
    },
    {
     "title": "The Fifth Element",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 8,
     "actors": [
      38,
@@ -1681,6 +1926,11 @@
    },
    {
     "title": "Star Wars",
+    "genre": [
+     1,
+     2,
+     7
+    ],
     "director": 23,
     "actors": [
      40,
@@ -1693,6 +1943,11 @@
    },
    {
     "title": "Avatar",
+    "genre": [
+     1,
+     2,
+     7
+    ],
     "director": 24,
     "actors": [
      42,
@@ -1705,6 +1960,11 @@
    },
    {
     "title": "Dune",
+    "genre": [
+     1,
+     2,
+     6
+    ],
     "director": 25,
     "actors": [
      44,
@@ -1716,6 +1976,10 @@
    },
    {
     "title": "K-PAX",
+    "genre": [
+     6,
+     11
+    ],
     "director": 26,
     "actors": [
      13
@@ -1726,6 +1990,11 @@
    },
    {
     "title": "Inception",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 27,
     "actors": [
      26,
@@ -1738,6 +2007,11 @@
    },
    {
     "title": "Fallout",
+    "genre": [
+     1,
+     2,
+     6
+    ],
     "director": 58,
     "actors": [
      48
@@ -1748,6 +2022,11 @@
    },
    {
     "title": "3 Body Problem",
+    "genre": [
+     2,
+     6,
+     9
+    ],
     "director": 59,
     "actors": [
      94,
@@ -1762,6 +2041,11 @@
    },
    {
     "title": "Stargate",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 28,
     "actors": [
      49
@@ -1772,6 +2056,11 @@
    },
    {
     "title": "Ender's Game",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 29,
     "actors": [
      50,
@@ -1783,6 +2072,11 @@
    },
    {
     "title": "Guardians of the Galaxy",
+    "genre": [
+     1,
+     2,
+     4
+    ],
     "director": 30,
     "actors": [
      51,
@@ -1797,6 +2091,11 @@
    },
    {
     "title": "X-Men",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 31,
     "actors": [
      52,
@@ -1809,6 +2108,11 @@
    },
    {
     "title": "John Carter",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 2,
     "actors": [
      53
@@ -1819,6 +2123,10 @@
    },
    {
     "title": "Abigail",
+    "genre": [
+     2,
+     7
+    ],
     "director": 60,
     "actors": [
      99,
@@ -1830,6 +2138,11 @@
    },
    {
     "title": "Umbrella Academy",
+    "genre": [
+     1,
+     2,
+     4
+    ],
     "director": 61,
     "actors": [
      47,
@@ -1841,6 +2154,11 @@
    },
    {
     "title": "TRON",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 32,
     "actors": [
      13
@@ -1851,6 +2169,11 @@
    },
    {
     "title": "Ghost in the Shell",
+    "genre": [
+     3,
+     1,
+     5
+    ],
     "director": 16,
     "actors": [
      101,
@@ -1862,6 +2185,11 @@
    },
    {
     "title": "Akira",
+    "genre": [
+     3,
+     1,
+     6
+    ],
     "director": 33,
     "actors": [
      103,
@@ -1873,6 +2201,11 @@
    },
    {
     "title": "Doctor Strange",
+    "genre": [
+     1,
+     2,
+     7
+    ],
     "director": 34,
     "actors": [
      55
@@ -1883,6 +2216,11 @@
    },
    {
     "title": "Iron Man",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 35,
     "actors": [
      56
@@ -1893,6 +2231,11 @@
    },
    {
     "title": "The Island",
+    "genre": [
+     1,
+     2,
+     11
+    ],
     "director": 36,
     "actors": [
      57,
@@ -1904,6 +2247,11 @@
    },
    {
     "title": "Déjà Vu",
+    "genre": [
+     1,
+     5,
+     11
+    ],
     "director": 37,
     "actors": [
      59
@@ -1914,6 +2262,11 @@
    },
    {
     "title": "Minority Report",
+    "genre": [
+     1,
+     5,
+     9
+    ],
     "director": 17,
     "actors": [
      60
@@ -1924,6 +2277,10 @@
    },
    {
     "title": "Amélie",
+    "genre": [
+     4,
+     10
+    ],
     "director": 38,
     "actors": [
      61
@@ -1933,6 +2290,11 @@
    },
    {
     "title": "Ridicule",
+    "genre": [
+     4,
+     6,
+     14
+    ],
     "director": 39,
     "actors": [
      62
@@ -1942,6 +2304,10 @@
    },
    {
     "title": "La belle verte",
+    "genre": [
+     4,
+     11
+    ],
     "title_us": "Beautiful Green",
     "director": 40,
     "actors": [
@@ -1953,6 +2319,10 @@
    },
    {
     "title": "Gazon maudit",
+    "genre": [
+     4,
+     10
+    ],
     "title_us": "French Twist",
     "director": 41,
     "actors": [
@@ -1965,6 +2335,9 @@
    },
    {
     "title": "Le dîner de cons",
+    "genre": [
+     4
+    ],
     "title_us": "The Dinner Game",
     "director": 42,
     "actors": [
@@ -1976,6 +2349,11 @@
    },
    {
     "title": "Intouchables",
+    "genre": [
+     15,
+     4,
+     6
+    ],
     "title_us": "The Intouchables",
     "director": 43,
     "actors": [
@@ -1987,6 +2365,9 @@
    },
    {
     "title": "La vie est un long fleuve tranquille",
+    "genre": [
+     4
+    ],
     "title_us": "Life Is a Long Quiet River",
     "director": 44,
     "actors": [
@@ -1998,6 +2379,10 @@
    },
    {
     "title": "La guerre du feu",
+    "genre": [
+     2,
+     6
+    ],
     "title_us": "Quest for Fire",
     "director": 45,
     "actors": [
@@ -2010,6 +2395,10 @@
    },
    {
     "title": "La cité des enfants perdus",
+    "genre": [
+     7,
+     11
+    ],
     "title_us": "The city of lost children",
     "director": 38,
     "actors": [
@@ -2022,6 +2411,11 @@
    },
    {
     "title": "Nikita",
+    "genre": [
+     1,
+     5,
+     12
+    ],
     "title_us": "Nikita",
     "director": 8,
     "actors": [
@@ -2034,6 +2428,11 @@
    },
    {
     "title": "Angel-A",
+    "genre": [
+     4,
+     6,
+     7
+    ],
     "title_us": "Angel-A",
     "director": 8,
     "actors": [
@@ -2045,6 +2444,10 @@
    },
    {
     "title": "Le Grand Blond avec une chaussure noire",
+    "genre": [
+     4,
+     12
+    ],
     "title_us": "The Tall Blond Man with One Black Shoe",
     "director": 46,
     "actors": [
@@ -2057,6 +2460,10 @@
    },
    {
     "title": "La Planète Sauvage",
+    "genre": [
+     3,
+     11
+    ],
     "title_us": "Fantastic Planet",
     "director": 47,
     "language": 2,
@@ -2064,6 +2471,11 @@
    },
    {
     "title": "La Révolution",
+    "genre": [
+     6,
+     7,
+     14
+    ],
     "director": 62,
     "actors": [
      129,
@@ -2075,6 +2487,10 @@
    },
    {
     "title": "Le Père Noël est une ordure",
+    "genre": [
+     4,
+     5
+    ],
     "director": 48,
     "actors": [
      110,
@@ -2089,6 +2505,11 @@
    },
    {
     "title": "Le Grand Bleu",
+    "genre": [
+     2,
+     6,
+     16
+    ],
     "title_us": "The Big Blue",
     "director": 8,
     "actors": [
@@ -2101,6 +2522,11 @@
    },
    {
     "title": "Cyrano de Bergerac",
+    "genre": [
+     4,
+     6,
+     10
+    ],
     "title_us": "Cyrano",
     "director": 49,
     "actors": [
