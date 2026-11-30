@@ -8,6 +8,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
+import { isHiddenWorld } from "components/shell/SideBar/appMenus";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -88,7 +89,13 @@ const radius = (n: GNode) =>
 const allWorlds = (): string[] => [
   ...new Set(
     modelsArray
-      .filter((m) => !m.dataSource && m.active !== false && m.world)
+      .filter(
+        (m) =>
+          !m.dataSource &&
+          m.active !== false &&
+          !!m.world &&
+          !isHiddenWorld(m.world),
+      )
       .map((m) => m.world as string),
   ),
 ];

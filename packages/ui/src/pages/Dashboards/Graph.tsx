@@ -32,6 +32,7 @@ import {
   adminWorld,
   designerWorld,
   isDashboardsModel,
+  isHiddenWorld,
 } from "components/shell/SideBar/appMenus";
 import type { Model } from "types/model";
 import type { ManyQueryOptions } from "types/api";
@@ -50,6 +51,7 @@ export const graphWorlds = (): { world: string; models: Model[] }[] => {
         m.world !== adminWorld &&
         !isDashboardsModel(m) &&
         m.world !== designerWorld &&
+        !isHiddenWorld(m.world) &&
         m.fields.some(fieldInGraph),
     )
     .forEach((m) => {

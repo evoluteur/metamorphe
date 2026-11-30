@@ -8,6 +8,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
+import { isHiddenWorld } from "components/shell/SideBar/appMenus";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import config from "config";
@@ -77,7 +78,8 @@ const Specs = () => {
       );
     const byWorld = new Map<string, ModelDef[]>();
     objects.forEach((m) => {
-      const w = m.world || "";
+      // - system objects (worlds "core", "social"): w/o a section
+      const w = isHiddenWorld(m.world) ? "" : m.world || "";
       byWorld.set(w, [...(byWorld.get(w) || []), m]);
     });
     return [...byWorld.entries()].sort(([a], [b]) => (a ? 0 : 1) - (b ? 0 : 1));

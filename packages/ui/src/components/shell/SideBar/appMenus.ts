@@ -83,10 +83,17 @@ export const getDashboardsMenu = (): DemoMenuItem[] =>
 // - not in My Apps
 export const designerWorld = "designer";
 
+// - worlds of the system objects (favorites, selections, handpicks, tags,
+// - comments...): not shown as apps anywhere (menus, Graph, network, specs)
+export const hiddenWorlds = ["core", "social"];
+export const isHiddenWorld = (world: string | null | undefined) =>
+  !!world && hiddenWorlds.includes(world);
+
 // - computed on each call: models can change (loaded from the server, edited)
 // - not the Designer models (objects, fields, world "designer"): the
 // - Designer link opens them
-// - not the models of the Admin and Dashboards sections
+// - not the models of the Admin and Dashboards sections, nor the system
+// - objects (worlds "core" and "social")
 export const getDemosMenu = (): DemoMenuItem[] =>
   modelsArray
     .filter(
@@ -94,7 +101,8 @@ export const getDemosMenu = (): DemoMenuItem[] =>
         !m.dataSource &&
         m.world !== adminWorld &&
         !isDashboardsModel(m) &&
-        m.world !== designerWorld,
+        m.world !== designerWorld &&
+        !isHiddenWorld(m.world),
     )
     .map(({ id, title: text, icon, defaultViewMany = "list", world }) => ({
       id,

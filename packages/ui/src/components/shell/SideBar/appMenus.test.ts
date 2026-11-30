@@ -27,6 +27,16 @@ describe("Demos menu grouped by app", () => {
     expect(groups[1].items.map((i) => i.id)).toEqual(["artist", "album"]);
   });
 
+  it("leaves out the system objects (worlds core and social)", () => {
+    setModels([
+      model("todo", "organizer", 1),
+      model("selection", "core", 2),
+      model("favorite", "social", 3),
+    ]);
+    const groups = getDemosMenuByWorld();
+    expect(groups.map((g) => g.world)).toEqual(["organizer"]);
+  });
+
   it("leaves out the Designer models", () => {
     setModels([
       model("todo", "organizer", 1),
