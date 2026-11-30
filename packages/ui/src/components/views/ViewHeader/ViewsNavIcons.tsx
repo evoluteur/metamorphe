@@ -22,7 +22,12 @@ import { useHandpickMenu } from "./useHandpickMenu";
 import { useAddToMenus } from "./useAddToMenus";
 import FieldDrawer from "components/views/one/shared/FieldDrawer/FieldDrawer";
 import "components/views/many/shared/FiltersBar/FiltersBar.scss";
-import { views, modelViewsAnalytics, type ViewInfo } from "utils/dicoViews";
+import {
+  views,
+  modelViewsAnalytics,
+  modelViewsCalendar,
+  type ViewInfo,
+} from "utils/dicoViews";
 
 export interface ViewsNavIconsProps {
   /** Model id */
@@ -176,7 +181,12 @@ const ViewsNavIcons = ({
     //   (charts), Stats, Mass update (admins, on models stored in tables);
     //   they keep the filters and search
     const model = getModel(entity);
-    iconViews = [views.list, views.cards, ...modelViewsAnalytics(model)];
+    iconViews = [
+      views.list,
+      views.cards,
+      ...modelViewsCalendar(model),
+      ...modelViewsAnalytics(model),
+    ];
     if (isAdmin && !model?.dataSource) {
       iconViews.push(views.massupdate);
     }

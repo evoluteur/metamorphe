@@ -8,7 +8,10 @@
 import { useNavigate } from "react-router-dom";
 import { i18n_actions, i18n_nav } from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
-import views, { modelViewsAnalytics } from "utils/dicoViews";
+import views, {
+  modelViewsAnalytics,
+  modelViewsCalendar,
+} from "utils/dicoViews";
 import { useCan } from "utils/session";
 import { openNewRecord } from "utils/newRecord";
 import { capitalize, evoPath } from "utils/format";
@@ -77,7 +80,12 @@ const NavMenu = ({ withPicks }: NavMenuProps) => {
   // - Mass update), then its picks
   const objectItems = (id: string): ActionMenuItem[] => {
     const m = getModel(id);
-    const vs = [views.list, views.cards, ...modelViewsAnalytics(m)];
+    const vs = [
+      views.list,
+      views.cards,
+      ...modelViewsCalendar(m),
+      ...modelViewsAnalytics(m),
+    ];
     if (isAdmin && m && !m.dataSource) vs.push(views.massupdate);
     // - circled "+" (new record, editors), on the right of the views
     const add =

@@ -80,6 +80,7 @@ export const i18n_actions: Record<string, string> = {
   // bAll: 'All',
   list: "List",
   cards: "Cards",
+  calendar: "Calendar",
   // bJSON: 'JSON',
   filter: "Filter",
   // bScatter:'Scatter',
@@ -258,6 +259,20 @@ export const i18n_charts: Record<string, string> = {
 };
 
 // --- page "Graph" (Dashboards section) ---
+// --- view Calendar (records by a date field, on a month grid) ---
+export const i18n_calendar: Record<string, string> = {
+  title: "{0} Calendar",
+  prev: "Previous month",
+  next: "Next month",
+  today: "Today",
+  by: "By",
+  more: "+{0} more",
+  addOn: "New on {0}",
+  none: "Nothing this month.",
+  noDate: "No date field to show the records by.",
+  tooMany: "Too many records this month: not all are shown (filter them).",
+};
+
 export const i18n_graph: Record<string, string> = {
   title: "Graph",
   intro: "Pick an app, an object and a field to see it as a graph.",
@@ -879,6 +894,7 @@ const allStrings = {
   i18n_validation,
   i18n_charts,
   i18n_graph,
+  i18n_calendar,
   i18n_dashboard,
   i18n_comments,
   i18n_favorites,

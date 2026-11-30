@@ -104,7 +104,7 @@ export interface RecordsNetwork {
   links: RecordLink[];
 }
 
-const recordTitle = (m: Model, d: RecordData): string => {
+export const recordTitle = (m: Model, d: RecordData): string => {
   const v = m.titleFunction
     ? m.titleFunction({ ...d })
     : d[m.titleField || m.fields[0]?.id];

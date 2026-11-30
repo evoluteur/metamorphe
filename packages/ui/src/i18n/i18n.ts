@@ -22,6 +22,7 @@ export const i18n_fieldsMode = allStrings.i18n_fieldsMode;
 export const i18n_validation = allStrings.i18n_validation;
 export const i18n_charts = allStrings.i18n_charts;
 export const i18n_graph = allStrings.i18n_graph;
+export const i18n_calendar = allStrings.i18n_calendar;
 export const i18n_dashboard = allStrings.i18n_dashboard;
 export const i18n_comments = allStrings.i18n_comments;
 export const i18n_favorites = allStrings.i18n_favorites;

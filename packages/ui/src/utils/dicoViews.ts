@@ -1,6 +1,7 @@
 import config from "config";
 import { i18n_actions as i18n } from "i18n/i18n";
-import type { Model } from "types/model";
+import { fieldTypes as ft } from "utils/dico";
+import type { Field, Model } from "types/model";
 
 const { withActivity } = config;
 
@@ -21,6 +22,8 @@ export const views: Record<string, ViewInfo> = {
   edit: view("edit"),
   list: view("list"),
   cards: view("cards"),
+  // - records on a month grid by a date field (models w/ a date field)
+  calendar: view("calendar"),
   // - graph of one field of the object (as the page Graph of the Dashboards)
   graph: {
     id: "graph",
@@ -69,11 +72,30 @@ export const modelViewsAnalytics = (
   return vs;
 };
 
+// - date fields of a model (one value): the Calendar view shows its records
+// - by one of them
+export const calendarFields = (model: Model | null | undefined): Field[] =>
+  (model?.fields || []).filter(
+    (f) => f.type === ft.date && !f.isArray && !f.pii,
+  );
+
+/** Calendar view (models w/ a date field) */
+export const modelViewsCalendar = (
+  model: Model | null | undefined,
+): ViewInfo[] =>
+  model && !model.dataSource && calendarFields(model).length
+    ? [views.calendar]
+    : [];
+
 export const modelViewsMany = (
   model: Model | null | undefined,
   all?: boolean,
 ): ViewInfo[] => {
-  const vs: ViewInfo[] = [views.list, views.cards];
+  const vs: ViewInfo[] = [
+    views.list,
+    views.cards,
+    ...modelViewsCalendar(model),
+  ];
   if (all) {
     const va = modelViewsAnalytics(model);
     if (va.length) {
