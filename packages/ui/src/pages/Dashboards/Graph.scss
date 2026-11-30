@@ -39,3 +39,10 @@
     max-width: 900px;
   }
 }
+
+// - view "Graph" of an object: "Add to Dashboard" at the end of the choices
+.evo-graph-page .evo-graph-choices > .evo-graph-add {
+  display: flex;
+  align-items: flex-end;
+  margin-left: auto;
+}

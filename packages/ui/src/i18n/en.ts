@@ -59,6 +59,7 @@ export const i18n_actions: Record<string, string> = {
   designer: "Designer",
   editLayout: "Edit layout",
   switchTo: "Switch to {0}",
+  views: "Views",
   editField: "Edit field",
   removeValue: "Remove value",
   expend: "Expend",
@@ -80,6 +81,7 @@ export const i18n_actions: Record<string, string> = {
   // bJSON: 'JSON',
   filter: "Filter",
   // bScatter:'Scatter',
+  graph: "Graph",
   charts: "Dashboard", // 'Charts',
   overview: "Overview",
   // print: 'Print',
@@ -258,6 +260,7 @@ export const i18n_graph: Record<string, string> = {
   world: "App",
   object: "Object",
   field: "Field",
+  objectTitle: "{0} Graph",
   splitBy: "Split by",
   splitNone: "(none)",
   // - last choice of the fields: the network of the app

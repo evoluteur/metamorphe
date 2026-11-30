@@ -4,22 +4,25 @@ import { resetSession, setSession } from "utils/session";
 import ViewsNavIcons from "./ViewsNavIcons";
 
 describe("ViewsNavIcons (List and Cards)", () => {
-  it("has only List and Cards in the toggle, other views in the menu", () => {
+  it("has the views of many records in the split button", () => {
     render(
       <MemoryRouter>
         <ViewsNavIcons entity="todo" view="list" />
       </MemoryRouter>,
     );
-    const toggle = screen.getByRole("group");
-    expect(toggle.querySelectorAll("a")).toHaveLength(2);
-    expect(toggle.querySelector("a.cards")).toBeInTheDocument();
+    // - split button: the current view (List), the menu of the views
+    expect(screen.getByRole("button", { name: "List" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Views" }));
+    // - the todo fixture has noStats: no Stats
+    const names = screen
+      .getAllByRole("menuitemradio")
+      .map((b) => b.textContent);
+    expect(names.slice(0, 2)).toEqual(["List", "Cards"]);
+    expect(names).not.toContain("Stats");
+    expect(names).toContain("Mass update");
 
     fireEvent.click(screen.getByLabelText("More actions"));
-    // - the todo fixture has noStats: no Stats in the menu
-    expect(
-      screen.getByRole("menuitem", { name: "Mass update" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Stats" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Mass update" })).toBeNull();
   });
 
   it("has Export > CSV in the menu of List and Cards (w/ the filters)", async () => {
@@ -98,7 +101,7 @@ describe("ViewsNavIcons: new record (+)", () => {
     });
     renderList();
     const plus = screen.getByRole("link", { name: "New task" });
-    const toggle = screen.getByRole("group");
+    const toggle = screen.getByRole("button", { name: "Views" });
     expect(
       plus.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

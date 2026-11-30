@@ -21,6 +21,12 @@ export const views: Record<string, ViewInfo> = {
   edit: view("edit"),
   list: view("list"),
   cards: view("cards"),
+  // - graph of one field of the object (as the page Graph of the Dashboards)
+  graph: {
+    id: "graph",
+    label: i18n.graph,
+    icon: "bars",
+  },
   charts: {
     id: "charts",
     label: i18n.charts,
@@ -55,7 +61,7 @@ export const modelViewsAnalytics = (
 ): ViewInfo[] => {
   const vs: ViewInfo[] = [];
   if (!model?.noCharts) {
-    vs.push(views.charts);
+    vs.push(views.graph, views.charts);
   }
   if (!model?.noStats) {
     vs.push(views.stats);

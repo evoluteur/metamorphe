@@ -4,15 +4,17 @@
 // between Bars, Pie and Table), w/ filters and search like the List view.
 // All in the url, so the page can be shared or bookmarked:
 // /dashboards/graph/{world}/{object}/{field}?{filters} ("-": no world).
+// View "Graph" of an object (w/ "entity"): the same, for this object only
+// (no app and object choices): /{evoPath}/{object}/graph/{field}?{filters}.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { i18n_charts, i18n_graph as i18n, i18n_nav } from "i18n/i18n";
-import { modelsArray, useModelsVersion } from "utils/moMa";
-import { fieldChartBy, fieldInGraph } from "utils/dico";
-import { capitalize } from "utils/format";
+import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
+import { fieldChartBy, fieldInCharts, fieldInGraph } from "utils/dico";
+import { capitalize, evoPath } from "utils/format";
 import { lcRead, lcWrite } from "utils/localStorage";
 import url from "utils/url";
 import ErrorBoundary from "components/ErrorBoundary";
@@ -21,6 +23,7 @@ import Chart from "components/views/analytics/Charts/Chart";
 import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
 import Network from "components/views/analytics/Network/Network";
 import AddToDashboard from "./AddToDashboard";
+import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import {
   chartTypes,
   type ChartType,
@@ -72,8 +75,14 @@ export const networkChoice = "_network";
 const worldLabel = (world: string) =>
   world ? capitalize(world) : i18n_nav.otherApps;
 
-const Graph = () => {
+export interface GraphProps {
+  /** Object of the view "Graph" of an object (default: page of the Dashboards) */
+  entity?: string;
+}
+
+const Graph = ({ entity }: GraphProps) => {
   useModelsVersion(); // - re-render when the models change
+  const objectMode = !!entity;
   const params = useParams<{ world: string; object: string; field: string }>();
   const { search, pathname } = useLocation();
   const navigate = useNavigate();
@@ -88,20 +97,34 @@ const Graph = () => {
     };
   }, [search]);
 
+  const objectModel = objectMode ? getModel(entity) : null;
+  const pageTitle = objectModel
+    ? i18n.objectTitle.replace(
+        "{0}",
+        capitalize(objectModel.namePlural || objectModel.title || ""),
+      )
+    : i18n.title;
   useEffect(() => {
-    document.title = i18n.title;
-  }, []);
+    document.title = pageTitle;
+  }, [pageTitle]);
 
   // - each choice falls back to the first possible one
   const worlds = graphWorlds();
   const worldParam = params.world === "-" ? "" : params.world;
   const w = worlds.find((x) => x.world === worldParam) || worlds[0] || null;
-  const isNetwork = params.object === networkChoice;
-  const m = isNetwork
-    ? null
-    : w?.models.find((x) => x.id === params.object) || w?.models[0] || null;
+  const isNetwork = !objectMode && params.object === networkChoice;
+  const m = objectMode
+    ? objectModel || null
+    : isNetwork
+      ? null
+      : w?.models.find((x) => x.id === params.object) || w?.models[0] || null;
   const fields = m ? m.fields.filter(fieldInGraph) : [];
-  const f = fields.find((x) => x.id === params.field) || fields[0];
+  // - default: the first field of the Charts view (ex: a list of values,
+  // - not a title)
+  const f =
+    fields.find((x) => x.id === params.field) ||
+    fields.find(fieldInCharts) ||
+    fields[0];
   // - second field ("_by"): the counts split by its values (stacked bars)
   const byFields = m
     ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
@@ -142,9 +165,11 @@ const Graph = () => {
     field?: string,
     q?: ManyQueryOptions,
   ) => {
-    const path = ["/dashboards/graph", world || "-", object, field]
-      .filter((x) => x !== undefined)
-      .join("/");
+    const path = objectMode
+      ? [`/${evoPath}/${entity}/graph`, field].filter(Boolean).join("/")
+      : ["/dashboards/graph", world || "-", object, field]
+          .filter((x) => x !== undefined)
+          .join("/");
     const qs = q ? url.querySearch(q) : "";
     navigate(path + (qs ? "?" + qs : ""), { replace: true });
   };
@@ -160,7 +185,7 @@ const Graph = () => {
     }
   };
 
-  if (!worlds.length) {
+  if (!objectMode && !worlds.length) {
     return (
       <div className="evo-graph-page">
         <h1 className="page-title">{i18n.title}</h1>
@@ -175,50 +200,61 @@ const Graph = () => {
 
   return (
     <div className="evo-graph-page">
-      {/* - title, and "Add to Dashboard" on the right */}
-      <div className="evo-graph-header">
-        <h1 className="page-title">{i18n.title}</h1>
-        {m && f && (
-          <AddToDashboard
-            model={m}
-            field={f}
-            title={graphTitle}
-            query={query}
-          />
-        )}
-      </div>
-      <p>{i18n.intro}</p>
+      {/* - title, and "Add to Dashboard" on the right (the view of an
+          object: its header w/ the views, "Add to Dashboard" w/ the choices) */}
+      {objectMode ? (
+        <ViewHeader entity={entity} title={pageTitle} view="graph" />
+      ) : (
+        <>
+          <div className="evo-graph-header">
+            <h1 className="page-title">{i18n.title}</h1>
+            {m && f && (
+              <AddToDashboard
+                model={m}
+                field={f}
+                title={graphTitle}
+                query={query}
+              />
+            )}
+          </div>
+          <p>{i18n.intro}</p>
+        </>
+      )}
       <div className="evo-graph-choices">
-        <label>
-          <span>{i18n.world}</span>
-          <select
-            className="form-control"
-            value={w?.world ?? ""}
-            onChange={(e) => choose("world", e.target.value)}
-          >
-            {worlds.map((x) => (
-              <option key={x.world || "-"} value={x.world}>
-                {worldLabel(x.world)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>{i18n.object}</span>
-          <select
-            className="form-control"
-            value={isNetwork ? networkChoice : (m?.id ?? "")}
-            onChange={(e) => choose("object", e.target.value)}
-          >
-            {w?.models.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.title || capitalize(x.namePlural)}
-              </option>
-            ))}
-            <hr />
-            <option value={networkChoice}>{i18n.network}</option>
-          </select>
-        </label>
+        {!objectMode && (
+          <>
+            <label>
+              <span>{i18n.world}</span>
+              <select
+                className="form-control"
+                value={w?.world ?? ""}
+                onChange={(e) => choose("world", e.target.value)}
+              >
+                {worlds.map((x) => (
+                  <option key={x.world || "-"} value={x.world}>
+                    {worldLabel(x.world)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>{i18n.object}</span>
+              <select
+                className="form-control"
+                value={isNetwork ? networkChoice : (m?.id ?? "")}
+                onChange={(e) => choose("object", e.target.value)}
+              >
+                {w?.models.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.title || capitalize(x.namePlural)}
+                  </option>
+                ))}
+                <hr />
+                <option value={networkChoice}>{i18n.network}</option>
+              </select>
+            </label>
+          </>
+        )}
         {!isNetwork && (
           <label>
             <span>{i18n.field}</span>
@@ -256,6 +292,16 @@ const Graph = () => {
               ))}
             </select>
           </label>
+        )}
+        {objectMode && m && f && (
+          <div className="evo-graph-add">
+            <AddToDashboard
+              model={m}
+              field={f}
+              title={graphTitle}
+              query={query}
+            />
+          </div>
         )}
       </div>
       {m && !isNetwork && (

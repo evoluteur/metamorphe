@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Icon from "components/ui/Icon/Icon";
+import SplitButton from "components/ui/SplitButton/SplitButton";
 import { getModel } from "utils/moMa";
 import { capitalize } from "utils/format";
 import { onClickNew } from "utils/newRecord";
@@ -170,30 +171,17 @@ const ViewsNavIcons = ({
         )}
       </div>
     );
-  } else if (view === "stats" || view === "charts") {
-    const model = getModel(entity);
-    iconViews = modelViewsAnalytics(model);
   } else {
-    // - List and Cards in the toggle, other views in the menu
+    // - views of many records in the split button: List, Cards, Dashboard
+    //   (charts), Stats, Mass update (admins, on models stored in tables);
+    //   they keep the filters and search
     const model = getModel(entity);
-    iconViews = [views.list, views.cards];
-    if (!model?.noStats) {
-      viewsMenu.push({
-        id: views.stats.id,
-        label: views.stats.label,
-        onClick: () => navigate(`../${entity}/${views.stats.id}`),
-      });
-    }
-    // - mass update: admins, on models stored in tables (keeps the filters)
+    iconViews = [views.list, views.cards, ...modelViewsAnalytics(model)];
     if (isAdmin && !model?.dataSource) {
-      viewsMenu.push({
-        id: views.massupdate.id,
-        label: views.massupdate.label,
-        onClick: () => navigate(`../${entity}/${views.massupdate.id}${params}`),
-      });
+      iconViews.push(views.massupdate);
     }
     // - refresh the records from the outside source (ex: GitHub repos)
-    if (canWrite && model?.source?.fetch) {
+    if (canWrite && model?.source?.fetch && view !== "massupdate") {
       const src = model.source.label || i18n_actions.source;
       viewsMenu.push({
         id: "source-fetch",
@@ -248,9 +236,11 @@ const ViewsNavIcons = ({
     }
   }
 
-  // - views are shown as a toggle (segmented control)
+  // - views are shown as a split button (the icon of the current view, a
+  // - click goes to the next one, and a menu of the views)
   const isToggle = iconViews.length > 1;
-  const urlFrag = (id ? "/" + id : "") + params;
+  // - views of many records: the filters and search of the current view
+  const urlFrag = (id ? "/" + id : "") + (params || (id ? "" : search));
   const iconLink = (ico: ViewInfo) => (
     <Link
       key={ico.id}
@@ -261,6 +251,22 @@ const ViewsNavIcons = ({
     >
       <Icon name={ico.icon || ico.id} tooltip={ico.label} theme="light" />
     </Link>
+  );
+  const viewsButton = isToggle ? (
+    <SplitButton
+      className="view-split"
+      size="medium"
+      options={iconViews.map((v) => ({
+        id: v.id,
+        label: v.label,
+        icon: v.icon || v.id,
+      }))}
+      value={view || iconViews[0].id}
+      onSelect={(v) => navigate(`../${entity}/${v}${urlFrag}`)}
+      label={i18n_actions.views}
+    />
+  ) : (
+    iconViews.map(iconLink)
   );
 
   // - new record (+), left of the views toggle (List and Cards)
@@ -284,38 +290,14 @@ const ViewsNavIcons = ({
       </Link>
     ) : null;
 
-  if (viewsMenu.length) {
-    return (
-      <div className="title-icons record-actions">
-        {newButton}
-        <div className="view-toggle" role="group">
-          {iconViews.map(iconLink)}
-        </div>
-        <ActionMenu label={i18n_actions.moreActions} items={viewsMenu} />
-      </div>
-    );
-  }
-
-  const toggle = (
-    <div
-      className={"title-icons" + (isToggle ? " view-toggle" : "")}
-      role={isToggle ? "group" : undefined}
-    >
-      {iconViews?.map(iconLink)}
-    </div>
-  );
-  return newButton ? (
+  return (
     <div className="title-icons record-actions">
       {newButton}
-      <div
-        className={isToggle ? "view-toggle" : undefined}
-        role={isToggle ? "group" : undefined}
-      >
-        {iconViews?.map(iconLink)}
-      </div>
+      {viewsButton}
+      {viewsMenu.length > 0 && (
+        <ActionMenu label={i18n_actions.moreActions} items={viewsMenu} />
+      )}
     </div>
-  ) : (
-    toggle
   );
 };
 
