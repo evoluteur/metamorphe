@@ -10,6 +10,8 @@
   width: 560px;
   max-width: calc(100vw - 20px);
   height: auto;
+  // - not centered when opened from a centered place (ex: a chart card)
+  text-align: left;
   max-height: none;
   margin: 0;
   padding: 0;
