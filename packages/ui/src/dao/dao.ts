@@ -482,14 +482,17 @@ export async function getLOVs(
 ): Promise<LovsResult> {
   const lists = await Promise.all(
     fieldIds.map((fieldId) => {
-      // - field of a collection ("albums.genre"): the list of its object
+      // - field of a collection ("albums.genre"), or of the record of a lov
+      // - field ("wine.type"): the list of its object
       const dot = fieldId.indexOf(".");
       if (dot > 0) {
-        const c = getModel(entity)?.collections?.find(
-          (x) => x.id === fieldId.slice(0, dot),
-        );
-        return c?.object
-          ? getLov(c.object, fieldId.slice(dot + 1), undefined, signal)
+        const m = getModel(entity);
+        const id = fieldId.slice(0, dot);
+        const object =
+          m?.collections?.find((x) => x.id === id)?.object ||
+          m?.fieldsH?.[id]?.object;
+        return object
+          ? getLov(object, fieldId.slice(dot + 1), undefined, signal)
           : Promise.resolve([]);
       }
       return getLov(entity, fieldId, undefined, signal);

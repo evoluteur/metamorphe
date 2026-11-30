@@ -346,6 +346,43 @@ describe("filters on the rows of a collection", () => {
   });
 });
 
+describe("filters on the record a lov field points to", () => {
+  const album = getModel("album")!;
+
+  it("are the records whose one matches", () => {
+    const p: unknown[] = [];
+    const ws = listModule.sqlFilters(album, { "artist.name": "ct.davis" }, p);
+    const subs = ws.filter((w) => w.startsWith("EXISTS"));
+    assert.equal(subs.length, 1);
+    assert.match(
+      subs[0],
+      /^EXISTS \(SELECT 1 FROM "[^"]+"\."music_artist" AS lf1 WHERE lf1\."id"=t1\."artist_id" AND lf1\."name" ILIKE \$1/,
+    );
+    assert.deepEqual(p, ["%davis%"]);
+  });
+
+  it("only see the records the viewer can see", () => {
+    const p: unknown[] = [];
+    const w = listModule.sqlLovFilter(album, "artist.name", "eq.Miles", p, {
+      id: 7,
+      role: "viewer",
+    });
+    assert.match(w!, /lf1\.visibility/);
+    assert.ok(p.includes(7));
+  });
+
+  it("ignore unknown fields, and fields which are not lov", () => {
+    const before = listModule.sqlFilters(album, {}, []).length;
+    for (const q of [
+      { "artist.nope": "eq.a" },
+      { "title.name": "eq.a" },
+      { "artist.name": "bad.a" },
+    ]) {
+      assert.equal(listModule.sqlFilters(album, q, []).length, before);
+    }
+  });
+});
+
 describe("filter by ids", () => {
   it("in.1,4,11 on the primary key (ex: records of a handpick)", async () => {
     const { normalizeModel } = await import("../src/model-validate.ts");

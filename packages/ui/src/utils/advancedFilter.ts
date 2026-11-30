@@ -219,7 +219,33 @@ const systemFilterFields = (model: Model | null | undefined): Field[] => {
   return sys;
 };
 
-/** Is it the filter of a field of a collection ("albums.year") */
+// - fields of the record a lov field points to ("wine.type": the records
+// - whose wine is of this type), w/ the lov field in their label ("Wine ›
+// - Type"); lov fields w/ one value, to an object stored in a table; not
+// - the fields of that object pointing back to this one
+const lovFilterFields = (model: Model | null | undefined): Field[] => {
+  if (!model || model.dataSource) return [];
+  return filterableFields(model.fields)
+    .filter((f) => f.type === ft.lov && !f.isArray && !!f.object && !f.pii)
+    .flatMap((f) => {
+      const om = getModel(f.object);
+      if (!om || om.dataSource) return [];
+      const title = f.labelShort || f.label;
+      return filterableFields(om.fields)
+        .filter(
+          (of) => !of.pii && !(of.type === ft.lov && of.object === model.id),
+        )
+        .map((of) => ({
+          ...of,
+          id: `${f.id}.${of.id}`,
+          label: `${f.label} › ${of.label}`,
+          labelShort: `${title} › ${of.labelShort || of.label}`,
+        }));
+    });
+};
+
+/** Is it the filter of a field of a collection ("albums.year") or of the
+ *  record of a lov field ("wine.type") */
 export const isCollecFilter = (id: string): boolean => id.includes(".");
 
 // - fields of the rows of the collections ("albums.year": the records w/ at
@@ -247,10 +273,11 @@ const collecFilterFields = (model: Model | null | undefined): Field[] => {
   });
 };
 
-/** Fields which can be filtered: of the model, of its collections, then
- *  favorite, comments, tag, visibility */
+/** Fields which can be filtered: of the model, of the records of its lov
+ *  fields, of its collections, then favorite, comments, tag, visibility */
 export const filterFields = (model: Model | null | undefined): Field[] => [
   ...filterableFields(model?.fields),
+  ...lovFilterFields(model),
   ...collecFilterFields(model),
   ...systemFilterFields(model),
 ];

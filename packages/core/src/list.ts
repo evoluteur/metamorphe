@@ -297,6 +297,43 @@ export function sqlCollecFilter(
   );
 }
 
+// - SQL of a filter on a field of the record a lov field points to
+// - ("wine.type=in.1": the tastings of red wines), as "EXISTS (...)"; null if
+// - the key is not a lov field (one value) to an object w/ a table, or the
+// - field of that object is unknown (or pii)
+export function sqlLovFilter(
+  m: Model,
+  key: string,
+  qVal: string,
+  sqlParams: unknown[],
+  viewer: Viewer | undefined,
+  idx = 1,
+): string | null {
+  const dot = key.indexOf(".");
+  const f = m.fieldsH?.[key.slice(0, dot)];
+  if (!f || f.type !== ft.lov || dico.fieldIsArray(f) || !f.object) {
+    return null;
+  }
+  const om = getModel(f.object);
+  const of = om?.fieldsH?.[key.slice(dot + 1)];
+  // - no filters on personal information (pii): they would tell the values
+  if (!om || om.dataSource || !om.table || !of || of.pii || !of.column) {
+    return null;
+  }
+  const alias = "lf" + idx;
+  const conds: string[] = [];
+  sqlFieldFilter(of, qVal, sqlParams, conds, alias);
+  if (!conds.length) return null;
+  const vis = sqlVisibility(viewer, sqlParams, alias);
+  if (vis) conds.push(vis);
+  const del = sqlNotDeleted(om, alias);
+  if (del) conds.push(del);
+  return (
+    `EXISTS (SELECT 1 FROM ${schema}."${om.table}" AS ${alias}` +
+    ` WHERE ${alias}."${om.pKey || "id"}"=t1."${f.column}" AND ${conds.join(" AND ")})`
+  );
+}
+
 // --------------------------------------------------------------------------------------
 // -----------------    GET MANY   ------------------------------------------------------
 // --------------------------------------------------------------------------------------
@@ -386,15 +423,12 @@ export function sqlFilters(
     const qVal = query[n];
     // - filter on the rows of a collection ("albums.year=gt.2000"): the
     // - records w/ at least one such row
+    // - or on the record a lov field points to ("wine.type=in.1"): the
+    // - records whose one matches
     if (qVal && n.includes(".")) {
-      const w = sqlCollecFilter(
-        m,
-        n,
-        qVal,
-        sqlParams,
-        viewer,
-        ++nCollecFilters,
-      );
+      const w =
+        sqlCollecFilter(m, n, qVal, sqlParams, viewer, ++nCollecFilters) ||
+        sqlLovFilter(m, n, qVal, sqlParams, viewer, nCollecFilters);
       if (w) sqlWs.push(w);
       continue;
     }
@@ -710,6 +744,7 @@ export async function getManyPage(
 export default {
   sqlFilters,
   sqlCollecFilter,
+  sqlLovFilter,
   csvHeader,
   getMany,
   getManyPage,

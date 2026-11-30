@@ -152,7 +152,7 @@ export const uiTools: Anthropic.Tool[] = [
           type: "object",
           additionalProperties: { type: "string" },
           description:
-            'Filters of a list, as in records_list (ex: { "complete": "0" }). Also on the fields of the rows of a collection, as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" })',
+            'Filters of a list, as in records_list (ex: { "complete": "0" }). Also on the fields of the rows of a collection, as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" }); and on the fields of the record a lov field points to, as "{lovFieldId}.{fieldId}" (ex: { "wine.type": "in.1" })',
         },
         search: { type: "string", description: "Text to search (list, cards)" },
         order: {
@@ -210,13 +210,17 @@ const checkRecord = async (ctx: Ctx, m: Model, id: string) => {
   if (!r) throw new CoreError("Record not found (or not allowed).", 404);
 };
 
-// - field of a filter: of the object, or of a collection ("{collecId}.{fieldId}")
+// - field of a filter: of the object, of a collection ("{collecId}.{fieldId}"),
+// - or of the record of a lov field ("{lovFieldId}.{fieldId}", ex: "wine.type")
 const filterField = (m: Model, key: string): Field | undefined => {
   const dot = key.indexOf(".");
   if (dot < 0) return m.fieldsH?.[key];
   const c = m.collecsH?.[key.slice(0, dot)];
-  const cm = c?.object ? getModel(c.object) : null;
-  return cm && !cm.dataSource ? cm.fieldsH?.[key.slice(dot + 1)] : undefined;
+  const lf = m.fieldsH?.[key.slice(0, dot)];
+  const object =
+    c?.object || (lf?.type === "lov" && !lf.isArray ? lf.object : undefined);
+  const om = object ? getModel(object) : null;
+  return om && !om.dataSource ? om.fieldsH?.[key.slice(dot + 1)] : undefined;
 };
 
 async function show(ctx: Ctx, a: Record<string, unknown>) {
@@ -256,8 +260,9 @@ async function show(ctx: Ctx, a: Record<string, unknown>) {
     const query = new URLSearchParams();
     const filters = (a.filters || {}) as Record<string, unknown>;
     Object.entries(filters).forEach(([k, v]) => {
-      // - field of the object, or of the rows of a collection
-      // - ("albums.year": the records w/ at least one such row)
+      // - field of the object, of the rows of a collection ("albums.year":
+      // - the records w/ at least one such row), or of the record of a lov
+      // - field ("wine.type")
       const f = listParams.includes(k) ? undefined : filterField(m, k);
       if (!f) {
         throw new CoreError(`Unknown field: "${k}". See model_describe.`, 400);

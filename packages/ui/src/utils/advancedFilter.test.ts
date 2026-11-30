@@ -187,3 +187,37 @@ describe("filters on the rows of a collection", () => {
     ]);
   });
 });
+
+describe("filters on the record of a lov field", () => {
+  // - a note about a task (lov field "task" to the model "todo")
+  const note = {
+    id: "note",
+    title: "Notes",
+    name: "note",
+    namePlural: "notes",
+    fields: [
+      { id: "text", type: "text", label: "Text" },
+      { id: "task", type: "lov", label: "Task", object: "todo" },
+    ],
+  };
+  beforeAll(() => setModels([todo, note] as never[]));
+  afterAll(() => setModels([todo] as never[]));
+
+  it("adds the fields of its object, after the fields of the model", () => {
+    const fields = filterFields(getModel("note") as Model);
+    const ids = fields.map((f) => f.id);
+    expect(ids.slice(0, 3)).toEqual(["text", "task", "task.title"]);
+    const cat = fields.find((f) => f.id === "task.category")!;
+    expect(cat.label).toBe("Task › Category");
+    expect(cat.type).toBe("lov");
+    // - a separator before them
+    expect(startsFilterGroup(fields, ids.indexOf("task.title"))).toBe(true);
+  });
+
+  it("parses their filters", () => {
+    const fields = filterFields(getModel("note") as Model);
+    expect(parseFilters({ "task.category": "in.1,2" }, fields)).toEqual([
+      { fieldId: "task.category", operator: "in", value: "1,2" },
+    ]);
+  });
+});
