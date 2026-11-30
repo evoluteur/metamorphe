@@ -34,6 +34,43 @@
   }
 }
 
+// - image w/ an "x" on its top right corner (to remove it)
+.evo-upload-img {
+  position: relative;
+  display: inline-block;
+  > .img-thumbnail {
+    display: block;
+  }
+  > .evo-upload-remove {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: $border;
+    border-radius: 50%;
+    background-color: $bgcolor-main;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    > svg {
+      stroke: $color-text;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+    &:hover {
+      border-color: $color-red;
+      > svg {
+        stroke: $color-red;
+      }
+    }
+  }
+}
+
 .btn-remove {
   // - icon and label on the same line
   display: inline-flex;

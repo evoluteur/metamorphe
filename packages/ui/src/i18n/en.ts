@@ -225,7 +225,7 @@ export const i18n_upload: Record<string, string> = {
   "file-invalid-type": "File type must be {0}.",
   "file-too-large": "Maximum file size is {0}.",
   remove: "Remove",
-  // remove_image: "Remove image",
+  removeImage: "Remove image",
   // remove_document: "Remove document",
   dropFile: "Drop the file here, or click to select the file to upload.",
   dropFileActive: "Drop the file here...",

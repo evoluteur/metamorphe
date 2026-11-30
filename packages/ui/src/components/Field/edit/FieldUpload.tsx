@@ -119,14 +119,26 @@ const FieldUpload = ({
       />
     );
     if (docType === IMG) {
+      // - the image w/ an "x" on its top right corner to remove it
       pix.push(
-        <img
-          key="pix"
-          className="img-thumbnail"
-          src={(preview as string) || filesUrl + value}
-          alt=""
-        />,
-        removeButton,
+        <div key="pix" className="evo-upload-img">
+          <img
+            className="img-thumbnail"
+            src={(preview as string) || filesUrl + value}
+            alt=""
+          />
+          <button
+            type="button"
+            className="evo-upload-remove"
+            aria-label={i18n.removeImage}
+            title={i18n.removeImage}
+            onClick={removeFile}
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>,
       );
     }
     if (file) {
