@@ -2,7 +2,7 @@
 
 // Cards view to display a collection as a set of Cards.
 // Each card has the menu (⋮) of the rows of the List view: edit (side
-// panel), duplicate, delete.
+// panel), handpick, delete.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri

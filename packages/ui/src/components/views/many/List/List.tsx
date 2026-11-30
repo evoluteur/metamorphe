@@ -113,7 +113,7 @@ const List = ({
     [entity],
   );
   const listData = Array.isArray(data) ? data : undefined;
-  // - menu of rows: edit (side panel), duplicate, delete
+  // - menu of rows: edit (side panel), handpick, delete
   const rowMenu = useRowActions(entity);
   // - extra columns: visibility of records, count of records in the first collection
   const collec = model?.collections?.[0];

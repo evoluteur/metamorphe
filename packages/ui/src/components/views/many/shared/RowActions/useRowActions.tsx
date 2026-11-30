@@ -1,6 +1,6 @@
-// Menu of a row (edit in a side panel, duplicate, handpick, delete) for the
-// rows of the List and Cards views and of the collections of the Edit view
-// (w/o handpick).
+// Menu of a row for the rows of the List and Cards views (edit in a side
+// panel, handpick, delete) and of the collections of the Edit view (edit,
+// duplicate, delete).
 import { useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import {
@@ -73,11 +73,16 @@ export const useRowActions = (
           label: i18n_actions.edit,
           onClick: () => setToEdit(d),
         },
-        {
-          id: "duplicate",
-          label: i18n_actions.duplicate,
-          onClick: () => onDuplicate(d),
-        },
+        // - "Duplicate" only in the collections (not the List and Cards views)
+        ...(parentEntity
+          ? [
+              {
+                id: "duplicate",
+                label: i18n_actions.duplicate,
+                onClick: () => onDuplicate(d),
+              },
+            ]
+          : []),
         ...(() => {
           const hp = handpicks.itemFor(d.id as string | number);
           return hp ? [hp] : [];
