@@ -10,6 +10,8 @@ import type { Field, Model } from "types/model";
 import { dashboard, dashboardGraph } from "./testModels";
 
 let posted: Record<string, unknown> | null = null;
+// - urls and bodies of all the POSTs
+let posts: { url: string; body: Record<string, unknown> }[] = [];
 
 const renderButton = () => {
   const m = getModel("todo") as Model;
@@ -30,6 +32,7 @@ const renderButton = () => {
 describe("AddToDashboard", () => {
   beforeEach(() => {
     posted = null;
+    posts = [];
     localStorage.clear();
     setModels([todo, dashboard, dashboardGraph] as never[]);
     setSession({
@@ -43,6 +46,7 @@ describe("AddToDashboard", () => {
         const path = String(u);
         if (opts.method === "POST") {
           posted = JSON.parse(String(opts.body));
+          posts.push({ url: path, body: posted as Record<string, unknown> });
           return new Response(JSON.stringify({ id: 9, ...posted }));
         }
         if (path.includes("dashboard_graph")) {
@@ -63,7 +67,8 @@ describe("AddToDashboard", () => {
   it("adds the graph to a dashboard of its menu", async () => {
     localStorage.setItem("evol-todo-charts-priority", "pie");
     renderButton();
-    fireEvent.click(screen.getByRole("button", { name: /Add to Dashboard/ }));
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Add to Dashboard/ }));
     const main = await screen.findByRole("menuitem", { name: "Main" });
     expect(
       screen.getByRole("menuitem", { name: "New dashboard..." }),
@@ -82,6 +87,29 @@ describe("AddToDashboard", () => {
     });
   });
 
+  it("creates a new dashboard w/ the graph", async () => {
+    renderButton();
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Add to Dashboard/ }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "New dashboard..." }),
+    );
+    fireEvent.change(screen.getByLabelText("Name"), {
+      target: { value: "Tasks" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(posts).toHaveLength(2));
+    expect(posts[0].url).toMatch(/\/dashboard\b(?!_)/);
+    expect(posts[0].body).toMatchObject({ name: "Tasks" });
+    expect(posts[1].url).toContain("dashboard_graph");
+    expect(posts[1].body).toMatchObject({
+      title: "Tasks by Priority",
+      dashboard: 9,
+      entity: "todo",
+      field: "priority",
+    });
+  });
+
   it("is not shown to viewers", () => {
     setSession({
       authEnabled: true,
@@ -89,8 +117,6 @@ describe("AddToDashboard", () => {
       role: "viewer",
     });
     renderButton();
-    expect(
-      screen.queryByRole("button", { name: /Add to Dashboard/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "More actions" })).toBeNull();
   });
 });

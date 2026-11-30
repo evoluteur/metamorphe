@@ -265,6 +265,9 @@ export const i18n_graph: Record<string, string> = {
   noObjects: "No objects w/ fields to chart.",
   addToDashboard: "Add to Dashboard",
   newDashboard: "New dashboard...",
+  newDashboardTitle: "New dashboard",
+  name: "Name",
+  description: "Description",
   added: 'Graph added to the dashboard "{0}".',
 };
 
