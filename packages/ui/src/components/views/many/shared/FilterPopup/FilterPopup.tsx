@@ -2,8 +2,9 @@
 
 // Popup to filter the List and Cards views, on 2 columns:
 // - the fields (as in the Stats view), w/ a mark on the ones filtered
-// - for the selected field: its values as checkboxes (list fields), or a
-//   condition (operator and value) for the other fields
+// - for the selected field: its values as checkboxes (list fields), w/ a
+//   search on top when more than 20, or a condition (operator and value)
+//   for the other fields
 // The filters are in the url (see utils/advancedFilter.ts).
 
 // https://github.com/evoluteur/evolutility-ui-react
@@ -64,6 +65,15 @@ export interface FilterPopupProps {
   onClose: () => void;
 }
 
+// - lists of values w/ more items: a search on top
+const searchMin = 20;
+// - search w/o case nor accents ("otsuka" finds "Ōtsuka")
+const fold = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
 const FilterPopup = ({
   entity,
   fields,
@@ -99,6 +109,9 @@ const FilterPopup = ({
   const advancedOps = field
     ? fieldOperators(field).filter((op) => !listOnlyOps?.includes(op))
     : [];
+  // - search in the values of the field (long lists), by field
+  const [find, setFind] = useState({ fieldId: "", text: "" });
+  const findText = find.fieldId === field?.id ? find.text : "";
   // - list fields: the advanced filter is collapsed, unless it is used
   const [advancedOpenFor, setAdvancedOpenFor] = useState<string | null>(null);
   const usesAdvanced = !!current && !listOnlyOps?.includes(current.operator);
@@ -194,37 +207,57 @@ const FilterPopup = ({
     if (!list.length) {
       return <p className="evo-filter-popup-none">{i18n.noValues}</p>;
     }
+    const withSearch = list.length > searchMin;
+    const q = fold(findText.trim());
+    const shown = q ? list.filter((li) => fold(li.text).includes(q)) : list;
     return (
-      <div
-        className="evo-filter-popup-values"
-        role="group"
-        aria-label={field.label}
-      >
-        {list.map((li) => {
-          const id = String(li.id);
-          return (
-            <label key={id}>
-              <input
-                type="checkbox"
-                checked={selected.includes(id)}
-                onChange={() =>
-                  onChange(
-                    setSelectedValues(
-                      query,
-                      field.id,
-                      selected.includes(id)
-                        ? selected.filter((v) => v !== id)
-                        : [...selected, id],
-                    ),
-                  )
-                }
-              />
-              {li.icon && <img src={pixPath + li.icon} alt="" />}
-              {li.text}
-            </label>
-          );
-        })}
-      </div>
+      <>
+        {withSearch && (
+          <input
+            type="search"
+            className="form-control evo-filter-popup-search"
+            placeholder={i18n.searchValues}
+            aria-label={i18n.searchValues}
+            value={findText}
+            onChange={(e) =>
+              setFind({ fieldId: field.id, text: e.target.value })
+            }
+          />
+        )}
+        {shown.length === 0 && (
+          <p className="evo-filter-popup-none">{i18n.noMatch}</p>
+        )}
+        <div
+          className="evo-filter-popup-values"
+          role="group"
+          aria-label={field.label}
+        >
+          {shown.map((li) => {
+            const id = String(li.id);
+            return (
+              <label key={id}>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(id)}
+                  onChange={() =>
+                    onChange(
+                      setSelectedValues(
+                        query,
+                        field.id,
+                        selected.includes(id)
+                          ? selected.filter((v) => v !== id)
+                          : [...selected, id],
+                      ),
+                    )
+                  }
+                />
+                {li.icon && <img src={pixPath + li.icon} alt="" />}
+                {li.text}
+              </label>
+            );
+          })}
+        </div>
+      </>
     );
   };
 

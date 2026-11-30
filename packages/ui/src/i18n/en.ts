@@ -152,6 +152,8 @@ export const i18n_filters: Record<string, string> = {
   remove: "Remove",
   removeFilter: "Remove filter on {0}",
   clearSearch: "Clear search",
+  searchValues: "Search...",
+  noMatch: "No match.",
   noValues: "No values available.",
   advanced: "Advanced filter",
   // - operators

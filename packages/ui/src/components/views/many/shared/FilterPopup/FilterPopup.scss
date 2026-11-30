@@ -114,6 +114,11 @@
       background: none;
     }
   }
+  // - search in a long list of values
+  .evo-filter-popup-search {
+    width: 100%;
+    margin: 0 0 8px;
+  }
   .evo-filter-popup-values {
     display: flex;
     flex-direction: column;
