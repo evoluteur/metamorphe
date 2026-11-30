@@ -10,12 +10,12 @@ https://github.com/evoluteur/evolutility-models
 // - Personal Organizer
 export { todo } from "./organizer/todo-data.js";
 export { contact } from "./organizer/contact-data.js";
-export { comics } from "./organizer/comics-data.js";
-export { winecellar } from "./organizer/winecellar-data.js";
-export { winetasting } from "./organizer/winetasting-data.js";
-export { movie } from "./organizer/movie-data.js";
-export { actor } from "./organizer/actor-data.js";
-export { director } from "./organizer/director-data.js";
+export { comics } from "./collections/comics-data.js";
+export { winecellar } from "./collections/winecellar-data.js";
+export { winetasting } from "./collections/winetasting-data.js";
+export { movie } from "./collections/movie-data.js";
+export { actor } from "./collections/movie-actor-data.js";
+export { director } from "./collections/movie-director-data.js";
 export { restaurant } from "./organizer/restaurant-data.js";
 
 // - Cooking

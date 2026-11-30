@@ -13,8 +13,8 @@
 // export { winecellar } from "./collections/winecellar.ts";
 // export { winetasting } from "./collections/winetasting.ts";
 // export { movie } from "./collections/movie.ts";
-// export { actor } from "./collections/actor.ts";
-// export { director } from "./collections/director.ts";
+// export { actor } from "./collections/movie-actor.ts";
+// export { director } from "./collections/movie-director.ts";
 
 // // - Cooking
 // export { recipe } from "./cooking/recipe.ts";

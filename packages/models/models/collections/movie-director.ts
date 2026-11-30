@@ -1,23 +1,23 @@
 /*
-	Metamorphe Model for Actors (of the movies)
-	The movies of an actor are the ones w/ its id in their field "actors" (a
-	list of ids: lov w/ isArray and object "actor").
+	Metamorphe Model for Directors (of the movies)
+	The movies of a director are the ones w/ its id in their field
+	"director" (lov w/ object "director").
 	(c) 2026 Olivier Giulieri
 */
 
 import { FieldType, type Model } from "../../scripts/types.ts";
 
-export const actor = {
-  id: "actor",
-  oid: 26,
+export const director = {
+  id: "director",
+  oid: 32,
   active: true,
-  position: 51,
+  position: 52,
   world: "collections",
-  icon: "actor.svg",
-  title: "Actors",
-  table: "movie_actor",
-  name: "actor",
-  namePlural: "actors",
+  icon: "director.svg",
+  title: "Movie Directors",
+  table: "movie_director",
+  name: "director",
+  namePlural: "directors",
   titleField: "name",
   fields: [
     {
@@ -60,16 +60,25 @@ export const actor = {
       height: 4,
       inSearch: true,
     },
+    {
+      id: "profile",
+      type: FieldType.markdown,
+      label: "Profile",
+      column: "profile",
+      width: 12,
+      height: 4,
+      inSearch: true,
+    },
   ],
   collections: [
     {
       id: "movies",
       title: "Movies",
       object: "movie",
-      column: "actor_ids",
+      column: "director_id",
       icon: "movie.svg",
       orderBy: "title",
-      fields: ["title", "year", "director"],
+      fields: ["title", "year", "actors"],
     },
   ],
 } satisfies Model;
