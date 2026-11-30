@@ -261,7 +261,7 @@ export const i18n_graph: Record<string, string> = {
   intro: "Pick an app, an object and a field to see it as a graph.",
   world: "App",
   object: "Object",
-  field: "Field",
+  field: "Group by",
   objectTitle: "{0} Graph",
   splitBy: "Split by",
   splitNone: "(none)",

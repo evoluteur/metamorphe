@@ -41,7 +41,7 @@ describe("Graph (Dashboards)", () => {
     expect(screen.getByLabelText("Object")).toHaveValue("todo");
     // - only the fields to chart (lov and boolean): not Title
     const fields = [
-      ...(screen.getByLabelText("Field") as HTMLSelectElement).options,
+      ...(screen.getByLabelText("Group by") as HTMLSelectElement).options,
     ].map((o) => o.value);
     expect(fields).toEqual(["category", "priority", "complete"]);
     // - the objects, then (after a separator) the network of the app
@@ -55,12 +55,12 @@ describe("Graph (Dashboards)", () => {
 
   it("takes the choices from the url, and changes them", () => {
     renderAt("/dashboards/graph/demos/todo/priority");
-    expect(screen.getByLabelText("Field")).toHaveValue("priority");
+    expect(screen.getByLabelText("Group by")).toHaveValue("priority");
     expect(screen.getByText("Tasks by Priority")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Field"), {
+    fireEvent.change(screen.getByLabelText("Group by"), {
       target: { value: "category" },
     });
-    expect(screen.getByLabelText("Field")).toHaveValue("category");
+    expect(screen.getByLabelText("Group by")).toHaveValue("category");
     expect(screen.getByText("Tasks by Category")).toBeInTheDocument();
   });
 
@@ -84,7 +84,7 @@ describe("Graph (Dashboards)", () => {
     });
     expect(screen.getByLabelText("Object")).toHaveValue("_network");
     // - no field dropdown, no filters
-    expect(screen.queryByLabelText("Field")).toBeNull();
+    expect(screen.queryByLabelText("Group by")).toBeNull();
     expect(screen.queryByTestId("filtersbar")).toBeNull();
     // - no chart, and no title nor world dropdown of the Network page
     expect(screen.queryByText("Tasks by Category")).toBeNull();
@@ -110,7 +110,7 @@ describe("Graph (Dashboards)", () => {
     );
     // - another field: same filters
     fetchMock.mockClear();
-    fireEvent.change(screen.getByLabelText("Field"), {
+    fireEvent.change(screen.getByLabelText("Group by"), {
       target: { value: "category" },
     });
     await waitFor(() =>

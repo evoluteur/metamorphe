@@ -64,6 +64,10 @@ export const graphWorlds = (): { world: string; models: Model[] }[] => {
   return [...worlds.filter((w) => w.world), ...worlds.filter((w) => !w.world)];
 };
 
+// - second field ("Split by", "_by" in the url): off for now (a single
+// - field, "Group by"); the code is kept for later
+export const withSplitBy = false;
+
 // - type of graph asked in the url ("_type=pie", ex: by the chat): set as the
 // - choice of the toggle of the graph, then removed from the url
 export const chartTypeParam = "_type";
@@ -91,6 +95,7 @@ const Graph = ({ entity }: GraphProps) => {
     const q = (url.parseQuery(search) || {}) as ManyQueryOptions;
     const t = q[chartTypeParam] as ChartType | undefined;
     delete q[chartTypeParam];
+    if (!withSplitBy) delete q._by;
     return {
       query: q,
       askedType: t && chartTypes.includes(t) ? t : null,
@@ -126,9 +131,10 @@ const Graph = ({ entity }: GraphProps) => {
     fields.find(fieldInCharts) ||
     fields[0];
   // - second field ("_by"): the counts split by its values (stacked bars)
-  const byFields = m
-    ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
-    : [];
+  const byFields =
+    withSplitBy && m
+      ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
+      : [];
   const byId =
     query._by && byFields.some((x) => x.id === query._by)
       ? String(query._by)
