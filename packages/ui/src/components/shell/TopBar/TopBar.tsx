@@ -34,11 +34,14 @@ const TopBar = () => {
                 <Icon name={ovw.icon} tooltip={ovw.label} theme="dark" />
               </Link>
             )}
-            {modelViewsMany(model, true).map((v) => (
-              <Link to={entityLink + v.id} key={v.id} aria-label={v.label}>
-                <Icon name={v.icon} tooltip={v.label} theme="dark" />
-              </Link>
-            ))}
+            {/* - views of the object (w/o Stats: in the views toggle) */}
+            {modelViewsMany(model, true)
+              .filter((v) => v.id !== "stats")
+              .map((v) => (
+                <Link to={entityLink + v.id} key={v.id} aria-label={v.label}>
+                  <Icon name={v.icon} tooltip={v.label} theme="dark" />
+                </Link>
+              ))}
           </div>
         </div>
       )}
