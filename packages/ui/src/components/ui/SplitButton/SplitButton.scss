@@ -106,8 +106,13 @@
         height: 16px;
         fill: $color-icon;
       }
-      &:hover {
-        background-color: $bgcolor-header;
+      &:hover,
+      &:focus-visible {
+        background-color: $bgcolor-menu-hover;
+        color: $color-menu-hover;
+        > svg {
+          fill: $color-menu-hover;
+        }
       }
       &.active {
         font-weight: 600;

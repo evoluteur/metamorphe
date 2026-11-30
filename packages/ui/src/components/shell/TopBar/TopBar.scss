@@ -184,8 +184,10 @@ $topbar-height: 50px;
       text-align: left;
       text-decoration: none;
       cursor: pointer;
-      &:hover {
-        background-color: rgba(128, 128, 128, 0.15);
+      &:hover,
+      &:focus-visible {
+        background-color: $bgcolor-menu-hover;
+        color: $color-menu-hover;
       }
     }
   }

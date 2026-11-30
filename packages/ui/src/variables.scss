@@ -8,6 +8,9 @@ $bgcolor-background: var(--evo-bg);
 $bgcolor-header: var(--evo-bg-header);
 $bgcolor-badge: var(--evo-bg-badge);
 $bgcolor-hover: var(--evo-bg-hover);
+// - items of the menus (⋮, user, views...) on hover: a tint of the links
+$bgcolor-menu-hover: color-mix(in srgb, var(--evo-link) 14%, transparent);
+$color-menu-hover: var(--evo-link);
 $bgcolor-input: var(--evo-bg-input);
 $bgcolor-code: var(--evo-bg-code);
 

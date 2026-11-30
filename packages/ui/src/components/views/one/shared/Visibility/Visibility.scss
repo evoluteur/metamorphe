@@ -71,7 +71,8 @@
       cursor: pointer;
       &:hover,
       &:focus-visible {
-        background-color: rgba(128, 128, 128, 0.15);
+        background-color: $bgcolor-menu-hover;
+        color: $color-menu-hover;
       }
       > small {
         display: block;

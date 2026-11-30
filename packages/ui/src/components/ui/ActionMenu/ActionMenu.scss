@@ -88,11 +88,17 @@
       font: inherit;
       text-align: left;
       cursor: pointer;
-      &:hover {
-        background-color: rgba(128, 128, 128, 0.15);
+      &:hover,
+      &:focus-visible {
+        background-color: $bgcolor-menu-hover;
+        color: $color-menu-hover;
       }
       &.danger {
         color: $color-red;
+        &:hover,
+        &:focus-visible {
+          background-color: color-mix(in srgb, $color-red 12%, transparent);
+        }
       }
     }
     // - item w/ a sub-menu: label on the left, chevron on the right
