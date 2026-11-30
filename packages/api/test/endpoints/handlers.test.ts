@@ -166,7 +166,7 @@ describe("end-points w/ core", () => {
     await getChart(reqOf({ params: { entity: "todo", field: "category" } }), c.res);
     assert.deepEqual(c.out.body, [{ id: 1, label: "Home", value: 3 }]);
     const c2 = resOf();
-    await getChart(reqOf({ params: { entity: "todo", field: "title" } }), c2.res);
+    await getChart(reqOf({ params: { entity: "todo", field: "description" } }), c2.res);
     assert.equal(c2.out.status, 400);
 
     const ns = resOf();

@@ -30,6 +30,8 @@ export interface ChartDrillProps {
   query?: ManyQueryOptions;
   /** Value clicked */
   datum: ChartDatum;
+  /** Second field of the chart ("_by"), if any */
+  byField?: Field | null;
   onClose: () => void;
 }
 
@@ -38,11 +40,12 @@ const ChartDrill = ({
   field,
   query,
   datum,
+  byField,
   onClose,
 }: ChartDrillProps) => {
   const model = getModel(entity);
-  const q = chartQuery(field, query, datum);
-  const link = chartLink(entity, field, query, datum);
+  const q = chartQuery(field, query, datum, byField);
+  const link = chartLink(entity, field, query, datum, byField);
   const { data, isLoading, error } = useMany(q ? entity : "", {
     ...q,
     pageSize: drillPageSize,
@@ -61,7 +64,11 @@ const ChartDrill = ({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const title = `${field.labelCharts || field.label}: ${datum.label}`;
+  const title =
+    `${field.labelCharts || field.label}: ${datum.label}` +
+    (byField && datum.byLabel !== undefined
+      ? ` · ${byField.labelCharts || byField.label}: ${datum.byLabel}`
+      : "");
   const rows = data?.rows || [];
   let body;
   if (error) {

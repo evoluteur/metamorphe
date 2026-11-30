@@ -16,7 +16,11 @@ import records from "@metamorphe/core/records";
 import sqls from "@metamorphe/core/sql-select";
 import { CoreError } from "@metamorphe/core/errors";
 import { hasRole } from "@metamorphe/core/roles";
-import { fieldInCharts, fieldTypes as ft } from "@metamorphe/core/dico";
+import {
+  fieldChartBy,
+  fieldInCharts,
+  fieldTypes as ft,
+} from "@metamorphe/core/dico";
 import type { Field } from "@metamorphe/core/types";
 import type { Ctx } from "@metamorphe/core/tools";
 import type { Model } from "@metamorphe/core/types";
@@ -127,7 +131,12 @@ export const uiTools: Anthropic.Tool[] = [
         field: {
           type: "string",
           description:
-            "Field to chart, for the graph view: a field w/ chart: true in model_describe (list of values, boolean, number, date, or text w/ inCharts)",
+            "Field to chart, for the graph view: a field w/ chart: true in model_describe (list of values, boolean, number, date, or text)",
+        },
+        by: {
+          type: "string",
+          description:
+            "Second field of the graph view, to split the counts by its values (stacked bars, ex: tasks by category and by complete): a list of values (one value) or a boolean",
         },
         chartType: {
           type: "string",
@@ -264,6 +273,16 @@ async function show(ctx: Ctx, a: Record<string, unknown>) {
         );
       }
       query.set("_type", String(a.chartType));
+    }
+    if (view === graphView && a.by) {
+      const fb = m.fieldsH?.[String(a.by)];
+      if (!fb || !fieldChartBy(fb) || fb.id === String(a.field)) {
+        throw new CoreError(
+          `"${a.by}" can't split a graph of "${m.id}" (a list of values or a boolean, not the field of the graph).`,
+          400,
+        );
+      }
+      query.set("_by", fb.id);
     }
     if (a.order && view !== graphView) {
       const [fid] = String(a.order).split(".");

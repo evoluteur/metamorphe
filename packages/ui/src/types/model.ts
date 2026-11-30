@@ -209,6 +209,9 @@ export interface ChartDatum {
   /** Range of values (numbers, dates): from (included), to (excluded) */
   from?: string;
   to?: string;
+  /** Value of the second field of the chart ("_by"), if any */
+  byId?: string;
+  byLabel?: string;
 }
 
 // - Field editors report changes either as a native-like change event

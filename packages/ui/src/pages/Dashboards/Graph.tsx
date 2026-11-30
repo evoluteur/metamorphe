@@ -11,7 +11,7 @@ import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { i18n_charts, i18n_graph as i18n, i18n_nav } from "i18n/i18n";
 import { modelsArray, useModelsVersion } from "utils/moMa";
-import { fieldInCharts } from "utils/dico";
+import { fieldChartBy, fieldInGraph } from "utils/dico";
 import { capitalize } from "utils/format";
 import { lcRead, lcWrite } from "utils/localStorage";
 import url from "utils/url";
@@ -47,7 +47,7 @@ export const graphWorlds = (): { world: string; models: Model[] }[] => {
         m.world !== adminWorld &&
         !isDashboardsModel(m) &&
         m.world !== designerWorld &&
-        m.fields.some(fieldInCharts),
+        m.fields.some(fieldInGraph),
     )
     .forEach((m) => {
       const world = m.world || "";
@@ -100,8 +100,16 @@ const Graph = () => {
   const m = isNetwork
     ? null
     : w?.models.find((x) => x.id === params.object) || w?.models[0] || null;
-  const fields = m ? m.fields.filter(fieldInCharts) : [];
+  const fields = m ? m.fields.filter(fieldInGraph) : [];
   const f = fields.find((x) => x.id === params.field) || fields[0];
+  // - second field ("_by"): the counts split by its values (stacked bars)
+  const byFields = m
+    ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
+    : [];
+  const byId =
+    query._by && byFields.some((x) => x.id === query._by)
+      ? String(query._by)
+      : "";
   // - type of graph: the last one picked in its toggle (as in the Charts
   // - view), or the one of the field
   const typeKey = m && f ? `${m.id}-charts-${f.id}` : null;
@@ -144,7 +152,12 @@ const Graph = () => {
     if (key === "world") go(value);
     else if (key === "object") go(w?.world ?? "", value);
     // - another field: same filters
-    else go(w?.world ?? "", m?.id, value, query);
+    else {
+      // - same filters (not split by the new field)
+      const q: ManyQueryOptions = { ...query };
+      if (q._by === value) delete q._by;
+      go(w?.world ?? "", m?.id, value, q);
+    }
   };
 
   if (!worlds.length) {
@@ -222,6 +235,28 @@ const Graph = () => {
             </select>
           </label>
         )}
+        {!isNetwork && byFields.length > 0 && (
+          <label>
+            <span>{i18n.splitBy}</span>
+            <select
+              className="form-control"
+              value={byId}
+              onChange={(e) => {
+                const q: ManyQueryOptions = { ...query };
+                if (e.target.value) q._by = e.target.value;
+                else delete q._by;
+                go(w?.world ?? "", m?.id, f?.id, q);
+              }}
+            >
+              <option value="">{i18n.splitNone}</option>
+              {byFields.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.labelCharts || x.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       {m && !isNetwork && (
         <FiltersBar
@@ -230,7 +265,9 @@ const Graph = () => {
           model={m}
           view="charts"
           query={query}
-          onChange={(q) => go(w?.world ?? "", m.id, f?.id, q)}
+          onChange={(q) =>
+            go(w?.world ?? "", m.id, f?.id, byId ? { ...q, _by: byId } : q)
+          }
         />
       )}
       {isNetwork && w && (

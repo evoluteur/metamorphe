@@ -234,6 +234,9 @@ export const restToChart = (rows: RecordData[] | null): ChartDatum[] =>
       ...(row.from !== null && row.from !== undefined
         ? { from: String(row.from), to: String(row.to) }
         : {}),
+      ...(row.by_id !== null && row.by_id !== undefined
+        ? { byId: String(row.by_id), byLabel: String(row.by_label ?? "") }
+        : {}),
     }))
     .filter((datum) => datum.value > 0);
 

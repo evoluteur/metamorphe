@@ -53,6 +53,17 @@ describe("chartLink", () => {
       ),
     ).toBe("/apps/movie/list?year=bw.1980%2C2000");
   });
+  it("split by a second field (_by): its value too", () => {
+    expect(
+      chartLink(
+        "todo",
+        { id: "category", type: "lov" },
+        { _by: "complete" },
+        { id: 2, label: "Work", value: 3, byId: "1", byLabel: "Yes" },
+        { id: "complete", type: "boolean" },
+      ),
+    ).toBe("/apps/todo/list?category=in.2&complete=1");
+  });
   it("no list for Other", () => {
     expect(
       chartLink(

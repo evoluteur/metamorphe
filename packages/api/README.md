@@ -581,7 +581,9 @@ Returns the number of records by value of a field (rows `{ id, label, value }`),
 - `lov`, `boolean`: by value. A `lov` w/ many values (ex: actors): each value, the 10 most frequent ones and the rest as one group with id `"_other"`.
 - `integer`, `decimal`, `money`: by value (12 values or less), else by range of a round size (about 10): rows `{ value, from, to }` (from included, to excluded, as the filter `bw.from,to`).
 - `date`, `datetime`: by month (2 years or less), year (30 years or less) or decade: rows `{ id, label, value, from, to }`.
-- `text` w/ `inCharts: true` (also w/ many values): the 10 most frequent values, by count, and the rest as `"_other"`.
+- `text` (also w/ many values): the 10 most frequent values, by count, and the rest as `"_other"`.
+
+`_by={field}` splits the counts by the values of a second field (a `lov` w/ one value or a `boolean`): one row for each value and value of the second field, w/ `by_id` and `by_label` (ex: `GET /todo/chart/category?_by=complete`).
 
 Use `noCharts: true` on a field to exclude it from charts.
 

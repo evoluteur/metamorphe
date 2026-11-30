@@ -75,6 +75,16 @@ export const fieldChartable = (f: Field): boolean =>
 
 export const fieldInCharts = (f: Field): boolean =>
   fieldChartable(f) && !f.noCharts;
+// - fields of the Graph page: those of the Charts view and all the text
+// - fields (the most frequent values)
+export const fieldInGraph = (f: Field): boolean =>
+  (fieldChartable(f) || f.type === ft.text) && !f.noCharts && !f.pii;
+// - fields to split a graph by (its second field): lists of values w/ one
+// - value, booleans
+export const fieldChartBy = (f: Field): boolean =>
+  !f.noCharts &&
+  !f.pii &&
+  ((f.type === ft.lov && !fieldIsArray(f)) || f.type === ft.bool);
 export const fieldInStats = (f: Field): boolean =>
   !fieldIsArray(f) && fieldIsNumeric(f) && !f.noStats;
 export const fieldInSearch = (f: Field): boolean | undefined => f.inSearch;

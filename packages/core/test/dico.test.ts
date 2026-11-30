@@ -83,14 +83,14 @@ describe("fieldChartable", () => {
     assert.ok(fieldChartable(f("decimal")));
     assert.ok(fieldChartable(f("money")));
   });
-  it("is false for text (w/o inCharts), time, image, numbers w/ many values", () => {
-    assert.ok(!fieldChartable(f("text")));
+  it("is false for textmultiline, time, image, numbers w/ many values", () => {
+    assert.ok(!fieldChartable(f("textmultiline")));
     assert.ok(!fieldChartable(f("time")));
     assert.ok(!fieldChartable(f("image")));
     assert.ok(!fieldChartable(f("integer", { isArray: true })));
   });
-  it("is true for text w/ inCharts (also w/ many values)", () => {
-    assert.ok(fieldChartable(f("text", { inCharts: true })));
+  it("is true for text (also w/ many values)", () => {
+    assert.ok(fieldChartable(f("text")));
     assert.ok(fieldChartable(f("text", { inCharts: true, isArray: true })));
   });
 });
@@ -106,7 +106,7 @@ describe("fieldInCharts", () => {
     assert.ok(!fieldInCharts(f("integer", { noCharts: true })));
   });
   it("is false for non-chartable types regardless of noCharts", () => {
-    assert.ok(!fieldInCharts(f("text")));
+    assert.ok(!fieldInCharts(f("textmultiline")));
     assert.ok(!fieldInCharts(f("time")));
   });
 });

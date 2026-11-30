@@ -14,8 +14,8 @@ describe("SQLchartField", () => {
     assert.equal(result.errorCode, 404);
     assert.equal(result.sql, undefined);
   });
-  it("returns 400 error for non-chartable text field", () => {
-    const result = chartsModule.SQLchartField(m, "name");
+  it("returns 400 error for non-chartable textmultiline field", () => {
+    const result = chartsModule.SQLchartField(m, "textmultiline");
     assert.ok(result.errorMessage);
     assert.equal(result.errorCode, 400);
   });
@@ -52,14 +52,38 @@ describe("SQLchartField", () => {
     assert.ok(sql!.includes("date_trunc(u.unit"));
     assert.ok(sql!.includes("'decade'"));
   });
-  it("text w/ many values: only w/ inCharts, each value", () => {
-    assert.equal(chartsModule.SQLchartField(m, "tags").errorCode, 400);
-    const tags = { ...m.fieldsH!.tags, inCharts: true };
-    const m2 = { ...m, fieldsH: { ...m.fieldsH, tags } };
-    const { sql, errorMessage } = chartsModule.SQLchartField(m2, "tags");
+  it("text: the most frequent values and Other", () => {
+    const { sql, errorMessage } = chartsModule.SQLchartField(m, "name");
+    assert.ok(!errorMessage, `unexpected error: ${errorMessage}`);
+    assert.ok(sql!.includes("'_other'"));
+  });
+  it("text w/ many values: each value", () => {
+    const { sql, errorMessage } = chartsModule.SQLchartField(m, "tags");
     assert.ok(!errorMessage, `unexpected error: ${errorMessage}`);
     assert.ok(sql!.includes('unnest(t1."f_tags")'));
     assert.ok(sql!.includes("'_other'"));
+  });
+  it("split by a second field (_by): a lov or a boolean", () => {
+    const byBool = chartsModule.SQLchartField(m, "lov", { _by: "boolean" });
+    assert.ok(!byBool.errorMessage, String(byBool.errorMessage));
+    assert.match(byBool.sql!, /CASE WHEN t1\."f_boolean" THEN 1 ELSE 0 END/);
+    assert.match(byBool.sql!, /GROUP BY .+by_id, by_label/);
+    const byLov = chartsModule.SQLchartField(m, "boolean", { _by: "lov" });
+    assert.ok(!byLov.errorMessage, String(byLov.errorMessage));
+    assert.ok(byLov.sql!.includes("AS tb ON"));
+    // - not by a text, nor by itself
+    assert.equal(
+      chartsModule.SQLchartField(m, "lov", { _by: "name" }).errorCode,
+      400,
+    );
+    assert.equal(
+      chartsModule.SQLchartField(m, "lov", { _by: "lov" }).errorCode,
+      400,
+    );
+  });
+  it("w/o _by: by_id and by_label are null", () => {
+    const { sql } = chartsModule.SQLchartField(m, "boolean");
+    assert.ok(sql!.includes("NULL::text AS by_id"));
   });
   it("generates SQL for decimal field", () => {
     const { sql, errorMessage } = chartsModule.SQLchartField(m, "decimal");

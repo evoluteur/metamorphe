@@ -252,11 +252,17 @@ export const tools: Tool[] = [
     name: "chart",
     title: "Chart data",
     description:
-      'Number of records by value of a field w/ chart: true in model_describe, w/ the same filters as records_list. Rows: { id, label, value, from?, to? }; numbers w/ many values and dates: ranges (from included, to excluded; filter them w/ "bw.from,to"); lists w/ many values and text w/ "inCharts": the 10 most frequent values, the rest as id "_other".',
+      'Number of records by value of a field w/ chart: true in model_describe, w/ the same filters as records_list. Rows: { id, label, value, from?, to? }; numbers w/ many values and dates: ranges (from included, to excluded; filter them w/ "bw.from,to"); lists w/ many values and text: the 10 most frequent values, the rest as id "_other". by: the counts split by the values of a second field (rows w/ by_id, by_label).',
 
     input: {
       object: objectArg,
       field: z.string().describe("Id of the field"),
+      by: z
+        .string()
+        .optional()
+        .describe(
+          "Id of a second field (a list of values w/ one value, or a boolean) to split the counts by",
+        ),
       filters: filtersArg,
       search: z.string().optional(),
     },
@@ -267,6 +273,7 @@ export const tools: Tool[] = [
         ...((a.filters as object) || {}),
       };
       if (a.search) query.search = a.search;
+      if (a.by) query._by = a.by;
       return charts.getChart({
         entity: m.id,
         field: String(a.field),

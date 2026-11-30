@@ -282,7 +282,7 @@ export const fieldMeta: ObjectMeta = {
     {
       id: "inCharts",
       description:
-        'A text field in charts, grouped by its values: the 10 most frequent ones and the rest as "Other" (ex: a state, not a title).',
+        'A text field in the Charts view, grouped by its values: the 10 most frequent ones and the rest as "Other" (ex: a state, not a title). On the Graph page, all the text fields can be picked.',
       ui: true,
       db: true,
     },

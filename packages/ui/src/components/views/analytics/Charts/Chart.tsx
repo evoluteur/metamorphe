@@ -17,6 +17,9 @@ import classnames from "classnames";
 import { chartLink } from "utils/chartLink";
 import { chartOtherId } from "dao/mapping";
 import ChartDrill from "./ChartDrill";
+import BarsBy from "./BarsBy";
+import ChartTableBy from "./ChartTableBy";
+import { getModel } from "utils/moMa";
 import Icon from "components/ui/Icon/Icon";
 import { i18n_charts, i18n_actions, i18n_errors } from "i18n/i18n";
 import Alert from "components/ui/Alert/Alert";
@@ -195,7 +198,10 @@ const Chart = ({
   // - the table link to the List of its records
   const [drill, setDrill] = useState<ChartDatum | null>(null);
   const closeDrill = useCallback(() => setDrill(null), []);
-  const linkOf = (d: ChartDatum) => chartLink(entity, field, query, d);
+  // - second field ("_by"): the counts split by its values
+  const byId = query?._by ? String(query._by) : "";
+  const byField = byId ? getModel(entity)?.fieldsH?.[byId] || null : null;
+  const linkOf = (d: ChartDatum) => chartLink(entity, field, query, d, byField);
   const onClickDatum = (d: ChartDatum) => {
     if (String(d.id) !== chartOtherId) setDrill(d);
   };
@@ -229,6 +235,19 @@ const Chart = ({
         message={i18n_charts.emptyData}
       />
     );
+  } else if (byField && curChartType === "table") {
+    // - split by a second field: table w/ a column for each of its values
+    body = (
+      <ChartTableBy
+        field={field}
+        byField={byField}
+        data={data}
+        linkOf={linkOf}
+      />
+    );
+  } else if (byField) {
+    // - split by a second field: stacked bars (no pie)
+    body = <BarsBy {...params} showLegend={size !== "tiny"} />;
   } else if (curChartType === "pie") {
     // - Pie charts
     body = <Pie {...params} showLegend={size === "large"} />;
@@ -273,6 +292,7 @@ const Chart = ({
           field={field}
           query={query}
           datum={drill}
+          byField={byField}
           onClose={closeDrill}
         />
       )}

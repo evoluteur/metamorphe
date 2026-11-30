@@ -11,7 +11,7 @@ import type { ChartDatum, Field } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
 // - query params of the chart that are not for the List
-const notListParams = ["_type", "page", "pageSize"];
+const notListParams = ["_type", "_by", "page", "pageSize"];
 
 // - filters and search of the records of a value of a chart: those of the
 // - chart and the value (null: no records, ex: "Other", the values after the
@@ -20,6 +20,8 @@ export const chartQuery = (
   field: Pick<Field, "id" | "type">,
   query: ManyQueryOptions | undefined,
   d: ChartDatum,
+  // - second field of the chart ("_by": a lov or a boolean)
+  byField?: Pick<Field, "id" | "type"> | null,
 ): ManyQueryOptions | null => {
   if (String(d.id) === chartOtherId) return null;
   const q = { ...query } as Record<string, string | number | undefined>;
@@ -36,6 +38,10 @@ export const chartQuery = (
             ? "1"
             : "0"
           : "eq." + id;
+  if (byField && d.byId !== undefined) {
+    q[byField.id] =
+      byField.type === ft.bool ? (d.byId === "1" ? "1" : "0") : "in." + d.byId;
+  }
   return q as ManyQueryOptions;
 };
 
@@ -45,8 +51,9 @@ export const chartLink = (
   field: Pick<Field, "id" | "type">,
   query: ManyQueryOptions | undefined,
   d: ChartDatum,
+  byField?: Pick<Field, "id" | "type"> | null,
 ): string | null => {
-  const q = chartQuery(field, query, d);
+  const q = chartQuery(field, query, d, byField);
   return q
     ? `/${evoPath}/${entity}/list?` +
         url.querySearch(q as Record<string, string | number | undefined>)

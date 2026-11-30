@@ -126,9 +126,17 @@ describe("ui_show", () => {
       /Unknown chart type/,
     );
     await assert.rejects(runUiTool(viewer, "ui_show", { object: "todo", view: "graph" }), /not a field to chart/);
+    // - split by a second field (a lov or a boolean)
+    const by = await runUiTool(viewer, "ui_show", {
+      object: "todo",
+      view: "graph",
+      field: "category",
+      by: "complete",
+    });
+    assert.equal(by.path, "/dashboards/graph/organizer/todo/category?_by=complete");
     await assert.rejects(
-      runUiTool(viewer, "ui_show", { object: "todo", view: "graph", field: "title" }),
-      /not a field to chart/,
+      runUiTool(viewer, "ui_show", { object: "todo", view: "graph", field: "category", by: "title" }),
+      /can't split a graph/,
     );
   });
 

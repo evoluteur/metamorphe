@@ -106,16 +106,23 @@ export const fieldIsNumeric = (f: Field) =>
 
 // - fields in charts: lists of values (also w/ many values), booleans,
 // - numbers (by value, or by range w/ many values), dates (by month, year or
-// - decade), text w/ "inCharts" (also w/ many values; most have a different
-// - value for each record, ex: a title; some only a few, ex: a state)
+// - decade), text (also w/ many values: the most frequent values; in the
+// - Charts view only w/ "inCharts", ex: a state, not a title)
 export const fieldChartable = (f: Field) =>
   f.type === ft.lov ||
-  (f.type === ft.text && !!f.inCharts) ||
+  f.type === ft.text ||
   (!fieldIsArray(f) &&
     (f.type === ft.bool ||
       fieldIsNumber(f) ||
       f.type === ft.date ||
       f.type === "datetime"));
+// - fields to split a chart by (its second field): lists of values w/ one
+// - value, booleans
+export const fieldChartBy = (f: Field) =>
+  !f.pii &&
+  !f.noCharts &&
+  ((f.type === ft.lov && !fieldIsArray(f) && !!f.lovTable) ||
+    f.type === ft.bool);
 export const fieldInCharts = (f: Field) => fieldChartable(f) && !f.noCharts;
 
 export default {
@@ -131,6 +138,7 @@ export default {
 
   fieldInCharts,
   fieldChartable,
+  fieldChartBy,
 
   systemFields,
 };
