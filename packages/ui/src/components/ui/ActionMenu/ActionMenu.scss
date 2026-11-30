@@ -3,6 +3,11 @@
 .evo-action-menu {
   position: relative;
   display: inline-block;
+  // - menu aligned on the left of the button (opens to the right)
+  &.evo-action-menu-left > .evo-action-menu-list {
+    right: auto;
+    left: 0;
+  }
   .evo-action-menu-btn {
     padding: 2px;
     border: 0;

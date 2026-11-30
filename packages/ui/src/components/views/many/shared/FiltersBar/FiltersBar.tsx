@@ -288,8 +288,9 @@ const FiltersBar = ({
 
         {hasCriteria && canSelect && (
           <span className="evo-filters-menu">
+            {/* - opens to the right (the button may be on the left side) */}
             <ActionMenu
-              horizontal
+              align="left"
               label={i18n.filtersMenu}
               items={[
                 {

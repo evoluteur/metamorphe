@@ -120,7 +120,7 @@ export const i18n_filters: Record<string, string> = {
   addFilter: "Add filter",
   filtersMenu: "More actions on the filters",
   pickedRecords: "Records",
-  addToSelections: "New Selection",
+  addToSelections: "Save filters as selection",
   selectionOf: "Filters of {0}",
   selectionName: "Name",
   selectionDesc: "Description",

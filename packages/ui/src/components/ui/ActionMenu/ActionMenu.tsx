@@ -27,6 +27,8 @@ export interface ActionMenuProps {
   buttonText?: string;
   /** Icon ⋯ (horizontal) instead of ⋮ */
   horizontal?: boolean;
+  /** Side the menu is aligned to (default: "right", it opens to the left) */
+  align?: "left" | "right";
 }
 
 // - a list of items (the menu, or a sub-menu, at any depth)
@@ -128,6 +130,7 @@ const ActionMenu = ({
   label,
   buttonText,
   horizontal = false,
+  align = "right",
 }: ActionMenuProps) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -152,7 +155,12 @@ const ActionMenu = ({
   }, [open]);
 
   return (
-    <span className="evo-action-menu" ref={ref}>
+    <span
+      className={classnames("evo-action-menu", {
+        "evo-action-menu-left": align === "left",
+      })}
+      ref={ref}
+    >
       {buttonText ? (
         <button
           type="button"
