@@ -1,0 +1,120 @@
+@import "variables";
+
+.evo-split-button {
+  position: relative;
+  display: inline-flex;
+  border: $border;
+  border-radius: 20px;
+  > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    > svg {
+      position: static;
+      fill: $color-icon;
+    }
+    &:hover,
+    &[aria-expanded="true"] {
+      background-color: $bgcolor-header;
+      > svg {
+        fill: $color-icon-hover;
+      }
+    }
+  }
+  > .evo-split-main {
+    border-radius: 20px 0 0 20px;
+    > svg {
+      fill: $color-text;
+    }
+  }
+  > .evo-split-caret {
+    border-left: $border;
+    border-radius: 0 20px 20px 0;
+  }
+  // - sizes
+  &.size-small {
+    > button {
+      height: 26px;
+    }
+    > .evo-split-main {
+      width: 32px;
+      > svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+    > .evo-split-caret {
+      width: 22px;
+      > svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+  &.size-medium {
+    > button {
+      height: 38px;
+    }
+    > .evo-split-main {
+      width: 46px;
+      > svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+    > .evo-split-caret {
+      width: 28px;
+      > svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+  .evo-split-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    min-width: 130px;
+    padding: 4px;
+    border: $border;
+    border-radius: $radius;
+    background-color: $bgcolor-main;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    > button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: $color-text;
+      font-size: 15px;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      > svg {
+        position: static;
+        width: 16px;
+        height: 16px;
+        fill: $color-icon;
+      }
+      &:hover {
+        background-color: $bgcolor-header;
+      }
+      &.active {
+        font-weight: 600;
+        > svg {
+          fill: $color-text;
+        }
+      }
+    }
+  }
+}

@@ -58,6 +58,7 @@ export const i18n_actions: Record<string, string> = {
   addValue: "Add",
   designer: "Designer",
   editLayout: "Edit layout",
+  switchTo: "Switch to {0}",
   editField: "Edit field",
   removeValue: "Remove value",
   expend: "Expend",
@@ -246,7 +247,6 @@ export const i18n_charts: Record<string, string> = {
   other: "Other",
   drillList: "See the {0} in the list",
   drillMore: "First {0} of {1}.",
-  switchTo: "Switch to {0}",
   percentage: "Percentage",
   count: "Count",
 };

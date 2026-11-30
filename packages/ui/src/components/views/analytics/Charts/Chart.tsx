@@ -6,14 +6,7 @@
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useState, type MouseEvent, type ReactNode } from "react";
 import classnames from "classnames";
 import { chartLink } from "utils/chartLink";
 import { chartOtherId } from "dao/mapping";
@@ -22,6 +15,7 @@ import BarsBy from "./BarsBy";
 import ChartTableBy from "./ChartTableBy";
 import { getModel } from "utils/moMa";
 import Icon from "components/ui/Icon/Icon";
+import SplitButton from "components/ui/SplitButton/SplitButton";
 import { i18n_charts, i18n_actions, i18n_errors } from "i18n/i18n";
 import Alert from "components/ui/Alert/Alert";
 import { useChart } from "dao/queries";
@@ -42,84 +36,9 @@ const sortByLabel = (a: ChartDatum, b: ChartDatum) =>
   (a.label || "").localeCompare(b.label || "");
 const sortByCount = (a: ChartDatum, b: ChartDatum) => a.value - b.value;
 
-// - type of chart: a split button, the icon of the current type (a click
-// - switches to the next one) and a caret w/ the menu of the types
+// - types of chart (split button)
 const chartTypesList: ChartType[] = ["pie", "bars", "table"];
 const chartIcon = (t: ChartType) => (t === "table" ? "list" : t);
-
-interface ChartTypeButtonProps {
-  curChartType: ChartType;
-  onClick: (t: ChartType) => void;
-}
-const ChartTypeButton = ({ curChartType, onClick }: ChartTypeButtonProps) => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: globalThis.MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-  const next =
-    chartTypesList[
-      (chartTypesList.indexOf(curChartType) + 1) % chartTypesList.length
-    ];
-  return (
-    <div className="chart-actions-right chart-type-split" ref={ref}>
-      <button
-        type="button"
-        className="chart-type-main"
-        aria-label={i18n_charts[curChartType]}
-        title={i18n_charts.switchTo.replace("{0}", i18n_charts[next])}
-        onClick={() => onClick(next)}
-      >
-        <Icon name={chartIcon(curChartType)} theme="none" />
-      </button>
-      <button
-        type="button"
-        className="chart-type-caret"
-        aria-label={i18n_charts.chartType}
-        title={i18n_charts.chartType}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <Icon name="chevron-down" theme="none" />
-      </button>
-      {open && (
-        <div className="chart-type-menu" role="menu">
-          {chartTypesList.map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="menuitemradio"
-              aria-checked={t === curChartType}
-              className={t === curChartType ? "active" : undefined}
-              onClick={() => {
-                setOpen(false);
-                if (t !== curChartType) onClick(t);
-              }}
-            >
-              <Icon name={chartIcon(t)} theme="none" />
-              {i18n_charts[t]}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
 //#endregion
 
 export interface ChartProps {
@@ -272,7 +191,17 @@ const Chart = ({
           />
         </div>
       )}
-      <ChartTypeButton curChartType={curChartType} onClick={clickView} />
+      <SplitButton
+        className="chart-actions-right chart-type-split"
+        options={chartTypesList.map((t) => ({
+          id: t,
+          label: i18n_charts[t],
+          icon: chartIcon(t),
+        }))}
+        value={curChartType}
+        onSelect={(t) => clickView(t as ChartType)}
+        label={i18n_charts.chartType}
+      />
     </>
   );
 

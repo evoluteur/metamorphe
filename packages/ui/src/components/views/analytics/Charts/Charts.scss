@@ -115,91 +115,9 @@ $chart-gap: 5px;
   left: $chart-gap;
 }
 // - Pie / Bars / Table toggle (segmented control)
+// - type of chart (split button, see components/ui/SplitButton)
 .chart-actions-right.chart-type-split {
-  display: inline-flex;
-  border: $border;
-  border-radius: 16px;
   margin-top: 5px;
-  > button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 26px;
-    padding: 0;
-    border: none;
-    background-color: transparent;
-    cursor: pointer;
-    > svg {
-      top: 0;
-      width: 16px;
-      height: 16px;
-      fill: $color-icon;
-    }
-    &:hover,
-    &[aria-expanded="true"] {
-      background-color: $bgcolor-header;
-      > svg {
-        fill: $color-icon-hover;
-      }
-    }
-  }
-  > .chart-type-main {
-    width: 32px;
-    border-radius: 16px 0 0 16px;
-    > svg {
-      fill: $color-text;
-    }
-  }
-  > .chart-type-caret {
-    width: 22px;
-    border-left: $border;
-    border-radius: 0 16px 16px 0;
-    > svg {
-      width: 14px;
-      height: 14px;
-    }
-  }
-  .chart-type-menu {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    min-width: 120px;
-    padding: 4px;
-    border: $border;
-    border-radius: $radius;
-    background-color: $bgcolor-main;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    > button {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border: none;
-      border-radius: 4px;
-      background: transparent;
-      color: $color-text;
-      text-align: left;
-      cursor: pointer;
-      > svg {
-        top: 0;
-        width: 16px;
-        height: 16px;
-        fill: $color-icon;
-      }
-      &:hover {
-        background-color: $bgcolor-header;
-      }
-      &.active {
-        font-weight: 600;
-        > svg {
-          fill: $color-text;
-        }
-      }
-    }
-  }
 }
 .chart-actions-right {
   right: $chart-gap;
