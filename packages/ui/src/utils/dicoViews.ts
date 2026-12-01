@@ -3,7 +3,7 @@ import { i18n_actions as i18n } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import type { Field, Model } from "types/model";
 
-const { withActivity } = config;
+const { withActivity, withCalendar } = config;
 
 export interface ViewInfo {
   id: string;
@@ -79,11 +79,11 @@ export const calendarFields = (model: Model | null | undefined): Field[] =>
     (f) => f.type === ft.date && !f.isArray && !f.pii,
   );
 
-/** Calendar view (models w/ a date field) */
+/** Calendar view (models w/ a date field), hidden unless config.withCalendar */
 export const modelViewsCalendar = (
   model: Model | null | undefined,
 ): ViewInfo[] =>
-  model && !model.dataSource && calendarFields(model).length
+  withCalendar && model && !model.dataSource && calendarFields(model).length
     ? [views.calendar]
     : [];
 

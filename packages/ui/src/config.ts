@@ -41,6 +41,8 @@ interface Config {
   withActivity: boolean;
   // max number of activity records tracked
   activityListSize: number;
+  // - Calendar view (models w/ a date field) in the views menus and icons
+  withCalendar: boolean;
 
   // - Comments on records (community feature)
   withComments: boolean;
@@ -88,6 +90,8 @@ const config: Config = {
   withActivity: false,
   // max number of activity records tracked
   activityListSize: 50,
+  // - Calendar view: hidden for now
+  withCalendar: false,
 
   // - Comments on records (community feature)
   withComments: true,
