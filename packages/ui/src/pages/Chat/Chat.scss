@@ -230,10 +230,43 @@
   align-items: flex-end;
   padding: 10px 0;
   background-color: $bgcolor-background;
+}
+// - the text box w/ the send button inside (bottom right)
+.evo-chat-box {
+  position: relative;
+  flex: 1;
   > textarea {
-    flex: 1;
+    width: 100%;
+    // - room for the send button
+    padding-right: 48px;
     // - resized by its top edge (no room below it)
     resize: none;
+  }
+}
+.evo-chat-send {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: $color-btn-primary;
+  color: #fff;
+  cursor: pointer;
+  > svg {
+    fill: currentColor;
+  }
+  &:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
 }
 // - top edge of the message box: drag up for more height

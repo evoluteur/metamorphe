@@ -511,24 +511,31 @@ const Chat = ({ panel = false }: ChatProps) => {
           onPointerDown={onResizeStart}
           onKeyDown={onResizeKey}
         />
-        <textarea
-          ref={boxRef}
-          className="form-control"
-          aria-label={i18n.placeholder}
-          placeholder={i18n.placeholder}
-          rows={2}
-          style={boxHeight ? { height: boxHeight } : undefined}
-          value={text}
-          onChange={(evt) => setText(evt.target.value)}
-          onKeyDown={onKey}
-        />
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={!text.trim() || chat.isPending}
-        >
-          {i18n.send}
-        </button>
+        <div className="evo-chat-box">
+          <textarea
+            ref={boxRef}
+            className="form-control"
+            aria-label={i18n.placeholder}
+            placeholder={i18n.placeholder}
+            rows={2}
+            style={boxHeight ? { height: boxHeight } : undefined}
+            value={text}
+            onChange={(evt) => setText(evt.target.value)}
+            onKeyDown={onKey}
+          />
+          {/* - send: a round arrow up, inside the box (bottom right) */}
+          <button
+            type="submit"
+            className="evo-chat-send"
+            aria-label={i18n.send}
+            title={i18n.send}
+            disabled={!text.trim() || chat.isPending}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4l-7 7 1.41 1.41L11 7.83V20h2V7.83l4.59 4.58L19 11z" />
+            </svg>
+          </button>
+        </div>
       </form>
     </div>
   );
