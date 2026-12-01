@@ -26,10 +26,10 @@ import {
   type NavPick,
 } from "components/shell/SideBar/navPicks";
 
-// - sitemap: a box linked to 3 boxes (apps -> objects -> views)
-const sitemapIcon = (
+// - compass: a needle in a circle (go to an app, object or view)
+const compassIcon = (
   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M9 2h6v6H9zM11.25 8h1.5v3.25h-1.5zM4 11.25h16v1.5H4zM4 12.75h1.5V15H4zM11.25 12.75h1.5V15h-1.5zM18.5 12.75H20V15h-1.5zM2 15h5.5v6H2zM9.25 15h5.5v6h-5.5zM16.5 15H22v6h-5.5z" />
+    <path d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z" />
   </svg>
 );
 
@@ -152,7 +152,7 @@ const NavMenu = ({ withPicks }: NavMenuProps) => {
 
   return (
     <div className="evo-nav-menu">
-      <ActionMenu label={i18n_nav.goTo} icon={sitemapIcon} items={items} />
+      <ActionMenu label={i18n_nav.goTo} icon={compassIcon} items={items} />
     </div>
   );
 };
