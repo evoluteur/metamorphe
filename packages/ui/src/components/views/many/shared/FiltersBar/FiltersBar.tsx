@@ -55,6 +55,8 @@ export interface FiltersBarProps {
   /** Label of the filter button, shown w/ its icon, first in the bar
    *  (default: the icon only, after the filters) */
   addLabel?: string;
+  /** Hide "Clear all" (ex: dashboards, w/ one "Clear all" for all bars) */
+  noClearAll?: boolean;
 }
 
 const FiltersBar = ({
@@ -65,6 +67,7 @@ const FiltersBar = ({
   onChange,
   noSearch = false,
   addLabel,
+  noClearAll = false,
 }: FiltersBarProps) => {
   const navigate = useNavigate();
   const barRef = useRef<HTMLDivElement>(null);
@@ -303,7 +306,7 @@ const FiltersBar = ({
           </span>
         )}
 
-        {hasCriteria && (
+        {hasCriteria && !noClearAll && (
           <button
             type="button"
             className="evo-filters-clear"

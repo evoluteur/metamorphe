@@ -31,6 +31,7 @@ import {
   i18n_actions,
   i18n_charts,
   i18n_dashboard as i18n,
+  i18n_filters,
   i18n_graph,
 } from "i18n/i18n";
 import { getModel, useModelsVersion } from "utils/moMa";
@@ -92,6 +93,7 @@ const DashboardFilter = ({
         view="charts"
         noSearch
         addLabel={capitalize(m.namePlural || m.title)}
+        noClearAll
         query={query}
         onChange={onChange}
       />
@@ -343,6 +345,14 @@ const Dashboard = () => {
     const qs = url.querySearch(q);
     if (qs) next.set(filtersParam + entity, qs);
     else next.delete(filtersParam + entity);
+    setSearchParams(next, { replace: true });
+  };
+  // - "Clear all": the filters of all the objects (one button for all bars)
+  const hasFilters = (entities: string[]) =>
+    entities.some((e) => searchParams.has(filtersParam + e));
+  const clearAllFilters = (entities: string[]) => {
+    const next = new URLSearchParams(searchParams);
+    entities.forEach((e) => next.delete(filtersParam + e));
     setSearchParams(next, { replace: true });
   };
   const queryClient = useQueryClient();
@@ -610,6 +620,15 @@ const Dashboard = () => {
               onChange={(q) => setFilters(e, q)}
             />
           ))}
+          {hasFilters(entities) && (
+            <button
+              type="button"
+              className="evo-filters-clear"
+              onClick={() => clearAllFilters(entities)}
+            >
+              {i18n_filters.clearAll}
+            </button>
+          )}
         </div>
       )}
       {layout.order.length === 0 ? (
