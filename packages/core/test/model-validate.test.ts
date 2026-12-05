@@ -196,6 +196,24 @@ describe("validateModel", () => {
   });
 });
 
+describe("validateModel lov w/ many values", () => {
+  it("accepts a list of values w/ many values (no object): its own table", () => {
+    const m = base();
+    m.fields.push({
+      id: "genres",
+      type: "lov",
+      label: "Genres",
+      isArray: true,
+      list: [
+        { id: 1, text: "Drama" },
+        { id: 2, text: "Sci-Fi" },
+      ],
+    } as Field);
+    assert.deepEqual(conditions(m), []);
+    assert.equal(normalizeModel(m).fields[2].lovTable, "book_genres");
+  });
+});
+
 describe("normalizeModel lovTable", () => {
   it("sets the lov table of lov fields", () => {
     const m = base();

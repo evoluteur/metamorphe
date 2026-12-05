@@ -2,7 +2,8 @@ import classnames from "classnames";
 import FieldLabel from "./FieldLabel";
 import FieldElemEdit from "./edit/FieldElemEdit";
 import FieldArrayEdit from "./edit/FieldArrayEdit";
-import { fieldIsArray } from "utils/dico";
+import FieldLovChecks from "./edit/FieldLovChecks";
+import { fieldIsArray, fieldTypes as ft } from "utils/dico";
 import FieldElemBrowse from "./browse/FieldElemBrowse";
 import type { Field as FieldDef, FieldOnChange } from "types/model";
 
@@ -51,6 +52,15 @@ const Field = ({
       />
       {fReadOnly ? (
         <FieldElemBrowse fieldDef={fieldDef} value={value} icon={icon} />
+      ) : fieldIsArray(fieldDef) &&
+        fieldDef.type === ft.lov &&
+        !fieldDef.object ? (
+        // - many values of a list: checkboxes
+        <FieldLovChecks
+          fieldDef={fieldDef}
+          value={value}
+          onChange={onChange ?? (() => {})}
+        />
       ) : fieldIsArray(fieldDef) ? (
         <FieldArrayEdit
           fieldDef={fieldDef}

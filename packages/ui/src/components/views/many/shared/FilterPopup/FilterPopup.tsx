@@ -45,8 +45,7 @@ import "./FilterPopup.scss";
 // - list fields: their values as checkboxes
 // - list of values: checkboxes ("is any of"), also for many records of an
 // - object (lov w/ isArray)
-const isListField = (f: Field) =>
-  f.type === ft.lov && (!f.isArray || !!f.object);
+const isListField = (f: Field) => f.type === ft.lov;
 
 // - id of the "Selections" item (after the fields)
 const selectionsId = "*selections";

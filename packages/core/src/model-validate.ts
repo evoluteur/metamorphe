@@ -266,10 +266,9 @@ export function validateModel(
         f.isArray,
         "only for types " + arrayTypes.join(", "),
       );
-    } else if (f.isArray && f.type === "lov" && !f.object) {
-      // - many records of another object (a list of their ids)
-      bad(`${pf}.isArray`, f.isArray, 'a lov w/ many values needs "object"');
     }
+    // - lov w/ many values: ids of records of another object ("object"), or
+    // - of the values of its list (its own table of values, as w/ one value)
     // - input of the field ("slider": a number between min and max)
     if (f.widget !== undefined) {
       if (f.widget !== "slider") {

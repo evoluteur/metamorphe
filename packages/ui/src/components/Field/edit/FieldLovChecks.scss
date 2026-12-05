@@ -1,0 +1,18 @@
+@import "variables";
+
+// - checkboxes of a list w/ many values (ex: genres of a movie)
+.evo-fld-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 4px 0;
+  > label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-weight: normal;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+}

@@ -117,11 +117,14 @@ describe("lov w/ many values (isArray + object)", () => {
     assert.match(w!, /WHERE t1\.id = ANY\(cf1\."actor_ids"\)/);
   });
 
-  it("model check: needs an object", () => {
+  it("model check: an object, or its own list of values", () => {
+    // - w/o object: the ids of the values of its list (its own table)
     const m = structuredClone(film) as unknown as Model;
     delete (m.fields[1] as Field).object;
-    const ids = validateModel(normalizeModel(m), {}).invalids.map((i) => i.id);
-    assert.ok(ids.includes("fields[1] (actors).isArray"));
+    delete (m.fields[1] as Field).lovTable;
+    const n = normalizeModel(m);
+    assert.deepEqual(validateModel(n, {}).invalids, []);
+    assert.equal(n.fields[1].lovTable, `${n.table}_actors`);
     assert.deepEqual(
       validateModel(normalizeModel(structuredClone(film)), { actor }).invalids,
       [],

@@ -310,7 +310,7 @@ export const parseFilters = (
     const operator = dot > -1 ? s.slice(0, dot) : s;
     // - list of values: one value ("2") or "eq.2" is "is any of" ("in.2")
     const f = fields.find((x) => x.id === key);
-    if (f?.type === ft.lov && (!f.isArray || !!f.object)) {
+    if (f?.type === ft.lov) {
       if (
         operator === "eq" ||
         (dot < 0 && operator !== "null" && operator !== "nn")

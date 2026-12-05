@@ -242,6 +242,16 @@ one value (ex: tags, phone numbers, dates).
 | Charts | Only `lov` and `text`: each value (the 10 most frequent ones and the rest as "Other"). |
 | Not used in | Stats (only the number of empty values), Mass update. |
 
+With `type: "lov"`, `isArray` holds ids (`integer[]`):
+
+- w/ `object`: records of another object (ex: the actors of a movie), picked
+  w/ a typeahead; the other object can list them in a collection.
+- w/o `object`: values of the field's own list (`list`, in its table of
+  values, ex: the genres of a book), picked w/ checkboxes.
+
+In both cases the API gives the ids and their names, and the filter "is any
+of" (`in.1,2`) keeps the records w/ at least one of the values.
+
 `isArray` is different from the `list` type: `list` picks several values from
 a fixed list of values (ids), `isArray` holds free values.
 
