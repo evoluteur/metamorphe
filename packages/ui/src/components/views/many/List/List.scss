@@ -18,8 +18,8 @@
       white-space: nowrap;
       transition: border-color $ease-time;
       // - the title column (after the favorite star, if any)
-      &:first-child:not(.td-favorite):not(.td-check),
-      &.td-check:first-child + th:not(.td-favorite),
+      &:first-child:not(.td-favorite):not(.td-select),
+      &.td-select:first-child + th:not(.td-favorite),
       &.td-favorite + th {
         min-width: 100px;
       }
@@ -35,7 +35,7 @@
       position: relative;
     }
     // - checkbox to select the row (first column)
-    .td-check {
+    .td-select {
       // - as wide as the checkbox and its padding (it overlapped the star)
       width: 34px;
       min-width: 34px;
@@ -49,7 +49,7 @@
         cursor: pointer;
       }
     }
-    th.td-check {
+    th.td-select {
       vertical-align: middle;
       input {
         margin-top: 0;

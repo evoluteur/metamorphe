@@ -107,16 +107,19 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
           return (
             cData &&
             cData.length > 0 && (
-              <Panel
+              // - in its own panel ("Compare" in its header)
+              <Collection
                 key={c.id || c.object}
-                title={c.title}
-                count={cData?.length}
-                collapsible
-                header={c.header}
-                footer={c.footer}
-              >
-                <Collection collecModel={c} collecData={cData} />
-              </Panel>
+                collecModel={c}
+                collecData={cData}
+                panel={{
+                  title: c.title,
+                  count: cData?.length,
+                  collapsible: true,
+                  header: c.header,
+                  footer: c.footer,
+                }}
+              />
             )
           );
         })}

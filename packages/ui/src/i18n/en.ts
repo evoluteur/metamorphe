@@ -350,6 +350,7 @@ export const i18n_favorites: Record<string, string> = {
   add: "Add to favorites",
   remove: "Remove from favorites",
   sort: "Sort by favorites",
+  favorite: "Favorite",
 };
 
 // --- chat w/ Claude ---
@@ -889,7 +890,22 @@ export const i18n_massUpdate: Record<string, string> = {
   no: "No",
 };
 
+// --- Compare view (records side by side) ---
+export const i18n_compare: Record<string, string> = {
+  title: "Compare {0}",
+  compare: "Compare",
+  compareMax: "Compare (up to {0} records)",
+  diffOnly: "Differences only",
+  nbDiff: "{0} fields w/ different values",
+  noDiff: "No differences.",
+  pickRecords: "Check 2 to 5 rows in the list to compare them.",
+  noModel: "Unknown object.",
+  sortBy: "Sort by {0}",
+  compareRows: "Compare the first {0}",
+};
+
 const allStrings = {
+  i18n_compare,
   locale,
   language,
   i18n_nav,

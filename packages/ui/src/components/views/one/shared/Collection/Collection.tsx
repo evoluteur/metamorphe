@@ -1,10 +1,12 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { compareMax, compareUrl } from "utils/compare";
 import { evoPath } from "utils/format";
 import { getModel } from "utils/moMa";
 import { fieldIsArray } from "utils/dico";
 import Icon from "components/ui/Icon/Icon";
 import Panel, { type PanelProps } from "components/ui/Panel/Panel";
-import { i18n_actions } from "i18n/i18n";
+import { i18n_actions, i18n_compare } from "i18n/i18n";
 import TableBody from "components/views/many/shared/TableBody/TableBody";
 import { useRowActions } from "components/views/many/shared/RowActions/useRowActions";
 import EmptyState from "components/views/many/shared/EmptyState/EmptyState";
@@ -128,6 +130,30 @@ const Collection = ({
         : { id, dir: "asc" },
     );
 
+  // - "Compare": the first rows side by side (records of an object)
+  const navigate = useNavigate();
+  const nbCompare = Array.isArray(collecData)
+    ? Math.min(collecData.length, compareMax)
+    : 0;
+  const compareButton =
+    collecModel.object && childModel && nbCompare > 1 ? (
+      <button
+        type="button"
+        className="evo-collec-add"
+        title={i18n_compare.compareRows.replace("{0}", String(nbCompare))}
+        onClick={() =>
+          navigate(
+            compareUrl(
+              childEntity,
+              (rows as RecordData[]).slice(0, compareMax).map((d) => d.id!),
+            ),
+          )
+        }
+      >
+        <Icon name="compare" theme="none" />
+        {i18n_compare.compare}
+      </button>
+    ) : null;
   const isEmpty = !(
     Array.isArray(collecData) &&
     collecData &&
@@ -136,7 +162,17 @@ const Collection = ({
   // - in its own panel: "Add {name}" in the header of the panel
   const wrap = (content: ReactNode) =>
     panel ? (
-      <Panel {...panel} actions={addButton}>
+      <Panel
+        {...panel}
+        actions={
+          compareButton || addButton ? (
+            <>
+              {compareButton}
+              {addButton}
+            </>
+          ) : null
+        }
+      >
         {content}
       </Panel>
     ) : (

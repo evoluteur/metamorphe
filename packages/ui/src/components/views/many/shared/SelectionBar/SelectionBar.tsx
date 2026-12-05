@@ -1,8 +1,10 @@
 // Evolutility-UI-React :: /views/many/shared/SelectionBar.tsx
 
 // Floating bar at the bottom of the page when rows are checked (List view):
-// the number of rows, "Handpick" (sub-menu of the handpicks) and "Delete"
-// (same actions as the menu of a row), and "x" to clear the selection.
+// the number of rows, "Handpick" (sub-menu of the handpicks), the "addTo"
+// actions of the model (ex: "Add to playlist"), "Delete"
+// (same actions as the menu of a row), "Compare" (2 to 5 rows), and "x" to
+// clear the selection.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
@@ -11,7 +13,7 @@ import ActionMenu, {
   type ActionMenuItem,
 } from "components/ui/ActionMenu/ActionMenu";
 import Icon from "components/ui/Icon/Icon";
-import { i18n_actions, i18n_handpick, i18n_msg } from "i18n/i18n";
+import { i18n_actions, i18n_compare, i18n_handpick, i18n_msg } from "i18n/i18n";
 
 import "./SelectionBar.scss";
 
@@ -20,8 +22,14 @@ export interface SelectionBarProps {
   count: number;
   /** "Handpick" item (its sub-menu: the handpicks), null: no button */
   handpick: ActionMenuItem | null;
+  /** "addTo" actions (ex: "Add to playlist", its sub-menu: the playlists) */
+  addTo?: ActionMenuItem[];
   onDelete: () => void;
   onClear: () => void;
+  /** Compares the rows (Compare view), null: no button */
+  onCompare?: (() => void) | null;
+  /** Most rows to compare (the button is disabled above) */
+  compareMax?: number;
 }
 
 // - pin (as the icon of the handpicks), in the color of the text
@@ -40,8 +48,11 @@ const pinIcon = (
 const SelectionBar = ({
   count,
   handpick,
+  addTo = [],
   onDelete,
   onClear,
+  onCompare = null,
+  compareMax = 5,
 }: SelectionBarProps) => (
   <div
     className="evo-selection-bar noprint"
@@ -51,11 +62,36 @@ const SelectionBar = ({
     <span className="evo-selection-count">
       {i18n_msg.selectedN.replace("{0}", String(count))}
     </span>
+    {onCompare && (
+      <button
+        type="button"
+        className="evo-selection-btn"
+        title={
+          count > compareMax
+            ? i18n_compare.compareMax.replace("{0}", String(compareMax))
+            : i18n_compare.compare
+        }
+        aria-label={i18n_compare.compare}
+        disabled={count < 2 || count > compareMax}
+        onClick={onCompare}
+      >
+        <Icon name="compare" theme="none" />
+      </button>
+    )}
     {handpick?.items && (
       <ActionMenu
         label={i18n_handpick.addTo}
         icon={pinIcon}
         items={handpick.items}
+        up
+      />
+    )}
+    {addTo.length > 0 && (
+      // - one action: its lists in the menu, else a sub-menu each
+      <ActionMenu
+        label={addTo.length === 1 ? addTo[0].label : i18n_actions.addTo}
+        icon={<Icon name="add2" theme="none" />}
+        items={addTo.length === 1 ? addTo[0].items || [] : addTo}
         up
       />
     )}

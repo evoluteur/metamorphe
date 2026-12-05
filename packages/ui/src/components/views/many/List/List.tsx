@@ -7,6 +7,7 @@
 // (c) 2026 Olivier Giulieri
 
 import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import Alert from "components/ui/Alert/Alert";
 import config from "config";
@@ -16,6 +17,7 @@ import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
 import RowFavorite from "../shared/RowFavorite/RowFavorite";
 import SelectionBar from "../shared/SelectionBar/SelectionBar";
+import { compareMax, compareUrl } from "utils/compare";
 import { useSession } from "utils/session";
 import { pickUrl } from "components/shell/SideBar/navPicks";
 import type {
@@ -45,7 +47,7 @@ const tableHeader = (
 ) => (
   <thead>
     <tr>
-      {selectAll && <th className="td-check">{selectAll}</th>}
+      {selectAll && <th className="td-select">{selectAll}</th>}
       {withFavorites && (
         <th
           id="_favorite"
@@ -139,6 +141,7 @@ const List = ({
         : new Set((listData || []).map((d) => String(d.id))),
     );
   const clear = () => setChecked(new Set());
+  const navigate = useNavigate();
   // - extra columns: visibility of records, count of records in the first collection
   const collec = model?.collections?.[0];
   const { headers, columns } = useMemo(() => {
@@ -247,8 +250,18 @@ const List = ({
         <SelectionBar
           count={picked.length}
           handpick={rowMenu.handpickItem(picked)}
+          addTo={rowMenu.addToItems(picked)}
           onDelete={() => rowMenu.deleteMany(picked, clear)}
           onClear={clear}
+          onCompare={() =>
+            navigate(
+              compareUrl(
+                entity,
+                picked.map((d) => d.id!),
+              ),
+            )
+          }
+          compareMax={compareMax}
         />
       )}
       {rowMenu.dialogs}

@@ -46,6 +46,14 @@
   .evo-action-menu-btn svg {
     fill: none;
   }
+  .evo-selection-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    &:hover {
+      background: transparent;
+      color: $color-text;
+    }
+  }
   .evo-selection-delete:hover {
     color: $color-red;
     background-color: color-mix(in srgb, $color-red 12%, transparent);

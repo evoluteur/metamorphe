@@ -4,8 +4,8 @@
   &.model_contact,
   &.model_winetasting {
     // - the title column (after the checkbox and the favorite star, if any)
-    td:first-child:not(.td-favorite):not(.td-check),
-    td.td-check:first-child + td:not(.td-favorite),
+    td:first-child:not(.td-favorite):not(.td-select),
+    td.td-select:first-child + td:not(.td-favorite),
     td.td-favorite + td {
       min-width: 130px;
     }

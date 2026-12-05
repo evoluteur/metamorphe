@@ -138,7 +138,7 @@ const TableBody = ({
     <tbody data-testid="tbody">
       {data?.map((d) => (
         <tr key={d.id} className={rowClassName?.(d)}>
-          {rowSelect && <td className="td-check">{rowSelect(d)}</td>}
+          {rowSelect && <td className="td-select">{rowSelect(d)}</td>}
           {rowLead && <td className="td-favorite">{rowLead(d)}</td>}
           {fields.map((f, idx) => tableCell(d, f, idx))}
           {extraColumns?.map((c) => (

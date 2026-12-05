@@ -1,99 +1,132 @@
 @import "variables";
 
-.evol-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $gap;
-  width: 100%;
-  > .panel {
-    flex-grow: 1;
-    position: relative;
-    width: 240px;
-    min-width: 240px;
-    padding: 10px 20px;
-    &:hover {
-      border-color: $color-border-hover;
+// - Compare view: records side by side
+.evo-compare-view {
+  .evo-compare-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 10px;
+    // - "Differences only" on the right
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 0 auto;
+      font-weight: normal;
+      cursor: pointer;
+      input {
+        margin: 0 8px 0 0;
+      }
     }
-    > div {
-      padding: 3px 0;
-      min-height: 30px;
-      > h2,
-      > label {
-        @include ellipsis();
+    .evo-compare-count {
+      color: $color-text-secondary;
+    }
+  }
+  .evo-compare-scroll {
+    overflow-x: auto;
+  }
+  .evo-compare {
+    width: auto;
+    min-width: 100%;
+    th,
+    td {
+      vertical-align: top;
+    }
+    thead th {
+      min-width: 160px;
+      .e-icon {
+        margin-right: 4px;
       }
-      > h2 {
-        margin: 0;
-        min-height: 1.2em;
-        font-size: 20px;
-        font-weight: bold;
+    }
+    // - field labels (first column)
+    tbody th {
+      width: 1%;
+      text-align: left;
+      // - away from the blue line of the rows w/ differences
+      padding-left: 14px;
+      padding-right: 16px;
+      white-space: nowrap;
+      color: $color-text-secondary;
+      font-weight: normal;
+    }
+    .align-right {
+      text-align: right;
+    }
+    img {
+      max-height: 100px;
+    }
+    // - icons of values (ex: the check of booleans), as in the List view
+    td > svg {
+      height: $icon-size;
+      width: $icon-size;
+      fill: $color-text;
+    }
+    // - field name: a click sorts the records by this field
+    .evo-compare-sort {
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      svg {
+        position: relative;
+        top: 2px;
+        width: $icon-size;
+        height: $icon-size;
+        fill: currentColor;
       }
-      > label {
-        width: $golden-ratio-small;
-        max-width: 120px;
-        vertical-align: top;
-        font-weight: 300;
+      &:hover {
+        color: var(--evo-link);
       }
-      > div:not(.card-actions) {
-        display: inline-block;
-        padding-right: 5px;
-        width: $golden-ratio-big;
-        vertical-align: top;
-        > a {
-          display: inline-block;
-          @include ellipsis();
-          width: 100%;
+    }
+    // - a record: opens it in a side panel (looks like a link)
+    .evo-compare-open {
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--evo-link);
+      font: inherit;
+      font-weight: bold;
+      text-align: left;
+      cursor: pointer;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+    // - short lists of values: all the values, the one of the record in bold
+    .evo-compare-choices {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      > li {
+        margin: 0 0 2px;
+        padding: 1px 6px;
+        border: solid 1px transparent;
+        border-radius: 4px;
+        color: $color-text-secondary;
+        .lov-icon {
+          margin-right: 4px;
+        }
+        &.picked {
+          border-color: var(--evo-link);
+          color: $color-text;
+          font-weight: bold;
         }
       }
-      > img {
-        margin-top: 5px;
+    }
+    // - values not all the same
+    tr.evo-diff {
+      > th {
+        color: $color-text;
+        font-weight: bold;
+        box-shadow: inset 3px 0 0 var(--evo-link);
+      }
+      > td {
+        background-color: $bgcolor-menu-hover;
       }
     }
   }
-}
-
-.card-title {
-  margin-bottom: 20px;
-  // - room for the menu (⋮) on the right of the title
-  > h2 {
-    padding-right: 24px;
-  }
-  // - menu (⋮), as for the rows of the List view
-  .card-actions {
-    position: absolute;
-    top: 10px;
-    right: 8px;
-    z-index: 5;
-  }
-}
-.card-fld-center {
-  margin-top: 5px;
-  text-align: center;
-}
-
-.evol-many-cards .card-comments {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 8px;
-  font-size: $label-font-size;
-  font-weight: normal;
-  color: $color-text-secondary;
-  text-decoration: none;
-  svg {
-    width: $icon-size;
-    height: $icon-size;
-    fill: currentColor;
-  }
-}
-
-// - favorite star and tags of a card
-.evol-many-cards .card-favorite {
-  margin-left: 6px;
-  vertical-align: middle;
-  .evo-row-favorite svg {
-    opacity: 0.6;
-  }
-}
-.evol-many-cards .card-tags {
-  margin: 0 0 4px;
 }

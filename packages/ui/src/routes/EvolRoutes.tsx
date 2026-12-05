@@ -15,6 +15,7 @@ const MassUpdate = lazy(
 const Stats = lazy(() => import("components/views/analytics/Stats/Stats"));
 const Charts = lazy(() => import("components/views/analytics/Charts/Charts"));
 const Calendar = lazy(() => import("components/views/many/Calendar/Calendar"));
+const Compare = lazy(() => import("components/views/handful/compare/Compare"));
 const Graph = lazy(() => import("pages/Dashboards/Graph"));
 
 // - view "Graph" of an object (the page Graph for this object only)
@@ -79,6 +80,7 @@ const EvolRoutes = () => (
     />
     <Route path="/:entity/charts" element={later(<Charts />)} />
     <Route path="/:entity/calendar" element={later(<Calendar />)} />
+    <Route path="/:entity/compare" element={later(<Compare />)} />
     <Route path="/:entity/graph/:field?" element={later(<GraphRoute />)} />
     <Route path="/:entity/stats" element={later(<Stats />)} />
     {config.withActivity && (
