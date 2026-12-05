@@ -147,6 +147,27 @@ const FiltersBar = ({
     const f = fieldOf(fid);
     return f?.labelShort || f?.label || fid;
   };
+  const chipValue = (flt: (typeof filters)[number]) => {
+    const f = fieldOf(flt.fieldId);
+    return f ? filterValueText(flt, getList(f)) : flt.value;
+  };
+  // - text of the chips (ex: "Priority is any of 3 - Important"), default
+  //   name of a selection saved from the filters
+  const chipsText = () =>
+    [
+      urlSearch ? '"' + urlSearch + '"' : "",
+      ...filters.map(
+        (flt) =>
+          fieldLabel(flt.fieldId) +
+          " " +
+          (flt.fieldId !== tagFilterId ? i18n[flt.operator] + " " : "") +
+          chipValue(flt),
+      ),
+      anySel && anySelNames ? i18n.selections + " " + anySelNames : "",
+    ]
+      .filter(Boolean)
+      .join(", ")
+      .slice(0, 200);
 
   // - selections applied w/ OR ("_any"): one chip w/ their names
   const anySel = !!query._any;
@@ -230,9 +251,8 @@ const FiltersBar = ({
 
         {/* - the filters: a chip each (a click opens the popup on it) */}
         {filters.map((flt) => {
-          const f = fieldOf(flt.fieldId);
           const label = fieldLabel(flt.fieldId);
-          const valueText = f ? filterValueText(flt, getList(f)) : flt.value;
+          const valueText = chipValue(flt);
           return (
             <span
               key={flt.fieldId}
@@ -321,6 +341,7 @@ const FiltersBar = ({
         <AddToSelections
           entity={entity}
           query={query}
+          defaultName={chipsText()}
           onClose={() => setAddSelection(false)}
         />
       )}

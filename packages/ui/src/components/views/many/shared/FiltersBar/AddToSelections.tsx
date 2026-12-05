@@ -34,11 +34,18 @@ export const selectionFilters = (
 export interface AddToSelectionsProps {
   entity: string;
   query: ManyQueryOptions;
+  /** Name in the input at first (ex: the text of the filter chips) */
+  defaultName?: string;
   onClose: () => void;
 }
 
-const AddToSelections = ({ entity, query, onClose }: AddToSelectionsProps) => {
-  const [name, setName] = useState("");
+const AddToSelections = ({
+  entity,
+  query,
+  defaultName = "",
+  onClose,
+}: AddToSelectionsProps) => {
+  const [name, setName] = useState(defaultName);
   const [description, setDescription] = useState("");
   const save = useSaveOne("selection");
 
