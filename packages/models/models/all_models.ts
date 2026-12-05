@@ -15,6 +15,7 @@
 // export { movie } from "./collections/movie.ts";
 // export { actor } from "./collections/movie-actor.ts";
 // export { director } from "./collections/movie-director.ts";
+// export { genre } from "./collections/movie-genre.ts";
 
 // // - Cooking
 // export { recipe } from "./cooking/recipe.ts";

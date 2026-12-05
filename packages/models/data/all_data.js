@@ -16,6 +16,7 @@ export { winetasting } from "./collections/winetasting-data.js";
 export { movie } from "./collections/movie-data.js";
 export { actor } from "./collections/movie-actor-data.js";
 export { director } from "./collections/movie-director-data.js";
+export { genre } from "./collections/movie-genre-data.js";
 export { restaurant } from "./organizer/restaurant-data.js";
 
 // - Cooking

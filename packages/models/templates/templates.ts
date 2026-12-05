@@ -66,9 +66,9 @@ export const templates: TemplateDef[] = [
   {
     id: "movies",
     name: "Movies",
-    description: "Movies w/ their directors and actors.",
+    description: "Movies w/ their directors, actors and genres.",
     category: "Collections",
-    models: ["actor", "director", "movie"],
+    models: ["actor", "director", "genre", "movie"],
   },
   // - Cooking
   {
