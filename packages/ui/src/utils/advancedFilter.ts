@@ -33,7 +33,9 @@ export type FilterOperator =
   | "null"
   | "nn"
   // - between (from included, to excluded), ex: a range of a chart
-  | "bw";
+  | "bw"
+  // - between (both included), ex: an advanced filter on a number
+  | "bt";
 
 export interface Filter {
   fieldId: string;
@@ -65,6 +67,7 @@ const numOps: FilterOperator[] = [
   "gte",
   "lt",
   "lte",
+  "bt",
   "null",
   "nn",
 ];
@@ -401,7 +404,7 @@ export const filterValueText = (
   if (!needsValue(flt.operator)) {
     return "";
   }
-  if (flt.operator === "bw") {
+  if (flt.operator === "bw" || flt.operator === "bt") {
     return flt.value.replace(",", " – ");
   }
   if (flt.operator === "in") {

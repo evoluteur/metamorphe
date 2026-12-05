@@ -86,7 +86,7 @@ const filtersArg = z
   .record(z.string(), z.string())
   .optional()
   .describe(
-    'Filters by field id, as in the url of a list (ex: { "category": "eq.2", "title": "ct.milk", "complete": "0" }). Operators: eq, ne, gt, lt, gte, lte, ct (contains), nct, sw (starts with), fw (finishes with), in (ex: "in.1,2"), null, nn (not null), 1 / 0 (booleans), bw (between, ex: "bw.10,20": 10 included, 20 excluded; numbers and dates). Filters on the fields of the rows of a collection (see model_describe) as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" }); and on the fields of the record a lov field points to as "{lovFieldId}.{fieldId}" (ex: { "wine.type": "in.1" }: the tastings of red wines)',
+    'Filters by field id, as in the url of a list (ex: { "category": "eq.2", "title": "ct.milk", "complete": "0" }). Operators: eq, ne, gt, lt, gte, lte, ct (contains), nct, sw (starts with), fw (finishes with), in (ex: "in.1,2"), null, nn (not null), 1 / 0 (booleans), bw (between, ex: "bw.10,20": 10 included, 20 excluded; numbers and dates), bt (between, both included, ex: "bt.10,20"). Filters on the fields of the rows of a collection (see model_describe) as "{collectionId}.{fieldId}": the records w/ at least one such row (ex: { "music_album.title": "ct.blue" }); and on the fields of the record a lov field points to as "{lovFieldId}.{fieldId}" (ex: { "wine.type": "in.1" }: the tastings of red wines)',
   );
 
 // - the fields of a record as the user sees them (lov: "x" and "x_txt")

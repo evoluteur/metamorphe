@@ -355,6 +355,7 @@ For each field a sub-set of the operators below will be supported by the API (de
 | null         | is null                 | /todo?category=null          |
 | nn           | is not null             | /todo?category=nn            |
 | bw           | between (from included, to excluded; numbers and dates) | /todo?duedate=bw.2026-01-01,2026-02-01 |
+| bt           | between (both included; numbers and dates)              | /wine?price=bt.10,20                    |
 
 Any of several groups of conditions (OR): `_any` is a JSON list of groups,
 each one w/ the conditions of a query string (all of them, AND). At most 20

@@ -173,6 +173,14 @@
       }
     }
   }
+  // - "is between": the 2 values side by side
+  .evo-filter-range {
+    display: flex;
+    gap: 8px;
+    > .form-control {
+      width: 120px;
+    }
+  }
   .evo-filter-form-btns {
     display: flex;
     gap: 8px;

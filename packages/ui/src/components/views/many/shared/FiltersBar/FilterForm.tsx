@@ -58,11 +58,27 @@ const FilterForm = ({
 }: FilterFormProps) => {
   const [flt, setFlt] = useState<Filter>(filter);
   const field = fields.find((f) => f.id === flt.fieldId) || fields[0];
+  // - a range of a chart or of the calendar ("bw": to excluded) is shown as
+  //   "is between" (in place of "bt", both included), w/ its 2 values
   const operators = field
-    ? fieldOperators(field).filter((op) => !excludeOperators?.includes(op))
+    ? fieldOperators(field)
+        .filter((op) => !excludeOperators?.includes(op))
+        .map((op) => (op === "bt" && filter.operator === "bw" ? "bw" : op))
     : [];
   const hasValue = needsValue(flt.operator);
-  const canApply = !!field && (!hasValue || flt.value !== "");
+  // - "is between": 2 values ("from,to"), both needed
+  const isRangeOp = (op: FilterOperator) => op === "bt" || op === "bw";
+  const isRange = isRangeOp(flt.operator);
+  const [from = "", to = ""] = isRange ? flt.value.split(",") : [];
+  const canApply =
+    !!field &&
+    (!hasValue || (isRange ? from !== "" && to !== "" : flt.value !== ""));
+  const changeOperator = (operator: FilterOperator) => {
+    // - to or from "is between": the first value is kept
+    const value =
+      isRangeOp(operator) !== isRange ? flt.value.split(",")[0] : flt.value;
+    setFlt({ ...flt, operator, value });
+  };
 
   const changeField = (fieldId: string) => {
     const f = fields.find((f) => f.id === fieldId);
@@ -112,6 +128,33 @@ const FilterForm = ({
         </div>
       );
     }
+    if (isRange) {
+      const input = (
+        v: string,
+        label: string,
+        onChange: (v: string) => void,
+      ) => (
+        <input
+          className="form-control"
+          type={inputType(field)}
+          step={inputType(field) === "number" ? "any" : undefined}
+          aria-label={label}
+          placeholder={label}
+          value={v}
+          onChange={(evt) => onChange(evt.target.value)}
+        />
+      );
+      return (
+        <span className="evo-filter-range">
+          {input(from, i18n.valueFrom, (v) =>
+            setFlt({ ...flt, value: v + "," + to }),
+          )}
+          {input(to, i18n.valueTo, (v) =>
+            setFlt({ ...flt, value: from + "," + v }),
+          )}
+        </span>
+      );
+    }
     return (
       <input
         className="form-control"
@@ -152,9 +195,7 @@ const FilterForm = ({
         className="form-control"
         aria-label={i18n.operator}
         value={flt.operator}
-        onChange={(evt) =>
-          setFlt({ ...flt, operator: evt.target.value as FilterOperator })
-        }
+        onChange={(evt) => changeOperator(evt.target.value as FilterOperator)}
       >
         {operators.map((op) => (
           <option key={op} value={op}>
