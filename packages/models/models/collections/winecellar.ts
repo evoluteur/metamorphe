@@ -41,6 +41,8 @@ export const winecellar = {
       width: 2,
       fields: ["label_img"],
     },
+    // - tabs (Wine and Bottle label above them)
+    { type: "tab", label: "Purchase" },
     {
       type: "panel",
       label: "Purchase",
@@ -54,6 +56,7 @@ export const winecellar = {
         "notes",
       ],
     },
+    { type: "tab", label: "Drinking" },
     {
       type: "panel",
       label: "Drinking",
@@ -66,6 +69,7 @@ export const winecellar = {
       width: 5,
       fields: ["score", "score_parker", "score_winespectator"],
     },
+    { type: "tab", label: "Comments" },
     {
       type: "panel",
       label: "Comments",
