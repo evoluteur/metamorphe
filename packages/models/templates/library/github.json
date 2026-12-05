@@ -2,7 +2,7 @@
  "id": "github",
  "name": "GitHub repos",
  "description": "The public repos of a GitHub user: languages, stars, forks, topics.",
- "icon": "repo.svg",
+ "icon": "github.svg",
  "category": "Developer",
  "params": [
   {

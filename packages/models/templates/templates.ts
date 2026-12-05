@@ -116,6 +116,7 @@ export const templates: TemplateDef[] = [
     name: "GitHub repos",
     description:
       "The public repos of a GitHub user: languages, stars, forks, topics.",
+    icon: "github.svg",
     category: "Developer",
     models: ["github_repo"],
     params: [{ id: "user", label: "GitHub user name", placeholder: "octocat" }],
