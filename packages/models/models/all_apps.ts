@@ -8,6 +8,7 @@
 export { todo } from "./organizer/todo.ts";
 export { contact } from "./organizer/contact.ts";
 export { restaurant } from "./organizer/restaurant.ts";
+export { dive } from "./organizer/dive.ts";
 
 // - Personal Collections
 export { comics } from "./collections/comics.ts";
@@ -18,10 +19,10 @@ export { actor } from "./collections/movie-actor.ts";
 export { director } from "./collections/movie-director.ts";
 export { genre } from "./collections/movie-genre.ts";
 
-// - Cooking
-export { recipe } from "./cooking/recipe.ts";
-export { ingredient } from "./cooking/ingredient.ts";
-export { recipe_ingredient } from "./cooking/recipe-ingredient.ts";
+// // - Cooking
+// export { recipe } from "./cooking/recipe.ts";
+// export { ingredient } from "./cooking/ingredient.ts";
+// export { recipe_ingredient } from "./cooking/recipe-ingredient.ts";
 
 // - Music
 export { album } from "./music/album.ts";

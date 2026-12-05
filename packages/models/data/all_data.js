@@ -18,6 +18,7 @@ export { actor } from "./collections/movie-actor-data.js";
 export { director } from "./collections/movie-director-data.js";
 export { genre } from "./collections/movie-genre-data.js";
 export { restaurant } from "./organizer/restaurant-data.js";
+export { dive } from "./organizer/dive-data.js";
 
 // - Cooking
 export { recipe } from "./cooking/recipe-data.js";

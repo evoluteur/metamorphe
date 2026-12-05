@@ -48,6 +48,14 @@ export const templates: TemplateDef[] = [
     category: "Organizer",
     models: ["restaurant"],
   },
+  {
+    id: "dives",
+    name: "Dive log",
+    description: "Scuba dives w/ their site, depth, duration and conditions.",
+    category: "Organizer",
+    icon: "dive.svg",
+    models: ["dive"],
+  },
   // - Collections
   {
     id: "comics",

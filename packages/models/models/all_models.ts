@@ -7,6 +7,7 @@
 // export { todo } from "./organizer/todo.ts";
 // export { contact } from "./organizer/contact.ts";
 // export { restaurant } from "./organizer/restaurant.ts";
+// export { dive } from "./organizer/dive.ts";
 
 // // - Personal Collections
 // export { comics } from "./collections/comics.ts";
