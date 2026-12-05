@@ -77,12 +77,20 @@ const comparable = (f: Field) => f.type !== ft.json;
 const Compare = () => {
   const { entity = "" } = useParams();
   const [searchParams] = useSearchParams();
-  const ids = compareIds(searchParams.get("ids"));
+  const ids = compareIds(
+    searchParams.get("ids") ||
+      (searchParams.get("id") || "").replace(/^in\./, ""),
+  );
   const model = getModel(entity);
   const [diffOnly, setDiffOnly] = useState(false);
   const [sort, setSort] = useState<{ id: string; dir: "asc" | "desc" } | null>(
     null,
   );
+  // - "Back": to the page before (a list, a collection), else to the list
+  //   of these records
+  const location = useLocation();
+  const navigate = useNavigate();
+  const canGoBack = location.key !== "default";
   // - record shown in the side panel
   const [openId, setOpenId] = useState<string | null>(null);
 

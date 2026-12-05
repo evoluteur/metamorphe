@@ -15,10 +15,24 @@ export function querySearch(
   return urlParams.join("&");
 }
 
+// - ids of records ("ids=263,352": the url of the Compare view): the filter
+// - on the ids ("id=in.263,352"), in all the views of many records
+const idsToFilter = (q: queryString.ParsedQuery): queryString.ParsedQuery => {
+  const ids = typeof q.ids === "string" ? q.ids : null;
+  if (ids === null) return q;
+  const rest = { ...q };
+  delete rest.ids;
+  const valid = ids
+    .split(",")
+    .filter((id) => /^\d+$/.test(id))
+    .join(",");
+  return valid && !rest.id ? { ...rest, id: "in." + valid } : rest;
+};
+
 export const parseQuery = (
   qString: string | null | undefined,
 ): queryString.ParsedQuery | null => {
-  return qString ? queryString.parse(qString) : null;
+  return qString ? idsToFilter(queryString.parse(qString)) : null;
 };
 
 // export const hasFilters = (qString) => {
