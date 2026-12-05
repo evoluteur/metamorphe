@@ -64,7 +64,9 @@
       > .evo-action-menu-sublist {
         top: -5px;
         right: 100%;
-        margin-right: 2px;
+        // - no gap w/ the menu: the mouse going to the sub-menu stays over
+        //   the item (else the sub-menu closes on the way)
+        margin-right: 0;
         // - long sub-menus (ex: the fields of a model) scroll
         &.evo-action-menu-scroll {
           max-height: 60vh;
