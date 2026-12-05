@@ -172,6 +172,22 @@ export async function getOne(
   return record;
 }
 
+// - several records by id, w/ all their fields (w/o their sub-collections),
+//   in the order of the ids (ex: the Compare view). One request.
+export async function getSome(
+  entity: string,
+  ids: RecordId[],
+  signal?: AbortSignal,
+): Promise<RecordData[]> {
+  const model = modelOrThrow(entity);
+  if (!ids.length) return [];
+  const rows = await apiGet<RecordData[] | null>(
+    `${entity}/details?ids=${ids.map(encodeURIComponent).join(",")}`,
+    { signal },
+  );
+  return restToRecords(model.fields, rows || []);
+}
+
 // - get one sub-collection of a record (details for master)
 export async function getCollec(
   entity: string,

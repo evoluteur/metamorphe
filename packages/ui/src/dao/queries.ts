@@ -36,6 +36,7 @@ import {
   massUpdatePreview,
   getObjectSearch,
   getOne,
+  getSome,
   getStats,
   getModelDef,
   getModelDefs,
@@ -91,6 +92,8 @@ export const queryKeys = {
   many: (entity: string, options?: ManyQueryOptions) =>
     ["evol", entity, "many", options || {}] as const,
   one: (entity: string, id: RecordId) => ["evol", entity, "one", id] as const,
+  some: (entity: string, ids: RecordId[]) =>
+    ["evol", entity, "some", ids.join(",")] as const,
   collec: (entity: string, collecId: string, id: RecordId) =>
     ["evol", entity, "collec", collecId, id] as const,
   // - (w/ the fields: other views ask for other lists of the same model)
@@ -180,6 +183,14 @@ export const useOne = (entity: string, id: RecordId) =>
     queryKey: queryKeys.one(entity, id),
     queryFn: ({ signal }) => getOne(entity, id, signal),
     enabled: !!entity && !!id,
+  });
+
+// - several records by id, w/ all their fields (ex: the Compare view)
+export const useSome = (entity: string, ids: RecordId[]) =>
+  useQuery({
+    queryKey: queryKeys.some(entity, ids),
+    queryFn: ({ signal }) => getSome(entity, ids, signal),
+    enabled: !!entity && ids.length > 0,
   });
 
 // - comments of a record

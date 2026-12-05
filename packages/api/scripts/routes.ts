@@ -146,6 +146,8 @@ router.get(apiPath + ":entity", getMany);
 // #endregion
 
 // #region ===== CRUD ====================================
+// -  GET SOME (several records by id: "details?ids=1,4,7") - before GET ONE
+router.get(apiPath + ":entity/details", crud.getSome);
 // -  GET ONE   -
 router.get(apiPath + ":entity/:id", crud.getOne);
 // -  INSERT ONE -

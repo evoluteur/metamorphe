@@ -32,6 +32,23 @@ export const getOne = async (req: Request, res: Response) => {
   }
 };
 
+// - several records by id, w/ all their fields (ex: the Compare view)
+// - sample url: http://localhost:3000/api/v1/todo/details?ids=1,4,7
+export const getSome = async (req: Request, res: Response) => {
+  logger.logReq("GET SOME", req);
+  try {
+    const rows = await records.getSome({
+      entity: req.params.entity as string,
+      ids: String(req.query.ids || "").split(","),
+      user: req.user,
+      role: req.role,
+    });
+    return sendRows(res, rows);
+  } catch (err) {
+    return sendQueryError(res, err);
+  }
+};
+
 // - records of a collection of a record
 // - sample url: http://localhost:3000/api/v1/winecellar/collec/wine_tasting?id=1
 export async function getCollectionsOne(req: Request, res: Response) {
@@ -94,6 +111,7 @@ export async function deleteX(req: Request, res: Response) {
 
 export default {
   getOne,
+  getSome,
   insertOne,
   updateOne,
   deleteX,

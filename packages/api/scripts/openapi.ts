@@ -204,6 +204,39 @@ function modelToPaths(m: Model, apiBase: string) {
     },
   };
 
+  // GET some: several records by id, w/ all their fields
+  paths[`/${base}/details`] = {
+    get: {
+      summary: `Get several ${name} by id`,
+      operationId: `get_some_${m.id}`,
+      tags: [tag],
+      parameters: [
+        {
+          name: "ids",
+          in: "query",
+          required: true,
+          schema: { type: "string" },
+          description:
+            "Ids of the records, comma-separated (ex: 1,4,7; 100 at most). The records are in the same order, w/o their sub-collections.",
+        },
+      ],
+      responses: {
+        200: {
+          description: "Records",
+          content: {
+            "application/json": {
+              schema: {
+                type: "array",
+                items: { $ref: `#/components/schemas/${m.id}` },
+              },
+            },
+          },
+        },
+        400: { description: "Bad request", content: errRef() },
+      },
+    },
+  };
+
   // GET one / PATCH / PUT / DELETE
   paths[`/${base}/{id}`] = {
     get: {

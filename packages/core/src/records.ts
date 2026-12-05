@@ -38,10 +38,9 @@ export interface Asker {
 }
 
 // #region --------  GET ONE  -------------------------------------------------------
-export function SQLgetOne(id: string, m: Model, viewer?: Viewer) {
-  if (!parseInt(id, 10)) {
-    return null;
-  }
+// - SELECT and FROM of records w/ all their fields (one record, or several),
+// - and extra columns (sqlMore: ", expression AS name...")
+function sqlSelectFull(m: Model, sqlMore = "") {
   let sql = `SELECT t1.${m.pKey} as id, ${sqls.select(m.fields, m.collections, true)}`;
 
   systemFields.forEach(function (f) {
@@ -53,18 +52,91 @@ export function SQLgetOne(id: string, m: Model, viewer?: Viewer) {
       sql += `, (SELECT coalesce(u.name, u.email) FROM ${schema}.evol_user u WHERE u.id = t1.${col}) AS ${col}_txt`;
     });
   }
-  sql +=
+  return (
+    sql +
+    sqlMore +
     ` FROM ${m.schemaTable} AS t1` +
-    sqls.sqlFromLOVs(m.fields, schema) +
-    ` WHERE t1.${m.pKey}=$1`;
-  const sqlParams: unknown[] = [id];
+    sqls.sqlFromLOVs(m.fields, schema)
+  );
+}
+
+export function SQLgetOne(id: string, m: Model, viewer?: Viewer) {
+  if (!parseInt(id, 10)) {
+    return null;
+  }
+  const sql = sqlSelectFull(m) + ` WHERE t1.${m.pKey}=$1`;
+  return sqlWhereOne(sql, [id], m, viewer, " LIMIT 1;");
+}
+
+// - visibility and soft delete added to a query of records
+function sqlWhereOne(
+  sqlStart: string,
+  sqlParams: unknown[],
+  m: Model,
+  viewer: Viewer | undefined,
+  sqlEnd: string,
+) {
+  let sql = sqlStart;
   // - only if the user can see it (and not deleted)
   const sqlVis = sqlVisibility(viewer, sqlParams);
   if (sqlVis) sql += " AND " + sqlVis;
   const sqlDel = sqlNotDeleted(m);
   if (sqlDel) sql += " AND " + sqlDel;
-  sql += " LIMIT 1;";
+  sql += sqlEnd;
   return { sql, sqlParams };
+}
+
+// - most records of "getSome"
+export const someMax = 100;
+
+// - several records by id, w/ all their fields (as getOne, w/o collections
+// - but w/ their number of records: "_count_{collecId}"), in the order of
+// - the ids. null if no valid id.
+export function SQLgetSome(ids: string[], m: Model, viewer?: Viewer) {
+  const nums = [
+    ...new Set(ids.map((id) => (/^\d+$/.test(id) ? parseInt(id, 10) : 0))),
+  ]
+    .filter((n) => n > 0)
+    .slice(0, someMax);
+  if (!nums.length) {
+    return null;
+  }
+  const sqlParams: unknown[] = [nums];
+  // - number of comments, and favorite of the user (as in the lists)
+  let sqlMore = "";
+  if (!m.dataSource) {
+    sqlParams.push(m.id, viewer?.id ?? null);
+    sqlMore =
+      `, (SELECT count(*)::integer FROM ${schema}.evol_comment AS cm` +
+      ` WHERE cm.entity=$2 AND cm.record_id=t1.${m.pKey}) AS _comment_count` +
+      `, EXISTS (SELECT 1 FROM ${schema}.evol_favorite AS fv` +
+      ` WHERE fv.entity=$2 AND fv.record_id=t1.${m.pKey}` +
+      ` AND fv.created_by IS NOT DISTINCT FROM $3) AS _favorite`;
+  }
+  // - number of records of each collection (only the ones the user can see)
+  m.collections?.forEach((collec) => {
+    if (!collec.table || !collec.column) return;
+    const sqlVisC =
+      collec.object && getModel(collec.object)
+        ? sqlVisibility(viewer, sqlParams, "c1")
+        : null;
+    const sqlDelC = sqlNotDeleted(collec.object, "c1");
+    sqlMore +=
+      `, (SELECT count(*)::integer FROM ${schema}."${collec.table}" AS c1` +
+      ` WHERE ${sqlCollecLink(collec, "c1", "t1." + m.pKey)}` +
+      (sqlVisC ? " AND " + sqlVisC : "") +
+      (sqlDelC ? " AND " + sqlDelC : "") +
+      `) AS "_count_${collec.id}"`;
+  });
+  const sql =
+    sqlSelectFull(m, sqlMore) + ` WHERE t1.${m.pKey} = ANY($1::integer[])`;
+  return sqlWhereOne(
+    sql,
+    sqlParams,
+    m,
+    viewer,
+    ` ORDER BY array_position($1::integer[], t1.${m.pKey});`,
+  );
 }
 
 // - one record by id, w/ its collections (unless shallow), personal
@@ -115,6 +187,26 @@ export async function getOne(
   return record;
 }
 // #endregion
+
+// - several records by id, w/ all their fields (ex: the Compare view),
+// - personal information anonymized. The ones not found (or not allowed)
+// - are left out.
+// - sample url: http://localhost:3000/api/v1/todo/details?ids=1,4,7
+export async function getSome(
+  req: Asker & { entity: string; ids: string[] },
+): Promise<Record<string, unknown>[]> {
+  const m = getModel(req.entity);
+  if (!m) {
+    throw new CoreError('Model not found: "' + req.entity + '".', 404);
+  }
+  const query = SQLgetSome(req.ids, m, viewerOf(req));
+  if (!query) {
+    throw new CoreError(`Invalid ids: "${req.ids.join(",")}".`, 400);
+  }
+  const rows = (await promiseQuery(query.sql, query.sqlParams, false)) as
+    Record<string, unknown>[] | null;
+  return anonymizeRecords(m.fields, rows || []) as Record<string, unknown>[];
+}
 
 // #region --------  SUB-COLLECTIONS  -----------------------------------------------
 
@@ -331,8 +423,10 @@ export async function deleteRecords(
 
 export default {
   SQLgetOne,
+  SQLgetSome,
   SQLCollecOne,
   getOne,
+  getSome,
   getCollection,
   insertOne,
   updateOne,
