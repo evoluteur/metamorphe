@@ -1,5 +1,12 @@
 // Vertical ellipsis button (⋮) w/ a menu of actions (and sub-menus)
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
 
@@ -43,6 +50,23 @@ export interface ActionMenuProps {
   /** Opens above the button (ex: in a bar at the bottom of the page) */
   up?: boolean;
 }
+
+// - bottom of the area where a menu can show: the window, or a container
+//   which clips it (ex: a table which scrolls sideways clips at the bottom too)
+const visibleBottom = (el: HTMLElement): number => {
+  let bottom = window.innerHeight;
+  for (
+    let p = el.parentElement;
+    p && p !== document.body;
+    p = p.parentElement
+  ) {
+    const cs = getComputedStyle(p);
+    if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
+      bottom = Math.min(bottom, p.getBoundingClientRect().bottom);
+    }
+  }
+  return bottom;
+};
 
 // - a list of items (the menu, or a sub-menu, at any depth)
 const MenuList = ({
@@ -172,9 +196,29 @@ const ActionMenu = ({
   up = false,
 }: ActionMenuProps) => {
   const [open, setOpen] = useState(false);
+  // - opens above the button: no room below it (cut off at the bottom)
+  const [flip, setFlip] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
 
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    setFlip(false);
+  };
+
+  // - room below the button? (measured once the menu is shown)
+  useLayoutEffect(() => {
+    if (!open || up || !ref.current) return;
+    const list = ref.current.querySelector<HTMLElement>(
+      ":scope > .evo-action-menu-list",
+    );
+    if (!list) return;
+    const r = list.getBoundingClientRect();
+    const btn = ref.current.getBoundingClientRect();
+    // - only if there is more room above
+    if (r.bottom > visibleBottom(ref.current) && btn.top > r.height) {
+      setFlip(true);
+    }
+  }, [open, up]);
 
   // - close on click outside or Escape
   useEffect(() => {
@@ -197,7 +241,7 @@ const ActionMenu = ({
     <span
       className={classnames("evo-action-menu", {
         "evo-action-menu-left": align === "left",
-        "evo-action-menu-up": up,
+        "evo-action-menu-up": up || flip,
       })}
       ref={ref}
     >
