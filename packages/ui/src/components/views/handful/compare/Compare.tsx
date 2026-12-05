@@ -12,7 +12,13 @@
 // (c) 2026 Olivier Giulieri
 
 import { useMemo, useState, type ReactNode } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import classnames from "classnames";
 import config from "config";
 import { getModel } from "utils/moMa";
@@ -21,7 +27,7 @@ import { capitalize, pixPath } from "utils/format";
 import { compareIds } from "utils/compare";
 import { useLOVs, useSome } from "dao/queries";
 import { i18n_comments, i18n_compare as i18n, i18n_favorites } from "i18n/i18n";
-import ViewHeader from "components/views/ViewHeader/ViewHeader";
+import Badge from "components/ui/Badge/Badge";
 import FieldValue from "components/Field/browse/FieldValue";
 import RowFavorite from "components/views/many/shared/RowFavorite/RowFavorite";
 import Icon from "components/ui/Icon/Icon";
@@ -341,12 +347,25 @@ const Compare = () => {
 
   return (
     <div className="evol-many evo-compare-view" data-entity={entity}>
-      <ViewHeader
-        entity={entity}
-        title={title}
-        view="compare"
-        count={records.length || null}
-      />
+      <Link
+        className="evo-compare-back"
+        to={`../${entity}/list?ids=${ids.join(",")}`}
+        onClick={(evt) => {
+          if (canGoBack) {
+            evt.preventDefault();
+            navigate(-1);
+          }
+        }}
+      >
+        <Icon name="arrow-left" theme="none" />
+        {i18n.back}
+      </Link>
+      <div className="evo-page-header">
+        <h1 className="page-title">
+          <span className="title-txt">{title}</span>
+          {!!records.length && <Badge text={records.length} />}
+        </h1>
+      </div>
       {body}
       <Drawer
         isOpen={!!openId}

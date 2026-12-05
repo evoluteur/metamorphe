@@ -2,6 +2,19 @@
 
 // - Compare view: records side by side
 .evo-compare-view {
+  // - "Back" above the title
+  .evo-compare-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 4px 0 -4px;
+    font-size: $label-font-size;
+    svg {
+      width: $icon-size;
+      height: $icon-size;
+      fill: currentColor;
+    }
+  }
   .evo-compare-bar {
     display: flex;
     align-items: center;

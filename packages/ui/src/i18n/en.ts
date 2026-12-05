@@ -893,6 +893,7 @@ export const i18n_massUpdate: Record<string, string> = {
 // --- Compare view (records side by side) ---
 export const i18n_compare: Record<string, string> = {
   title: "Compare {0}",
+  back: "Back",
   compare: "Compare",
   compareMax: "Compare (up to {0} records)",
   diffOnly: "Differences only",
