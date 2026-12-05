@@ -356,10 +356,13 @@ actions: [
 | `field` | Field of the link model for this record (a lov field linking to this model, ex: `track`). |
 | `target` | Field of the link model for the list (a lov field linking to an object, ex: `playlist`): its records are the sub-menu. |
 | `order` | Optional field of the link model set to the last value + 1 in the list (ex: `position`). |
+| `from` | Optional field of this record whose value is added (a lov field linking to the object of `field`); default: the record itself. Ex: on a playlist track, `from: "track"` adds its track to another playlist. |
 
-A record is added only once to a list ("Already in …" otherwise). Saving a
-model checks that `object`, `field`, `target` and `order` exist and link as
-described.
+The actions are in the menu of a record (Browse, Edit), of the rows of the
+lists and collections, and of the rows checked in a list (several records
+added at once). A record is added only once to a list ("Already in …"
+otherwise). Saving a model checks that `object`, `field`, `target`, `order`
+and `from` exist and link as described.
 
 ## System fields
 

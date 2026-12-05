@@ -196,6 +196,9 @@ const action = {
     order: str(
       'Field of the link model set to the last value + 1 in the list (ex: "position").',
     ),
+    from: str(
+      'Field of this record whose value is added (a lov field linking to the object of "field"), default: the record itself (ex: "track" on a playlist track).',
+    ),
   },
   required: ["id", "type", "label", "object", "field", "target"],
   additionalProperties: false,

@@ -1,6 +1,6 @@
 // Menu of a row for the rows of the List and Cards views (edit in a side
-// panel, handpick, delete) and of the collections of the Edit view (edit,
-// duplicate, delete).
+// panel, handpick, "addTo" actions of the model, delete) and of the
+// collections of the Edit view (edit, duplicate, "addTo" actions, delete).
 import { useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import {
@@ -18,6 +18,7 @@ import Drawer from "components/ui/Drawer/Drawer";
 import Modal from "components/ui/Modal/Modal";
 import One from "components/views/one/One";
 import { useHandpicks } from "components/views/ViewHeader/useHandpickMenu";
+import { useAddTo } from "components/views/ViewHeader/useAddToMenus";
 import type { RecordData } from "types/model";
 
 /**
@@ -51,6 +52,9 @@ export const useRowActions = (
   const plural = model?.namePlural || model?.name || "";
   // - "Handpick" (rows of the List and Cards views, not in collections)
   const handpicks = useHandpicks(entity, show && !parentEntity);
+  // - "addTo" actions of the model (ex: "Add to playlist"), also in the
+  //   collections (ex: the tracks of a playlist)
+  const addTo = useAddTo(entity, show);
 
   const onDuplicate = (d: RecordData) =>
     duplicateRow.mutate(toRecordId(String(d.id)), {
@@ -102,6 +106,9 @@ export const useRowActions = (
   const handpickItem = (rows: RecordData[]) =>
     handpicks.itemForMany(rows.map((d) => String(d.id)));
 
+  /** "addTo" items (ex: "Add to playlist") for several rows */
+  const addToItems = (rows: RecordData[]) => addTo.itemsFor(rows);
+
   /** Menu for a row (cell content) */
   const menu = (d: RecordData): ReactNode => (
     <ActionMenu
@@ -126,6 +133,7 @@ export const useRowActions = (
           const hp = handpicks.itemFor(d.id as string | number);
           return hp ? [hp] : [];
         })(),
+        ...addTo.itemsFor([d]),
         {
           id: "delete",
           label: i18n_actions.delete1,
@@ -222,5 +230,5 @@ export const useRowActions = (
     </>
   ) : null;
 
-  return { show, menu, dialogs, add, deleteMany, handpickItem };
+  return { show, menu, dialogs, add, deleteMany, handpickItem, addToItems };
 };

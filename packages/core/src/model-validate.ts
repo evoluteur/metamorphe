@@ -384,19 +384,39 @@ export function validateModel(
         if (!a?.id) bad(`${p}.id`, a?.id, "required");
         if (a?.type !== "addTo") bad(`${p}.type`, a?.type, 'must be "addTo"');
         if (!a?.label) bad(`${p}.label`, a?.label, "required");
-        const link = a?.object ? otherModels[a.object] : undefined;
+        // - the link model: another one, or this one (ex: on a playlist
+        //   track, "playlist_track" w/ "from": "track")
+        const link = !a?.object
+          ? undefined
+          : a.object === m.id
+            ? m
+            : otherModels[a.object];
         if (!link) {
           bad(`${p}.object`, a?.object, "must be the id of a model");
           return;
         }
         const linkField = (id: unknown) =>
           link.fields?.find((f) => f.id === id);
+        // - the object added: this one, or the one of its field "from"
+        let added: string | null = m.id;
+        if (a.from !== undefined) {
+          const fFrom = m.fields?.find((f) => f.id === a.from);
+          if (!fFrom || fFrom.type !== "lov" || !fFrom.object) {
+            bad(`${p}.from`, a.from, "must be a field linking to an object");
+            added = null;
+          } else {
+            added = fFrom.object;
+          }
+        }
         const fRecord = linkField(a.field);
-        if (!fRecord || fRecord.type !== "lov" || fRecord.object !== m.id) {
+        if (
+          added &&
+          (!fRecord || fRecord.type !== "lov" || fRecord.object !== added)
+        ) {
           bad(
             `${p}.field`,
             a.field,
-            `must be a field of "${a.object}" linking to "${m.id}"`,
+            `must be a field of "${a.object}" linking to "${added}"`,
           );
         }
         const fList = linkField(a.target);

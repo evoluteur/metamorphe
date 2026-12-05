@@ -96,6 +96,7 @@ export const i18n_actions: Record<string, string> = {
   fetching: "Fetching from {0}...",
   fetched: "{0} added, {1} updated.",
   // - "addTo" actions of the models (ex: "Add to playlist")
+  addTo: "Add to…",
   addedTo: 'Added to "{0}".',
   alreadyIn: 'Already in "{0}".',
   noLists: "(none yet)",

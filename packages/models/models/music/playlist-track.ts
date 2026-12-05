@@ -21,6 +21,19 @@ export const playlist_track = {
   namePlural: "playlist tracks",
   titleField: "track",
   noStats: true,
+  // - its track added to another playlist
+  actions: [
+    {
+      id: "addToPlaylist",
+      type: "addTo",
+      label: "Add to playlist",
+      object: "playlist_track",
+      field: "track",
+      target: "playlist",
+      order: "position",
+      from: "track",
+    },
+  ],
   fields: [
     {
       id: "playlist",

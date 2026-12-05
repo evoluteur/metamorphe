@@ -278,4 +278,26 @@ describe("validateModel actions (addTo)", () => {
     assert.deepEqual(ids({ order: "nope" }), ["actions[0].order"]);
     assert.deepEqual(ids({ type: "other" }), ["actions[0].type"]);
   });
+
+  it("from: the record's field (linking to the object of field) is added", () => {
+    // - on a shelf book: its book added to another shelf
+    // - (the link model itself: not in the other models)
+    const { shelf_book: _self, ...noSelf } = others;
+    const all = { ...noSelf, book: base() };
+    const m = {
+      ...shelfBook,
+      actions: [{ ...action, from: "book" }],
+    } as Model;
+    assert.deepEqual(conditions(m, all), []);
+    const ids = (a: object) =>
+      conditions(
+        { ...shelfBook, actions: [{ ...action, ...a }] } as Model,
+        all,
+      );
+    // - not a field, or not linking to an object
+    assert.deepEqual(ids({ from: "nope" }), ["actions[0].from"]);
+    assert.deepEqual(ids({ from: "position" }), ["actions[0].from"]);
+    // - linking to another object than the one of "field"
+    assert.deepEqual(ids({ from: "shelf" }), ["actions[0].field"]);
+  });
 });

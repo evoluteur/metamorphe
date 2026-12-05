@@ -157,6 +157,10 @@ export interface ModelAction {
   target: string;
   // - field of the link model set to the last value + 1 in the list
   order?: string;
+  // - field of this record whose value is added (a lov field linking to the
+  //   object of "field"), default: the record itself (ex: on a playlist
+  //   track, "track": its track is added to another playlist)
+  from?: string;
 }
 
 export interface Model {
