@@ -115,6 +115,8 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
     setPanelTarget(null);
   };
   const onPanelDragOver = (e: DragEvent, idx: number) => {
+    // - a field dragged over the panel (ex: its title): to the end of it
+    if (draggedRef.current) return onDragOverGroup(e, idx);
     if (draggedPanel === null) return;
     e.preventDefault();
     e.stopPropagation();
@@ -131,6 +133,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
     if (target !== panelTarget) setPanelTarget(target);
   };
   const onPanelDrop = (e: DragEvent) => {
+    if (draggedRef.current) return onDrop(e);
     if (draggedPanel === null) return;
     e.preventDefault();
     e.stopPropagation();
@@ -192,6 +195,14 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
   };
   const [dragged, setDragged] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+  // - same as "dragged" and "dropTarget", but up to date in the drag events
+  //   (the state is not re-rendered yet on the first "dragover")
+  const draggedRef = useRef<string | null>(null);
+  const dropTargetRef = useRef<DropTarget | null>(null);
+  const setTarget = (t: DropTarget | null) => {
+    dropTargetRef.current = t;
+    setDropTarget(t);
+  };
   const resizing = useRef(false);
 
   const exitMode = () =>
@@ -228,38 +239,43 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
     }
     e.dataTransfer?.setData("text/plain", fid);
     if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+    draggedRef.current = fid;
     setDragged(fid);
   };
   const onDragEnd = () => {
+    draggedRef.current = null;
     setDragged(null);
-    setDropTarget(null);
+    setTarget(null);
   };
   const onDragOverField = (e: DragEvent, group: number, index: number) => {
-    if (!dragged) return;
+    if (!draggedRef.current) return;
     e.preventDefault();
     e.stopPropagation();
     // - before or after the field, depending on the side of the pointer
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const after = rect.width > 0 && e.clientX > rect.left + rect.width / 2;
     const target = { group, index: after ? index + 1 : index };
-    if (
-      target.group !== dropTarget?.group ||
-      target.index !== dropTarget.index
-    ) {
-      setDropTarget(target);
+    const cur = dropTargetRef.current;
+    if (target.group !== cur?.group || target.index !== cur.index) {
+      setTarget(target);
     }
   };
   const onDragOverGroup = (e: DragEvent, group: number) => {
-    if (!dragged) return;
+    if (!draggedRef.current) return;
     e.preventDefault();
-    if (dropTarget?.group !== group || dropTarget.index !== undefined) {
-      setDropTarget({ group });
+    e.stopPropagation();
+    const cur = dropTargetRef.current;
+    if (cur?.group !== group || cur.index !== undefined) {
+      setTarget({ group });
     }
   };
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
-    if (dragged && dropTarget) {
-      setDraft(moveField(draft, dragged, dropTarget.group, dropTarget.index));
+    e.stopPropagation();
+    const fid = draggedRef.current;
+    const target = dropTargetRef.current;
+    if (fid && target) {
+      setDraft(moveField(draft, fid, target.group, target.index));
     }
     onDragEnd();
   };

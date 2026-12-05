@@ -90,6 +90,29 @@ describe("FormGroups", () => {
     expect(fieldIds(1)).toEqual(["priority", "complete", "title"]);
   });
 
+  it("moves a field to a new (empty) panel, also dropped on its title", () => {
+    renderGroups();
+    fireEvent.click(screen.getAllByLabelText("Add a panel")[0]);
+    fireEvent.keyDown(screen.getByLabelText("Name of the panel"), {
+      key: "Enter",
+    });
+    expect(fieldIds(1)).toEqual([]);
+    // - on the drop zone
+    fireEvent.dragStart(screen.getByTestId("layout-title"));
+    fireEvent.dragOver(screen.getByText("Drop fields here"));
+    fireEvent.drop(screen.getByText("Drop fields here"));
+    expect(fieldIds(1)).toEqual(["title"]);
+    // - on the title of the panel
+    const heading = screen
+      .getByTestId("layout-group-1")
+      .closest(".evol-pnl")
+      ?.querySelector(".panel-heading") as HTMLElement;
+    fireEvent.dragStart(screen.getByTestId("layout-duedate"));
+    fireEvent.dragOver(heading);
+    fireEvent.drop(heading);
+    expect(fieldIds(1)).toEqual(["title", "duedate"]);
+  });
+
   it("resizes fields w/ the keyboard", () => {
     renderGroups();
     const handle = screen.getByRole("slider", { name: "Width of Title" });
