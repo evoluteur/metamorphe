@@ -9,7 +9,7 @@ export const todo = {
   oid: 1,
   world: "organizer",
   active: true,
-  position: 1,
+  position: 20,
   label: "To-Do List",
   name: "task",
   namePlural: "tasks",

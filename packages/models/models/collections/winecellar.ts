@@ -9,7 +9,7 @@ export const winecellar = {
   oid: 5,
   world: "collections",
   active: true,
-  position: 50,
+  position: 60,
   table: "wine",
   name: "wine",
   namePlural: "wines",

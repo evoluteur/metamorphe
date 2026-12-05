@@ -10,7 +10,7 @@ export const movie = {
   id: "movie",
   oid: 12,
   active: true,
-  position: 50,
+  position: 150,
   world: "collections",
   icon: "movie.svg",
   title: "Movies",

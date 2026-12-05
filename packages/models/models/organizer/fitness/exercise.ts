@@ -10,9 +10,9 @@ import { FieldType, type Model } from "../../../scripts/types.ts";
 
 export const exercise = {
   id: "exercise",
-  oid: 29,
+  oid: 42,
   active: true,
-  position: 80,
+  position: 83,
   world: "organizer",
   icon: "dumbbell.svg",
   title: "Exercises",

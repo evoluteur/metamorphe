@@ -9,9 +9,9 @@ import { FieldType, type Model } from "../../../scripts/types.ts";
 
 export const workout = {
   id: "workout",
-  oid: 30,
+  oid: 40,
   active: true,
-  position: 81,
+  position: 80,
   world: "organizer",
   icon: "workout.svg",
   title: "Workouts",

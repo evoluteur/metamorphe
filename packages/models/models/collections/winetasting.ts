@@ -9,7 +9,7 @@ export const winetasting = {
   oid: 6,
   world: "collections",
   active: true,
-  position: 55,
+  position: 61,
   table: "wine_tasting",
   title: "Wine tastings",
   name: "wine tasting",

@@ -9,7 +9,6 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const dream = {
   id: "dream",
-  oid: 25,
   active: true,
   position: 70,
   world: "spirituality",

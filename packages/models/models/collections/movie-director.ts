@@ -11,7 +11,7 @@ export const director = {
   id: "director",
   oid: 32,
   active: true,
-  position: 52,
+  position: 152,
   world: "collections",
   icon: "director.svg",
   title: "Movie Directors",

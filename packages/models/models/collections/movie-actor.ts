@@ -11,7 +11,7 @@ export const actor = {
   id: "actor",
   oid: 26,
   active: true,
-  position: 51,
+  position: 151,
   world: "collections",
   icon: "actor.svg",
   title: "Movie Actors",

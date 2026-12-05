@@ -9,7 +9,7 @@ export const comics = {
   oid: 3,
   world: "collections",
   active: true,
-  position: 40,
+  position: 140,
   label: "Graphic novels",
   name: "serie",
   namePlural: "series",

@@ -11,7 +11,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const tarot = {
   id: "tarot",
-  oid: 28,
+  oid: 150,
   active: true,
   position: 72,
   world: "spirituality",
