@@ -39,10 +39,16 @@ export const useRowActions = (
   const duplicateRow = useDuplicateCollecRow(parent, entity);
   const refresh = useRefreshEntity();
   const [toDelete, setToDelete] = useState<RecordData | null>(null);
+  // - rows to delete (several rows checked in the list), then "onDone"
+  const [toDeleteMany, setToDeleteMany] = useState<{
+    rows: RecordData[];
+    onDone?: () => void;
+  } | null>(null);
   const [toEdit, setToEdit] = useState<RecordData | null>(null);
   // - new record (collections): its values filled in (ex: the parent)
   const [toAdd, setToAdd] = useState<{ prefill?: RecordData } | null>(null);
   const name = capitalize(model?.name || "");
+  const plural = model?.namePlural || model?.name || "";
   // - "Handpick" (rows of the List and Cards views, not in collections)
   const handpicks = useHandpicks(entity, show && !parentEntity);
 
@@ -62,6 +68,39 @@ export const useRowActions = (
       onError: (err) => toast.error(err.message),
     });
   };
+
+  const onDeleteMany = async () => {
+    const rows = toDeleteMany?.rows || [];
+    const onDone = toDeleteMany?.onDone;
+    setToDeleteMany(null);
+    const res = await Promise.allSettled(
+      rows.map((d) => deleteRow.mutateAsync(toRecordId(String(d.id)))),
+    );
+    const ok = res.filter((r) => r.status === "fulfilled").length;
+    const failed = res.find((r) => r.status === "rejected");
+    if (ok) {
+      toast.success(
+        i18n_actions.deleted.replace(
+          "{0}",
+          ok === 1 ? name : ok + " " + plural,
+        ),
+      );
+    }
+    if (failed)
+      toast.error(((failed as PromiseRejectedResult).reason as Error).message);
+    onDone?.();
+  };
+
+  /** Asks to confirm, then deletes the rows (ex: rows checked in the list) */
+  const deleteMany = (rows: RecordData[], onDone?: () => void) => {
+    if (!rows.length) return;
+    if (rows.length === 1) setToDelete(rows[0]);
+    else setToDeleteMany({ rows, onDone });
+  };
+
+  /** "Handpick" menu item for several rows (null if not available) */
+  const handpickItem = (rows: RecordData[]) =>
+    handpicks.itemForMany(rows.map((d) => String(d.id)));
 
   /** Menu for a row (cell content) */
   const menu = (d: RecordData): ReactNode => (
@@ -138,6 +177,32 @@ export const useRowActions = (
         )}
       </Drawer>
       <Modal
+        isOpen={!!toDeleteMany}
+        onClose={() => setToDeleteMany(null)}
+        title={i18n_msg.delete.replace(
+          "{0}",
+          (toDeleteMany?.rows.length || "") + " " + plural,
+        )}
+        width={360}
+        footer={
+          <>
+            <Button
+              label={i18n_actions.cancel}
+              onClick={() => setToDeleteMany(null)}
+            />
+            <Button
+              type="primary"
+              label={i18n_actions.ok}
+              onClick={onDeleteMany}
+            />
+          </>
+        }
+      >
+        {i18n_msg.deleteManyConfirmation
+          .replace("{0}", String(toDeleteMany?.rows.length || ""))
+          .replace("{1}", plural)}
+      </Modal>
+      <Modal
         isOpen={!!toDelete}
         onClose={() => setToDelete(null)}
         title={i18n_msg.delete.replace("{0}", model?.name || "")}
@@ -157,5 +222,5 @@ export const useRowActions = (
     </>
   ) : null;
 
-  return { show, menu, dialogs, add };
+  return { show, menu, dialogs, add, deleteMany, handpickItem };
 };

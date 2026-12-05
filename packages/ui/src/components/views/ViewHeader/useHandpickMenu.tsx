@@ -19,36 +19,52 @@ import type { RecordData } from "types/model";
 const listEntity = "handpick";
 const itemEntity = "handpick_item";
 
-// - add a record to a handpick (once), at the end of its items
-export const addToHandpick = async (
+// - add records to a handpick (each one once), at the end of its items
+export const addManyToHandpick = async (
   handpickId: string | number,
-  recordId: string,
-): Promise<"added" | "already"> => {
+  recordIds: string[],
+): Promise<{ added: number; already: number }> => {
   const items = await getMany(itemEntity, {
     handpick: "in." + handpickId,
     pageSize: 1000,
   });
   const rows = items.rows || [];
-  if (rows.some((r) => String(r.record_id) === String(recordId))) {
-    return "already";
+  const inList = new Set(rows.map((r) => String(r.record_id)));
+  let last = Math.max(0, ...rows.map((r) => Number(r.position) || 0));
+  let added = 0;
+  let already = 0;
+  for (const id of recordIds) {
+    if (inList.has(String(id))) {
+      already++;
+      continue;
+    }
+    last++;
+    await insertOne(itemEntity, {
+      handpick: handpickId,
+      record_id: Number(id),
+      position: last,
+    });
+    inList.add(String(id));
+    added++;
   }
-  const last = Math.max(0, ...rows.map((r) => Number(r.position) || 0));
-  await insertOne(itemEntity, {
-    handpick: handpickId,
-    record_id: Number(recordId),
-    position: last + 1,
-  });
-  return "added";
+  return { added, already };
 };
+
+// - add a record to a handpick (once), at the end of its items
+export const addToHandpick = async (
+  handpickId: string | number,
+  recordId: string,
+): Promise<"added" | "already"> =>
+  (await addManyToHandpick(handpickId, [recordId])).added ? "added" : "already";
 
 const NewHandpick = ({
   entity,
-  recordId,
+  recordIds,
   onDone,
   onClose,
 }: {
   entity: string;
-  recordId: string;
+  recordIds: string[];
   onDone: () => void;
   onClose: () => void;
 }) => {
@@ -66,7 +82,7 @@ const NewHandpick = ({
         description: description.trim() || null,
         entity,
       });
-      await addToHandpick(String(list.id), recordId);
+      await addManyToHandpick(String(list.id), recordIds);
       toast.success(i18n.added.replace("{0}", name.trim()));
       onDone();
       onClose();
@@ -118,17 +134,19 @@ const NewHandpick = ({
   );
 };
 
-/** Handpick menu items of any record of the object (ex: rows of a list) */
+/** Handpick menu items of any record of the object (ex: rows of a list),
+ *  or of several records (ex: rows checked in the list) */
 export const useHandpicks = (
   entity: string,
   enabled: boolean,
 ): {
   itemFor: (recordId: string | number) => ActionMenuItem | null;
+  itemForMany: (recordIds: string[]) => ActionMenuItem | null;
   dialog: ReactNode;
 } => {
   const queryClient = useQueryClient();
-  // - record of "New list" (its side panel)
-  const [newListFor, setNewListFor] = useState<string | null>(null);
+  // - records of "New list" (its side panel)
+  const [newListFor, setNewListFor] = useState<string[] | null>(null);
   const on =
     enabled &&
     entity !== listEntity &&
@@ -145,11 +163,11 @@ export const useHandpicks = (
     queryClient.invalidateQueries({ queryKey: ["evol", itemEntity] });
     queryClient.invalidateQueries({ queryKey: ["evol", listEntity] });
   };
-  const add = async (list: RecordData, recordId: string) => {
+  const add = async (list: RecordData, recordIds: string[]) => {
     const name = String(list.name ?? list.id);
     try {
-      const r = await addToHandpick(String(list.id), recordId);
-      if (r === "already") {
+      const r = await addManyToHandpick(String(list.id), recordIds);
+      if (!r.added) {
         toast.info(i18n.already.replace("{0}", name));
       } else {
         toast.success(i18n.added.replace("{0}", name));
@@ -160,9 +178,9 @@ export const useHandpicks = (
     }
   };
 
-  const itemFor = (recordId: string | number): ActionMenuItem | null => {
-    const rid = String(recordId ?? "");
-    if (!on || !rid || rid === "0") return null;
+  const itemForMany = (recordIds: string[]): ActionMenuItem | null => {
+    const rids = recordIds.map(String).filter((id) => id && id !== "0");
+    if (!on || !rids.length) return null;
     return {
       id: "handpick",
       label: i18n.addTo,
@@ -170,27 +188,29 @@ export const useHandpicks = (
         ...(data?.rows || []).map((l) => ({
           id: "h" + l.id,
           label: String(l.name ?? l.id),
-          onClick: () => add(l, rid),
+          onClick: () => add(l, rids),
         })),
         {
           id: "new",
           label: i18n.newListItem,
           separator: true,
-          onClick: () => setNewListFor(rid),
+          onClick: () => setNewListFor(rids),
         },
       ],
     };
   };
+  const itemFor = (recordId: string | number): ActionMenuItem | null =>
+    itemForMany([String(recordId ?? "")]);
   const dialog =
     on && newListFor ? (
       <NewHandpick
         entity={entity}
-        recordId={newListFor}
+        recordIds={newListFor}
         onDone={refresh}
         onClose={() => setNewListFor(null)}
       />
     ) : null;
-  return { itemFor, dialog };
+  return { itemFor, itemForMany, dialog };
 };
 
 /** Handpick menu item of one record (Browse and Edit) */

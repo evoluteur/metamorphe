@@ -40,6 +40,8 @@ export interface ActionMenuProps {
   icon?: ReactNode;
   /** Side the menu is aligned to (default: "right", it opens to the left) */
   align?: "left" | "right";
+  /** Opens above the button (ex: in a bar at the bottom of the page) */
+  up?: boolean;
 }
 
 // - a list of items (the menu, or a sub-menu, at any depth)
@@ -167,6 +169,7 @@ const ActionMenu = ({
   horizontal = false,
   align = "right",
   icon,
+  up = false,
 }: ActionMenuProps) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -194,6 +197,7 @@ const ActionMenu = ({
     <span
       className={classnames("evo-action-menu", {
         "evo-action-menu-left": align === "left",
+        "evo-action-menu-up": up,
       })}
       ref={ref}
     >

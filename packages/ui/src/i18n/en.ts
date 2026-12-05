@@ -176,11 +176,21 @@ export const i18n_filters: Record<string, string> = {
   null: "is empty",
   nn: "is not empty",
   bw: "is between",
+  bt: "is between",
+  // - values of "is between"
+  valueFrom: "From",
+  valueTo: "To",
 };
 
 // --- status ---
 export const i18n_msg: Record<string, string> = {
   noResults: "No results",
+  // - rows checked in the List view
+  selectRow: "Select",
+  selectAll: "Select all",
+  selectedN: "{0} selected",
+  clearSelection: "Clear the selection",
+  deleteManyConfirmation: "Do you really want to delete these {0} {1}?",
   cardsTitle: "{0} Cards", // 0=entities
   empty: "You do not have any {0}.", // 0=entities
   emptyTitle: "No {0} yet", // 0=entities

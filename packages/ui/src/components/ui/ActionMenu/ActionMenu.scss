@@ -156,3 +156,18 @@
     }
   }
 }
+
+// - menu above its button (ex: in a bar at the bottom of the page), the
+// - sub-menus aligned on the bottom of their item
+.evo-action-menu.evo-action-menu-up {
+  .evo-action-menu-list {
+    top: auto;
+    bottom: 100%;
+    margin-bottom: 6px;
+  }
+  .evo-action-menu-list > .evo-action-menu-sub > .evo-action-menu-sublist {
+    top: auto;
+    bottom: -5px;
+    margin-bottom: 0;
+  }
+}

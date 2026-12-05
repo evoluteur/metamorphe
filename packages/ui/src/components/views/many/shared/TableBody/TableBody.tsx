@@ -34,6 +34,10 @@ export interface TableBodyProps {
   rowActions?: (d: RecordData) => ReactNode;
   /** Cell at the beginning of a row (ex: favorite star) */
   rowLead?: (d: RecordData) => ReactNode;
+  /** Checkbox to select the row (first column, before rowLead) */
+  rowSelect?: (d: RecordData) => ReactNode;
+  /** CSS class of a row (ex: "selected") */
+  rowClassName?: (d: RecordData) => string | undefined;
 }
 
 const TableBody = ({
@@ -45,6 +49,8 @@ const TableBody = ({
   extraColumns,
   rowActions,
   rowLead,
+  rowSelect,
+  rowClassName,
 }: TableBodyProps) => {
   const icon = iconPath && (
     <img className="e-icon" src={pixPath + iconPath} alt="" />
@@ -131,7 +137,8 @@ const TableBody = ({
   return (
     <tbody data-testid="tbody">
       {data?.map((d) => (
-        <tr key={d.id}>
+        <tr key={d.id} className={rowClassName?.(d)}>
+          {rowSelect && <td className="td-check">{rowSelect(d)}</td>}
           {rowLead && <td className="td-favorite">{rowLead(d)}</td>}
           {fields.map((f, idx) => tableCell(d, f, idx))}
           {extraColumns?.map((c) => (

@@ -1,0 +1,53 @@
+@import "variables";
+
+// - floating bar at the bottom of the page (rows checked in the List view)
+.evo-selection-bar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 16px;
+  border: $border;
+  border-radius: 24px;
+  background-color: $bgcolor-main;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  .evo-selection-count {
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .evo-action-menu-btn,
+  .evo-selection-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: $color-text;
+    cursor: pointer;
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+    &:hover {
+      background-color: $bgcolor-menu-hover;
+      color: $color-menu-hover;
+    }
+  }
+  // - the pin is drawn w/ its stroke only
+  .evo-action-menu-btn svg {
+    fill: none;
+  }
+  .evo-selection-delete:hover {
+    color: $color-red;
+    background-color: color-mix(in srgb, $color-red 12%, transparent);
+  }
+}

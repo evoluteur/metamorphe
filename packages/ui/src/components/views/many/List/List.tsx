@@ -6,15 +6,16 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useMemo, type MouseEvent } from "react";
+import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import Icon from "components/ui/Icon/Icon";
 import Alert from "components/ui/Alert/Alert";
 import config from "config";
-import { i18n_favorites, i18n_visibility } from "i18n/i18n";
+import { i18n_favorites, i18n_msg, i18n_visibility } from "i18n/i18n";
 import TableBody, { type ExtraColumn } from "../shared/TableBody/TableBody";
 import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
 import RowFavorite from "../shared/RowFavorite/RowFavorite";
+import SelectionBar from "../shared/SelectionBar/SelectionBar";
 import { useSession } from "utils/session";
 import { pickUrl } from "components/shell/SideBar/navPicks";
 import type {
@@ -40,9 +41,11 @@ const tableHeader = (
   extraHeaders: ExtraHeader[] = [],
   withActions = false,
   withFavorites = false,
+  selectAll: ReactNode = null,
 ) => (
   <thead>
     <tr>
+      {selectAll && <th className="td-check">{selectAll}</th>}
       {withFavorites && (
         <th
           id="_favorite"
@@ -115,6 +118,27 @@ const List = ({
   const listData = Array.isArray(data) ? data : undefined;
   // - menu of rows: edit (side panel), handpick, delete
   const rowMenu = useRowActions(entity);
+  // - rows checked (ids): actions on all of them in a bar at the bottom
+  //   (only the rows of the current page count)
+  const [checked, setChecked] = useState<Set<string>>(() => new Set());
+  const picked = rowMenu.show
+    ? (listData || []).filter((d) => checked.has(String(d.id)))
+    : [];
+  const toggle = (id: string) =>
+    setChecked((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const allPicked = !!listData?.length && picked.length === listData.length;
+  const toggleAll = () =>
+    setChecked(
+      allPicked
+        ? new Set()
+        : new Set((listData || []).map((d) => String(d.id))),
+    );
+  const clear = () => setChecked(new Set());
   // - extra columns: visibility of records, count of records in the first collection
   const collec = model?.collections?.[0];
   const { headers, columns } = useMemo(() => {
@@ -165,6 +189,18 @@ const List = ({
           headers,
           rowMenu.show,
           withFavorites,
+          rowMenu.show ? (
+            <input
+              type="checkbox"
+              aria-label={i18n_msg.selectAll}
+              title={i18n_msg.selectAll}
+              checked={allPicked}
+              ref={(el) => {
+                if (el) el.indeterminate = !!picked.length && !allPicked;
+              }}
+              onChange={toggleAll}
+            />
+          ) : null,
         )}
         <TableBody
           fields={fields}
@@ -174,6 +210,21 @@ const List = ({
           recordUrl={(d) => pickUrl(entity, d)}
           extraColumns={columns}
           rowActions={rowMenu.show ? rowMenu.menu : undefined}
+          rowSelect={
+            rowMenu.show
+              ? (d) => (
+                  <input
+                    type="checkbox"
+                    aria-label={i18n_msg.selectRow}
+                    checked={checked.has(String(d.id))}
+                    onChange={() => toggle(String(d.id))}
+                  />
+                )
+              : undefined
+          }
+          rowClassName={(d) =>
+            checked.has(String(d.id)) ? "row-checked" : undefined
+          }
           rowLead={
             withFavorites
               ? (d) => (
@@ -192,6 +243,14 @@ const List = ({
   return (
     <div data-entity={entity} className="evol-many-list">
       {body}
+      {picked.length > 0 && (
+        <SelectionBar
+          count={picked.length}
+          handpick={rowMenu.handpickItem(picked)}
+          onDelete={() => rowMenu.deleteMany(picked, clear)}
+          onClear={clear}
+        />
+      )}
       {rowMenu.dialogs}
     </div>
   );
