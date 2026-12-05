@@ -118,12 +118,15 @@ const FilterPopup = ({
   const advancedOpen =
     !listOnlyOps || usesAdvanced || advancedOpenFor === field?.id;
 
-  // - close on click outside (not on the button which opens it) or Escape
+  // - close on click outside (not on the buttons of its filters bar, which
+  //   open it; the buttons of another bar close it: one popup open at a time)
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       const target = e.target as Element;
       if (ref.current?.contains(target)) return;
-      if (target.closest?.("[data-filter-toggle]")) return;
+      const toggle = target.closest?.("[data-filter-toggle]");
+      const bar = ref.current?.closest(".evo-filters-bar");
+      if (toggle && (!bar || bar.contains(toggle))) return;
       onClose();
     };
     const onKey = (e: KeyboardEvent) => {
