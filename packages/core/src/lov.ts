@@ -7,7 +7,7 @@ import { getModel } from "./model-manager.ts";
 import { promiseQuery } from "./db.ts";
 import { CoreError } from "./errors.ts";
 import type { Role } from "./roles.ts";
-import { likeContains } from "./sql-select.ts";
+import { likeContains, lovKeyCol } from "./sql-select.ts";
 import config from "./config.ts";
 import { sqlVisibility, viewerOf, type Viewer } from "./visibility.ts";
 import { anonymizeText, lovTextIsPii } from "./pii.ts";
@@ -27,7 +27,7 @@ const SQLlovOne = (
   params: unknown[] = [],
 ) => {
   const col = f.lovColumn || "name";
-  let sql = `SELECT id, "${col}" as text`;
+  let sql = `SELECT ${lovKeyCol(f)} AS id, "${col}" as text`;
   if (f.lovIcon) {
     sql += ", icon";
   }
@@ -91,6 +91,7 @@ export const lovOne = async (req: {
       object: m.id,
       lovColumn: m.fields[0].column,
       lovTable: m.table,
+      lovKey: m.pKey,
     };
   }
   if (!f) {
@@ -164,12 +165,12 @@ export const lovAdd = async (req: {
     `INSERT INTO ${t} (${col})
 SELECT v.name FROM unnest($1::text[]) WITH ORDINALITY AS v(name, ord)
 WHERE NOT EXISTS (SELECT 1 FROM ${t} x WHERE UPPER(x.${col}) = UPPER(v.name))
-ORDER BY v.ord RETURNING id;`,
+ORDER BY v.ord RETURNING ${lovKeyCol(f)} AS id;`,
     [names],
     false,
   );
   const rows = ((await promiseQuery(
-    `SELECT id, ${col} AS text FROM ${t} WHERE UPPER(${col}) = ANY($1::text[]) ORDER BY id;`,
+    `SELECT ${lovKeyCol(f)} AS id, ${col} AS text FROM ${t} WHERE UPPER(${col}) = ANY($1::text[]) ORDER BY 1;`,
     [names.map((n) => n.toUpperCase())],
     false,
   )) || []) as { id: number; text: string }[];

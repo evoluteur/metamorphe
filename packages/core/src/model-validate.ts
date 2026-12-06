@@ -122,6 +122,17 @@ export function normalizeModel(
           f.lovTable = m.table + "_" + f.id;
         }
       }
+      // - key of a linked object's table: its pKey (default "id")
+      if (
+        f &&
+        typeof f === "object" &&
+        (f.type === "lov" || f.type === "list") &&
+        f.object &&
+        !f.lovKey
+      ) {
+        const om = f.object === m.id ? m : otherModels[f.object];
+        if (om?.pKey && om.pKey !== "id") f.lovKey = om.pKey;
+      }
     });
   }
   return m;
