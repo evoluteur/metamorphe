@@ -91,6 +91,23 @@ export const getMany = async (req: Request, res: Response, meta: Model) => {
   }
 };
 
+// - GET :entity/details?ids=a,b,c (ex: the Compare view): records in the
+// - order of the ids (ids not found are skipped)
+export const getSome = async (req: Request, res: Response, meta: Model) => {
+  logger.logReq("GET SOME (designer)", req);
+  const ids = String(req.query.ids || "")
+    .split(",")
+    .filter(Boolean);
+  try {
+    const recs = new Map(
+      (await allRecords(meta)).map((r) => [String(r.id), r] as const),
+    );
+    return res.json(ids.map((id) => recs.get(id)).filter(Boolean));
+  } catch (err) {
+    return sendError(res, err);
+  }
+};
+
 // - GET :entity/:id
 export const getOne = async (req: Request, res: Response, meta: Model) => {
   logger.logReq("GET ONE (designer)", req);
@@ -361,6 +378,7 @@ export const deleteOne = async (req: Request, res: Response, meta: Model) => {
 export default {
   ifMeta,
   getMany,
+  getSome,
   getOne,
   getCollection,
   lov,

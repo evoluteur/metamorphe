@@ -122,6 +122,7 @@ router.get(apiPath + ":entity/tags", tags.getEntityTags);
 router.get(apiPath + ":entity/lov/:field", meta.ifMeta(meta.lov));
 router.get(apiPath + ":entity/collec/:collec", meta.ifMeta(meta.getCollection));
 router.get(apiPath + ":entity", meta.ifMeta(meta.getMany));
+router.get(apiPath + ":entity/details", meta.ifMeta(meta.getSome));
 router.get(apiPath + ":entity/:id", meta.ifMeta(meta.getOne));
 router.post(apiPath + ":entity", meta.ifMeta(meta.insertOne));
 router.patch(apiPath + ":entity/:id", meta.ifMeta(meta.updateOne));
