@@ -24,6 +24,11 @@ import config from "config";
 import type { Field } from "types/model";
 
 export const { filesUrl } = config;
+
+// - url of an uploaded file (image, doc), or the value itself when it is a
+// - url already (ex: an image on GitHub)
+export const fileUrl = (value: string) =>
+  /^https?:\/\//i.test(value) ? value : filesUrl + value;
 let { baseName = "/" } = config;
 if (!baseName.endsWith("/")) {
   baseName += "/";

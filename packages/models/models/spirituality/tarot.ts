@@ -2,7 +2,7 @@
 	Metamorphe Model for the Tarot cards (world "Spirituality"): the 78
 	cards (22 major arcana, 56 minor arcana in 4 suits) w/ their keywords,
 	light and shadow meanings, and fortune telling. Table "spirit_tarot".
-	Data: data/zodiac/tarot-data.js (from Mark McElroy's "A Guide to Tarot
+	Data: data/spirituality/tarot-data.js (from Mark McElroy's "A Guide to Tarot
 	Meanings").
 	(c) 2026 Olivier Giulieri
 */
@@ -27,7 +27,7 @@ export const tarot = {
       type: "panel",
       label: "Card",
       width: 12,
-      fields: ["name", "suit", "rank", "keywords"],
+      fields: ["name", "suit", "rank", "image", "keywords"],
     },
     { type: "tab", label: "Light" },
     {
@@ -88,6 +88,14 @@ export const tarot = {
       column: "rank",
       maxLength: 20,
       width: 2,
+      inMany: true,
+    },
+    {
+      id: "image",
+      type: FieldType.image,
+      label: "Image",
+      column: "image",
+      width: 12,
       inMany: true,
     },
     {

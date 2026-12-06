@@ -2,7 +2,7 @@ import { memo, type ReactNode } from "react";
 import Icon from "components/ui/Icon/Icon";
 import {
   pixPath,
-  filesUrl,
+  fileUrl,
   dateString,
   timeString,
   jsonString,
@@ -116,7 +116,7 @@ const FieldValue = memo(({ fieldDef, value, compact }: FieldValueProps) => {
     );
   }
   if (fType === ft.image && value) {
-    return image(filesUrl + (value as string));
+    return image(fileUrl(value as string));
   }
   if (fType === ft.url && value) {
     const href = urlHref(value);

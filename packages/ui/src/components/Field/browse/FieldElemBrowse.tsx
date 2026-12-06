@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { fieldTypes as ft } from "utils/dico";
-import { evoPath, image, pixPath, jsonString } from "utils/format";
+import { evoPath, fileUrl, image, pixPath, jsonString } from "utils/format";
 import FieldValue from "./FieldValue";
 import FieldMarkdown from "./FieldMarkdown";
 import FieldJsonForm from "components/Field/edit/FieldJsonForm";
@@ -75,7 +75,7 @@ const FieldElemBrowse = memo(
       );
     }
     if (fType === ft.image && value) {
-      fw = image(filesUrl + (value as string));
+      fw = image(fileUrl(value as string));
     } else if (fType === ft.doc) {
       fw = doc(value as string, filesUrl);
     } else if (fType === ft.lov) {

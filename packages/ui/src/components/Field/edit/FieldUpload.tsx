@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import classnames from "classnames";
 import { i18n_upload as i18n } from "i18n/i18n";
 import config from "config";
+import { fileUrl } from "utils/format";
 import Button from "components/ui/Button/Button";
 import type { FieldOnChange } from "types/model";
 
@@ -124,7 +125,7 @@ const FieldUpload = ({
         <div key="pix" className="evo-upload-img">
           <img
             className="img-thumbnail"
-            src={(preview as string) || filesUrl + value}
+            src={(preview as string) || fileUrl(String(value))}
             alt=""
           />
           <button

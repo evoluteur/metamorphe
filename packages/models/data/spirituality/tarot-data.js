@@ -2142,8 +2142,48 @@ const toList = (v) =>
         .map((s) => s.trim())
         .filter(Boolean);
 
+// - image of the card, on GitHub (Rider-Waite-Smith deck, public domain)
+const imgUrl =
+  "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/";
+const majorNames = [
+  "Fool",
+  "Magician",
+  "High_Priestess",
+  "Empress",
+  "Emperor",
+  "Hierophant",
+  "Lovers",
+  "Chariot",
+  "Strength",
+  "Hermit",
+  "Wheel_of_Fortune",
+  "Justice",
+  "Hanged_Man",
+  "Death",
+  "Temperance",
+  "Devil",
+  "Tower",
+  "Star",
+  "Moon",
+  "Sun",
+  "Judgement",
+  "World",
+];
+// - minor arcana: suit (2 to 5) -> file prefix, court cards -> 11 to 14
+const suitFiles = { 2: "Wands", 3: "Cups", 4: "Swords", 5: "Pents" };
+const courtRanks = { page: 11, knight: 12, queen: 13, king: 14 };
+const cardImage = (c) => {
+  if (c.suit === 1) {
+    const n = String(c.rank).padStart(2, "0");
+    return `${imgUrl}RWS_Tarot_${n}_${majorNames[c.rank]}.jpg`;
+  }
+  const r = courtRanks[c.rank] || Number(c.rank);
+  return `${imgUrl}${suitFiles[c.suit]}${String(r).padStart(2, "0")}.jpg`;
+};
+
 export const tarot = tarotCardsData.map((c) => ({
   ...c,
+  image: cardImage(c),
   rank: String(c.rank),
   fortune_telling: toList(c.fortune_telling),
   meanings_light: toList(c.meanings_light),
