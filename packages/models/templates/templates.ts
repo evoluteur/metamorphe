@@ -78,14 +78,14 @@ export const templates: TemplateDef[] = [
     category: "Collections",
     models: ["actor", "director", "genre", "movie"],
   },
-  // - Cooking
-  {
-    id: "recipes",
-    name: "Recipes",
-    description: "Recipes and their ingredients, w/ quantities.",
-    category: "Cooking",
-    models: ["ingredient", "recipe", "recipe_ingredient"],
-  },
+  // - Cooking (its models are commented out in all_apps.ts)
+  // {
+  //   id: "recipes",
+  //   name: "Recipes",
+  //   description: "Recipes and their ingredients, w/ quantities.",
+  //   category: "Cooking",
+  //   models: ["ingredient", "recipe", "recipe_ingredient"],
+  // },
   // - Music
   {
     id: "music",
@@ -115,7 +115,7 @@ export const templates: TemplateDef[] = [
     id: "gym",
     name: "Gym tracker",
     description: "Exercises, workouts and the sets done in each workout.",
-    category: "Fitness",
+    category: "Organizer",
     models: ["exercise", "workout", "workout_set"],
   },
   // - Developer

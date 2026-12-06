@@ -8,7 +8,7 @@
  "models": [
   {
    "id": "tarot",
-   "oid": 28,
+   "oid": 150,
    "active": true,
    "position": 72,
    "world": "spirituality",
@@ -28,6 +28,7 @@
       "name",
       "suit",
       "rank",
+      "image",
       "keywords"
      ]
     },
@@ -123,6 +124,14 @@
      "inMany": true
     },
     {
+     "id": "image",
+     "type": "image",
+     "label": "Image",
+     "column": "image",
+     "width": 12,
+     "inMany": true
+    },
+    {
      "id": "keywords",
      "type": "text",
      "label": "Keywords",
@@ -198,7 +207,8 @@
     ],
     "name": "The Fool",
     "rank": "0",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_00_Fool.jpg"
    },
    {
     "fortune_telling": [
@@ -228,7 +238,8 @@
     ],
     "name": "The Magician",
     "rank": "1",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_01_Magician.jpg"
    },
    {
     "fortune_telling": [
@@ -261,7 +272,8 @@
     ],
     "name": "The Papess/High Priestess",
     "rank": "2",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_02_High_Priestess.jpg"
    },
    {
     "fortune_telling": [
@@ -295,7 +307,8 @@
     ],
     "name": "The Empress",
     "rank": "3",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_03_Empress.jpg"
    },
    {
     "fortune_telling": [
@@ -326,7 +339,8 @@
     ],
     "name": "The Emperor",
     "rank": "4",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_04_Emperor.jpg"
    },
    {
     "fortune_telling": [
@@ -359,7 +373,8 @@
     ],
     "name": "The Pope/Hierophant",
     "rank": "5",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_05_Hierophant.jpg"
    },
    {
     "fortune_telling": [
@@ -390,7 +405,8 @@
     ],
     "name": "The Lovers",
     "rank": "6",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_06_Lovers.jpg"
    },
    {
     "fortune_telling": [
@@ -420,7 +436,8 @@
     ],
     "name": "The Chariot",
     "rank": "7",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_07_Chariot.jpg"
    },
    {
     "fortune_telling": [
@@ -449,7 +466,8 @@
     ],
     "name": "Strength",
     "rank": "8",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_08_Strength.jpg"
    },
    {
     "fortune_telling": [
@@ -479,7 +497,8 @@
     ],
     "name": "The Hermit",
     "rank": "9",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_09_Hermit.jpg"
    },
    {
     "fortune_telling": [
@@ -510,7 +529,8 @@
     ],
     "name": "The Wheel",
     "rank": "10",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_10_Wheel_of_Fortune.jpg"
    },
    {
     "fortune_telling": [
@@ -541,7 +561,8 @@
     ],
     "name": "Justice",
     "rank": "11",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_11_Justice.jpg"
    },
    {
     "fortune_telling": [
@@ -572,7 +593,8 @@
     ],
     "name": "The Hanged Man",
     "rank": "12",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_12_Hanged_Man.jpg"
    },
    {
     "fortune_telling": [
@@ -603,7 +625,8 @@
     ],
     "name": "Death",
     "rank": "13",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_13_Death.jpg"
    },
    {
     "fortune_telling": [
@@ -636,7 +659,8 @@
     ],
     "name": "Temperance",
     "rank": "14",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_14_Temperance.jpg"
    },
    {
     "fortune_telling": [
@@ -668,7 +692,8 @@
     ],
     "name": "The Devil",
     "rank": "15",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_15_Devil.jpg"
    },
    {
     "fortune_telling": [
@@ -701,7 +726,8 @@
     ],
     "name": "The Tower",
     "rank": "16",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_16_Tower.jpg"
    },
    {
     "fortune_telling": [
@@ -735,7 +761,8 @@
     ],
     "name": "The Star",
     "rank": "17",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_17_Star.jpg"
    },
    {
     "fortune_telling": [
@@ -766,7 +793,8 @@
     ],
     "name": "The Moon",
     "rank": "18",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_18_Moon.jpg"
    },
    {
     "fortune_telling": [
@@ -796,7 +824,8 @@
     ],
     "name": "The Sun",
     "rank": "19",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_19_Sun.jpg"
    },
    {
     "fortune_telling": [
@@ -828,7 +857,8 @@
     ],
     "name": "Judgement",
     "rank": "20",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_20_Judgement.jpg"
    },
    {
     "fortune_telling": [
@@ -859,7 +889,8 @@
     ],
     "name": "The World",
     "rank": "21",
-    "suit": 1
+    "suit": 1,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/RWS_Tarot_21_World.jpg"
    },
    {
     "fortune_telling": [
@@ -893,7 +924,8 @@
     ],
     "name": "ace of wands",
     "rank": "1",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands01.jpg"
    },
    {
     "fortune_telling": [
@@ -923,7 +955,8 @@
     ],
     "name": "two of wands",
     "rank": "2",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands02.jpg"
    },
    {
     "fortune_telling": [
@@ -953,7 +986,8 @@
     ],
     "name": "three of wands",
     "rank": "3",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands03.jpg"
    },
    {
     "fortune_telling": [
@@ -983,7 +1017,8 @@
     ],
     "name": "four of wands",
     "rank": "4",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands04.jpg"
    },
    {
     "fortune_telling": [
@@ -1012,7 +1047,8 @@
     ],
     "name": "five of wands",
     "rank": "5",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands05.jpg"
    },
    {
     "fortune_telling": [
@@ -1045,7 +1081,8 @@
     ],
     "name": "six of wands",
     "rank": "6",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands06.jpg"
    },
    {
     "fortune_telling": [
@@ -1074,7 +1111,8 @@
     ],
     "name": "seven of wands",
     "rank": "7",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands07.jpg"
    },
    {
     "fortune_telling": [
@@ -1106,7 +1144,8 @@
     ],
     "name": "eight of wands",
     "rank": "8",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands08.jpg"
    },
    {
     "fortune_telling": [
@@ -1140,7 +1179,8 @@
     ],
     "name": "nine of wands",
     "rank": "9",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands09.jpg"
    },
    {
     "fortune_telling": [
@@ -1169,7 +1209,8 @@
     ],
     "name": "ten of wands",
     "rank": "10",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands10.jpg"
    },
    {
     "fortune_telling": [
@@ -1198,7 +1239,8 @@
     ],
     "name": "page of wands",
     "rank": "page",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands11.jpg"
    },
    {
     "fortune_telling": [
@@ -1229,7 +1271,8 @@
     ],
     "name": "knight of wands",
     "rank": "knight",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands12.jpg"
    },
    {
     "fortune_telling": [
@@ -1256,7 +1299,8 @@
     ],
     "name": "queen of wands",
     "rank": "queen",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands13.jpg"
    },
    {
     "fortune_telling": [
@@ -1283,7 +1327,8 @@
     ],
     "name": "king of wands",
     "rank": "king",
-    "suit": 2
+    "suit": 2,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Wands14.jpg"
    },
    {
     "fortune_telling": [
@@ -1315,7 +1360,8 @@
     ],
     "name": "ace of cups",
     "rank": "1",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups01.jpg"
    },
    {
     "fortune_telling": [
@@ -1348,7 +1394,8 @@
     ],
     "name": "two of cups",
     "rank": "2",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups02.jpg"
    },
    {
     "fortune_telling": [
@@ -1376,7 +1423,8 @@
     ],
     "name": "three of cups",
     "rank": "3",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups03.jpg"
    },
    {
     "fortune_telling": [
@@ -1407,7 +1455,8 @@
     ],
     "name": "four of cups",
     "rank": "4",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups04.jpg"
    },
    {
     "fortune_telling": [
@@ -1442,7 +1491,8 @@
     ],
     "name": "five of cups",
     "rank": "5",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups05.jpg"
    },
    {
     "fortune_telling": [
@@ -1473,7 +1523,8 @@
     ],
     "name": "six of cups",
     "rank": "6",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups06.jpg"
    },
    {
     "fortune_telling": [
@@ -1502,7 +1553,8 @@
     ],
     "name": "seven of cups",
     "rank": "7",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups07.jpg"
    },
    {
     "fortune_telling": [
@@ -1537,7 +1589,8 @@
     ],
     "name": "eight of cups",
     "rank": "8",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups08.jpg"
    },
    {
     "fortune_telling": [
@@ -1568,7 +1621,8 @@
     ],
     "name": "nine of cups",
     "rank": "9",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups09.jpg"
    },
    {
     "fortune_telling": [
@@ -1596,7 +1650,8 @@
     ],
     "name": "ten of cups",
     "rank": "10",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups10.jpg"
    },
    {
     "fortune_telling": [
@@ -1627,7 +1682,8 @@
     ],
     "name": "page of cups",
     "rank": "page",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups11.jpg"
    },
    {
     "fortune_telling": [
@@ -1656,7 +1712,8 @@
     ],
     "name": "knight of cups",
     "rank": "knight",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups12.jpg"
    },
    {
     "fortune_telling": [
@@ -1685,7 +1742,8 @@
     ],
     "name": "queen of cups",
     "rank": "queen",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups13.jpg"
    },
    {
     "fortune_telling": [
@@ -1713,7 +1771,8 @@
     ],
     "name": "king of cups",
     "rank": "king",
-    "suit": 3
+    "suit": 3,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Cups14.jpg"
    },
    {
     "fortune_telling": [
@@ -1745,7 +1804,8 @@
     ],
     "name": "ace of swords",
     "rank": "1",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords01.jpg"
    },
    {
     "fortune_telling": [
@@ -1775,7 +1835,8 @@
     ],
     "name": "two of swords",
     "rank": "2",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords02.jpg"
    },
    {
     "fortune_telling": [
@@ -1805,7 +1866,8 @@
     ],
     "name": "three of swords",
     "rank": "3",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords03.jpg"
    },
    {
     "fortune_telling": [
@@ -1833,7 +1895,8 @@
     ],
     "name": "four of swords",
     "rank": "4",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords04.jpg"
    },
    {
     "fortune_telling": [
@@ -1866,7 +1929,8 @@
     ],
     "name": "five of swords",
     "rank": "5",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords05.jpg"
    },
    {
     "fortune_telling": [
@@ -1897,7 +1961,8 @@
     ],
     "name": "six of swords",
     "rank": "6",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords06.jpg"
    },
    {
     "fortune_telling": [
@@ -1926,7 +1991,8 @@
     ],
     "name": "seven of swords",
     "rank": "7",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords07.jpg"
    },
    {
     "fortune_telling": [
@@ -1960,7 +2026,8 @@
     ],
     "name": "eight of swords",
     "rank": "8",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords08.jpg"
    },
    {
     "fortune_telling": [
@@ -1992,7 +2059,8 @@
     ],
     "name": "nine of swords",
     "rank": "9",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords09.jpg"
    },
    {
     "fortune_telling": [
@@ -2025,7 +2093,8 @@
     ],
     "name": "ten of swords",
     "rank": "10",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords10.jpg"
    },
    {
     "fortune_telling": [
@@ -2056,7 +2125,8 @@
     ],
     "name": "page of swords",
     "rank": "page",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords11.jpg"
    },
    {
     "fortune_telling": [
@@ -2092,7 +2162,8 @@
     ],
     "name": "knight of swords",
     "rank": "knight",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords12.jpg"
    },
    {
     "fortune_telling": [
@@ -2127,7 +2198,8 @@
     ],
     "name": "queen of swords",
     "rank": "queen",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords13.jpg"
    },
    {
     "fortune_telling": [
@@ -2158,7 +2230,8 @@
     ],
     "name": "king of swords",
     "rank": "king",
-    "suit": 4
+    "suit": 4,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Swords14.jpg"
    },
    {
     "fortune_telling": [
@@ -2188,7 +2261,8 @@
     ],
     "name": "ace of coins",
     "rank": "1",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents01.jpg"
    },
    {
     "fortune_telling": [
@@ -2219,7 +2293,8 @@
     ],
     "name": "two of coins",
     "rank": "2",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents02.jpg"
    },
    {
     "fortune_telling": [
@@ -2251,7 +2326,8 @@
     ],
     "name": "three of coins",
     "rank": "3",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents03.jpg"
    },
    {
     "fortune_telling": [
@@ -2282,7 +2358,8 @@
     ],
     "name": "four of coins",
     "rank": "4",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents04.jpg"
    },
    {
     "fortune_telling": [
@@ -2314,7 +2391,8 @@
     ],
     "name": "five of coins",
     "rank": "5",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents05.jpg"
    },
    {
     "fortune_telling": [
@@ -2346,7 +2424,8 @@
     ],
     "name": "six of coins",
     "rank": "6",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents06.jpg"
    },
    {
     "fortune_telling": [
@@ -2377,7 +2456,8 @@
     ],
     "name": "seven of coins",
     "rank": "7",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents07.jpg"
    },
    {
     "fortune_telling": [
@@ -2410,7 +2490,8 @@
     ],
     "name": "eight of coins",
     "rank": "8",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents08.jpg"
    },
    {
     "fortune_telling": [
@@ -2439,7 +2520,8 @@
     ],
     "name": "nine of coins",
     "rank": "9",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents09.jpg"
    },
    {
     "fortune_telling": [
@@ -2469,7 +2551,8 @@
     ],
     "name": "ten of coins",
     "rank": "10",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents10.jpg"
    },
    {
     "fortune_telling": [
@@ -2500,7 +2583,8 @@
     ],
     "name": "page of coins",
     "rank": "page",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents11.jpg"
    },
    {
     "fortune_telling": [
@@ -2534,7 +2618,8 @@
     ],
     "name": "knight of coins",
     "rank": "knight",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents12.jpg"
    },
    {
     "fortune_telling": [
@@ -2564,7 +2649,8 @@
     ],
     "name": "queen of coins",
     "rank": "queen",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents13.jpg"
    },
    {
     "fortune_telling": [
@@ -2595,7 +2681,8 @@
     ],
     "name": "king of coins",
     "rank": "king",
-    "suit": 5
+    "suit": 5,
+    "image": "https://raw.githubusercontent.com/evoluteur/tarot-reading/main/img/cards/Pents14.jpg"
    }
   ]
  },

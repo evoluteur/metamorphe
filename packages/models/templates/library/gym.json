@@ -3,14 +3,14 @@
  "name": "Gym tracker",
  "description": "Exercises, workouts and the sets done in each workout.",
  "icon": "dumbbell.svg",
- "category": "Fitness",
+ "category": "Organizer",
  "version": "0.3.0",
  "models": [
   {
    "id": "exercise",
-   "oid": 29,
+   "oid": 42,
    "active": true,
-   "position": 80,
+   "position": 83,
    "world": "organizer",
    "icon": "dumbbell.svg",
    "title": "Exercises",
@@ -187,9 +187,9 @@
   },
   {
    "id": "workout",
-   "oid": 30,
+   "oid": 40,
    "active": true,
-   "position": 81,
+   "position": 80,
    "world": "organizer",
    "icon": "workout.svg",
    "title": "Workouts",
@@ -273,7 +273,7 @@
   },
   {
    "id": "workout_set",
-   "oid": 31,
+   "oid": 41,
    "active": true,
    "position": 82,
    "world": "organizer",
