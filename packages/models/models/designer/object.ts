@@ -44,7 +44,7 @@ export const object = {
       type: "panel",
       label: "Database",
       width: 7,
-      fields: ["table", "titleField"],
+      fields: ["table", "titleField", "parent"],
     },
     {
       type: "panel",
@@ -190,6 +190,14 @@ export const object = {
       maxLength: 50,
       width: 6,
       help: "Id of the field used as record title.",
+    },
+    {
+      id: "parent",
+      label: "Parent",
+      type: FieldType.text,
+      maxLength: 50,
+      width: 6,
+      help: 'Second-class object: id of its field linking to the object it belongs to (ex: "workout"). Empty: first-class object, in the menus.',
     },
     {
       id: "nbFields",

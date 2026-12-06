@@ -67,7 +67,7 @@ const GroupCheckbox = ({
 
 const OpenApi = () => {
   useModelsVersion();
-  const groups = getDemosMenuByWorld();
+  const groups = getDemosMenuByWorld({ all: true });
   const allIds = groups.flatMap((g) => g.items.map((m) => m.id));
   // - objects not in the spec (default: all are in it)
   const [excluded, setExcluded] = useState<string[]>([]);

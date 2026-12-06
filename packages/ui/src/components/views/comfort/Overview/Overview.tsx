@@ -4,8 +4,9 @@ import { Link, useParams } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
-import { fieldInCharts } from "utils/dico";
+import { fieldInCharts, fieldTypes as ft } from "utils/dico";
 import { views } from "utils/dicoViews";
+import { childObjects } from "components/shell/SideBar/appMenus";
 import { capitalize } from "utils/format";
 import { lcWrite, lcRead } from "utils/localStorage";
 import ErrorBoundary from "components/ErrorBoundary";
@@ -15,7 +16,7 @@ import Chart from "components/views/analytics/Charts/Chart";
 import SearchBox from "./SearchBox";
 import Activity from "./Activity";
 import InvalidRoute from "./InvalidRoute";
-import type { Field, Model } from "types/model";
+import type { Model } from "types/model";
 // #endregion
 
 import "./Overview.scss";
@@ -81,23 +82,49 @@ const Overview = () => {
     document.title = title;
   }, [title]);
 
-  const chartFields = m?.fields.filter(fieldInCharts);
-
-  const lcKey = `../${entity}-overview-chart`;
-  const lcChartField = lcRead(lcKey);
-
-  const [chartField, setChartField] = useState<Field | string | undefined>(
-    !!m && lcChartField ? m.fieldsH[lcChartField] : chartFields?.[0] || "",
+  // - graph: of this object or of one of its children (ex: the sets of the
+  //   workouts), picked in a dropdown; the fields adapt to it
+  const chartObjects = m ? [m, ...childObjects(m.id)] : [];
+  const lcObjKey = `../${entity}-overview-chart-object`;
+  const [chartEntity, setChartEntity] = useState<string>(
+    () => lcRead(lcObjKey) || entity || "",
   );
+  const curModel =
+    chartObjects.find((o) => o.id === chartEntity) || m || undefined;
+  const curEntity = curModel?.id || entity || "";
+  // - field picked: kept for each object of the graph
+  const lcKeyOf = (oid: string) =>
+    oid === entity
+      ? `../${entity}-overview-chart`
+      : `../${entity}-overview-chart-${oid}`;
+  const [pickedFid, setPickedFid] = useState<string | null>(() =>
+    lcRead(lcKeyOf(curEntity)),
+  );
+  const chartFields = curModel?.fields.filter(fieldInCharts) || [];
+  // - default graph: the first list of values, else the first number, else
+  //   the first field of the charts
+  const defaultChartField =
+    chartFields.find((f) => f.type === ft.lov) ||
+    chartFields.find(
+      (f) => f.type === ft.int || f.type === ft.dec || f.type === ft.money,
+    ) ||
+    chartFields[0];
+  const chartField =
+    chartFields.find((f) => f.id === pickedFid) || defaultChartField;
 
   if (m === null) {
     return <InvalidRoute entity={entity} />;
   } else {
     const chartFieldChanged = (evt: ChangeEvent<HTMLSelectElement>) => {
-      const target = evt.currentTarget;
-      const fid = target.selectedOptions[0].value;
-      lcWrite(lcKey, fid);
-      setChartField(m.fieldsH[fid]);
+      const fid = evt.currentTarget.value;
+      lcWrite(lcKeyOf(curEntity), fid);
+      setPickedFid(fid);
+    };
+    const chartObjectChanged = (evt: ChangeEvent<HTMLSelectElement>) => {
+      const oid = evt.currentTarget.value;
+      lcWrite(lcObjKey, oid);
+      setChartEntity(oid);
+      setPickedFid(lcRead(lcKeyOf(oid)));
     };
 
     const urlBegin = `../${entity}/`;
@@ -113,27 +140,45 @@ const Overview = () => {
           {!m.noCharts && (
             <ErrorBoundary>
               <div className="ovw-chart">
-                <Chart
-                  entity={entity as string}
-                  field={chartField as Field}
-                  title=""
-                  chartType="pie"
-                  size="small"
-                  className="panel"
-                />
-                <select
-                  value={
-                    typeof chartField === "string" ? chartField : chartField?.id
-                  }
-                  onChange={chartFieldChanged}
-                  className="form-control"
-                >
-                  {chartFields?.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
+                {chartField && (
+                  <Chart
+                    key={curEntity}
+                    entity={curEntity}
+                    field={chartField}
+                    title=""
+                    chartType="pie"
+                    size="small"
+                    className="panel"
+                  />
+                )}
+                <div className="ovw-chart-pickers">
+                  {chartObjects.length > 1 && (
+                    <select
+                      value={curEntity}
+                      onChange={chartObjectChanged}
+                      className="form-control"
+                      aria-label={i18n.object}
+                    >
+                      {chartObjects.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {capitalize(o.namePlural || o.title || o.id)}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <select
+                    value={chartField?.id || ""}
+                    onChange={chartFieldChanged}
+                    className="form-control"
+                    aria-label={i18n.field}
+                  >
+                    {chartFields.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </ErrorBoundary>
           )}

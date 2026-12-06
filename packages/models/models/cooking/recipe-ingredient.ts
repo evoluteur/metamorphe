@@ -20,6 +20,8 @@ export const recipe_ingredient = {
   name: "recipe ingredient",
   namePlural: "recipe ingredients",
   titleField: "ingredient",
+  // - second-class object: belongs to its "recipe"
+  parent: "recipe",
   noStats: true,
   fields: [
     {

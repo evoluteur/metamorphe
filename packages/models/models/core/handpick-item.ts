@@ -19,6 +19,8 @@ export const handpick_item = {
   name: "handpicked item",
   namePlural: "handpicked items",
   titleField: "record_id",
+  // - second-class object: belongs to its "handpick"
+  parent: "handpick",
   noStats: true,
   fields: [
     {

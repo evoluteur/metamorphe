@@ -7,6 +7,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 export const winetasting = {
   id: "winetasting",
   oid: 6,
+  parent: "wine",
   world: "collections",
   active: true,
   position: 61,

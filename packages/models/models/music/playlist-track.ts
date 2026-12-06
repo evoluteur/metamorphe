@@ -20,6 +20,8 @@ export const playlist_track = {
   name: "playlist track",
   namePlural: "playlist tracks",
   titleField: "track",
+  // - second-class object: belongs to its "playlist"
+  parent: "playlist",
   noStats: true,
   // - its track added to another playlist
   actions: [

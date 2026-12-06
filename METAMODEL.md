@@ -17,6 +17,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Field group](#field-group)
 - [Collection](#collection)
 - [Actions](#actions)
+- [First and second-class objects (parent)](#first-and-second-class-objects-parent)
 - [System fields](#system-fields)
 - [Where models live](#where-models-live)
 - [Designer](#designer)
@@ -97,6 +98,7 @@ export const todo = {
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
 | `softDelete` | Deleting a record only flags it as deleted (see [Soft delete](#soft-delete)). | | X |
+| `parent` | Second-class object: id of its lov field linking to the object it belongs to (see [parent](#first-and-second-class-objects-parent)). | X | X |
 | `onlyDB` | Only to generate the table: not stored w/ the other models, so no API and no app (ex: `user`, table `evol_user`). | | X |
 | `help` | Help text for the object. | X | |
 | `dataSource` | Records come from the stored models, not from a table: `models` (one record per model) or `fields` (one record per field). Used by the [Designer](#designer). | X | X |
@@ -363,6 +365,36 @@ lists and collections, and of the rows checked in a list (several records
 added at once). A record is added only once to a list ("Already in …"
 otherwise). Saving a model checks that `object`, `field`, `target`, `order`
 and `from` exist and link as described.
+
+## First and second-class objects (parent)
+
+A **first-class** object stands on its own: it is an app in the menus (ex: a
+workout). A **second-class** object belongs to another one: its records are
+parts of a record of the other object (ex: the sets of a workout). It has
+`parent`: the id of its lov field linking to that object.
+
+```ts
+// model "workout_set"
+parent: "workout",
+fields: [
+  { id: "workout", type: "lov", object: "workout", column: "workout_id", ... },
+  ...
+]
+```
+
+No extra column: the link is the lov field (its column, foreign key and
+joins). A link model w/ two lov fields (ex: `playlist_track`) has the one it
+belongs to as `parent` (`playlist`); the other one stays a plain lov field.
+
+| | |
+|---|---|
+| Validation | `parent` must be a lov field (not `isArray`) linking to another object. |
+| Menus | Second-class objects are not in the side bar: they are reached from the records of their parent (collections). |
+| Designer | "Parent" in the Database panel of an object. |
+
+Second-class objects: `workout_set`, `playlist_track`, `recipe_ingredient`,
+`dream_interpretation`, `winetasting`, and the system objects
+`dashboard_graph`, `handpick_item`, `user_group_member`.
 
 ## System fields
 

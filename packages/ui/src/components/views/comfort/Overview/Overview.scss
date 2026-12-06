@@ -33,11 +33,16 @@
   .ovw-chart {
     position: relative;
     min-width: 400px;
-    select {
+    // - object (this one or a child) and field of the graph, top left
+    .ovw-chart-pickers {
       position: absolute;
       top: 10px;
       left: 15px;
-      width: auto;
+      display: flex;
+      gap: 8px;
+      select {
+        width: auto;
+      }
     }
     .table {
       margin-top: 20px;

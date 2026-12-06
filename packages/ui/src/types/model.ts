@@ -185,6 +185,9 @@ export interface Model {
   noActivity?: boolean;
   // - deleted records are flagged as deleted (by the API), not removed
   softDelete?: boolean;
+  // - second-class object: id of its lov field linking to the object it
+  //   belongs to (ex: "workout" on "workout_set"). None: first-class object
+  parent?: string;
   // - records come from the stored models, not from a table (Designer)
   dataSource?: "models" | "fields" | "json";
   // - data fetched from an outside source (ex: GitHub repos of a user), to

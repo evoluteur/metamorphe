@@ -20,6 +20,8 @@ export const dream_interpretation = {
   name: "interpretation",
   namePlural: "interpretations",
   titleField: "title",
+  // - second-class object: belongs to its "dream"
+  parent: "dream",
   noStats: true,
   fields: [
     {

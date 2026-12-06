@@ -19,6 +19,8 @@ export const user_group_member = {
   icon: "user.svg",
   table: "evol_user_group_member",
   titleField: "user",
+  // - second-class object: belongs to its "group"
+  parent: "group",
   noCharts: true,
   noStats: true,
   fields: [

@@ -38,6 +38,7 @@ export const objectProps = [
   "noCharts",
   "noStats",
   "softDelete",
+  "parent",
   "table",
   "titleField",
   "help",

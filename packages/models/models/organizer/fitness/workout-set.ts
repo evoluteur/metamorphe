@@ -19,6 +19,8 @@ export const workout_set = {
   name: "set",
   namePlural: "sets",
   titleField: "exercise",
+  // - second-class object: belongs to its "workout"
+  parent: "workout",
   fields: [
     {
       id: "workout",

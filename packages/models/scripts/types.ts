@@ -219,6 +219,9 @@ export interface ModelBase {
   noStats?: boolean;
   // - deleting a record flags it as deleted ("deleted_at"), it stays in the DB
   softDelete?: boolean;
+  // - second-class object: id of its lov field linking to the object it
+  //   belongs to (ex: "workout" on "workout_set"). None: first-class object
+  parent?: string;
   // - records come from the stored models, not from a table:
   // - "models" (one record per model), "fields" (one record per field),
   // - "json" (one record per model w/ the whole model in a JSON field)

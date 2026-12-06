@@ -225,6 +225,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       className={classnames({
         active: menu.id === entity,
         "world-closed": closed,
+        "menu-child": menu.child,
       })}
       key={menu.id}
     >
@@ -587,7 +588,7 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     ];
   } else {
     // - w/ the empty sections (admins), before the apps w/o a section
-    const groups = getDemosMenuByWorld();
+    const groups = getDemosMenuByWorld({ current: entity });
     if (canDesign) {
       const empty = emptySections
         .filter((w) => !groups.some((g) => g.world === w))

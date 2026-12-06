@@ -312,6 +312,27 @@ export function validateModel(
   if (m.titleField && !ids.has(m.titleField)) {
     bad("titleField", m.titleField, "must be the id of a field");
   }
+  // - second-class object: "parent" is its lov field to another object
+  if (m.parent !== undefined && m.parent !== null && m.parent !== "") {
+    const fp = Array.isArray(m.fields)
+      ? m.fields.find((f) => f?.id === m.parent)
+      : undefined;
+    if (
+      !fp ||
+      fp.type !== "lov" ||
+      !fp.object ||
+      fp.isArray ||
+      fp.object === m.id
+    ) {
+      bad(
+        "parent",
+        m.parent,
+        "must be the id of a lov field linking to another object",
+      );
+    } else if (!otherModels[fp.object]) {
+      bad("parent", m.parent, `"${fp.object}" is not a model`);
+    }
+  }
   if (Array.isArray(m.searchFields)) {
     m.searchFields.forEach((fid, i) => {
       if (!ids.has(fid)) bad(`searchFields[${i}]`, fid, "must be a field id");

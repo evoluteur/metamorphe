@@ -90,6 +90,11 @@ $topbar-height: 50px;
   > ul > li.world-closed {
     display: none;
   }
+  // - second-class object (ex: the sets of a workout): below its parent,
+  //   indented
+  > ul > li.menu-child {
+    margin-left: 26px;
+  }
   > ul > li.menu-world {
     height: auto;
     margin: 14px 10px 4px 14px;
@@ -338,6 +343,10 @@ $topbar-height: 50px;
     }
     > ul > li.world-closed {
       display: block;
+    }
+    // - narrow side bar: no room to indent
+    > ul > li.menu-child {
+      margin-left: 10px;
     }
     > ul > li.menu-more {
       display: none;

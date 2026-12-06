@@ -18,6 +18,8 @@ export const dashboard_graph = {
   icon: "doc/object.svg",
   table: "evol_dashboard_graph",
   titleField: "title",
+  // - second-class object: belongs to its "dashboard"
+  parent: "dashboard",
   noStats: true,
   groups: [
     {

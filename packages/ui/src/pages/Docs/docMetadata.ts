@@ -121,6 +121,13 @@ export const objectMeta: ObjectMeta = {
       db: false,
     },
     {
+      id: "parent",
+      description:
+        'Second-class object: id of its lov field linking to the object it belongs to (ex: "workout" on "workout_set"). Not in the menus. Not set: first-class object.',
+      ui: true,
+      db: true,
+    },
+    {
       id: "softDelete",
       description:
         'Soft delete: deleting a record flags it as deleted (column "deleted_at"). It stays in the database but is no longer shown.',

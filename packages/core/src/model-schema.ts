@@ -288,6 +288,11 @@ export const modelSchema = {
     softDelete: bool(
       'Soft delete: deleting a record flags it as deleted (column "deleted_at"), it stays in the database but is no longer shown.',
     ),
+    parent: {
+      type: "string",
+      description:
+        'Second-class object: id of its lov field linking to the object it belongs to (ex: "workout" on "workout_set"). Not set: first-class object (in the menus).',
+    },
     dataSource: {
       type: "string",
       enum: ["models", "fields", "json"],
