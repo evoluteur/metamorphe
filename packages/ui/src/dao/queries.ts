@@ -26,6 +26,7 @@ import {
   addTag,
   removeTag,
   deleteOne,
+  deleteMany,
   deleteModelDef,
   getChart,
   getCollec,
@@ -783,6 +784,24 @@ export const useDeleteCollecRow = (parentEntity: string, entity: string) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.entity(parentEntity),
       });
+    },
+  });
+};
+
+// - delete several rows in one call (refreshes the parent record too)
+export const useDeleteManyRows = (parentEntity: string, entity: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: RecordId[]) => deleteMany(entity, ids),
+    onSuccess: (deleted) => {
+      deleted.forEach((id) =>
+        queryClient.removeQueries({ queryKey: queryKeys.one(entity, id) }),
+      );
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity(entity) });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.entity(parentEntity),
+      });
+      reloadModelsIfDesigner(queryClient, entity);
     },
   });
 };

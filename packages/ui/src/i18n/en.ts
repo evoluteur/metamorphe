@@ -192,6 +192,7 @@ export const i18n_msg: Record<string, string> = {
   selectedN: "{0} selected",
   clearSelection: "Clear the selection",
   deleteManyConfirmation: "Do you really want to delete these {0} {1}?",
+  deleteManyNotAll: "{0} {1} not deleted (not found or not allowed).",
   cardsTitle: "{0} Cards", // 0=entities
   empty: "You do not have any {0}.", // 0=entities
   emptyTitle: "No {0} yet", // 0=entities

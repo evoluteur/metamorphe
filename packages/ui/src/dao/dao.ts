@@ -240,6 +240,31 @@ export async function deleteOne(
   return apiDelete<{ id: RecordId }>(`${entity}/${id}`);
 }
 
+// - delete several records in one call ("todo/1,2,3"); answers the ids
+// - deleted (the records the user can't change are not deleted).
+// - The Designer objects (dataSource) take one id per call.
+export async function deleteMany(
+  entity: string,
+  ids: RecordId[],
+): Promise<RecordId[]> {
+  const model = modelOrThrow(entity);
+  if (!ids.length) return [];
+  if (model.dataSource) {
+    const res = await Promise.allSettled(
+      ids.map((id) => deleteOne(entity, id)),
+    );
+    const failed = res.find((r) => r.status === "rejected");
+    if (failed && !res.some((r) => r.status === "fulfilled")) {
+      throw (failed as PromiseRejectedResult).reason;
+    }
+    return ids.filter((_id, i) => res[i].status === "fulfilled");
+  }
+  const data = await apiDelete<{ id: RecordId } | { id: RecordId }[] | null>(
+    `${entity}/${ids.map((id) => encodeURIComponent(String(id))).join(",")}`,
+  );
+  return (Array.isArray(data) ? data : data ? [data] : []).map((r) => r.id);
+}
+
 //#region  ----- Mass update ----------------------------
 
 // - one change of a mass update (one field)
@@ -740,6 +765,7 @@ const dao = {
   insertOne,
   updateOne,
   deleteOne,
+  deleteMany,
   uploadOne,
   getLov,
   getLOVs,

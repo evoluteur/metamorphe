@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
 import {
   useDeleteCollecRow,
+  useDeleteManyRows,
   useDuplicateCollecRow,
   useRefreshEntity,
 } from "dao/queries";
@@ -37,6 +38,7 @@ export const useRowActions = (
   const canWrite = useCan("editor");
   const show = enabled && canWrite && !!model && !model.readOnly;
   const deleteRow = useDeleteCollecRow(parent, entity);
+  const deleteRows = useDeleteManyRows(parent, entity);
   const duplicateRow = useDuplicateCollecRow(parent, entity);
   const refresh = useRefreshEntity();
   const [toDelete, setToDelete] = useState<RecordData | null>(null);
@@ -77,21 +79,29 @@ export const useRowActions = (
     const rows = toDeleteMany?.rows || [];
     const onDone = toDeleteMany?.onDone;
     setToDeleteMany(null);
-    const res = await Promise.allSettled(
-      rows.map((d) => deleteRow.mutateAsync(toRecordId(String(d.id)))),
-    );
-    const ok = res.filter((r) => r.status === "fulfilled").length;
-    const failed = res.find((r) => r.status === "rejected");
-    if (ok) {
-      toast.success(
-        i18n_actions.deleted.replace(
-          "{0}",
-          ok === 1 ? name : ok + " " + plural,
-        ),
-      );
+    // - one call w/ all the ids
+    try {
+      const ok = (
+        await deleteRows.mutateAsync(rows.map((d) => toRecordId(String(d.id))))
+      ).length;
+      if (ok) {
+        toast.success(
+          i18n_actions.deleted.replace(
+            "{0}",
+            ok === 1 ? name : ok + " " + plural,
+          ),
+        );
+      }
+      if (ok < rows.length) {
+        toast.error(
+          i18n_msg.deleteManyNotAll
+            .replace("{0}", String(rows.length - ok))
+            .replace("{1}", plural),
+        );
+      }
+    } catch (err) {
+      toast.error((err as Error).message);
     }
-    if (failed)
-      toast.error(((failed as PromiseRejectedResult).reason as Error).message);
     onDone?.();
   };
 
