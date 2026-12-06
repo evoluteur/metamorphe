@@ -245,7 +245,7 @@ const Specs = () => {
       <h1 className="page-title">{i18n.title}</h1>
       <p className="evo-specs-intro">{i18n.intro}</p>
       <div className="evo-specs-links noprint">
-        <Link to="/designer/openapi">{i18n_openapi.title}</Link>
+        <Link to="/admin/openapi">{i18n_openapi.title}</Link>
         <Link to="/designer/network">{i18n_network.page}</Link>
         <button type="button" onClick={() => window.print()}>
           {i18n.print}

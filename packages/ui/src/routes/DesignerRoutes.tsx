@@ -2,17 +2,13 @@
 // - the objects and fields are edited w/ the standard views (model-driven,
 //   see the models "object" and "field"); the JSON editor edits a whole model
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Spinner from "components/ui/Spinner/Spinner";
 import Designer from "pages/Designer/Designer";
 
 // - the editor (CodeMirror) is only loaded when a model is edited
 const ModelEdit = lazy(() => import("pages/Designer/ModelEdit/ModelEdit"));
-// - documentation of the models and of the database
-const Specs = lazy(() => import("pages/Designer/Specs/Specs"));
-// - OpenAPI spec generated from the models
-const OpenApi = lazy(() => import("pages/Designer/OpenApi/OpenApi"));
 // - model for a table that is already in the database
 const MapTable = lazy(() => import("pages/Designer/MapTable/MapTable"));
 // - graph of the objects of a world (d3)
@@ -23,21 +19,11 @@ const Network = lazy(
 const DesignerRoutes = () => (
   <Routes>
     <Route path="/" element={<Designer />} />
-    <Route
-      path="/specs"
-      element={
-        <Suspense fallback={<Spinner />}>
-          <Specs />
-        </Suspense>
-      }
-    />
+    {/* - moved to the Admin section */}
+    <Route path="/specs" element={<Navigate to="/admin/specs" replace />} />
     <Route
       path="/openapi"
-      element={
-        <Suspense fallback={<Spinner />}>
-          <OpenApi />
-        </Suspense>
-      }
+      element={<Navigate to="/admin/openapi" replace />}
     />
     <Route
       path="/map-table"

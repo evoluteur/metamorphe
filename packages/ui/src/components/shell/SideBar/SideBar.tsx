@@ -494,6 +494,35 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       </li>,
       // - its models (ex: groups of users)
       ...getAdminMenu().map((m) => menuLinkDemo(m)),
+      // - documentation of the models and of the API
+      <li
+        className={classnames({
+          active: page === "admin" && sub === "specs",
+        })}
+        key="specs"
+      >
+        {sLink(
+          i18n_specs.title,
+          "/admin/specs",
+          pixPath + "specs.svg",
+          "e-icon",
+          { active: page === "admin" && sub === "specs", collapsed },
+        )}
+      </li>,
+      <li
+        className={classnames({
+          active: page === "admin" && sub === "openapi",
+        })}
+        key="openapi"
+      >
+        {sLink(
+          i18n_openapi.title,
+          "/admin/openapi",
+          pixPath + "openapi.svg",
+          "e-icon",
+          { active: page === "admin" && sub === "openapi", collapsed },
+        )}
+      </li>,
     ];
   } else if (isAdminPage) {
     menus = null;
@@ -518,34 +547,6 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
           pixPath + "network.svg",
           "e-icon",
           { active: page === "designer" && sub === "network", collapsed },
-        )}
-      </li>,
-      <li
-        className={classnames({
-          active: page === "designer" && sub === "specs",
-        })}
-        key="specs"
-      >
-        {sLink(
-          i18n_specs.title,
-          "/designer/specs",
-          pixPath + "specs.svg",
-          "e-icon",
-          { active: page === "designer" && sub === "specs", collapsed },
-        )}
-      </li>,
-      <li
-        className={classnames({
-          active: page === "designer" && sub === "openapi",
-        })}
-        key="openapi"
-      >
-        {sLink(
-          i18n_openapi.title,
-          "/designer/openapi",
-          pixPath + "openapi.svg",
-          "e-icon",
-          { active: page === "designer" && sub === "openapi", collapsed },
         )}
       </li>,
       <li

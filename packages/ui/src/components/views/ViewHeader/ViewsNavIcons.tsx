@@ -9,7 +9,13 @@ import { onClickNew } from "utils/newRecord";
 import { useCan } from "utils/session";
 import url from "utils/url";
 import { useQueryClient } from "@tanstack/react-query";
-import { downloadMany, fetchFromSource, getModelDefs } from "dao/dao";
+import {
+  downloadMany,
+  fetchFromSource,
+  getModelDef,
+  getModelDefs,
+} from "dao/dao";
+import { downloadJson } from "utils/downloadJson";
 import { restToModel } from "dao/mapping";
 import { setModels } from "utils/moMa";
 import type { ManyQueryOptions } from "types/api";
@@ -228,22 +234,34 @@ const ViewsNavIcons = ({
           toast.error(err.message),
         );
       };
-      viewsMenu.push({
-        id: "export",
-        label: i18n_actions.export1,
-        items: [
-          {
-            id: "export-csv",
-            label: i18n_actions.exportCSV,
-            onClick: onExport("csv"),
+      // - CSV and JSON in the same group (no separator between them), the
+      // - model below a separator
+      viewsMenu.push(
+        {
+          id: "export-csv",
+          label: i18n_actions.exportCSV,
+          group: "export",
+          onClick: onExport("csv"),
+        },
+        {
+          id: "export-json",
+          label: i18n_actions.exportJSON,
+          group: "export",
+          onClick: onExport("json"),
+        },
+      );
+      // - the model of the object (JSON, as stored on the server): admins
+      if (isAdmin) {
+        viewsMenu.push({
+          id: "export-model",
+          label: i18n_actions.exportModel,
+          onClick: () => {
+            getModelDef(entity)
+              .then((def) => downloadJson(def, `${entity}-model.json`))
+              .catch((err: Error) => toast.error(err.message));
           },
-          {
-            id: "export-json",
-            label: i18n_actions.exportJSON,
-            onClick: onExport("json"),
-          },
-        ],
-      });
+        });
+      }
     }
   }
 

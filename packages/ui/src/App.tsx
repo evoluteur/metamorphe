@@ -48,6 +48,9 @@ const Chat = lazy(() => import("pages/Chat/Chat"));
 const Import = lazy(() => import("pages/Import/Import"));
 const Users = lazy(() => import("pages/Users/Users"));
 const Admin = lazy(() => import("pages/Admin/Admin"));
+// - documentation of the models and of the database, OpenAPI spec
+const Specs = lazy(() => import("pages/Designer/Specs/Specs"));
+const OpenApi = lazy(() => import("pages/Designer/OpenApi/OpenApi"));
 const Dashboards = lazy(() => import("pages/Dashboards/Dashboards"));
 const Graph = lazy(() => import("pages/Dashboards/Graph"));
 const Dashboard = lazy(() => import("pages/Dashboards/Dashboard"));
@@ -128,6 +131,26 @@ const AppRoutes = () => (
         <RequireRole role="admin">
           <Suspense fallback={<Spinner />}>
             <Admin />
+          </Suspense>
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/admin/specs"
+      element={
+        <RequireRole role="admin">
+          <Suspense fallback={<Spinner />}>
+            <Specs />
+          </Suspense>
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/admin/openapi"
+      element={
+        <RequireRole role="admin">
+          <Suspense fallback={<Spinner />}>
+            <OpenApi />
           </Suspense>
         </RequireRole>
       }

@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { getModelDef, getModelDefs, saveModelDef } from "dao/dao";
 import { restToModel } from "dao/mapping";
 import { setModels } from "utils/moMa";
+import { downloadJson } from "utils/downloadJson";
 import {
   importOrder,
   parseModels,
@@ -22,25 +23,9 @@ import {
   i18n_mapTable,
   i18n_setup,
   i18n_network,
-  i18n_openapi,
-  i18n_specs,
 } from "i18n/i18n";
 
 import "./Designer.scss";
-
-// - download a JSON file (in the browser)
-const downloadJson = (data: unknown, fileName: string) => {
-  const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], {
-    type: "application/json",
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
 
 const Designer = () => {
   useEffect(() => {
@@ -136,12 +121,6 @@ const Designer = () => {
           </li>
           <li>
             <Link to="/designer/network">{i18n_network.page}</Link>
-          </li>
-          <li>
-            <Link to="/designer/specs">{i18n_specs.title}</Link>
-          </li>
-          <li>
-            <Link to="/designer/openapi">{i18n_openapi.title}</Link>
           </li>
         </ul>
         <ul>
