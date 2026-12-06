@@ -13,6 +13,28 @@
     display: flex;
     align-items: center;
     gap: 16px;
+    // - "Add a graph": a link w/ a chevron (as "Edit"), its menu below
+    .evo-action-menu-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--evo-link);
+      font: inherit;
+      white-space: nowrap;
+      svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+      }
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
   // - setup icon (gear): shows the "x" of the graphs
   .evo-dashboard-setup {

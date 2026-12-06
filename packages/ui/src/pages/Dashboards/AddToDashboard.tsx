@@ -46,6 +46,53 @@ export interface AddToDashboardProps {
   network?: string;
 }
 
+// - adds a graph (a field of an object, or the network of an app) as the
+// - last one of a dashboard. Type: the one picked in its toggle (as it is
+// - shown), else the one of the field.
+export const addGraphTo = async (
+  dashboardId: string | number,
+  {
+    model,
+    field,
+    title,
+    query = {},
+    network,
+  }: Omit<AddToDashboardProps, "query"> & { query?: ManyQueryOptions },
+): Promise<void> => {
+  // - last graph of the dashboard
+  const graphs = await getMany(graphEntity, {
+    dashboard: "in." + dashboardId,
+    pageSize: 1,
+  });
+  const position = (graphs.fullCount || 0) + 1;
+  if (network !== undefined) {
+    // - network of the app: no type nor filters
+    await insertOne(graphEntity, {
+      title,
+      dashboard: dashboardId,
+      entity: networkGraph,
+      field: network || "-",
+      width: 1,
+      position,
+      filters: null,
+    });
+    return;
+  }
+  if (!model || !field) return;
+  const type =
+    lcRead(`${model.id}-charts-${field.id}`) || field.chartType || "bars";
+  await insertOne(graphEntity, {
+    title,
+    dashboard: dashboardId,
+    entity: model.id,
+    field: field.id,
+    chartType: chartTypeIds[type] || 1,
+    width: 1,
+    position,
+    filters: url.querySearch(query) || null,
+  });
+};
+
 // - right panel of "New dashboard...": creates the dashboard, then adds the
 // - graph to it
 const NewDashboard = ({
@@ -147,41 +194,8 @@ const AddToDashboard = ({
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["evol"] });
 
   // - adds the graph (as it is shown) as the last one of the dashboard
-  const addGraph = async (dashboardId: string | number) => {
-    // - last graph of the dashboard
-    const graphs = await getMany(graphEntity, {
-      dashboard: "in." + dashboardId,
-      pageSize: 1,
-    });
-    const position = (graphs.fullCount || 0) + 1;
-    if (network !== undefined) {
-      // - network of the app: no type nor filters
-      await insertOne(graphEntity, {
-        title,
-        dashboard: dashboardId,
-        entity: networkGraph,
-        field: network || "-",
-        width: 1,
-        position,
-        filters: null,
-      });
-      return;
-    }
-    if (!model || !field) return;
-    // - the type picked in the toggle of the graph (as it is shown)
-    const type =
-      lcRead(`${model.id}-charts-${field.id}`) || field.chartType || "bars";
-    await insertOne(graphEntity, {
-      title,
-      dashboard: dashboardId,
-      entity: model.id,
-      field: field.id,
-      chartType: chartTypeIds[type] || 1,
-      width: 1,
-      position,
-      filters: url.querySearch(query) || null,
-    });
-  };
+  const addGraph = (dashboardId: string | number) =>
+    addGraphTo(dashboardId, { model, field, title, query, network });
 
   const add = async (dashboard: RecordData) => {
     try {

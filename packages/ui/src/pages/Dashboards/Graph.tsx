@@ -78,7 +78,7 @@ export const chartTypeParam = "_type";
 // - objects, their relations and records) instead of a graph of an object
 export const networkChoice = "_network";
 
-const worldLabel = (world: string) =>
+export const worldLabel = (world: string) =>
   world ? capitalize(world) : i18n_nav.otherApps;
 
 export interface GraphProps {

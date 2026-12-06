@@ -309,6 +309,8 @@ export const i18n_graph: Record<string, string> = {
 // --- one dashboard (its graphs) ---
 export const i18n_dashboard: Record<string, string> = {
   addGraph: "Add a graph",
+  addGraphMore: "More options (Graph page)...",
+  byField: "by {0}",
   edit: "Edit",
   empty: "No graphs yet: add one from the page Graph.",
   notFound: "Dashboard not found.",

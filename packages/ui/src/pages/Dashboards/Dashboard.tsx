@@ -26,7 +26,12 @@ import {
 import classnames from "classnames";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   i18n_actions,
   i18n_charts,
@@ -55,8 +60,14 @@ import Button from "components/ui/Button/Button";
 import Chart from "components/views/analytics/Charts/Chart";
 import Network from "components/views/analytics/Network/Network";
 import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
+import ActionMenu, {
+  type ActionMenuItem,
+} from "components/ui/ActionMenu/ActionMenu";
+import { fieldInGraph } from "utils/dico";
+import { addGraphTo } from "./AddToDashboard";
+import { graphWorlds, worldLabel } from "./Graph";
 import type { ChartType } from "components/views/analytics/Charts/chartProps";
-import type { RecordData } from "types/model";
+import type { Model, RecordData } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
 import "./Dashboard.scss";
@@ -356,6 +367,70 @@ const Dashboard = () => {
     setSearchParams(next, { replace: true });
   };
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  // - "Add a graph": a menu of the worlds > their objects > the fields of
+  //   the graphs (as on the Graph page), and the network of each world;
+  //   a click adds the graph at the end of the dashboard
+  const addGraph = async (
+    g: Parameters<typeof addGraphTo>[1],
+  ): Promise<void> => {
+    if (!id) return;
+    try {
+      await addGraphTo(id, g);
+      queryClient.invalidateQueries({ queryKey: ["evol"] });
+      toast.success(i18n_graph.added.replace("{0}", String(name ?? "")));
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
+  };
+  const addGraphItems = (): ActionMenuItem[] => {
+    const worldItem = (world: string, models: Model[]): ActionMenuItem => ({
+      id: "w-" + (world || "-"),
+      label: worldLabel(world),
+      items: [
+        ...models
+          .map((m) => ({ m, fields: m.fields.filter(fieldInGraph) }))
+          .filter((x) => x.fields.length > 0)
+          .map(({ m, fields }) => ({
+            id: "o-" + m.id,
+            label: capitalize(m.namePlural || m.title || m.id),
+            items: fields.map((f) => ({
+              id: "f-" + f.id,
+              // - "by Priority"
+              label: i18n.byField.replace("{0}", f.labelCharts || f.label),
+              onClick: () =>
+                addGraph({
+                  model: m,
+                  field: f,
+                  title: i18n_charts.objectByField
+                    .replace("{0}", capitalize(m.namePlural))
+                    .replace("{1}", f.labelCharts || f.label),
+                }),
+            })),
+          })),
+        {
+          id: "network",
+          label: i18n_graph.network,
+          separator: true,
+          onClick: () =>
+            addGraph({
+              network: world,
+              title: i18n_graph.networkTitle.replace("{0}", worldLabel(world)),
+            }),
+        },
+      ],
+    });
+    return [
+      ...graphWorlds().map((w) => worldItem(w.world, w.models)),
+      // - filters, split by... : on the Graph page
+      {
+        id: "graph-page",
+        label: i18n.addGraphMore,
+        group: "more",
+        onClick: () => navigate("/dashboards/graph"),
+      },
+    ];
+  };
   const ok = !!getModel("dashboard") && !!getModel("dashboard_graph");
   const {
     data: dashboard,
@@ -566,7 +641,11 @@ const Dashboard = () => {
         <h1 className="page-title">{name}</h1>
         {canEdit && (
           <div className="evo-dashboard-links">
-            <Link to="/dashboards/graph">{i18n.addGraph}</Link>
+            <ActionMenu
+              label={i18n.addGraph}
+              buttonText={i18n.addGraph}
+              items={addGraphItems()}
+            />
             <Link to={`/${evoPath}/dashboard/edit/${id}`}>{i18n.edit}</Link>
             <button
               type="button"
