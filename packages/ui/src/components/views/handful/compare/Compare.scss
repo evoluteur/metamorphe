@@ -142,4 +142,21 @@
       }
     }
   }
+  // - graph of the records, below the table
+  .evo-compare-chart {
+    margin-top: 24px;
+    .evo-compare-chart-bar {
+      margin-bottom: 10px;
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font-weight: normal;
+      }
+      select {
+        width: auto;
+      }
+    }
+  }
 }

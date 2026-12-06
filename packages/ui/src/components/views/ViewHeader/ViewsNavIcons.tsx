@@ -70,7 +70,7 @@ const ViewsNavIcons = ({
   let iconViews: ViewInfo[] = [];
   // - menu (⋮) next to the views toggle
   const viewsMenu: ActionMenuItem[] = [];
-  if (view === "overview" || view === "activity") {
+  if (view === "activity") {
     return null;
   }
   if (view === "edit" || view === "browse") {
@@ -177,13 +177,14 @@ const ViewsNavIcons = ({
       </div>
     );
   } else {
-    // - views of many records in the split button: List, Cards, Dashboard
-    //   (charts), Stats, Mass update (admins, on models stored in tables);
-    //   they keep the filters and search
+    // - views of many records in the split button: List, Cards, Overview,
+    //   Dashboard (charts), Stats, Mass update (admins, on models stored in
+    //   tables); they keep the filters and search
     const model = getModel(entity);
     iconViews = [
       views.list,
       views.cards,
+      views.overview,
       ...modelViewsCalendar(model),
       ...modelViewsAnalytics(model),
     ];
@@ -272,6 +273,9 @@ const ViewsNavIcons = ({
         icon: v.icon || v.id,
       }))}
       value={view || iconViews[0].id}
+      // - List and Cards: a click switches between them (the other views
+      //   are in the menu)
+      next={view === "list" ? "cards" : view === "cards" ? "list" : undefined}
       onSelect={(v) => navigate(`../${entity}/${v}${urlFrag}`)}
       label={i18n_actions.views}
     />

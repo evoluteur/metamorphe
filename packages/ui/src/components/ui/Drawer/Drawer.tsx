@@ -7,7 +7,9 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { Link } from "react-router-dom";
 import { i18n_actions } from "i18n/i18n";
+import Icon from "components/ui/Icon/Icon";
 
 import "./Drawer.scss";
 
@@ -18,9 +20,18 @@ export interface DrawerProps {
   children?: ReactNode;
   /** Width of the panel (default: 560px) */
   width?: number | string;
+  /** Link at the top right (ex: the page of the record in the panel) */
+  link?: { to: string; label: string } | null;
 }
 
-const Drawer = ({ isOpen, onClose, title, children, width }: DrawerProps) => {
+const Drawer = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+  width,
+  link,
+}: DrawerProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -55,6 +66,17 @@ const Drawer = ({ isOpen, onClose, title, children, width }: DrawerProps) => {
               <span className="evo-drawer-title" id={titleId}>
                 {title}
               </span>
+            )}
+            {link && (
+              <Link
+                className="evo-drawer-link"
+                to={link.to}
+                aria-label={link.label}
+                title={link.label}
+                onClick={onClose}
+              >
+                <Icon name="expand" theme="none" />
+              </Link>
             )}
             <button
               type="button"

@@ -34,12 +34,34 @@
     position: relative;
     flex: none;
     min-height: 40px;
-    padding: 10px 50px 10px 20px;
+    padding: 10px 84px 10px 20px;
     border-bottom: $border;
     background-color: $bgcolor-panel-header;
   }
   .evo-drawer-title {
     font-weight: 600;
+  }
+  // - link (ex: the page of the record), left of the "x"
+  .evo-drawer-link {
+    position: absolute;
+    top: 6px;
+    right: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    color: $color-text-secondary;
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    &:hover {
+      color: $color-text;
+      background-color: rgba(128, 128, 128, 0.15);
+    }
   }
   .evo-drawer-close {
     position: absolute;

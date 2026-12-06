@@ -21,6 +21,8 @@ export interface SplitButtonProps {
   options: SplitButtonOption[];
   /** Id of the current option */
   value: string;
+  /** Id of the option a click on the icon switches to (default: the next one) */
+  next?: string;
   onSelect: (id: string) => void;
   /** Accessible name of the caret (menu of the options) */
   label: string;
@@ -32,6 +34,7 @@ export interface SplitButtonProps {
 const SplitButton = ({
   options,
   value,
+  next: nextId,
   onSelect,
   label,
   size = "small",
@@ -64,7 +67,9 @@ const SplitButton = ({
     options.findIndex((o) => o.id === value),
   );
   const cur = options[idx];
-  const next = options[(idx + 1) % options.length];
+  const next =
+    options.find((o) => o.id === nextId && o.id !== value) ||
+    options[(idx + 1) % options.length];
   if (!cur) return null;
   return (
     <div

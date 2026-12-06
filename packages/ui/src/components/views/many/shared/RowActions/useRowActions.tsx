@@ -10,7 +10,7 @@ import {
   useRefreshEntity,
 } from "dao/queries";
 import { i18n_actions, i18n_msg } from "i18n/i18n";
-import { capitalize, toRecordId } from "utils/format";
+import { capitalize, evoPath, toRecordId } from "utils/format";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
 import ActionMenu from "components/ui/ActionMenu/ActionMenu";
@@ -181,7 +181,19 @@ export const useRowActions = (
           />
         )}
       </Drawer>
-      <Drawer isOpen={!!toEdit} onClose={() => setToEdit(null)} title={name}>
+      <Drawer
+        isOpen={!!toEdit}
+        onClose={() => setToEdit(null)}
+        title={name}
+        link={
+          toEdit
+            ? {
+                to: `/${evoPath}/${entity}/edit/${toEdit.id}`,
+                label: i18n_actions.openPage.replace("{0}", model?.name || ""),
+              }
+            : null
+        }
+      >
         {toEdit && (
           <One
             entity={entity}

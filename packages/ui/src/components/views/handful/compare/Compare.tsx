@@ -6,12 +6,13 @@
 // The fields w/ different values are highlighted, and can be the only ones
 // shown. A click on a field sorts the records by it, on a record opens it
 // in a side panel. Short lists of values
-// show all their values (the one of the record in bold).
+// show all their values (the one of the record in bold). Below the table, a
+// graph of the records for a number field picked in a dropdown.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   Link,
   useLocation,
@@ -23,10 +24,15 @@ import classnames from "classnames";
 import config from "config";
 import { getModel } from "utils/moMa";
 import { fieldIsArray, fieldTypes as ft } from "utils/dico";
-import { capitalize, pixPath } from "utils/format";
+import { capitalize, evoPath, pixPath } from "utils/format";
 import { compareIds } from "utils/compare";
 import { useLOVs, useSome } from "dao/queries";
-import { i18n_comments, i18n_compare as i18n, i18n_favorites } from "i18n/i18n";
+import {
+  i18n_actions,
+  i18n_comments,
+  i18n_compare as i18n,
+  i18n_favorites,
+} from "i18n/i18n";
 import Badge from "components/ui/Badge/Badge";
 import FieldValue from "components/Field/browse/FieldValue";
 import RowFavorite from "components/views/many/shared/RowFavorite/RowFavorite";
@@ -35,6 +41,7 @@ import Drawer from "components/ui/Drawer/Drawer";
 import One from "components/views/one/One";
 import Spinner from "components/ui/Spinner/Spinner";
 import Alert from "components/ui/Alert/Alert";
+import CompareChart, { isChartNumber } from "./CompareChart";
 import type { Field, LovListItem, RecordData } from "types/model";
 
 import "./Compare.scss";
@@ -185,6 +192,21 @@ const Compare = () => {
     : "";
   const titleField =
     model?.fieldsH?.[model.titleField || ""] || model?.fields[0] || null;
+  // - name of a record (its title, as text) for the graph
+  const titleOf = useCallback(
+    (d: RecordData): string => {
+      const v = titleField ? d[titleField.id] : null;
+      if (v && typeof v === "object") {
+        return String((v as { name?: unknown }).name ?? "");
+      }
+      return v === null || v === undefined ? "" : String(v);
+    },
+    [titleField],
+  );
+  // - what the graph can show: the number fields w/ a value, the counts
+  const chartOptions = rows
+    .filter((r) => !r.empty && (r.count || (r.f && isChartNumber(r.f))))
+    .map((r) => ({ id: r.id, label: r.label }));
   const icon = model?.icon && (
     <img className="e-icon" src={pixPath + model.icon} alt="" />
   );
@@ -341,6 +363,12 @@ const Compare = () => {
             </tbody>
           </table>
         </div>
+        <CompareChart
+          options={chartOptions}
+          records={records}
+          titleOf={titleOf}
+          onOpen={setOpenId}
+        />
       </>
     );
   }
@@ -371,6 +399,14 @@ const Compare = () => {
         isOpen={!!openId}
         onClose={() => setOpenId(null)}
         title={capitalize(model?.name || "")}
+        link={
+          openId
+            ? {
+                to: `/${evoPath}/${entity}/browse/${openId}`,
+                label: i18n_actions.openPage.replace("{0}", model?.name || ""),
+              }
+            : null
+        }
       >
         {openId && (
           <One

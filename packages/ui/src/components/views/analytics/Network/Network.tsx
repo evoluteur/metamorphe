@@ -24,7 +24,7 @@ import { select } from "d3-selection";
 import { zoom } from "d3-zoom";
 import { drag } from "d3-drag";
 import config from "config";
-import { i18n_network } from "i18n/i18n";
+import { i18n_actions, i18n_network } from "i18n/i18n";
 import { evoPath, pixPath, capitalize } from "utils/format";
 import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
 import { useWorldRecords } from "dao/queries";
@@ -536,6 +536,17 @@ const Network = ({ world: worldProp, compact = false }: NetworkProps = {}) => {
         isOpen={!!selected}
         onClose={() => setSelected(null)}
         title={capitalize(getModel(selected?.entity)?.name || "")}
+        link={
+          selected
+            ? {
+                to: `/${evoPath}/${selected.entity}/browse/${selected.id}`,
+                label: i18n_actions.openPage.replace(
+                  "{0}",
+                  getModel(selected.entity)?.name || "",
+                ),
+              }
+            : null
+        }
       >
         {selected && (
           <One
