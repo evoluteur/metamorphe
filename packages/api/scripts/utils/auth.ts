@@ -100,7 +100,8 @@ export function sessionCookie(token: string, maxAgeSec: number): string {
     .join("; ");
 }
 
-const userColumns = "u.id, u.email, u.name, u.role";
+const userColumns =
+  'u.id, u.email, u.name, u.role, u.avatar_color AS "avatarColor"';
 
 export async function findSessionUser(token: string): Promise<User | null> {
   return db.conn.oneOrNone<User>(
@@ -147,8 +148,58 @@ export async function login(
       [row.id],
     );
   });
-  const { id, email: userEmail, name, role } = row;
-  return { user: { id, email: userEmail, name, role }, token, maxAgeSec };
+  const { id, email: userEmail, name, role, avatarColor } = row;
+  return {
+    user: { id, email: userEmail, name, role, avatarColor },
+    token,
+    maxAgeSec,
+  };
+}
+
+// - profile and preferences of a user, w/ their column (the user changes
+// - their own in Preferences: PATCH auth/me)
+export const meColumns = {
+  name: "name",
+  avatarColor: "avatar_color",
+  profile: "profile",
+  homepage: "homepage",
+  linkedin: "linkedin",
+  github: "github",
+} as const;
+export type MeField = keyof typeof meColumns;
+export type MeProfile = Partial<Record<MeField, string | null>>;
+
+// - the profile of a user (GET auth/me/profile)
+export async function getProfile(userId: number): Promise<MeProfile | null> {
+  const cols = Object.entries(meColumns)
+    .map(([k, c]) => `u.${c} AS "${k}"`)
+    .join(", ");
+  return db.conn.oneOrNone<MeProfile>(
+    `SELECT ${cols} FROM ${T_USER} u WHERE u.id = $1 AND u.active`,
+    [userId],
+  );
+}
+
+// - changes the profile of a user (only the fields given); returns the user
+export async function updateProfile(
+  userId: number,
+  changes: MeProfile,
+): Promise<User | null> {
+  const keys = (Object.keys(changes) as MeField[]).filter(
+    (k) => k in meColumns,
+  );
+  if (!keys.length) {
+    return db.conn.oneOrNone<User>(
+      `SELECT ${userColumns} FROM ${T_USER} u WHERE u.id = $1 AND u.active`,
+      [userId],
+    );
+  }
+  const sets = keys.map((k, i) => `${meColumns[k]} = $${i + 2}`).join(", ");
+  return db.conn.oneOrNone<User>(
+    `UPDATE ${T_USER} u SET ${sets} WHERE u.id = $1 AND u.active
+     RETURNING ${userColumns}`,
+    [userId, ...keys.map((k) => changes[k] ?? null)],
+  );
 }
 
 export async function logout(token: string) {
@@ -242,6 +293,8 @@ export default {
   hashPassword,
   verifyPassword,
   login,
+  getProfile,
+  updateProfile,
   logout,
   upsertUser,
   countUsers,

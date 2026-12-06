@@ -1,6 +1,6 @@
 // Evolutility-UI-React :: shell/TopBar/UserMenu.tsx
 // User logged in: avatar (first letter of the name) w/ a menu (light / dark
-// theme, log out). "Log in" link for anonymous visitors.
+// theme, profile, preferences, log out). "Log in" link for anonymous visitors.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
@@ -10,6 +10,7 @@ import { useLogout } from "dao/queries";
 import { useSession } from "utils/session";
 import { i18n_login as i18n } from "i18n/i18n";
 import ThemeSwitch from "./ThemeSwitch";
+import { avatarColorOf } from "utils/avatarColor";
 
 const UserMenu = () => {
   const { authEnabled, user } = useSession();
@@ -56,6 +57,7 @@ const UserMenu = () => {
       <button
         type="button"
         className="evo-avatar"
+        style={{ "--evo-avatar": avatarColorOf(user) } as React.CSSProperties}
         aria-label={i18n.userMenu}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -73,6 +75,16 @@ const UserMenu = () => {
             </span>
           </div>
           <ThemeSwitch />
+          <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}>
+            {i18n.profile}
+          </Link>
+          <Link
+            to="/preferences"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            {i18n.preferences}
+          </Link>
           <button
             type="button"
             role="menuitem"

@@ -47,6 +47,9 @@ export const i18n_nav: Record<string, string> = {
 
 // --- toolbar & buttons for actions ---
 export const i18n_actions: Record<string, string> = {
+  object: "Object",
+  field: "Field",
+  openPage: "Open the page of this {0}",
   browse: "Browse",
   edit: "Edit",
   new: "New",
@@ -750,6 +753,7 @@ export const i18n_login: Record<string, string> = {
   serverError: "Server error ({0})",
   userMenu: "Account menu",
   preferences: "Preferences",
+  profile: "Profile",
 };
 
 // --- preferences ---
@@ -758,6 +762,16 @@ export const i18n_prefs: Record<string, string> = {
   theme: "Theme",
   light: "Light",
   dark: "Dark",
+  avatarColor: "Avatar color",
+  profile: "Profile",
+  name: "Name",
+  about: "About you",
+  homepage: "Home page",
+  linkedin: "LinkedIn",
+  github: "GitHub",
+  save: "Save",
+  saved: "Profile saved.",
+  login: "Log in to edit your profile.",
 };
 
 // --- Designer page "OpenAPI" ---
@@ -906,6 +920,7 @@ export const i18n_compare: Record<string, string> = {
   noModel: "Unknown object.",
   sortBy: "Sort by {0}",
   compareRows: "Compare the first {0}",
+  graphOf: "Graph of",
 };
 
 const allStrings = {

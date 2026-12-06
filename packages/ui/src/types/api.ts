@@ -107,6 +107,18 @@ export interface AuthUser {
   email: string;
   name?: string | null;
   role: Role;
+  /** Color of the avatar ("#2563eb"), null: the default one */
+  avatarColor?: string | null;
+}
+
+// - Profile of the user logged in (Preferences: "auth/me/profile")
+export interface MyProfile {
+  name?: string | null;
+  avatarColor?: string | null;
+  profile?: string | null;
+  homepage?: string | null;
+  linkedin?: string | null;
+  github?: string | null;
 }
 
 // - Answer of "auth/me": the user (null if not logged in) and the role of

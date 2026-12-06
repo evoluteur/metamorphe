@@ -1,7 +1,12 @@
-// Preferences of the user (for now: light or dark theme)
+// Preferences of the user: light or dark theme, color of the avatar (saved
+// w/ the user: "auth/me"). The profile is in pages/Profile.
 import { useEffect, useSyncExternalStore } from "react";
 import { i18n_prefs as i18n } from "i18n/i18n";
 import { getTheme, setTheme, subscribeTheme, type Theme } from "utils/theme";
+import { avatarColors, avatarColorOf } from "utils/avatarColor";
+import { useUpdateMe } from "dao/queries";
+import { toast } from "react-toastify";
+import { useSession } from "utils/session";
 
 import "./Preferences.scss";
 
@@ -9,6 +14,15 @@ const themes: Theme[] = ["light", "dark"];
 
 const Preferences = () => {
   const theme = useSyncExternalStore(subscribeTheme, getTheme);
+  const { user } = useSession();
+  const updateMe = useUpdateMe();
+  const avatarColor = avatarColorOf(user);
+  const setAvatarColor = (color: string) =>
+    updateMe.mutate(
+      { avatarColor: color },
+      { onError: (err) => toast.error(err.message) },
+    );
+  const letter = (user?.name || user?.email || "?").charAt(0).toUpperCase();
 
   useEffect(() => {
     document.title = "Metamorphe - " + i18n.title;
@@ -33,6 +47,30 @@ const Preferences = () => {
           </label>
         ))}
       </fieldset>
+      {user && (
+        <fieldset>
+          <legend>{i18n.avatarColor}</legend>
+          <div className="evo-prefs-colors">
+            {avatarColors.map((c) => (
+              <label
+                key={c.id}
+                className="evo-prefs-color"
+                style={{ backgroundColor: c.color }}
+                title={c.id}
+              >
+                <input
+                  type="radio"
+                  name="avatar-color"
+                  aria-label={c.id}
+                  checked={avatarColor === c.color}
+                  onChange={() => setAvatarColor(c.color)}
+                />
+                {letter}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 };

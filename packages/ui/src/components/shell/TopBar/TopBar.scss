@@ -106,7 +106,7 @@ $topbar-height: 50px;
     height: 32px;
     border: 0;
     border-radius: 50%;
-    background-color: #fb7185; // - coral
+    background-color: var(--evo-avatar, #fb7185); // - user preference
     color: #fff;
     font-size: 16px;
     font-weight: 600;
@@ -115,7 +115,8 @@ $topbar-height: 50px;
     cursor: pointer;
     &:hover,
     &[aria-expanded="true"] {
-      box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.4);
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--evo-avatar, #fb7185) 40%, transparent);
     }
   }
   .evo-user-menu {

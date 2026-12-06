@@ -52,6 +52,7 @@ const Dashboards = lazy(() => import("pages/Dashboards/Dashboards"));
 const Graph = lazy(() => import("pages/Dashboards/Graph"));
 const Dashboard = lazy(() => import("pages/Dashboards/Dashboard"));
 const Preferences = lazy(() => import("pages/Preferences/Preferences"));
+const Profile = lazy(() => import("pages/Profile/Profile"));
 const Setup = lazy(() => import("pages/Setup/Setup"));
 
 // - login page for anonymous visitors (when the server allows them)
@@ -78,6 +79,14 @@ const AppRoutes = () => (
       element={
         <Suspense fallback={<Spinner />}>
           <Chat />
+        </Suspense>
+      }
+    />
+    <Route
+      path="/profile"
+      element={
+        <Suspense fallback={<Spinner />}>
+          <Profile />
         </Suspense>
       }
     />

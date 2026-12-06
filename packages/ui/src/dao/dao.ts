@@ -39,6 +39,7 @@ import type {
 import type { JSONSchema7 } from "json-schema";
 import type {
   AuthUser,
+  MyProfile,
   Role,
   Session,
   UserInfo,
@@ -625,6 +626,14 @@ export const login = (email: string, password: string) =>
 
 export const logout = () => apiPost<{ ok: boolean }>("auth/logout");
 
+// - profile of the user logged in (name, avatar color, profile, links)
+export const getMyProfile = (signal?: AbortSignal) =>
+  apiGet<MyProfile>("auth/me/profile", { signal });
+
+// - changes the profile of the user logged in (only the fields given)
+export const updateMe = (changes: MyProfile) =>
+  apiPatch<{ user: AuthUser }>("auth/me", { body: changes });
+
 // - users (admin role)
 export const getUsers = (signal?: AbortSignal) =>
   apiGet<UserInfo[]>("auth/users", { signal });
@@ -775,6 +784,8 @@ const dao = {
   getSession,
   login,
   logout,
+  getMyProfile,
+  updateMe,
   getUsers,
   createUser,
   updateUser,

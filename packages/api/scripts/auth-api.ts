@@ -1,6 +1,7 @@
 /*!
  * @metamorphe/api :: auth-api.ts
- * REST end-points to log in and out: auth/login, auth/logout, auth/me.
+ * REST end-points to log in and out: auth/login, auth/logout, auth/me
+ * (and auth/me/profile, PATCH auth/me: the profile of the user).
  *
  * https://github.com/evoluteur/metamorphe
  * (c) 2026 Olivier Giulieri
@@ -10,7 +11,14 @@ import type { Request, Response } from "express";
 import rateLimit from "express-rate-limit";
 import logger from "./utils/logger.ts";
 import { badRequest } from "./utils/errors.ts";
-import auth, { authConfig, parseCookies, sessionCookie } from "./utils/auth.ts";
+import auth, {
+  authConfig,
+  meColumns,
+  parseCookies,
+  sessionCookie,
+  type MeField,
+  type MeProfile,
+} from "./utils/auth.ts";
 
 // - slow down password guessing (failed logins only)
 export const loginLimiter = rateLimit({
@@ -73,4 +81,64 @@ export function me(req: Request, res: Response) {
   });
 }
 
-export default { login, logout, me, loginLimiter };
+// - GET auth/me/profile: profile of the user logged in (name, avatar color,
+// - profile, links)
+export async function getMyProfile(req: Request, res: Response) {
+  logger.logReq("GET MY PROFILE", req);
+  if (!req.user) return badRequest(res, "Not logged in.", 401);
+  try {
+    const p = await auth.getProfile(req.user.id);
+    if (!p) return badRequest(res, "User not found.", 404);
+    return res.json(p);
+  } catch (err) {
+    logger.logError(err);
+    return badRequest(res, "Profile not available.", 500);
+  }
+}
+
+const isUrl = (v: string) => /^https?:\/\/\S+$/i.test(v);
+
+// - PATCH auth/me { avatarColor, profile, homepage, linkedin, github }
+// - (only the fields to change): profile of the user logged in
+export async function updateMe(req: Request, res: Response) {
+  logger.logReq("UPDATE ME", req);
+  if (!req.user) return badRequest(res, "Not logged in.", 401);
+  const body = (req.body || {}) as Record<string, unknown>;
+  const changes: MeProfile = {};
+  // - the name is read-only here (changed by an admin, in Users)
+  if ("name" in body) {
+    return badRequest(res, "The name can't be changed here.");
+  }
+  for (const k of Object.keys(meColumns) as MeField[]) {
+    if (k === "name" || !(k in body)) continue;
+    const v = body[k];
+    if (v !== null && typeof v !== "string") {
+      return badRequest(res, `Invalid "${k}".`);
+    }
+    // - empty: no value
+    changes[k] = v === null ? null : v.trim() || null;
+  }
+  const { avatarColor, profile } = changes;
+  if (avatarColor && !/^#[0-9a-f]{6}$/i.test(avatarColor)) {
+    return badRequest(res, 'Invalid "avatarColor" (ex: "#2563eb").');
+  }
+  if (profile && profile.length > 10000) {
+    return badRequest(res, "The profile is too long.");
+  }
+  for (const k of ["homepage", "linkedin", "github"] as const) {
+    const v = changes[k];
+    if (v && (v.length > 300 || !isUrl(v))) {
+      return badRequest(res, `Invalid url for "${k}" (ex: https://...).`);
+    }
+  }
+  try {
+    const user = await auth.updateProfile(req.user.id, changes);
+    if (!user) return badRequest(res, "User not found.", 404);
+    return res.json({ user });
+  } catch (err) {
+    logger.logError(err);
+    return badRequest(res, "Profile not saved.", 500);
+  }
+}
+
+export default { login, logout, me, getMyProfile, updateMe, loginLimiter };

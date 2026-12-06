@@ -26,6 +26,8 @@ export interface User {
   email: string;
   name?: string | null;
   role: Role;
+  /** Color of the avatar ("#2563eb"), null: the default one */
+  avatarColor?: string | null;
 }
 
 // #region ----- Passwords -----------------------------------

@@ -100,6 +100,15 @@ export const user = {
       column: "github",
     },
     {
+      // - color of the avatar (circle top right), picked in Preferences
+      id: "avatar_color",
+      type: FieldType.color,
+      label: "Avatar color",
+      column: "avatar_color",
+      maxLength: 7,
+      width: 6,
+    },
+    {
       id: "password_hash",
       type: FieldType.text,
       label: "scrypt hash, never the password",

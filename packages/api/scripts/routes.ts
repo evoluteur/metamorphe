@@ -48,6 +48,8 @@ router.use(authorize);
 router.post(apiPath + "auth/login", authApi.loginLimiter, authApi.login);
 router.post(apiPath + "auth/logout", authApi.logout);
 router.get(apiPath + "auth/me", authApi.me);
+router.get(apiPath + "auth/me/profile", authApi.getMyProfile);
+router.patch(apiPath + "auth/me", authApi.updateMe);
 // - users (admin role)
 router.get(apiPath + "auth/users", usersApi.list);
 router.post(apiPath + "auth/users", usersApi.create);

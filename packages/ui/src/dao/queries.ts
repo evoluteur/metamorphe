@@ -53,6 +53,8 @@ import {
   getSession,
   login,
   logout,
+  updateMe,
+  getMyProfile,
   getUsers,
   createUser,
   updateUser,
@@ -72,13 +74,14 @@ import {
   setModelsError,
   removeModel,
 } from "utils/moMa";
-import { setSession } from "utils/session";
+import { getSession as getSessionNow, setSession } from "utils/session";
 import { staleTime } from "./queryClient";
 import type { RecordData } from "types/model";
 import type {
   ManyQueryOptions,
   ManyResult,
   ModelDef,
+  MyProfile,
   RecordId,
 } from "types/api";
 import type { Model } from "types/model";
@@ -304,6 +307,31 @@ export const useLogin = () => {
       const s = { authEnabled: true, user, role: user.role };
       setSession(s);
       queryClient.setQueryData(queryKeys.session(), s);
+    },
+  });
+};
+
+// - profile of the user logged in (Preferences)
+export const useMyProfile = (enabled = true) =>
+  useQuery({
+    queryKey: [...queryKeys.session(), "profile"],
+    queryFn: ({ signal }) => getMyProfile(signal),
+    enabled,
+  });
+
+// - changes the profile of the user logged in (name, avatar color...)
+export const useUpdateMe = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateMe,
+    onSuccess: ({ user }, changes) => {
+      const s = { ...getSessionNow(), user };
+      setSession(s);
+      queryClient.setQueryData(queryKeys.session(), s);
+      queryClient.setQueryData(
+        [...queryKeys.session(), "profile"],
+        (p: MyProfile | undefined) => ({ ...p, ...changes }),
+      );
     },
   });
 };
