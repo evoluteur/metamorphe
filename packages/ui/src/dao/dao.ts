@@ -8,7 +8,7 @@
   They are consumed through the TanStack Query hooks in "src/dao/queries.ts".
 */
 
-import config from "config";
+import { getPageSize } from "utils/pageSize";
 import { i18n_errors } from "i18n/i18n";
 import { getModel } from "utils/moMa";
 import { fieldIsNumber } from "utils/dico";
@@ -63,8 +63,6 @@ import type {
   TemplateReport,
 } from "types/api";
 
-const { pageSize: defaultPageSize } = config;
-
 const modelOrThrow = (entity: string) => {
   const model = getModel(entity);
   if (!model) {
@@ -90,7 +88,8 @@ export async function getMany(
   }>(entity, {
     params: {
       ...options,
-      pageSize: options?.pageSize || defaultPageSize,
+      // - the page size of the user (Preferences), by default
+      pageSize: options?.pageSize || getPageSize(),
     },
     signal,
   });

@@ -1,6 +1,9 @@
-// Preferences of the user: light or dark theme, color of the avatar (saved
-// w/ the user: "auth/me"). The profile is in pages/Profile.
-import { useEffect, useSyncExternalStore } from "react";
+// Preferences of the user: light or dark theme, number of records per page
+// of the lists (saved in the browser), color of the avatar (saved w/ the
+// user: "auth/me"). The profile is in pages/Profile.
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getPageSize, pageSizes, setPageSize } from "utils/pageSize";
 import { i18n_prefs as i18n } from "i18n/i18n";
 import { getTheme, setTheme, subscribeTheme, type Theme } from "utils/theme";
 import { avatarColors, avatarColorOf } from "utils/avatarColor";
@@ -23,6 +26,14 @@ const Preferences = () => {
       { onError: (err) => toast.error(err.message) },
     );
   const letter = (user?.name || user?.email || "?").charAt(0).toUpperCase();
+  // - records per page: the lists are fetched again w/ the new size
+  const [pageSize, setSize] = useState(getPageSize);
+  const queryClient = useQueryClient();
+  const changePageSize = (n: number) => {
+    setPageSize(n);
+    setSize(n);
+    queryClient.invalidateQueries({ queryKey: ["evol"] });
+  };
 
   useEffect(() => {
     document.title = "Metamorphe - " + i18n.title;
@@ -46,6 +57,22 @@ const Preferences = () => {
             {i18n[t]}
           </label>
         ))}
+      </fieldset>
+      <fieldset>
+        <legend>{i18n.pageSize}</legend>
+        <div className="evo-prefs-inline">
+          {pageSizes.map((n) => (
+            <label key={n}>
+              <input
+                type="radio"
+                name="page-size"
+                checked={pageSize === n}
+                onChange={() => changePageSize(n)}
+              />
+              {n}
+            </label>
+          ))}
+        </div>
       </fieldset>
       {user && (
         <fieldset>

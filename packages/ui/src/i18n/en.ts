@@ -768,6 +768,7 @@ export const i18n_prefs: Record<string, string> = {
   light: "Light",
   dark: "Dark",
   avatarColor: "Avatar color",
+  pageSize: "Records per page (lists and cards)",
   profile: "Profile",
   name: "Name",
   about: "About you",

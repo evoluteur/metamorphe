@@ -22,6 +22,12 @@
       vertical-align: middle;
     }
   }
+  // - choices side by side (ex: the records per page)
+  .evo-prefs-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
   fieldset + fieldset {
     margin-top: 16px;
   }

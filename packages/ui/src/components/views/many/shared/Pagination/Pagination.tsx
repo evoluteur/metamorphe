@@ -1,9 +1,7 @@
 import { memo, type MouseEvent, type ReactNode } from "react";
-import config from "config";
+import { getPageSize } from "utils/pageSize";
 
 import "./Pagination.scss";
-
-const { pageSize = 50 } = config;
 
 export interface PaginationProps {
   /** Page index (default 0) */
@@ -20,6 +18,8 @@ export interface PaginationProps {
 
 const Pagination = memo(
   ({ count, fullCount, pageIndex = 0, onClick, summary }: PaginationProps) => {
+    // - records per page (Preferences)
+    const pageSize = getPageSize();
     if (fullCount > pageSize) {
       let gapIdx = 0;
       const paginationBody: ReactNode[] = [];

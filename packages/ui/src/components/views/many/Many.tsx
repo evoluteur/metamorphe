@@ -9,11 +9,11 @@
 */
 
 // #region ---------------- Imports ----------------
+import { getPageSize } from "utils/pageSize";
 import { useEffect, useMemo, useCallback, type MouseEvent } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 
 import { i18n_msg, i18n_errors } from "i18n/i18n";
-import config from "config";
 import url from "utils/url";
 import { clearFilters, filterFields, parseFilters } from "utils/advancedFilter";
 import { capitalize } from "utils/format";
@@ -34,8 +34,6 @@ import type { ManyQueryOptions } from "types/api";
 
 import "./Many.scss";
 
-const { pageSize = 50 } = config;
-
 const getRange = (pageIdx: number, pageSize: number, totalSize: number) => {
   const start = pageIdx * pageSize + 1;
   const end = pageIdx < 1 ? pageSize : start + pageSize - 1;
@@ -43,6 +41,8 @@ const getRange = (pageIdx: number, pageSize: number, totalSize: number) => {
 };
 
 const Many = () => {
+  // - records per page (Preferences)
+  const pageSize = getPageSize();
   const { entity, view } = useParams<{ entity: string; view: string }>();
   const { search } = useLocation();
   const navigate = useNavigate();
