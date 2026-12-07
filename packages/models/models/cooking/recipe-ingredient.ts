@@ -88,11 +88,12 @@ export const recipe_ingredient = {
     },
     {
       id: "notes",
-      type: FieldType.text,
+      type: FieldType.textmultiline,
       label: "Notes",
       column: "notes",
       maxLength: 255,
       width: 12,
+      height: 5,
       inMany: true,
     },
   ],

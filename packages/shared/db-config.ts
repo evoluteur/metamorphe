@@ -32,9 +32,7 @@ export interface DbConfig {
 }
 
 export const dbConfig: DbConfig = {
-  connectionString:
-    process.env.DATABASE_URL ||
-    "postgres://evol:love@localhost:5434/metamorphe",
+  connectionString: process.env.DATABASE_URL,
   schema: process.env.DB_SCHEMA || "morphe",
 
   wWhoIs: true,

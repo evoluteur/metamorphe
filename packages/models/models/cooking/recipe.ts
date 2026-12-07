@@ -129,13 +129,6 @@ export const recipe = {
       column: "url",
       width: 6,
     },
-    {
-      id: "favorite",
-      type: FieldType.boolean,
-      label: "Favorite",
-      column: "favorite",
-      width: 12,
-    },
   ],
   groups: [
     {
@@ -164,7 +157,7 @@ export const recipe = {
       type: "panel",
       label: "More",
       width: 12,
-      fields: ["source", "url", "favorite"],
+      fields: ["source", "url"],
     },
   ],
   collections: [
