@@ -2,7 +2,7 @@
 
 // Network page (Designer): graph of all the objects of a world and their
 // relations (lov fields and collections), w/ their first records.
-// The world is in the url ("/designer/network?world=organizer"), default:
+// The world is in the url ("/admin/network?world=organizer"), default:
 // the first one. Layout and interactions (drag, zoom) by d3.
 
 // https://github.com/evoluteur/evolutility-ui-react

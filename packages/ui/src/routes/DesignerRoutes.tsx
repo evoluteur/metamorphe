@@ -2,7 +2,7 @@
 // - the objects and fields are edited w/ the standard views (model-driven,
 //   see the models "object" and "field"); the JSON editor edits a whole model
 import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Spinner from "components/ui/Spinner/Spinner";
 import Designer from "pages/Designer/Designer";
@@ -11,9 +11,9 @@ import Designer from "pages/Designer/Designer";
 const ModelEdit = lazy(() => import("pages/Designer/ModelEdit/ModelEdit"));
 // - model for a table that is already in the database
 const MapTable = lazy(() => import("pages/Designer/MapTable/MapTable"));
-// - graph of the objects of a world (d3)
-const Network = lazy(
-  () => import("components/views/analytics/Network/Network"),
+// - moved to the Admin section (w/ the world in the url: "?world=music")
+const ToAdminNetwork = () => (
+  <Navigate to={"/admin/network" + useLocation().search} replace />
 );
 
 const DesignerRoutes = () => (
@@ -21,10 +21,7 @@ const DesignerRoutes = () => (
     <Route path="/" element={<Designer />} />
     {/* - moved to the Admin section */}
     <Route path="/specs" element={<Navigate to="/admin/specs" replace />} />
-    <Route
-      path="/openapi"
-      element={<Navigate to="/admin/openapi" replace />}
-    />
+    <Route path="/openapi" element={<Navigate to="/admin/openapi" replace />} />
     <Route
       path="/map-table"
       element={
@@ -33,14 +30,7 @@ const DesignerRoutes = () => (
         </Suspense>
       }
     />
-    <Route
-      path="/network"
-      element={
-        <Suspense fallback={<Spinner />}>
-          <Network />
-        </Suspense>
-      }
-    />
+    <Route path="/network" element={<ToAdminNetwork />} />
     <Route
       path="/:id"
       element={

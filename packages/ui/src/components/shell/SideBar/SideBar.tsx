@@ -494,6 +494,21 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       </li>,
       // - its models (ex: groups of users)
       ...getAdminMenu().map((m) => menuLinkDemo(m)),
+      // - graph of the objects and of their links
+      <li
+        className={classnames({
+          active: page === "admin" && sub === "network",
+        })}
+        key="network"
+      >
+        {sLink(
+          i18n_network.page,
+          "/admin/network",
+          pixPath + "network.svg",
+          "e-icon",
+          { active: page === "admin" && sub === "network", collapsed },
+        )}
+      </li>,
       // - documentation of the models and of the API
       <li
         className={classnames({
@@ -535,20 +550,6 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
         })}
       </li>,
       ...getDesignerMenu().map((m) => menuLinkDemo(m)),
-      <li
-        className={classnames({
-          active: page === "designer" && sub === "network",
-        })}
-        key="network"
-      >
-        {sLink(
-          i18n_network.page,
-          "/designer/network",
-          pixPath + "network.svg",
-          "e-icon",
-          { active: page === "designer" && sub === "network", collapsed },
-        )}
-      </li>,
       <li
         className={classnames("evo-nav-gap", {
           active: page === "import" && !sub,

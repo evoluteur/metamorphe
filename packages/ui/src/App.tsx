@@ -51,6 +51,10 @@ const Admin = lazy(() => import("pages/Admin/Admin"));
 // - documentation of the models and of the database, OpenAPI spec
 const Specs = lazy(() => import("pages/Designer/Specs/Specs"));
 const OpenApi = lazy(() => import("pages/Designer/OpenApi/OpenApi"));
+// - graph of the objects of a world and of their links (d3)
+const Network = lazy(
+  () => import("components/views/analytics/Network/Network"),
+);
 const Dashboards = lazy(() => import("pages/Dashboards/Dashboards"));
 const Graph = lazy(() => import("pages/Dashboards/Graph"));
 const Dashboard = lazy(() => import("pages/Dashboards/Dashboard"));
@@ -141,6 +145,16 @@ const AppRoutes = () => (
         <RequireRole role="admin">
           <Suspense fallback={<Spinner />}>
             <Specs />
+          </Suspense>
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/admin/network"
+      element={
+        <RequireRole role="admin">
+          <Suspense fallback={<Spinner />}>
+            <Network />
           </Suspense>
         </RequireRole>
       }
