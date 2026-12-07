@@ -74,3 +74,9 @@ export { field } from "./designer/field.ts";
 // - "evol_dashboard_graph")
 export { dashboard } from "./core/dashboard.ts";
 export { dashboard_graph } from "./core/dashboard-graph.ts";
+
+// // - Tessera: knowledge base (kb) and data harmonization (dh)
+// export { kbtopic } from "./tessera/kb-topic.ts";
+// export { kbpackage } from "./tessera/kb-package.ts";
+// export { kbdocument } from "./tessera/kb-document.ts";
+// export { dhdashboard } from "./tessera/dh-dashboard.ts";

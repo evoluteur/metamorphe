@@ -485,7 +485,7 @@ export const i18n_handpick: Record<string, string> = {
 
 // --- Designer (models stored on the server) ---
 export const i18n_setup: Record<string, string> = {
-  title: "Create apps",
+  title: "Install apps",
   intro:
     "Pick the apps to build from the library of templates. Their objects and tables are created in the database, w/ sample data if you want it.",
   sampleData: "Add sample data",
@@ -522,7 +522,7 @@ export const i18n_setup: Record<string, string> = {
 export const i18n_mapTable: Record<string, string> = {
   title: "Map a table",
   intro:
-    "Creates a model for a table that is already in the database. Its columns become fields, its foreign keys lists of values. The data is kept: the columns the app needs (dates, owner, visibility) are added, existing rows are public.",
+    "Creates a model for a database table that is already in the database. Its columns become fields, its foreign keys lists of values. The data is kept: the columns the app needs (dates, owner, visibility) are added, existing rows are public.",
   table: "Table",
   choose: "Choose a table...",
   notMapped: "Not mapped yet",

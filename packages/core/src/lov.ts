@@ -27,7 +27,7 @@ const SQLlovOne = (
   params: unknown[] = [],
 ) => {
   const col = f.lovColumn || "name";
-  let sql = `SELECT ${lovKeyCol(f)} AS id, "${col}" as text`;
+  let sql = `SELECT ${f.lovKey ? lovKeyCol(f) + " AS id" : "id"}, "${col}" as text`;
   if (f.lovIcon) {
     sql += ", icon";
   }

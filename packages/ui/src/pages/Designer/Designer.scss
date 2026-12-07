@@ -59,7 +59,7 @@
 
 // - home page of the Designer: links on 2 columns (1 on small screens)
 .evo-designer-home .evo-designer-links {
-  display: grid;
+  display: flex;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 30px;
   max-width: 960px;

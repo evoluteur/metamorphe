@@ -20,7 +20,8 @@ export const isLovArray = (f: Field) => f.type === ft.lov && fieldIsArray(f);
 // - names of the records of a lov w/ many values, in the order of the ids
 // - (col: the column, w/ its table alias)
 // - key column of the table of a lov (lovKey, default "id")
-export const lovKeyCol = (f: Partial<Field>) => `"${f.lovKey || "id"}"`;
+export const lovKeyCol = (f: Partial<Field>) =>
+  f.lovKey ? `"${f.lovKey}"` : "id";
 
 const lovArrayNames = (f: Field, col: string) =>
   `(SELECT array_agg(lx."${f.lovColumn || "name"}" ORDER BY array_position(${col}, lx.${lovKeyCol(f)}))` +

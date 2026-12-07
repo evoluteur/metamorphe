@@ -22,7 +22,6 @@ import {
   i18n_import,
   i18n_mapTable,
   i18n_setup,
-  i18n_network,
 } from "i18n/i18n";
 
 import "./Designer.scss";
@@ -117,14 +116,6 @@ const Designer = () => {
       <div className="evo-designer-links">
         <ul>
           <li>
-            <Link to="/apps/evol_model/list">{i18n.models}</Link>
-          </li>
-          <li>
-            <Link to="/designer/network">{i18n_network.page}</Link>
-          </li>
-        </ul>
-        <ul>
-          <li>
             <Link to="/setup">{i18n_setup.title}</Link>
           </li>
           <li>
@@ -172,6 +163,10 @@ const Designer = () => {
               onChange={importModels}
               data-testid="import-models"
             />
+          </li>
+
+          <li>
+            <Link to="/apps/evol_model/list">{i18n.models}</Link>
           </li>
         </ul>
       </div>

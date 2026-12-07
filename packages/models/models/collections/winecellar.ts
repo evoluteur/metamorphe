@@ -2,7 +2,7 @@
   Evolutility Model for Wine Cellar
 */
 
-import { FieldType, type Model } from "../../scripts/types.ts";
+import { type Model } from "../../scripts/types.ts";
 
 export const winecellar = {
   id: "winecellar",
