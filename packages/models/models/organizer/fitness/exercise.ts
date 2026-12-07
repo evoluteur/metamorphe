@@ -11,6 +11,7 @@ import { FieldType, type Model } from "../../../scripts/types.ts";
 export const exercise = {
   id: "exercise",
   oid: 42,
+  parent: "workout",
   active: true,
   position: 83,
   world: "organizer",

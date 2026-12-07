@@ -10,6 +10,7 @@ import { FieldType, type Model } from "../../../scripts/types.ts";
 export const workout_set = {
   id: "workout_set",
   oid: 41,
+  parent: "workout",
   active: true,
   position: 82,
   world: "organizer",
@@ -20,7 +21,6 @@ export const workout_set = {
   namePlural: "sets",
   titleField: "exercise",
   // - second-class object: belongs to its "workout"
-  parent: "workout",
   fields: [
     {
       id: "workout",
