@@ -1,13 +1,16 @@
 // Evolutility-UI-React :: pages/Login/Login.tsx
-// Login form (email or name, and password). The server sets a session cookie.
+// Login form (email or name, and password), and "Sign in with Google" if the
+// server has a Google client ID. The server sets a session cookie.
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useLogin } from "dao/queries";
+import { useGoogleLogin, useLogin } from "dao/queries";
+import { useSession } from "utils/session";
 import { i18n_login as i18n } from "i18n/i18n";
 import { ApiError } from "dao/api";
 import Alert from "components/ui/Alert/Alert";
+import GoogleButton from "./GoogleButton";
 
 import "./Login.scss";
 
@@ -62,6 +65,23 @@ const Login = ({ onLogin }: LoginProps) => {
     message: string;
   } | null>(null);
   const login = useLogin();
+  const googleLogin = useGoogleLogin();
+  const { googleClientId } = useSession();
+
+  const onGoogle = (credential: string) => {
+    setError(null);
+    googleLogin.mutate(credential, {
+      onSuccess: () => onLogin?.(),
+      onError: (err) => {
+        const e = loginError(err);
+        setError(
+          err instanceof ApiError && err.status === 401
+            ? { message: i18n.googleInvalid }
+            : e,
+        );
+      },
+    });
+  };
 
   useEffect(() => {
     document.title = "Evolutility - " + i18n.title;
@@ -120,6 +140,16 @@ const Login = ({ onLogin }: LoginProps) => {
         >
           {login.isPending ? i18n.loggingIn : i18n.btnLogin}
         </button>
+        {googleClientId && (
+          <>
+            <div className="evo-login-or">{i18n.or}</div>
+            <GoogleButton
+              clientId={googleClientId}
+              onCredential={onGoogle}
+              onError={() => setError({ message: i18n.googleNoScript })}
+            />
+          </>
+        )}
       </form>
     </div>
   );

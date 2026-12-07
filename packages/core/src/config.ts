@@ -30,6 +30,8 @@ export interface CoreConfig extends DbConfig {
     cookieName?: string;
     cookieSecure?: boolean;
     cookieSameSite?: "Strict" | "Lax" | "None";
+    /** OAuth client ID for "Sign in with Google" (null: no Google login) */
+    googleClientId?: string | null;
   };
 }
 

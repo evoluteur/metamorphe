@@ -111,9 +111,10 @@ export const user = {
     {
       id: "password_hash",
       type: FieldType.text,
+      // - none for users created by a Google login (they can't log in w/
+      // - a password until an admin sets one)
       label: "scrypt hash, never the password",
       column: "password_hash",
-      required: true,
       width: 6,
     },
   ],

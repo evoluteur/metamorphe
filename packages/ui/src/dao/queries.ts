@@ -52,6 +52,7 @@ import {
   installTemplates,
   getSession,
   login,
+  loginGoogle,
   logout,
   updateMe,
   getMyProfile,
@@ -303,6 +304,19 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       login(email, password),
+    onSuccess: ({ user }) => {
+      const s = { authEnabled: true, user, role: user.role };
+      setSession(s);
+      queryClient.setQueryData(queryKeys.session(), s);
+    },
+  });
+};
+
+// - log in w/ Google (new users are viewers)
+export const useGoogleLogin = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (credential: string) => loginGoogle(credential),
     onSuccess: ({ user }) => {
       const s = { authEnabled: true, user, role: user.role };
       setSession(s);
@@ -888,6 +902,7 @@ const queries = {
   useDuplicateCollecRow,
   useSession,
   useLogin,
+  useGoogleLogin,
   useLogout,
   useModelsBoot,
   useUsers,

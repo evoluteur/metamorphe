@@ -104,6 +104,10 @@ const config: Config = Object.assign(coreConfig, {
     // - "Strict" when the UI and the API are on the same site, "None" (w/
     // - HTTPS) when they are on different sites
     cookieSameSite: "Strict" as const,
+    // - "Sign in with Google": the OAuth client ID (Google Cloud console,
+    // - "Web application"), or env GOOGLE_CLIENT_ID. null: no Google login.
+    // - New users who sign in w/ Google get the role "viewer" (no password).
+    googleClientId: process.env.GOOGLE_CLIENT_ID || null,
   },
 });
 

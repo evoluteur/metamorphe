@@ -11,6 +11,7 @@ import type { Request, Response } from "express";
 import rateLimit from "express-rate-limit";
 import logger from "./utils/logger.ts";
 import { badRequest } from "./utils/errors.ts";
+import { verifyGoogleToken } from "./utils/google.ts";
 import auth, {
   authConfig,
   meColumns,
@@ -59,6 +60,38 @@ export async function login(req: Request, res: Response) {
   }
 }
 
+// - POST auth/google { credential } (the ID token from "Sign in with
+// - Google"): logs in the user w/ that email, or creates one (viewer)
+export async function googleLogin(req: Request, res: Response) {
+  logger.logReq("LOGIN GOOGLE", req);
+  const clientId = authConfig().googleClientId;
+  if (!clientId) return badRequest(res, "Google login is not enabled.", 404);
+  const { credential } = (req.body || {}) as Record<string, unknown>;
+  if (typeof credential !== "string" || !credential) {
+    return badRequest(res, "The Google credential is required.");
+  }
+  let profile;
+  try {
+    profile = await verifyGoogleToken(credential, clientId);
+  } catch (err) {
+    logger.logError(err);
+    return badRequest(res, "Invalid Google login.", 401);
+  }
+  try {
+    const r = await auth.loginWithGoogle(profile);
+    if (!r) return badRequest(res, "This user is not active.", 401);
+    res.setHeader("Set-Cookie", sessionCookie(r.token, r.maxAgeSec));
+    return res.json({ user: r.user });
+  } catch (err) {
+    logger.logError(err);
+    return badRequest(
+      res,
+      "Login is not available (users table missing?).",
+      500,
+    );
+  }
+}
+
 // - POST auth/logout
 export async function logout(req: Request, res: Response) {
   logger.logReq("LOGOUT", req);
@@ -76,6 +109,8 @@ export async function logout(req: Request, res: Response) {
 export function me(req: Request, res: Response) {
   return res.json({
     authEnabled: authConfig().enabled,
+    // - for the "Sign in with Google" button (undefined: no Google login)
+    googleClientId: authConfig().googleClientId || undefined,
     user: req.user || null,
     role: req.role || null,
   });
@@ -141,4 +176,12 @@ export async function updateMe(req: Request, res: Response) {
   }
 }
 
-export default { login, logout, me, getMyProfile, updateMe, loginLimiter };
+export default {
+  login,
+  googleLogin,
+  logout,
+  me,
+  getMyProfile,
+  updateMe,
+  loginLimiter,
+};

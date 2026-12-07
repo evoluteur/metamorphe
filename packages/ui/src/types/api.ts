@@ -127,6 +127,8 @@ export interface Session {
   authEnabled: boolean;
   user: AuthUser | null;
   role: Role | null;
+  /** OAuth client ID for "Sign in with Google" (none: no Google login) */
+  googleClientId?: string;
 }
 
 // - User as listed in the Users screen (admin)

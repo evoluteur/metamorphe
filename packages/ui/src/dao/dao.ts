@@ -622,6 +622,10 @@ export const getSession = (signal?: AbortSignal) =>
 export const login = (email: string, password: string) =>
   apiPost<{ user: AuthUser }>("auth/login", { body: { email, password } });
 
+// - "Sign in with Google": the ID token Google gave the browser
+export const loginGoogle = (credential: string) =>
+  apiPost<{ user: AuthUser }>("auth/google", { body: { credential } });
+
 export const logout = () => apiPost<{ ok: boolean }>("auth/logout");
 
 // - profile of the user logged in (name, avatar color, profile, links)
@@ -775,6 +779,7 @@ const dao = {
   getStats,
   getSession,
   login,
+  loginGoogle,
   logout,
   getMyProfile,
   updateMe,

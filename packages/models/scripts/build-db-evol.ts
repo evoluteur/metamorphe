@@ -42,6 +42,8 @@ ALTER TABLE ${U} ADD CONSTRAINT evol_user_role_check
 CREATE UNIQUE INDEX IF NOT EXISTS evol_user_email ON ${U} (lower(email));
 -- - columns added after the table was created (existing databases)
 ALTER TABLE ${U} ADD COLUMN IF NOT EXISTS avatar_color text;
+-- - no password for users created by a Google login
+ALTER TABLE ${U} ALTER COLUMN password_hash DROP NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS evol_user_name ON ${U} (lower(name));
 COMMENT ON TABLE ${U} IS 'Users (roles: viewer, editor, admin)';
 COMMENT ON COLUMN ${U}.password_hash IS 'scrypt hash, never the password';

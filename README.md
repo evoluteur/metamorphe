@@ -156,6 +156,23 @@ The password is shown once. Roles: `viewer` (read), `editor` (+ edit
 records), `designer` (+ edit models: Designer, templates, imports), `admin`
 (+ users, admin apps, mass update).
 
+#### Sign in with Google (optional)
+
+In the [Google Cloud console](https://console.cloud.google.com/apis/credentials),
+create an OAuth client ID of type "Web application", with the UI's url
+(`http://localhost:5173`) in "Authorized JavaScript origins". Then add it to
+`.env`:
+
+```bash
+GOOGLE_CLIENT_ID=1234-abc.apps.googleusercontent.com
+```
+
+The login page then shows "Sign in with Google". A Google account w/ the
+email of a user logs in as that user; a new email gets a new user, role
+`viewer`, w/o a password (they can't log in w/ a password until an admin sets
+one). On an existing database, run the SQL `005_create_evol` again (after
+`npm run codegen`) so the password can be empty.
+
 ### 4. Start
 
 In two terminals:

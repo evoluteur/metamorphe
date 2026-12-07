@@ -21,5 +21,23 @@
       margin-top: 20px;
       width: 100%;
     }
+    > .evo-login-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+      color: var(--evo-label);
+      &::before,
+      &::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--evo-border);
+      }
+    }
+    > .evo-login-google {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+    }
   }
 }

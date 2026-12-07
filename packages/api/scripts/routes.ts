@@ -46,6 +46,7 @@ logger.startupMessage();
 router.use(authenticate);
 router.use(authorize);
 router.post(apiPath + "auth/login", authApi.loginLimiter, authApi.login);
+router.post(apiPath + "auth/google", authApi.loginLimiter, authApi.googleLogin);
 router.post(apiPath + "auth/logout", authApi.logout);
 router.get(apiPath + "auth/me", authApi.me);
 router.get(apiPath + "auth/me/profile", authApi.getMyProfile);

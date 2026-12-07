@@ -62,6 +62,7 @@ export const authConfig = () => ({
   cookieName: config.auth?.cookieName || "evol_session",
   cookieSecure: config.auth?.cookieSecure ?? false,
   cookieSameSite: config.auth?.cookieSameSite || "Strict",
+  googleClientId: config.auth?.googleClientId || null,
 });
 
 // #region ----- Sessions & cookies ---------------------------
@@ -111,14 +112,40 @@ export async function findSessionUser(token: string): Promise<User | null> {
   );
 }
 
+type LoginResult = { user: User; token: string; maxAgeSec: number };
+
+// - new session for a user (login w/ a password or w/ Google)
+async function createSession(user: User): Promise<LoginResult> {
+  const token = newToken();
+  const maxAgeSec = authConfig().sessionDays * 24 * 3600;
+  await db.conn.tx(async (t) => {
+    // - clean up old sessions while we're at it
+    await t.none(
+      `DELETE FROM ${T_SESSION} WHERE expires_at < timezone('utc', now())`,
+    );
+    await t.none(
+      `INSERT INTO ${T_SESSION}(id, user_id, expires_at)
+       VALUES($1, $2, timezone('utc', now()) + make_interval(secs => $3))`,
+      [tokenId(token), user.id, maxAgeSec],
+    );
+    await t.none(
+      `UPDATE ${T_USER} SET last_login_at = timezone('utc', now()) WHERE id = $1`,
+      [user.id],
+    );
+  });
+  const { id, email, name, role, avatarColor } = user;
+  return { user: { id, email, name, role, avatarColor }, token, maxAgeSec };
+}
+
 // - check login (email or name) & password, create a session; returns null
 // - if invalid. Emails and names are unique (an email match comes first).
+// - Users w/o a password (created by a Google login) can't log in this way.
 export async function login(
   emailOrName: string,
   password: string,
-): Promise<{ user: User; token: string; maxAgeSec: number } | null> {
+): Promise<LoginResult | null> {
   const rows = await db.conn.manyOrNone<
-    User & { password_hash: string; active: boolean; by_email: boolean }
+    User & { password_hash: string | null; active: boolean; by_email: boolean }
   >(
     `SELECT ${userColumns}, u.password_hash, u.active, lower(u.email) = lower($1) AS by_email
      FROM ${T_USER} u WHERE lower(u.email) = lower($1) OR lower(u.name) = lower($1)
@@ -130,30 +157,39 @@ export async function login(
     password,
     row?.password_hash || (await getDummyHash()),
   );
-  if (!row || !ok || !row.active) return null;
-  const token = newToken();
-  const maxAgeSec = authConfig().sessionDays * 24 * 3600;
-  await db.conn.tx(async (t) => {
-    // - clean up old sessions while we're at it
-    await t.none(
-      `DELETE FROM ${T_SESSION} WHERE expires_at < timezone('utc', now())`,
+  if (!row || !row.password_hash || !ok || !row.active) return null;
+  return createSession(row);
+}
+
+// - login w/ Google (email verified by Google): the user w/ this email, or
+// - a new one (role "viewer", no password). null if the user is inactive.
+export async function loginWithGoogle(profile: {
+  email: string;
+  name?: string | null;
+}): Promise<LoginResult | null> {
+  const email = profile.email.trim();
+  let user = await db.conn.oneOrNone<User & { active: boolean }>(
+    `SELECT ${userColumns}, u.active FROM ${T_USER} u WHERE lower(u.email) = lower($1)`,
+    [email],
+  );
+  if (user && !user.active) return null;
+  if (!user) {
+    // - names are unique: no name if another user has it
+    const name = profile.name?.trim() || null;
+    const taken = name
+      ? await db.conn.oneOrNone(
+          `SELECT id FROM ${T_USER} WHERE lower(name) = lower($1)`,
+          [name],
+        )
+      : null;
+    user = await db.conn.one<User & { active: boolean }>(
+      `INSERT INTO ${T_USER} AS u (email, name, role, password_hash)
+       VALUES($1, $2, 'viewer', NULL) RETURNING ${userColumns}, u.active`,
+      [email, taken ? null : name],
     );
-    await t.none(
-      `INSERT INTO ${T_SESSION}(id, user_id, expires_at)
-       VALUES($1, $2, timezone('utc', now()) + make_interval(secs => $3))`,
-      [tokenId(token), row.id, maxAgeSec],
-    );
-    await t.none(
-      `UPDATE ${T_USER} SET last_login_at = timezone('utc', now()) WHERE id = $1`,
-      [row.id],
-    );
-  });
-  const { id, email: userEmail, name, role, avatarColor } = row;
-  return {
-    user: { id, email: userEmail, name, role, avatarColor },
-    token,
-    maxAgeSec,
-  };
+    logger.logSuccess(`New user (Google login): ${email}, viewer`);
+  }
+  return createSession(user);
 }
 
 // - profile and preferences of a user, w/ their column (the user changes
@@ -293,6 +329,7 @@ export default {
   hashPassword,
   verifyPassword,
   login,
+  loginWithGoogle,
   getProfile,
   updateProfile,
   logout,

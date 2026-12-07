@@ -197,6 +197,28 @@ describe("API w/ login required", () => {
     );
   });
 
+  it("refuses Google login when not set up, or w/ a bad token", async () => {
+    const saved = config.auth.googleClientId;
+    try {
+      config.auth.googleClientId = null;
+      assert.equal(
+        (await call("auth/google", "POST", {}, { credential: "x" })).status,
+        404,
+      );
+      config.auth.googleClientId = "test-client.apps.googleusercontent.com";
+      const me = await (await call("auth/me")).json();
+      assert.equal(me.googleClientId, config.auth.googleClientId);
+      assert.equal((await call("auth/google", "POST", {}, {})).status, 400);
+      assert.equal(
+        (await call("auth/google", "POST", {}, { credential: "not.a.jwt" }))
+          .status,
+        401,
+      );
+    } finally {
+      config.auth.googleClientId = saved;
+    }
+  });
+
   it("lets anonymous visitors read w/ anonymousRole viewer", async () => {
     config.auth.anonymousRole = "viewer";
     try {
