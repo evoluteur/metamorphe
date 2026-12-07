@@ -7,8 +7,9 @@ import { ResponsiveBar } from "@nivo/bar";
 import classnames from "classnames";
 import type { ChartCommonProps } from "./chartProps";
 import { byGroups } from "./chartBy";
+import ChartLegend from "./ChartLegend";
 import {
-  colors,
+  palette,
   labelColor,
   innerLabelColor,
   gridColor,
@@ -61,73 +62,61 @@ const BarsBy = ({
       })}
       role="contentinfo"
     >
-      <ResponsiveBar
-        data={rows}
-        keys={keys}
-        indexBy="_label"
-        margin={{ top: 50, right: 130, bottom: 70, left: 60 }}
-        colors={colors}
-        groupMode="stacked"
-        axisBottom={{
-          tickSize: 5,
-          tickPadding: 5,
-          tickRotation: rows.length > 6 ? -35 : 0,
-        }}
-        {...(intAxis && {
-          valueScale: { type: "linear", min: 0, max: intAxis.max },
-          gridYValues: intAxis.tickValues,
-        })}
-        axisLeft={{
-          ...(intAxis && { tickValues: intAxis.tickValues }),
-          tickSize: 5,
-          tickPadding: 5,
-          tickRotation: 0,
-        }}
-        borderColor={{ from: "color", modifiers: [["darker", 1.6]] }}
-        padding={0.25}
-        labelSkipWidth={12}
-        labelSkipHeight={12}
-        labelTextColor={innerLabelColor}
-        legends={
-          showLegend
-            ? [
-                {
-                  dataFrom: "keys",
-                  anchor: "bottom-right",
-                  direction: "column",
-                  justify: false,
-                  translateX: 120,
-                  translateY: 0,
-                  itemsSpacing: 2,
-                  itemWidth: 100,
-                  itemHeight: 20,
-                  itemDirection: "left-to-right",
-                  itemOpacity: 0.85,
-                  symbolSize: 20,
-                  itemTextColor: labelColor,
-                },
-              ]
-            : []
-        }
-        theme={theme}
-        tooltip={({ id, indexValue, value, color }) => (
-          <div className="evo-chart-tooltip">
-            <span className="chip" style={{ background: color }} />
-            {indexValue} · {id}: <strong>{value}</strong>
-          </div>
-        )}
-        onClick={(bar) => {
-          const d = data?.find(
-            (x) =>
-              x.label === String(bar.indexValue) &&
-              (x.byLabel || "") === String(bar.id),
-          );
-          if (d) onClickDatum?.(d);
-        }}
-        animate={false}
-        role="application"
-        ariaLabel="Bar chart"
-      />
+      {/* - many bars: the chart is wider and scrolls (labels stay readable) */}
+      <div className="chart-plot">
+        <div
+          className="chart-plot-inner"
+          style={{ minWidth: 80 + rows.length * 36 }}
+        >
+          <ResponsiveBar
+            data={rows}
+            keys={keys}
+            indexBy="_label"
+            margin={{ top: 50, right: 20, bottom: 70, left: 60 }}
+            colors={palette}
+            groupMode="stacked"
+            axisBottom={{
+              tickSize: 5,
+              tickPadding: 5,
+              tickRotation: rows.length > 6 ? -35 : 0,
+            }}
+            {...(intAxis && {
+              valueScale: { type: "linear", min: 0, max: intAxis.max },
+              gridYValues: intAxis.tickValues,
+            })}
+            axisLeft={{
+              ...(intAxis && { tickValues: intAxis.tickValues }),
+              tickSize: 5,
+              tickPadding: 5,
+              tickRotation: 0,
+            }}
+            borderColor={{ from: "color", modifiers: [["darker", 1.6]] }}
+            padding={0.25}
+            labelSkipWidth={12}
+            labelSkipHeight={12}
+            labelTextColor={innerLabelColor}
+            theme={theme}
+            tooltip={({ id, indexValue, value, color }) => (
+              <div className="evo-chart-tooltip">
+                <span className="chip" style={{ background: color }} />
+                {indexValue} · {id}: <strong>{value}</strong>
+              </div>
+            )}
+            onClick={(bar) => {
+              const d = data?.find(
+                (x) =>
+                  x.label === String(bar.indexValue) &&
+                  (x.byLabel || "") === String(bar.id),
+              );
+              if (d) onClickDatum?.(d);
+            }}
+            animate={false}
+            role="application"
+            ariaLabel="Bar chart"
+          />
+        </div>
+      </div>
+      {showLegend && <ChartLegend keys={keys} />}
     </div>
   );
 };

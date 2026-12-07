@@ -1,5 +1,19 @@
 // - Tableau 10: softer than category10, readable w/ white labels, light and dark
 export const colors = { scheme: "tableau10" } as const;
+// - the same colors as a list (bars and their HTML legend use it, so the
+// - colors of the legend match the ones of the bars)
+export const palette = [
+  "#4e79a7",
+  "#f28e2c",
+  "#e15759",
+  "#76b7b2",
+  "#59a14f",
+  "#edc949",
+  "#af7aa1",
+  "#ff9da7",
+  "#9c755f",
+  "#bab0ab",
+];
 
 // CSS variable so chart labels follow the light/dark theme
 export const labelColor = "var(--evo-chart-label)";
