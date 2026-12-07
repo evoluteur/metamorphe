@@ -294,7 +294,7 @@ export const insertOne = async (
   }
 
   if (q.invalids) {
-    throw new CoreError("Invalid record", 500, q.invalids);
+    throw new CoreError("Invalid record", 400, q.invalids);
   } else if (q.names.length) {
     const ps = q.names.map((n, idx) => "$" + (idx + 1));
     const selectId = pKey === "id" ? pKey : '"' + pKey + '" as id';
@@ -339,7 +339,7 @@ export const updateOne = async (
   const sqlSetVis = sqlSetVisibility(req.body, viewer, q.values);
   if (sqlSetVis) q.names.push(sqlSetVis);
   if (q.invalids) {
-    throw new CoreError("Invalid record", 500, q.invalids);
+    throw new CoreError("Invalid record", 400, q.invalids);
   } else if (id && q.names.length) {
     q.values.push(id);
     let sql =

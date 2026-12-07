@@ -244,7 +244,7 @@ describe("end-points w/ core", () => {
       reqOf({ params: { entity: "todo" }, body: { title: "" }, user }),
       inv.res,
     );
-    assert.equal(inv.out.status, 500);
+    assert.equal(inv.out.status, 400);
     assert.equal((inv.out.body as { error: string }).error, "Invalid record");
     assert.ok((inv.out.body as { invalids: unknown[] }).invalids.length);
 
