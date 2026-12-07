@@ -283,6 +283,7 @@
    "name": "set",
    "namePlural": "sets",
    "titleField": "exercise",
+   "parent": "workout",
    "fields": [
     {
      "id": "workout",

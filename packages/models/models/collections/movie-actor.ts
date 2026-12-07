@@ -10,6 +10,7 @@ import { FieldType, type Model } from "../../scripts/types.ts";
 export const actor = {
   id: "actor",
   oid: 26,
+  parent: "movie",
   active: true,
   position: 151,
   world: "collections",

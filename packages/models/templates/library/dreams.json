@@ -260,6 +260,7 @@
    "name": "interpretation",
    "namePlural": "interpretations",
    "titleField": "title",
+   "parent": "dream",
    "noStats": true,
    "fields": [
     {

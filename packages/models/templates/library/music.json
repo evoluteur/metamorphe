@@ -410,6 +410,7 @@
    "name": "playlist track",
    "namePlural": "playlist tracks",
    "titleField": "track",
+   "parent": "playlist",
    "noStats": true,
    "actions": [
     {

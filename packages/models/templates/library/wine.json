@@ -868,6 +868,7 @@
   {
    "id": "winetasting",
    "oid": 6,
+   "parent": "wine",
    "world": "collections",
    "active": true,
    "position": 61,
