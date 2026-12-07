@@ -13,6 +13,15 @@
     }
   }
 
+  // - "x": an icon only (no space for a label after it)
+  .evo-fld-array-remove {
+    flex: none;
+    padding: 7px 12px;
+    > svg {
+      margin-right: 0;
+    }
+  }
+
   .evo-fld-array-add {
     align-self: flex-start;
     display: inline-flex;
