@@ -56,7 +56,9 @@
 .evol-cards > .panel > div.card-title > h2 {
   display: flex;
   align-items: center;
-  > a:first-child {
+  // - the title link cuts its own text ("..."): the checkbox isn't clipped
+  overflow: visible;
+  > a:first-of-type {
     min-width: 0;
     @include ellipsis();
   }
@@ -110,4 +112,21 @@
 }
 .evol-many-cards .card-tags {
   margin: 0 0 4px;
+}
+
+// - checkbox of a card (as the rows of the List view), and checked cards
+.evol-many-cards .card-select {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  // - room for the checkbox (scaled 1.5x, see Form.scss)
+  padding: 0 4px;
+  margin: 0 10px 0 2px;
+  > input {
+    margin: 0;
+    cursor: pointer;
+  }
+}
+.evol-cards > .panel.card-checked {
+  background-color: $bgcolor-menu-hover;
 }

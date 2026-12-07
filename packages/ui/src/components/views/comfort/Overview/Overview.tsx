@@ -15,6 +15,7 @@ import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Chart from "components/views/analytics/Charts/Chart";
 import SearchBox from "./SearchBox";
 import Activity from "./Activity";
+import Picks from "./Picks";
 import InvalidRoute from "./InvalidRoute";
 import type { Model } from "types/model";
 // #endregion
@@ -139,6 +140,7 @@ const Overview = () => {
       <div className="ovw-body">
         <Actions model={m} urlBegin={urlBegin} canWrite={canWrite} />
         <SearchBox entity={entity as string} placeHolder={placeHolder} />
+        <Picks entity={entity as string} />
         <div className="ovw-text"></div>
         <div className="cols-2">
           <Activity entity={entity as string} />

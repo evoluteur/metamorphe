@@ -52,6 +52,9 @@ export interface ChartProps {
   query?: ManyQueryOptions;
   size?: ChartSize;
   chartType?: ChartType;
+  /** localStorage key to remember the type picked (default: the one of the
+   *  Charts view, by object and field) */
+  storageKey?: string;
   /** Callback function to expend the chart */
   setExpanded?: ((fid: string, expanded: boolean) => void) | null;
   /** Show Chart in full screen */
@@ -67,6 +70,7 @@ const Chart = ({
   query,
   size = "small",
   chartType = "bars",
+  storageKey,
   setExpanded = null,
   isExpanded = false,
   hidden = false,
@@ -91,7 +95,7 @@ const Chart = ({
   const curSortId = isSorted ? sorted.sortId : "";
 
   const clickView = (chartsType: ChartType) => {
-    lcWrite(entity + "-charts-" + field.id, chartsType);
+    lcWrite(storageKey || entity + "-charts-" + field.id, chartsType);
     setCurChartType(chartsType);
   };
 

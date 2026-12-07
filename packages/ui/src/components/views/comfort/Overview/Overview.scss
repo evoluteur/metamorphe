@@ -53,3 +53,27 @@
     }
   }
 }
+
+// - selections and handpicked lists of the object (if any)
+.evol-overview .ovw-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+  padding: 10px 20px 15px;
+  > .ovw-picks-list {
+    flex: 1 1 240px;
+    min-width: 0;
+    > h4 {
+      font-weight: bold;
+      margin: 0 0 8px;
+    }
+    > a {
+      display: block;
+      padding: 2px 0;
+      @include ellipsis();
+      > img {
+        margin-right: 6px;
+      }
+    }
+  }
+}

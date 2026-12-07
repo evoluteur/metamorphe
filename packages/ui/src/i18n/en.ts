@@ -134,6 +134,8 @@ export const i18n_filters: Record<string, string> = {
   selectionDesc: "Description",
   selectionAdded: 'Selection "{0}" added.',
   selections: "Selections",
+  // - handpicked lists of the object: filter by their records
+  handpicked: "Handpicked",
   // - several selections: all of them (AND) or any of them (OR)
   selectionsOp: "Combine the selections",
   and: "AND",
@@ -659,6 +661,8 @@ export const i18n_designer: Record<string, string> = {
 };
 
 export const i18n_home: Record<string, string> = {
+  // - above the big "Metamorphe" title
+  welcome: "Welcome to",
   tagline: "Your database. Any AI. Any shape.",
   intro:
     "Describe what you want to track, and Claude builds the app (database, forms, charts and API) in your own PostgreSQL. Use it from the built-in chat or any MCP client, and nothing changes until you confirm.",

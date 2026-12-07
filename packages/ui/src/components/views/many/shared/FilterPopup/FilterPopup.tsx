@@ -31,12 +31,8 @@ import {
 import FilterForm from "../FiltersBar/FilterForm";
 import { useMany } from "dao/queries";
 import { getModel } from "utils/moMa";
-import {
-  applySelections,
-  selectedSelections,
-  selectionOp,
-  type SelectionOp,
-} from "utils/selections";
+import { itemsByHandpick } from "components/shell/SideBar/navPicks";
+import { applySelections, selectedSelections } from "utils/selections";
 import type { Field, LovListItem } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -47,8 +43,15 @@ import "./FilterPopup.scss";
 // - object (lov w/ isArray)
 const isListField = (f: Field) => f.type === ft.lov;
 
-// - id of the "Selections" item (after the fields)
+// - id of the "Selections" item (after the fields), and of "Handpicked"
 const selectionsId = "*selections";
+const handpicksId = "*handpicks";
+
+// - ids of the records filtered by id (url "id=in.1,2,3")
+const idsOf = (query: ManyQueryOptions): string[] => {
+  const v = String(query.id ?? "");
+  return v.startsWith("in.") ? v.slice(3).split(",").filter(Boolean) : [];
+};
 
 export interface FilterPopupProps {
   /** Object filtered (for its selections) */
@@ -97,8 +100,27 @@ const FilterPopup = ({
   const selections = selectionsData?.rows || [];
   // - selections applied (url), and AND / OR (kept when none is applied)
   const selIds = selectedSelections(query);
-  const [op, setOp] = useState<SelectionOp>(selectionOp(query));
+  // - handpicked lists of the object (w/ records): filter by their ids
+  const withHandpicks =
+    !!entity &&
+    entity !== "handpick" &&
+    !!getModel("handpick") &&
+    !!getModel("handpick_item");
+  const { data: handpicksData } = useMany(withHandpicks ? "handpick" : "", {
+    entity: "eq." + entity,
+    order: "name.asc",
+    pageSize: 100,
+  });
+  const { data: hpItemsData } = useMany(
+    withHandpicks && handpicksData?.rows?.length ? "handpick_item" : "",
+    { order: "position.asc", pageSize: 1000 },
+  );
+  const hpIds = itemsByHandpick(hpItemsData?.rows || []);
+  const handpicks = (handpicksData?.rows || []).filter(
+    (r) => hpIds[String(r.id)]?.length,
+  );
   const showSelections = selectedId === selectionsId && selections.length > 0;
+  const showHandpicks = selectedId === handpicksId && handpicks.length > 0;
   const field = fields.find((f) => f.id === selectedId) || fields[0];
   const filters = parseFilters(query, fields);
   const current = filters.find((flt) => flt.fieldId === field?.id);
@@ -141,62 +163,73 @@ const FilterPopup = ({
 
   if (!field) return null;
 
-  // - selections: several can be applied, w/ AND or OR (instead of the
-  //   current filters)
-  const toggleSelection = (id: string) => {
-    const ids = selIds.includes(id)
-      ? selIds.filter((x) => x !== id)
-      : [...selIds, id];
-    onChange(applySelections(query, selections, ids, op));
+  // - selections: a click applies its filters (instead of the current
+  //   ones), a click on the one applied removes it
+  const applySelection = (id: string) => {
+    const on = selIds.length === 1 && selIds[0] === id;
+    onChange(applySelections(query, selections, on ? [] : [id], "and"));
   };
-  const changeOp = (newOp: SelectionOp) => {
-    setOp(newOp);
-    if (selIds.length > 1) {
-      onChange(applySelections(query, selections, selIds, newOp));
-    }
+  // - handpicked lists: checked if all their records are in the filter;
+  //   several: the records of any of them
+  const filteredIds = idsOf(query);
+  const isHpChecked = (hid: string) =>
+    hpIds[hid].every((id) => filteredIds.includes(id));
+  const toggleHandpick = (hid: string) => {
+    const checked = handpicks
+      .map((r) => String(r.id))
+      .filter((x) => (x === hid ? !isHpChecked(x) : isHpChecked(x)));
+    const ids = [...new Set(checked.flatMap((x) => hpIds[x]))];
+    const q: ManyQueryOptions = { ...query };
+    delete q.id;
+    delete q.page;
+    onChange(ids.length ? { ...q, id: "in." + ids.join(",") } : q);
   };
+  const handpicksPanel = () => (
+    <>
+      <h3>{i18n.handpicked}</h3>
+      <div
+        className="evo-filter-popup-values"
+        role="group"
+        aria-label={i18n.handpicked}
+      >
+        {handpicks.map((r) => {
+          const id = String(r.id);
+          return (
+            <label key={id}>
+              <input
+                type="checkbox"
+                checked={isHpChecked(id)}
+                onChange={() => toggleHandpick(id)}
+              />
+              {String(r.name || r.id)} ({hpIds[id].length})
+            </label>
+          );
+        })}
+      </div>
+    </>
+  );
   const selectionsPanel = () => (
     <>
-      <div className="evo-filter-popup-selhead">
-        <h3>{i18n.selections}</h3>
-        <div
-          className="evo-filter-popup-op"
-          role="group"
-          aria-label={i18n.selectionsOp}
-        >
-          {(["and", "or"] as SelectionOp[]).map((o) => (
-            <button
-              key={o}
-              type="button"
-              className={classnames({ active: op === o })}
-              aria-pressed={op === o}
-              title={o === "and" ? i18n.matchAll : i18n.matchAny}
-              onClick={() => changeOp(o)}
-            >
-              {o === "and" ? i18n.and : i18n.or}
-            </button>
-          ))}
-        </div>
-      </div>
+      <h3>{i18n.selections}</h3>
       <div
-        className="evo-filter-popup-values evo-filter-popup-selections"
+        className="evo-filter-popup-selections"
         role="group"
         aria-label={i18n.selections}
       >
         {selections.map((r) => {
           const id = String(r.id);
+          const active = selIds.length === 1 && selIds[0] === id;
           return (
-            <label
+            <button
               key={id}
+              type="button"
+              className={classnames({ active })}
+              aria-pressed={active}
               title={r.description ? String(r.description) : undefined}
+              onClick={() => applySelection(id)}
             >
-              <input
-                type="checkbox"
-                checked={selIds.includes(id)}
-                onChange={() => toggleSelection(id)}
-              />
               {String(r.name || r.id)}
-            </label>
+            </button>
           );
         })}
       </div>
@@ -279,11 +312,13 @@ const FilterPopup = ({
             <button
               type="button"
               className={classnames({
-                active: !showSelections && f.id === field.id,
+                active: !showSelections && !showHandpicks && f.id === field.id,
                 filtered: filters.some((flt) => flt.fieldId === f.id),
               })}
               aria-current={
-                !showSelections && f.id === field.id ? "true" : undefined
+                !showSelections && !showHandpicks && f.id === field.id
+                  ? "true"
+                  : undefined
               }
               onClick={() => setSelectedId(f.id)}
             >
@@ -304,9 +339,27 @@ const FilterPopup = ({
             </button>
           </>
         )}
+        {handpicks.length > 0 && (
+          <>
+            {!selections.length && <hr />}
+            <button
+              type="button"
+              className={classnames({
+                active: showHandpicks,
+                filtered: handpicks.some((r) => isHpChecked(String(r.id))),
+              })}
+              aria-current={showHandpicks ? "true" : undefined}
+              onClick={() => setSelectedId(handpicksId)}
+            >
+              {i18n.handpicked}
+            </button>
+          </>
+        )}
       </nav>
       {showSelections ? (
         <div className="evo-filter-popup-field">{selectionsPanel()}</div>
+      ) : showHandpicks ? (
+        <div className="evo-filter-popup-field">{handpicksPanel()}</div>
       ) : (
         <div className="evo-filter-popup-field">
           <h3>{field.label}</h3>

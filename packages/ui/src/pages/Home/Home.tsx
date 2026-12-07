@@ -52,6 +52,7 @@ const Home = () => {
   return (
     <div className="evo-home">
       <section className="co-splash">
+        <p className="home-hello text-center">{i18n.welcome}</p>
         <h1 className="siteTitle text-center">
           <span>Metamorphe</span>
           <span className="ns">

@@ -37,6 +37,10 @@
   }
   .evo-graph-preview {
     max-width: 900px;
+    // - a little less high than the large charts (500px)
+    .chart-card.size-large .i-chart {
+      height: 420px;
+    }
   }
 }
 

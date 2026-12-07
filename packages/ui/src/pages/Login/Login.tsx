@@ -10,6 +10,7 @@ import { useSession } from "utils/session";
 import { i18n_login as i18n } from "i18n/i18n";
 import { ApiError } from "dao/api";
 import Alert from "components/ui/Alert/Alert";
+import Spiral from "components/ui/Spiral/Spiral";
 import GoogleButton from "./GoogleButton";
 
 import "./Login.scss";
@@ -108,6 +109,10 @@ const Login = ({ onLogin }: LoginProps) => {
 
   return (
     <div className="evo-login" data-testid="login">
+      <div className="evo-login-art">
+        <h3>Welcome to Metamorphe</h3>
+        <Spiral />
+      </div>
       <form method="post" action="#" onSubmit={onSubmit} noValidate>
         <h1>{i18n.title}</h1>
         <p>{i18n.intro}</p>

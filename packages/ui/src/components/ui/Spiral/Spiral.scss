@@ -1,0 +1,13 @@
+.evo-spiral {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 50%;
+  color: #70ade6;
+  > svg {
+    width: 85%;
+    height: 85%;
+  }
+}

@@ -6,7 +6,7 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useMemo, type MouseEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import Alert from "components/ui/Alert/Alert";
@@ -17,6 +17,7 @@ import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
 import RowFavorite from "../shared/RowFavorite/RowFavorite";
 import SelectionBar from "../shared/SelectionBar/SelectionBar";
+import { useSelection } from "../shared/SelectionBar/useSelection";
 import { compareMax, compareUrl } from "utils/compare";
 import { useSession } from "utils/session";
 import { pickUrl } from "components/shell/SideBar/navPicks";
@@ -122,25 +123,8 @@ const List = ({
   const rowMenu = useRowActions(entity);
   // - rows checked (ids): actions on all of them in a bar at the bottom
   //   (only the rows of the current page count)
-  const [checked, setChecked] = useState<Set<string>>(() => new Set());
-  const picked = rowMenu.show
-    ? (listData || []).filter((d) => checked.has(String(d.id)))
-    : [];
-  const toggle = (id: string) =>
-    setChecked((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-  const allPicked = !!listData?.length && picked.length === listData.length;
-  const toggleAll = () =>
-    setChecked(
-      allPicked
-        ? new Set()
-        : new Set((listData || []).map((d) => String(d.id))),
-    );
-  const clear = () => setChecked(new Set());
+  const { picked, isChecked, toggle, allPicked, toggleAll, clear } =
+    useSelection(listData, rowMenu.show);
   const navigate = useNavigate();
   // - extra columns: visibility of records, count of records in the first collection
   const collec = model?.collections?.[0];
@@ -219,15 +203,13 @@ const List = ({
                   <input
                     type="checkbox"
                     aria-label={i18n_msg.selectRow}
-                    checked={checked.has(String(d.id))}
+                    checked={isChecked(d)}
                     onChange={() => toggle(String(d.id))}
                   />
                 )
               : undefined
           }
-          rowClassName={(d) =>
-            checked.has(String(d.id)) ? "row-checked" : undefined
-          }
+          rowClassName={(d) => (isChecked(d) ? "row-checked" : undefined)}
           rowLead={
             withFavorites
               ? (d) => (

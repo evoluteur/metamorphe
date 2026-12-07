@@ -60,38 +60,26 @@
       }
     }
   }
-  // - selections of the object: checkboxes, and AND / OR at the top right
-  .evo-filter-popup-selhead {
+  // - selections of the object: one button each (a click applies it)
+  .evo-filter-popup-selections {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 0 0 10px;
-    > h3 {
-      margin: 0;
-      font-size: 1em;
-      font-weight: 600;
-    }
-  }
-  .evo-filter-popup-op {
-    display: inline-flex;
-    border: $border;
-    border-radius: $radius;
-    overflow: hidden;
+    flex-direction: column;
+    gap: 2px;
     > button {
-      padding: 2px 10px;
+      padding: 6px 10px;
       border: none;
+      border-radius: 4px;
       background: none;
       color: $color-text;
       font: inherit;
-      font-size: 0.85em;
-      font-weight: 600;
+      text-align: left;
       cursor: pointer;
-      & + button {
-        border-left: $border;
+      &:hover {
+        background-color: rgba(128, 128, 128, 0.12);
       }
       &.active {
         background-color: $bgcolor-badge;
+        font-weight: 600;
       }
     }
   }

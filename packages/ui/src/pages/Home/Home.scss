@@ -143,3 +143,11 @@
   border: 1px solid $color-border;
   border-radius: $radius;
 }
+
+// - "Welcome to", above the big title
+.evo-home .home-hello {
+  margin: 0 0 -6px;
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--evo-text-secondary);
+}

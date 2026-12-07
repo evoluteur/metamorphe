@@ -66,7 +66,11 @@ import ActionMenu, {
 import { fieldInGraph } from "utils/dico";
 import { addGraphTo } from "./AddToDashboard";
 import { graphWorlds, worldLabel } from "./Graph";
-import type { ChartType } from "components/views/analytics/Charts/chartProps";
+import {
+  chartTypes,
+  type ChartType,
+} from "components/views/analytics/Charts/chartProps";
+import { lcRead } from "utils/localStorage";
 import type { Model, RecordData } from "types/model";
 import type { ManyQueryOptions } from "types/api";
 
@@ -207,6 +211,8 @@ const DashboardGraph = ({
     inList ? "" : String(graph.id),
   );
   const graphFilters = inList ? graph.filters : full?.filters;
+  // - type picked for this graph (bars, pie, table), remembered in the browser
+  const typeKey = `dashboard-graph-${graph.id}-type`;
   const style = { gridColumn: `span ${span}` };
   const title = titleDraft ?? String(graph.title ?? "");
   // - title being edited: the graph is not draggable (text selection)
@@ -322,7 +328,13 @@ const DashboardGraph = ({
           field={f}
           title={titleOf(f.label)}
           query={query}
-          chartType={chartTypeOf[lovId(graph.chartType)] || "bars"}
+          chartType={
+            (chartTypes.find((t) => t === lcRead(typeKey)) as
+              ChartType | undefined) ||
+            chartTypeOf[lovId(graph.chartType)] ||
+            "bars"
+          }
+          storageKey={typeKey}
           size={span > 1 || columns === 1 ? "large" : "small"}
           className="panel"
         />

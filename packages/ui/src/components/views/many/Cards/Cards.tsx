@@ -2,16 +2,21 @@
 
 // Cards view to display a collection as a set of Cards.
 // Each card has the menu (⋮) of the rows of the List view: edit (side
-// panel), handpick, delete.
+// panel), handpick, delete; and a checkbox, as the rows of the List view
+// (actions on the cards checked in a bar at the bottom).
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 import { useMemo } from "react";
-import { i18n_errors } from "i18n/i18n";
+import { useNavigate } from "react-router-dom";
+import { i18n_errors, i18n_msg } from "i18n/i18n";
 import Card from "components/views/one/Card";
 import Alert from "components/ui/Alert/Alert";
 import { useRowActions } from "../shared/RowActions/useRowActions";
+import SelectionBar from "../shared/SelectionBar/SelectionBar";
+import { useSelection } from "../shared/SelectionBar/useSelection";
+import { compareMax, compareUrl } from "utils/compare";
 import type { Model, RecordData } from "types/model";
 
 import "./Cards.scss";
@@ -29,6 +34,12 @@ const Cards = ({ entity, model, data }: CardsProps) => {
     [entity],
   );
   const rowMenu = useRowActions(entity);
+  const cardsData = Array.isArray(data) ? data : undefined;
+  const { picked, isChecked, toggle, clear } = useSelection(
+    cardsData,
+    rowMenu.show,
+  );
+  const navigate = useNavigate();
 
   if (!model) {
     return (
@@ -49,9 +60,38 @@ const Cards = ({ entity, model, data }: CardsProps) => {
             fields={fields || []}
             entity={entity}
             actions={rowMenu.show ? rowMenu.menu(d) : undefined}
+            checked={isChecked(d)}
+            select={
+              rowMenu.show ? (
+                <input
+                  type="checkbox"
+                  aria-label={i18n_msg.selectRow}
+                  checked={isChecked(d)}
+                  onChange={() => toggle(String(d.id))}
+                />
+              ) : undefined
+            }
           />
         ))}
       </div>
+      {picked.length > 0 && (
+        <SelectionBar
+          count={picked.length}
+          handpick={rowMenu.handpickItem(picked)}
+          addTo={rowMenu.addToItems(picked)}
+          onDelete={() => rowMenu.deleteMany(picked, clear)}
+          onClear={clear}
+          onCompare={() =>
+            navigate(
+              compareUrl(
+                entity,
+                picked.map((d) => d.id!),
+              ),
+            )
+          }
+          compareMax={compareMax}
+        />
+      )}
       {rowMenu.dialogs}
     </div>
   );
