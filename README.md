@@ -9,6 +9,24 @@ this year?") or change the app the same way ("add a rating to my books"). Use
 it from the built-in chat or any MCP client, and nothing changes until you
 confirm.
 
+## Contents
+
+- [Why Metamorphe](#why-metamorphe)
+- [Features](#features)
+- [Packages](#packages)
+- [Setup](#setup)
+  - [1. Install](#1-install)
+  - [2. Create the database](#2-create-the-database)
+  - [3. Create your user](#3-create-your-user) ([Sign in with Google](#sign-in-with-google-optional))
+  - [4. Start](#4-start)
+  - [5. Chat in the app](#5-chat-in-the-app)
+  - [6. Claude (MCP)](#6-claude-mcp)
+- [REST API](#rest-api)
+- [Configuration](#configuration)
+- [Scripts](#scripts)
+- [UI](#ui)
+- [About Evolutility](#about-evolutility)
+
 ## Why Metamorphe
 
 - **Your data, any AI.** Self-hosted on PostgreSQL. Use it from the built-in
@@ -282,6 +300,81 @@ From the root:
 A script of one package: `npm run <script> -w @metamorphe/<package>`
 (e.g. `npm run build -w @metamorphe/ui`).
 
+## UI
+
+Each object can be displayed in many ways. There are sets of views for many records (List, Cards), for one record (Edit, Browse), for a handful of records (Compare).
+
+### Views for One record
+
+**Browse**: one record, read only, w/ its sub-lists (ex: the deals of a
+company), comments, tags and the favorite star.
+
+![Browse](packages/ui/public/pix/screenshots/one-browse.png)
+
+**Edit**: one record in a form generated from its model (panels, required
+fields, lists of values, links to other objects), checked before saving.
+
+![Edit](packages/ui/public/pix/screenshots/one-edit.png)
+
+### Views for Many records
+
+**List**: the records in a table, sorted by any column, w/ search, filters
+and saved selections. Check rows to handpick, delete or compare them.
+
+![List](packages/ui/public/pix/screenshots/many-list.png)
+
+**Cards**: the same records as cards (title, main fields, image), w/ the
+same search, filters and checkboxes as the List.
+
+![Cards](packages/ui/public/pix/screenshots/many-cards.png)
+
+**Mass Update**: change one or more fields of many records at once (the
+ones of the current filters). Admins only.
+
+![Mass Update](packages/ui/public/pix/screenshots/many-massupdate.png)
+
+### Views for Analytics
+
+**Graph**: one chart (bars, pie or table) of a field, optionally split by a
+second field. It can be added to a dashboard.
+
+![Graph](packages/ui/public/pix/screenshots/analytics-graph.png)
+
+**Charts**: a chart for each field that can be grouped (lists of values,
+yes/no, numbers...). Click a bar or a slice for its records.
+
+![Charts](packages/ui/public/pix/screenshots/analytics-charts.png)
+
+**Stats**: the numbers of each field (count, min, max, average, total),
+for all the records or the filtered ones.
+
+![Stats](packages/ui/public/pix/screenshots/analytics-stats.png)
+
+**Overview**: the home page of an object: links to its views, a search,
+its selections and handpicked lists, its activity and a chart.
+
+![Overview](packages/ui/public/pix/screenshots/comfort-overview.png)
+
+**Activity**: the records of the object most viewed and last viewed.
+
+![Activity](packages/ui/public/pix/screenshots/comfort-activity.png)
+
+### API  
+
+**Server start**
+
+![API start](packages/api/@metamorphe-api.png)
+
+**API docs** (OpenAPI / Swagger, generated from the models)
+
+![API docs](packages/api/screenshot-swagger.png)
+
+![API docs - try it](packages/api/screenshot-swagger-try.png)
+
+### Models ([evolutility-models](https://github.com/evoluteur/evolutility-models))
+
+No screenshots: models are code (see [METAMODEL.md](METAMODEL.md)).
+
 ## About Evolutility
 
 Metamorphe is the latest step of Evolutility, a metadata-driven CRUD framework
@@ -296,56 +389,3 @@ rebuilt for each generation of web tools.
 | [evolutility-server-node](https://github.com/evoluteur/evolutility-server-node) | Node.js, Express, PostgreSQL | → `packages/api` |
 | [evolutility-ui-react](https://github.com/evoluteur/evolutility-ui-react) | React, TypeScript | → `packages/ui` |
 
-## Screenshots
-
-From the Evolutility projects this is based on.
-
-### UI ([evolutility-ui-react](https://github.com/evoluteur/evolutility-ui-react))
-
-**Browse** — one record, read only
-
-![Browse](packages/ui/public/pix/screenshots/one-browse.png)
-
-**Edit** — one record, generated form
-
-![Edit](packages/ui/public/pix/screenshots/one-edit.png)
-
-**List** — many records
-
-![List](packages/ui/public/pix/screenshots/many-list.png)
-
-**Cards** — many records
-
-![Cards](packages/ui/public/pix/screenshots/many-cards.png)
-
-**Charts**
-
-![Charts](packages/ui/public/pix/screenshots/analytics-charts.png)
-
-**Stats**
-
-![Stats](packages/ui/public/pix/screenshots/analytics-stats.png)
-
-**Overview**
-
-![Overview](packages/ui/public/pix/screenshots/comfort-overview.png)
-
-**Activity**
-
-![Activity](packages/ui/public/pix/screenshots/comfort-activity.png)
-
-### API ([evolutility-server-node](https://github.com/evoluteur/evolutility-server-node))
-
-**Server start**
-
-![API start](packages/api/screenshot.png)
-
-**API docs** (OpenAPI / Swagger, generated from the models)
-
-![API docs](packages/api/screenshot-swagger.png)
-
-![API docs - try it](packages/api/screenshot-swagger-try.png)
-
-### Models ([evolutility-models](https://github.com/evoluteur/evolutility-models))
-
-No screenshots: models are code (see [METAMODEL.md](METAMODEL.md)).
