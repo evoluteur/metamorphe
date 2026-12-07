@@ -3,7 +3,7 @@
 // and a caret w/ the menu of the options (icon and label).
 // (c) 2026 Olivier Giulieri
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import classnames from "classnames";
 import Icon from "components/ui/Icon/Icon";
 import { i18n_actions } from "i18n/i18n";
@@ -15,6 +15,8 @@ export interface SplitButtonOption {
   label: string;
   /** Name of the icon (default: the id) */
   icon?: string;
+  /** Line after this option in the menu (groups of options) */
+  separatorAfter?: boolean;
 }
 
 export interface SplitButtonProps {
@@ -98,21 +100,25 @@ const SplitButton = ({
       </button>
       {open && (
         <div className="evo-split-menu" role="menu" aria-label={label}>
-          {options.map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              role="menuitemradio"
-              aria-checked={o.id === cur.id}
-              className={o.id === cur.id ? "active" : undefined}
-              onClick={() => {
-                setOpen(false);
-                if (o.id !== cur.id) onSelect(o.id);
-              }}
-            >
-              <Icon name={o.icon || o.id} theme="none" />
-              {o.label}
-            </button>
+          {options.map((o, i) => (
+            <Fragment key={o.id}>
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={o.id === cur.id}
+                className={o.id === cur.id ? "active" : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  if (o.id !== cur.id) onSelect(o.id);
+                }}
+              >
+                <Icon name={o.icon || o.id} theme="none" />
+                {o.label}
+              </button>
+              {o.separatorAfter && i < options.length - 1 && (
+                <hr className="evo-split-sep" />
+              )}
+            </Fragment>
           ))}
         </div>
       )}

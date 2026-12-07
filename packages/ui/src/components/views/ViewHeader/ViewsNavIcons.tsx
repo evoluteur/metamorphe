@@ -74,6 +74,8 @@ const ViewsNavIcons = ({
   const navigate = useNavigate();
   const { search } = useLocation();
   let iconViews: ViewInfo[] = [];
+  // - ids of the views followed by a line in the menu of the views
+  let sepAfter = new Set<string>();
   // - menu (⋮) next to the views toggle
   const viewsMenu: ActionMenuItem[] = [];
   if (view === "activity") {
@@ -85,13 +87,7 @@ const ViewsNavIcons = ({
       return null;
     }
     // - icon of the other view (Edit or Browse) and menu (Delete)
-    const menu: ActionMenuItem[] = [
-      {
-        id: "json",
-        label: i18n_actions.json,
-        onClick: () => navigate({ search: "?json=1" }),
-      },
-    ];
+    const menu: ActionMenuItem[] = [];
     // - actions of the model (ex: "Add to playlist")
     addToMenus.forEach((m) => menu.push({ ...m, group: "picks" }));
     // - "handpick"
@@ -132,6 +128,12 @@ const ViewsNavIcons = ({
         items: designItems,
       });
     }
+    // - JSON of the record, just before Delete (a line above and below it)
+    menu.push({
+      id: "json",
+      label: i18n_actions.json,
+      onClick: () => navigate({ search: "?json=1" }),
+    });
     if (!getModel(entity)?.readOnly) {
       menu.push({
         id: "delete",
@@ -187,13 +189,15 @@ const ViewsNavIcons = ({
     //   Dashboard (charts), Stats, Mass update (admins, on models stored in
     //   tables); they keep the filters and search
     const model = getModel(entity);
-    iconViews = [
-      views.list,
-      views.cards,
+    // - groups in the menu (a line between them): List and Cards; Overview,
+    //   Calendar, Graph, Dashboard, Stats; Mass update
+    const others = [
       views.overview,
       ...modelViewsCalendar(model),
       ...modelViewsAnalytics(model),
     ];
+    iconViews = [views.list, views.cards, ...others];
+    sepAfter = new Set([views.cards.id, others[others.length - 1].id]);
     if (isAdmin && !model?.dataSource) {
       iconViews.push(views.massupdate);
     }
@@ -289,6 +293,7 @@ const ViewsNavIcons = ({
         id: v.id,
         label: v.label,
         icon: v.icon || v.id,
+        separatorAfter: sepAfter.has(v.id),
       }))}
       value={view || iconViews[0].id}
       // - List and Cards: a click switches between them (the other views

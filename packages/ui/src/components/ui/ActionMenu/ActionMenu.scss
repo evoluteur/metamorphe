@@ -106,8 +106,9 @@
     // - row of icons (ex: the views of an object); "+" (new) last, apart
     > .evo-action-menu-icons {
       > .evo-action-menu-icon-new {
+        // - apart from the views: space outside the button (its padding
+        // - stays even, so its highlight is centered on the icon)
         margin-left: auto;
-        padding-left: 12px;
         svg {
           fill: $color-link;
         }
@@ -115,6 +116,9 @@
       display: flex;
       gap: 2px;
       padding: 2px 8px;
+      > :has(+ .evo-action-menu-icon-new) {
+        margin-right: 6px;
+      }
       > button {
         display: inline-flex;
         padding: 6px;

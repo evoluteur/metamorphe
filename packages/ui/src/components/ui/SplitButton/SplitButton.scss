@@ -87,6 +87,12 @@
     border-radius: $radius;
     background-color: $bgcolor-main;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    // - line between groups of options
+    > .evo-split-sep {
+      margin: 4px 6px;
+      border: 0;
+      border-top: $border;
+    }
     > button {
       display: flex;
       align-items: center;
