@@ -3,7 +3,8 @@
  * Refresh the records of a model from its outside source (model.source, ex:
  * the GitHub repos of a user): new records are added, the others (same
  * title, ex: same repo name) updated. New values of lists (ex: languages)
- * are added to the model and to their tables.
+ * are added to the model and to their tables. Values of lists given as text
+ * (ex: a column of a Google Sheet) get their ids (new ones are added).
  */
 
 import { db } from "./db.ts";
@@ -14,6 +15,7 @@ import mm from "./model-manager.ts";
 import store from "./model-store.ts";
 import { sqlValue, type Template } from "./templates.ts";
 import { withFetchedData } from "./template-fetch.ts";
+import { lovAdd } from "./lov.ts";
 import type { Field, Model } from "./types.ts";
 
 type Row = Record<string, unknown>;
@@ -37,6 +39,26 @@ export const rowColumns = (m: Model, row: Row) => {
   });
   return { cols, values };
 };
+
+// - lov values given as text (ex: from a CSV) -> their ids (the values
+//   missing are added to the list)
+async function lovTextsToIds(m: Model, rows: Row[]) {
+  for (const f of m.fields) {
+    if (f.type !== "lov" || f.object || !f.lovTable) continue;
+    const texts = rows
+      .map((r) => r[f.id])
+      .filter((v): v is string => typeof v === "string");
+    if (!texts.length) continue;
+    const list = await lovAdd({ entity: m.id, field: f.id, names: texts });
+    const ids = new Map(list.map((l) => [String(l.text).toUpperCase(), l.id]));
+    rows.forEach((r) => {
+      const v = r[f.id];
+      if (typeof v === "string") {
+        r[f.id] = ids.get(v.trim().toUpperCase()) ?? null;
+      }
+    });
+  }
+}
 
 export async function refreshFromSource(
   entity: string,
@@ -83,6 +105,8 @@ export async function refreshFromSource(
     }
   }
 
+  await lovTextsToIds(m, rows);
+
   // - records: by their title (ex: the name of the repo)
   const pKey = m.pKey || "id";
   const keyField = m.fields.find(
@@ -98,8 +122,10 @@ export async function refreshFromSource(
     );
     const idOf = new Map(existing.map((r) => [String(r.k), r.id]));
     for (const row of rows) {
+      const k = row[keyField.id];
+      if (k === null || k === undefined || k === "") continue;
       const { cols, values } = rowColumns(m, row);
-      const id = idOf.get(String(row[keyField.id]));
+      const id = idOf.get(String(k));
       if (id !== undefined) {
         const sets = cols.map((c, i) => `"${c}"=$${i + 1}`);
         const vals = [...values];
@@ -124,10 +150,12 @@ export async function refreshFromSource(
           c.push("visibility");
           v.push("public");
         }
-        await tx.none(
-          `INSERT INTO ${t} (${c.map((x) => `"${x}"`).join(", ")}) VALUES (${v.map((_, i) => "$" + (i + 1)).join(", ")})`,
+        const r = await tx.one<{ id: unknown }>(
+          `INSERT INTO ${t} (${c.map((x) => `"${x}"`).join(", ")}) VALUES (${v.map((_, i) => "$" + (i + 1)).join(", ")}) RETURNING "${pKey}" AS id`,
           v,
         );
+        // - same title again in the source: updates this record
+        idOf.set(String(k), r.id);
         added++;
       }
     }

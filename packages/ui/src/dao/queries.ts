@@ -43,7 +43,7 @@ import {
   getModelDefs,
   getModelHistory,
   getModelSchema,
-  getGoogleSheet,
+  getUrlData,
   getCounts,
   getOpenApi,
   getDbTables,
@@ -908,10 +908,10 @@ const queries = {
 
 export default queries;
 
-// - content of a Google Sheet as CSV (import page)
-export const useGoogleSheet = () =>
+// - content of a link: Google Sheet, CSV or JSON (import page)
+export const useUrlData = () =>
   useMutation({
-    mutationFn: (url: string) => getGoogleSheet(url),
+    mutationFn: (url: string) => getUrlData(url),
   });
 
 // - number of records and comments of each object (page "My Apps")

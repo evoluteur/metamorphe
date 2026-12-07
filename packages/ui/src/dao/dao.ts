@@ -8,7 +8,6 @@
   They are consumed through the TanStack Query hooks in "src/dao/queries.ts".
 */
 
-import { parseSheetUrl, sheetCsvUrl } from "utils/googleSheet";
 import config from "config";
 import { i18n_errors } from "i18n/i18n";
 import { getModel } from "utils/moMa";
@@ -660,22 +659,16 @@ export const deleteUser = (id: number) =>
   apiDelete<{ id: number }>(`auth/users/${id}`);
 //#endregion
 
-// - content of a Google Sheet as CSV (not the API: the sheet must be shared
-//   as "Anyone with the link can view"). Throws if it can't be read.
-export const getGoogleSheet = async (
-  url: string,
-  signal?: AbortSignal,
-): Promise<string> => {
-  const ref = parseSheetUrl(url);
-  if (!ref) throw new Error("Not a Google Sheets link");
-  const response = await fetch(sheetCsvUrl(ref), { signal });
-  const text = response.ok ? await response.text() : "";
-  // - private sheets answer w/ a sign-in page (HTML)
-  if (!response.ok || /^\s*</.test(text)) {
-    throw new Error("The sheet could not be read");
-  }
-  return text;
-};
+// - content of a link (Google Sheet, CSV or JSON), read by the server (the
+//   browser can't read most links: CORS). Throws if it can't be read.
+export interface UrlData {
+  text: string;
+  format: "csv" | "json";
+  /** Name of the source (ex: "Google Sheet", "example.com") */
+  label: string;
+}
+export const getUrlData = (url: string) =>
+  apiPost<UrlData>("meta/import/url", { body: { url } });
 
 // - OpenAPI spec of the API, for some objects (default: all)
 export const getOpenApi = (models: string[] = [], signal?: AbortSignal) =>
@@ -797,7 +790,7 @@ const dao = {
   getModelVersion,
   saveModelDef,
   deleteModelDef,
-  getGoogleSheet,
+  getUrlData,
   getCounts,
   getOpenApi,
   getDbTables,

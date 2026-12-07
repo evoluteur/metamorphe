@@ -2,7 +2,9 @@
 // Import a CSV or JSON file: creates an object (model + table) from its
 // columns (JSON: the keys of its records) and adds its rows as records
 // (admin role). The format is detected from the file (name or content).
-// w/ source "sheet": the same from a Google Sheet (its link).
+// w/ source "sheet": the same from a link (Google Sheet, CSV or JSON), read
+// by the server; "Keep in sync" saves the link in the model (model.source)
+// to refresh the records later ("Fetch from ...").
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
@@ -10,9 +12,9 @@ import { useEffect, useMemo, useState, type DragEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   useAddLovValues,
-  useGoogleSheet,
   useInsertRecords,
   useSaveModelDef,
+  useUrlData,
 } from "dao/queries";
 import { ApiError } from "dao/api";
 import { i18n_import as i18n } from "i18n/i18n";
@@ -29,6 +31,7 @@ import {
   lovValues,
   type LovIds,
   checkConfig,
+  sourceColumns,
   importFieldTypes,
   inferConfig,
   type ImportConfig,
@@ -49,10 +52,30 @@ const delimiterName = (d: string) =>
 interface Loaded {
   fileName: string;
   csv: CsvData;
+  /** Read from a link (Google Sheet, CSV or JSON) */
+  url?: string;
+  /** Name of the source (ex: "Google Sheet") */
+  label?: string;
 }
 
+const isHttpUrl = (u: string) => {
+  try {
+    return /^https?:$/.test(new URL(u.trim()).protocol);
+  } catch {
+    return false;
+  }
+};
+
+// - name of the object from the link: "Sheet", or the file name (ex: wines.csv)
+const urlFileName = (u: string) =>
+  parseSheetUrl(u)
+    ? "sheet"
+    : decodeURIComponent(new URL(u.trim()).pathname.split("/").pop() || "") ||
+      "import";
+
 export interface ImportProps {
-  /** Where the data comes from: a file (CSV or JSON) or a Google Sheet */
+  /** Where the data comes from: a file (CSV or JSON) or a link (Google
+   *  Sheet, CSV or JSON) */
   source?: "file" | "sheet";
 }
 
@@ -60,8 +83,10 @@ const Import = ({ source = "file" }: ImportProps) => {
   const isSheet = source === "sheet";
   const title = isSheet ? i18n.sheetTitle : i18n.title;
   useModelsVersion();
-  const googleSheet = useGoogleSheet();
+  const urlData = useUrlData();
   const [sheetUrl, setSheetUrl] = useState("");
+  // - link: keep the records in sync w/ it (model.source)
+  const [sync, setSync] = useState(true);
   const saveModel = useSaveModelDef();
   const insertRecords = useInsertRecords();
   const addLovValues = useAddLovValues();
@@ -103,6 +128,10 @@ const Import = ({ source = "file" }: ImportProps) => {
     [config, modelsArray.length],
   );
   const problemOn = (on: string) => problems.find((p) => p.on === on);
+  const keepInSync = isSheet && sync && !!loaded?.url;
+  // - records are matched by their title when refreshed (see buildModel)
+  const included = config?.fields.filter((f) => f.include) || [];
+  const titleField = included.find((f) => f.type === "text") || included[0];
 
   const update = (patch: Partial<ImportConfig>) =>
     loaded &&
@@ -122,7 +151,12 @@ const Import = ({ source = "file" }: ImportProps) => {
   };
 
   // - rows of the text (CSV or JSON), checked
-  const loadText = (text: string, fileName: string, json: boolean) => {
+  const loadText = (
+    text: string,
+    fileName: string,
+    json: boolean,
+    from?: { url: string; label: string },
+  ) => {
     try {
       const csv = dropEmptyColumns(
         json ? parseJsonRecords(text) : parseCsv(text),
@@ -136,7 +170,7 @@ const Import = ({ source = "file" }: ImportProps) => {
         );
         setLoaded(null);
       } else {
-        setLoaded({ fileName, csv });
+        setLoaded({ fileName, csv, ...from });
       }
     } catch {
       setFileError(i18n.readError);
@@ -157,16 +191,21 @@ const Import = ({ source = "file" }: ImportProps) => {
   };
 
   const readSheet = () => {
-    if (!parseSheetUrl(sheetUrl)) {
+    const url = sheetUrl.trim();
+    if (!isHttpUrl(url)) {
       setFileError(i18n.sheetInvalid);
       setLoaded(null);
       return;
     }
     startLoad();
-    googleSheet.mutate(sheetUrl, {
-      onSuccess: (text) => loadText(text, "sheet", false),
-      onError: () => {
-        setFileError(i18n.sheetError);
+    urlData.mutate(url, {
+      onSuccess: (d) =>
+        loadText(d.text, urlFileName(url), d.format === "json", {
+          url,
+          label: d.label,
+        }),
+      onError: (err) => {
+        setFileError(err.message || i18n.sheetError);
         setLoaded(null);
       },
     });
@@ -187,7 +226,16 @@ const Import = ({ source = "file" }: ImportProps) => {
     try {
       // - the model: the server creates the table (and the empty tables of
       //   the lov fields)
-      await saveModel.mutateAsync({ model: buildModel(config), isNew: true });
+      const model = buildModel(config);
+      if (keepInSync && loaded.url) {
+        model.source = {
+          fetch: "url",
+          params: { url: loaded.url },
+          label: loaded.label || "URL",
+          columns: sourceColumns(loaded.csv, config),
+        };
+      }
+      await saveModel.mutateAsync({ model, isNew: true });
       // - the values of the lov fields: added to their tables, w/ their ids
       lovIds = await addLovValues.mutateAsync({
         entity: config.id,
@@ -258,6 +306,7 @@ const Import = ({ source = "file" }: ImportProps) => {
             message={
               <>
                 {fill(i18n.done, result.inserted, nbRows)}
+                {keepInSync && <> {fill(i18n.syncDone, loaded?.label || "")}</>}
                 {result.errors.length > 0 && (
                   <>
                     {" "}
@@ -310,7 +359,7 @@ const Import = ({ source = "file" }: ImportProps) => {
                   className="form-control"
                   type="url"
                   value={sheetUrl}
-                  placeholder="https://docs.google.com/spreadsheets/d/..."
+                  placeholder="https://docs.google.com/spreadsheets/d/... or https://.../data.csv"
                   disabled={phase === "running"}
                   onChange={(e) => setSheetUrl(e.target.value)}
                 />
@@ -318,12 +367,10 @@ const Import = ({ source = "file" }: ImportProps) => {
                   type="submit"
                   className="btn btn-primary"
                   disabled={
-                    !sheetUrl.trim() ||
-                    phase === "running" ||
-                    googleSheet.isPending
+                    !sheetUrl.trim() || phase === "running" || urlData.isPending
                   }
                 >
-                  {googleSheet.isPending ? i18n.sheetLoading : i18n.sheetLoad}
+                  {urlData.isPending ? i18n.sheetLoading : i18n.sheetLoad}
                 </button>
               </div>
               <small>{i18n.sheetHelp}</small>
@@ -522,6 +569,28 @@ const Import = ({ source = "file" }: ImportProps) => {
                     </ul>
                   }
                 />
+              )}
+              {isSheet && loaded.url && (
+                <div className="evo-import-sync">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={sync}
+                      disabled={phase === "running"}
+                      onChange={(e) => setSync(e.target.checked)}
+                    />{" "}
+                    {fill(i18n.sync, loaded.label || "")}
+                  </label>
+                  {sync && titleField && (
+                    <small>
+                      {fill(
+                        i18n.syncHelp,
+                        loaded.label || "",
+                        titleField.label,
+                      )}
+                    </small>
+                  )}
+                </div>
               )}
               <div className="evo-import-buttons">
                 <button

@@ -303,11 +303,17 @@ export const modelSchema = {
     source: {
       type: "object",
       description:
-        'Outside source of the records, to refresh them (ex: { "fetch": "github-repos", "params": { "user": "octocat" }, "label": "GitHub" }).',
+        'Outside source of the records, to refresh them (ex: { "fetch": "github-repos", "params": { "user": "octocat" }, "label": "GitHub" }, or { "fetch": "url", "params": { "url": "<Google Sheet, CSV or JSON link>" } }).',
       properties: {
         fetch: { type: "string" },
         params: { type: "object", additionalProperties: { type: "string" } },
         label: { type: "string" },
+        columns: {
+          type: "object",
+          additionalProperties: { type: "string" },
+          description:
+            'fetch "url": the column of the source for each field (field id -> column name). Default: the column named like the field (id or label).',
+        },
       },
       required: ["fetch"],
       additionalProperties: false,

@@ -583,19 +583,23 @@ export const i18n_import: Record<string, string> = {
   open: "Open {0}",
   another: "Import another file",
   saveError: "The object could not be created.",
-  // - Google Sheet
-  sheetTitle: "Google Sheet",
+  // - link: Google Sheet, CSV or JSON
+  sheetTitle: "Sheet or link",
   sheetIntro:
-    "Creates an object (model and table) from a Google Sheet, then adds its rows as records (up to {0}). The first row has the column names.",
-  sheetUrl: "Link of the sheet",
+    "Creates an object (model and table) from a Google Sheet or a CSV or JSON file on the web, then adds its rows as records (up to {0}). The first row has the column names. Keep it in sync to get the new and changed rows later.",
+  sheetUrl: "Link (Google Sheet, CSV or JSON)",
   sheetLoad: "Load",
   sheetLoading: "Loading...",
   sheetHelp:
-    'The sheet must be shared as "Anyone with the link can view". The tab in the link is imported (default: the first one).',
-  sheetInvalid: "This is not a link to a Google Sheet.",
-  sheetError:
-    'The sheet could not be read. Is it shared as "Anyone with the link can view"?',
-  sheetAnother: "Import another sheet",
+    'Google Sheet: shared as "Anyone with the link can view", the tab in the link is imported (default: the first one). GitHub file pages work too.',
+  sheetInvalid: "This is not a valid http(s) link.",
+  sheetError: "The link could not be read.",
+  sheetAnother: "Import another link",
+  sync: "Keep in sync with {0}",
+  syncHelp:
+    'Adds "Fetch from {0}" to the menu of the views: new rows are added, changed rows updated (matched by "{1}"). Records are never deleted.',
+  syncDone:
+    'To get the new and changed rows later: "Fetch from {0}" in the menu of the views.',
 };
 
 export const i18n_designer: Record<string, string> = {
@@ -614,7 +618,7 @@ export const i18n_designer: Record<string, string> = {
   import_skipped: "skipped (part of the Designer)",
   import_error: "not imported",
   importCsv: "Upload a CSV or JSON file",
-  importSheet: "Import a Google Sheet",
+  importSheet: "Import a Google Sheet or a link",
   intro:
     "Models stored on the server. Changes apply right away: new fields add columns to the tables (nothing is ever dropped).",
   notFromServer: "Models could not be loaded from the server.",

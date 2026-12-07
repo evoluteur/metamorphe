@@ -4,11 +4,13 @@
  * sample data), w/ the values asked in the Setup page ("params").
  * - "github-repos": the public repos of a GitHub user (GitHub API). Set
  *   GITHUB_TOKEN in the environment for a higher rate limit.
+ * - "url": a Google Sheet, or a CSV or JSON file on the web (url-source.ts).
  */
 
 import { CoreError } from "./errors.ts";
 import type { Template } from "./templates.ts";
 import type { Field, Model } from "./types.ts";
+import { fetchUrl, parseUrlData, urlMaxRows, urlRows } from "./url-source.ts";
 
 type Row = Record<string, unknown>;
 type Params = Record<string, string>;
@@ -143,8 +145,25 @@ const githubRepos: Fetcher = async (bp, params) => {
   return { ...bp, models, data: { [rm.id]: rows } };
 };
 
+// #region ----- Link (Google Sheet, CSV or JSON) ---------------------------
+// - lov fields: the text of the value (its id is found when saved)
+const urlData: Fetcher = async (bp, params) => {
+  const url = (params.url || "").trim();
+  if (!url) throw new CoreError('"url" is required.');
+  const m = bp.models[0];
+  const table = parseUrlData(await fetchUrl(url));
+  if (table.rows.length > urlMaxRows) {
+    throw new CoreError(
+      `The source has ${table.rows.length} rows, the limit is ${urlMaxRows}.`,
+    );
+  }
+  return { ...bp, data: { [m.id]: urlRows(m, table, m.source?.columns) } };
+};
+// #endregion
+
 export const fetchers: Record<string, Fetcher> = {
   "github-repos": githubRepos,
+  url: urlData,
 };
 
 // - the template w/ its data fetched (if it has a fetcher)

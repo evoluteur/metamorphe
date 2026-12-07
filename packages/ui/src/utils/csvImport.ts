@@ -249,6 +249,16 @@ export const buildModel = (c: ImportConfig): ModelDef => {
   } as ModelDef;
 };
 
+/** Column of the source of each included field (field id -> column name),
+ *  saved in the model to refresh the records from the link later */
+export const sourceColumns = (
+  csv: CsvData,
+  c: ImportConfig,
+): Record<string, string> =>
+  Object.fromEntries(
+    c.fields.filter((f) => f.include).map((f) => [f.id, csv.headers[f.column]]),
+  );
+
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // #region ---------------- Values ----------------

@@ -181,7 +181,13 @@ export interface ModelBase {
   dataSource?: "models" | "fields" | "json";
   // - data fetched from an outside source (ex: GitHub repos of a user), to
   //   refresh the records ("Fetch from GitHub")
-  source?: { fetch: string; params?: Record<string, string>; label?: string };
+  source?: {
+    fetch: string;
+    params?: Record<string, string>;
+    label?: string;
+    // - "url": column of the source for each field (field id -> column name)
+    columns?: Record<string, string>;
+  };
   // - actions in the menu of a record (ex: "Add to playlist")
   actions?: ModelAction[];
 }

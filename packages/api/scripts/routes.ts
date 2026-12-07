@@ -19,7 +19,7 @@ import { getOpenAPISpec } from "./openapi.ts";
 import designer from "./designer.ts";
 import dbTables from "./db-tables.ts";
 import templates from "./templates.ts";
-import { fetchFromSource } from "./source.ts";
+import { fetchFromSource, readUrl } from "./source.ts";
 import meta from "./meta-records.ts";
 import authApi from "./auth-api.ts";
 import usersApi from "./users-api.ts";
@@ -101,6 +101,8 @@ if (config.apiDesigner) {
   // - Setup: library of app templates, create apps from them (admins)
   router.get(apiPath + "meta/templates", templates.getTemplates);
   router.post(apiPath + "meta/templates/install", templates.install);
+  // - import page: content of a link (Google Sheet, CSV or JSON)
+  router.post(apiPath + "meta/import/url", readUrl);
 }
 // #endregion
 

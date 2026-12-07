@@ -106,6 +106,15 @@
       border-color: $color-red;
     }
   }
+  .evo-import-sync {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 12px 0;
+    small {
+      color: $color-text-secondary;
+    }
+  }
   .evo-import-buttons {
     display: flex;
     align-items: center;
