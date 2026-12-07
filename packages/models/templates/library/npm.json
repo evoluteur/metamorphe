@@ -1,0 +1,178 @@
+{
+ "id": "npm",
+ "name": "npm packages",
+ "description": "The packages of an npm user: versions and downloads (last day, week, month, year).",
+ "icon": "npm-package.svg",
+ "category": "Developer",
+ "params": [
+  {
+   "id": "user",
+   "label": "npm user name",
+   "placeholder": "sindresorhus"
+  }
+ ],
+ "fetch": "npm-packages",
+ "dataNote": "Packages and downloads fetched from npm",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "npm_package",
+   "active": true,
+   "position": 11,
+   "world": "npm",
+   "icon": "npm-package.svg",
+   "title": "npm packages",
+   "table": "npm_package",
+   "name": "package",
+   "namePlural": "packages",
+   "titleField": "name",
+   "defaultViewMany": "list",
+   "groups": [
+    {
+     "type": "panel",
+     "label": "Package",
+     "width": 7,
+     "fields": [
+      "name",
+      "description",
+      "version",
+      "license",
+      "keywords",
+      "npm",
+      "homepage",
+      "repository"
+     ]
+    },
+    {
+     "type": "panel",
+     "label": "Downloads",
+     "width": 5,
+     "fields": [
+      "downloads_day",
+      "downloads_week",
+      "downloads_month",
+      "downloads_year",
+      "published"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "column": "name",
+     "required": true,
+     "maxLength": 214,
+     "width": 12,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "description",
+     "type": "textmultiline",
+     "label": "Description",
+     "column": "description",
+     "width": 12,
+     "height": 3,
+     "inSearch": true
+    },
+    {
+     "id": "version",
+     "type": "text",
+     "label": "Version",
+     "column": "version",
+     "maxLength": 50,
+     "width": 6,
+     "inMany": true
+    },
+    {
+     "id": "license",
+     "type": "text",
+     "label": "License",
+     "column": "license",
+     "maxLength": 50,
+     "width": 6,
+     "inCharts": true
+    },
+    {
+     "id": "keywords",
+     "type": "text",
+     "label": "Keywords",
+     "column": "keywords",
+     "isArray": true,
+     "width": 12,
+     "inSearch": true
+    },
+    {
+     "id": "npm",
+     "type": "url",
+     "label": "npm",
+     "column": "npm",
+     "width": 12
+    },
+    {
+     "id": "homepage",
+     "type": "url",
+     "label": "Home page",
+     "column": "homepage",
+     "width": 12
+    },
+    {
+     "id": "repository",
+     "type": "url",
+     "label": "Repository",
+     "column": "repository",
+     "width": 12
+    },
+    {
+     "id": "downloads_day",
+     "type": "integer",
+     "label": "Last day",
+     "column": "downloads_day",
+     "format": "0,0",
+     "width": 3,
+     "inMany": false
+    },
+    {
+     "id": "downloads_week",
+     "type": "integer",
+     "label": "Last week",
+     "column": "downloads_week",
+     "format": "0,0",
+     "width": 3,
+     "inMany": true
+    },
+    {
+     "id": "downloads_month",
+     "type": "integer",
+     "label": "Last month",
+     "column": "downloads_month",
+     "format": "0,0",
+     "width": 3,
+     "inMany": true
+    },
+    {
+     "id": "downloads_year",
+     "type": "integer",
+     "label": "Last year",
+     "column": "downloads_year",
+     "format": "0,0",
+     "width": 3,
+     "inMany": true
+    },
+    {
+     "id": "published",
+     "type": "date",
+     "label": "Last publish",
+     "column": "published",
+     "width": 6,
+     "inMany": true
+    }
+   ],
+   "pKey": "id"
+  }
+ ],
+ "data": {},
+ "requires": []
+}

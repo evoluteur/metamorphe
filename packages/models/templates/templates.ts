@@ -19,7 +19,7 @@ export interface TemplateDef {
   // - values asked when the app is created (ex: a GitHub user name)
   params?: { id: string; label: string; placeholder?: string }[];
   // - data fetched when the app is created (instead of sample data), ex:
-  //   "github-repos" (see packages/core/src/template-fetch.ts)
+  //   "github-repos", "npm-packages" (see packages/core/src/template-fetch.ts)
   fetch?: string;
   // - where the data comes from (shown in the Setup page)
   dataNote?: string;
@@ -130,6 +130,20 @@ export const templates: TemplateDef[] = [
     params: [{ id: "user", label: "GitHub user name", placeholder: "octocat" }],
     fetch: "github-repos",
     dataNote: "Repos fetched from GitHub",
+  },
+  {
+    id: "npm",
+    name: "npm packages",
+    description:
+      "The packages of an npm user: versions and downloads (last day, week, month, year).",
+    icon: "npm-package.svg",
+    category: "Developer",
+    models: ["npm_package"],
+    params: [
+      { id: "user", label: "npm user name", placeholder: "sindresorhus" },
+    ],
+    fetch: "npm-packages",
+    dataNote: "Packages and downloads fetched from npm",
   },
 ];
 

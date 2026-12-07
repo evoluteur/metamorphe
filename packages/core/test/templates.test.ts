@@ -277,3 +277,44 @@ describe("GitHub repos (data fetched)", async () => {
     );
   });
 });
+
+describe("npm packages (template fetch)", async () => {
+  const { npmRows } = await import("../src/template-fetch.ts");
+  const days = Array.from({ length: 40 }, (_, i) => ({
+    day: `2026-01-${String((i % 28) + 1).padStart(2, "0")}`,
+    downloads: i + 1,
+  }));
+
+  it("sums the downloads of the last day, week, month and year", () => {
+    const [r] = npmRows(
+      [
+        {
+          package: {
+            name: "pkg",
+            version: "1.2.3",
+            date: "2026-01-02T10:00:00Z",
+            links: { repository: "git+https://github.com/a/pkg.git" },
+          },
+        },
+      ],
+      { pkg: days },
+    );
+    assert.equal(r.downloads_day, 40);
+    assert.equal(r.downloads_week, 34 + 35 + 36 + 37 + 38 + 39 + 40);
+    assert.equal(r.downloads_month, (11 + 40) * 15);
+    assert.equal(r.downloads_year, (40 * 41) / 2);
+    assert.equal(r.published, "2026-01-02");
+    assert.equal(r.repository, "https://github.com/a/pkg");
+    assert.equal(r.npm, "https://www.npmjs.com/package/pkg");
+  });
+
+  it("uses the downloads of the search when the API has none", () => {
+    const [r] = npmRows([
+      { package: { name: "p" }, downloads: { weekly: 5, monthly: 20 } },
+    ]);
+    assert.equal(r.downloads_week, 5);
+    assert.equal(r.downloads_month, 20);
+    assert.equal(r.downloads_day, null);
+    assert.equal(r.downloads_year, null);
+  });
+});

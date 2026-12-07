@@ -4,6 +4,8 @@
  * sample data), w/ the values asked in the Setup page ("params").
  * - "github-repos": the public repos of a GitHub user (GitHub API). Set
  *   GITHUB_TOKEN in the environment for a higher rate limit.
+ * - "npm-packages": the packages of an npm user, w/ their downloads (npm
+ *   registry and downloads API).
  * - "url": a Google Sheet, or a CSV or JSON file on the web (url-source.ts).
  */
 
@@ -145,6 +147,150 @@ const githubRepos: Fetcher = async (bp, params) => {
   return { ...bp, models, data: { [rm.id]: rows } };
 };
 
+// #region ----- npm packages -----------------------------------------------
+
+export interface NpmSearchObject {
+  package: {
+    name: string;
+    version?: string;
+    description?: string | null;
+    keywords?: string[];
+    date?: string;
+    license?: string;
+    links?: { npm?: string; homepage?: string; repository?: string };
+    maintainers?: { username?: string }[];
+  };
+  // - downloads given by the search (fallback if the downloads API fails)
+  downloads?: { weekly?: number; monthly?: number };
+}
+
+// - downloads of a package, one value per day (oldest first)
+export type NpmDailyDownloads = { day: string; downloads: number }[];
+
+const npmUserRegex = /^[a-z0-9][a-z0-9._-]{0,213}$/i;
+const npmMaxPackages = 250;
+
+// - git+https://github.com/a/b.git -> https://github.com/a/b
+const repoUrl = (u?: string) =>
+  u
+    ? u
+        .replace(/^git\+/, "")
+        .replace(/^git:\/\//, "https://")
+        .replace(/\.git$/, "")
+    : null;
+
+const sumLast = (days: NpmDailyDownloads, n: number) =>
+  days.slice(-n).reduce((t, d) => t + (d.downloads || 0), 0);
+
+// - packages of the search and their downloads -> rows of "npm_package"
+export function npmRows(
+  objects: NpmSearchObject[],
+  downloads: Record<string, NpmDailyDownloads | null> = {},
+): Row[] {
+  return objects.map(({ package: p, downloads: dl }) => {
+    const days = downloads[p.name];
+    return {
+      name: p.name,
+      description: p.description || null,
+      version: p.version || null,
+      keywords: p.keywords?.length ? p.keywords : null,
+      license: p.license || null,
+      published: day(p.date),
+      npm: p.links?.npm || `https://www.npmjs.com/package/${p.name}`,
+      homepage: p.links?.homepage || null,
+      repository: repoUrl(p.links?.repository),
+      downloads_day: days?.length ? days[days.length - 1].downloads : null,
+      downloads_week: days?.length ? sumLast(days, 7) : (dl?.weekly ?? null),
+      downloads_month: days?.length ? sumLast(days, 30) : (dl?.monthly ?? null),
+      downloads_year: days?.length ? sumLast(days, 365) : null,
+    };
+  });
+}
+
+async function getJson(url: string, what: string): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: { "User-Agent": "metamorphe" } });
+  } catch (err) {
+    throw new CoreError(
+      `Could not reach ${what} (${(err as Error).message}).`,
+      502,
+    );
+  }
+  if (!res.ok) throw new CoreError(`${what} error (${res.status}).`, 502);
+  return res.json();
+}
+
+async function fetchNpmPackages(user: string): Promise<NpmSearchObject[]> {
+  const objects: NpmSearchObject[] = [];
+  // - 250 per page (the max of the search)
+  for (let from = 0; from < npmMaxPackages * 4; from += npmMaxPackages) {
+    const url = `https://registry.npmjs.org/-/v1/search?text=maintainer:${encodeURIComponent(user)}&size=${npmMaxPackages}&from=${from}`;
+    const r = (await getJson(url, "the npm registry")) as {
+      objects?: NpmSearchObject[];
+      total?: number;
+    };
+    const list = r.objects || [];
+    objects.push(...list);
+    if (list.length < npmMaxPackages || objects.length >= (r.total || 0)) {
+      break;
+    }
+  }
+  // - only the packages the user maintains (the search is a text search)
+  const u = user.toLowerCase();
+  return objects.filter(
+    (o) =>
+      !o.package.maintainers ||
+      o.package.maintainers.some((x) => x.username?.toLowerCase() === u),
+  );
+}
+
+// - daily downloads of the last year (null if not available)
+async function fetchNpmDownloads(
+  name: string,
+): Promise<NpmDailyDownloads | null> {
+  try {
+    const r = (await getJson(
+      `https://api.npmjs.org/downloads/range/last-year/${name}`,
+      "the npm downloads API",
+    )) as { downloads?: NpmDailyDownloads };
+    return Array.isArray(r.downloads) ? r.downloads : null;
+  } catch {
+    return null;
+  }
+}
+
+const npmPackages: Fetcher = async (bp, params) => {
+  const user = (params.user || "").trim();
+  if (!npmUserRegex.test(user)) {
+    throw new CoreError(`Invalid npm user name: "${params.user || ""}".`);
+  }
+  const objects = await fetchNpmPackages(user);
+  if (!objects.length) {
+    throw new CoreError(`No npm packages found for "${user}".`, 404);
+  }
+  // - downloads: 5 packages at a time
+  const downloads: Record<string, NpmDailyDownloads | null> = {};
+  for (let i = 0; i < objects.length; i += 5) {
+    const batch = objects.slice(i, i + 5).map((o) => o.package.name);
+    const res = await Promise.all(batch.map(fetchNpmDownloads));
+    batch.forEach((n, j) => (downloads[n] = res[j]));
+  }
+  const rm = bp.models[0];
+  const models = bp.models.map((m: Model) =>
+    m === rm
+      ? {
+          ...m,
+          ...(m.source ? {} : { title: `npm: ${user}` }),
+          // - to refresh the packages later ("Fetch from npm")
+          source: { fetch: "npm-packages", params: { user }, label: "npm" },
+        }
+      : m,
+  );
+  return { ...bp, models, data: { [rm.id]: npmRows(objects, downloads) } };
+};
+// #endregion
+
 // #region ----- Link (Google Sheet, CSV or JSON) ---------------------------
 // - lov fields: the text of the value (its id is found when saved)
 const urlData: Fetcher = async (bp, params) => {
@@ -163,6 +309,7 @@ const urlData: Fetcher = async (bp, params) => {
 
 export const fetchers: Record<string, Fetcher> = {
   "github-repos": githubRepos,
+  "npm-packages": npmPackages,
   url: urlData,
 };
 
