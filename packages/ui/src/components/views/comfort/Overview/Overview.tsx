@@ -4,13 +4,13 @@ import { Link, useParams } from "react-router-dom";
 import Icon from "components/ui/Icon/Icon";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
-import { fieldInCharts, fieldTypes as ft } from "utils/dico";
+import { chartCountFields, fieldInCharts, fieldTypes as ft } from "utils/dico";
 import { views } from "utils/dicoViews";
 import { childObjects } from "components/shell/SideBar/appMenus";
 import { capitalize } from "utils/format";
 import { lcWrite, lcRead } from "utils/localStorage";
 import ErrorBoundary from "components/ErrorBoundary";
-import { i18n_actions as i18n } from "i18n/i18n";
+import { i18n_actions as i18n, i18n_charts } from "i18n/i18n";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Chart from "components/views/analytics/Charts/Chart";
 import SearchBox from "./SearchBox";
@@ -100,7 +100,12 @@ const Overview = () => {
   const [pickedFid, setPickedFid] = useState<string | null>(() =>
     lcRead(lcKeyOf(curEntity)),
   );
-  const chartFields = curModel?.fields.filter(fieldInCharts) || [];
+  // - fields of the graph, and the number of records of each collection
+  //   (ex: the albums of the artists)
+  const chartFields = [
+    ...(curModel?.fields.filter(fieldInCharts) || []),
+    ...chartCountFields(curModel, (t) => i18n_charts.countOf.replace("{0}", t)),
+  ];
   // - default graph: the first list of values, else the first number, else
   //   the first field of the charts
   const defaultChartField =

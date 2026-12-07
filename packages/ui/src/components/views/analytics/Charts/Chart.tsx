@@ -14,6 +14,7 @@ import ChartDrill from "./ChartDrill";
 import BarsBy from "./BarsBy";
 import ChartTableBy from "./ChartTableBy";
 import { getModel } from "utils/moMa";
+import { isChartCount } from "utils/dico";
 import Icon from "components/ui/Icon/Icon";
 import SplitButton from "components/ui/SplitButton/SplitButton";
 import { i18n_charts, i18n_actions, i18n_errors } from "i18n/i18n";
@@ -121,9 +122,13 @@ const Chart = ({
   // - second field ("_by"): the counts split by its values
   const byId = query?._by ? String(query._by) : "";
   const byField = byId ? getModel(entity)?.fieldsH?.[byId] || null : null;
-  const linkOf = (d: ChartDatum) => chartLink(entity, field, query, d, byField);
+  // - number of records of a collection: no records to show for a value
+  //   (the lists can't filter on it)
+  const isCount = isChartCount(field);
+  const linkOf = (d: ChartDatum) =>
+    isCount ? null : chartLink(entity, field, query, d, byField);
   const onClickDatum = (d: ChartDatum) => {
-    if (String(d.id) !== chartOtherId) setDrill(d);
+    if (!isCount && String(d.id) !== chartOtherId) setDrill(d);
   };
 
   const params = {

@@ -6,7 +6,7 @@ https://github.com/evoluteur/evolutility-ui-react
 
 // Helpers for models
 
-import type { Field, FieldType } from "types/model";
+import type { Field, FieldType, Model } from "types/model";
 
 // - Supported field types
 const ft = {
@@ -122,3 +122,23 @@ const dico = {
 };
 
 export default dico;
+
+// - charts of the number of records of a collection of each record (ex: the
+// - albums of each artist): "fields" w/ the id "_count_{collection id}"
+export const chartCountPrefix = "_count_";
+export const isChartCount = (f: Field | null | undefined) =>
+  !!f?.id?.startsWith(chartCountPrefix);
+export const chartCountFields = (
+  m: Model | null | undefined,
+  label: (title: string) => string,
+): Field[] =>
+  (m?.collections || [])
+    .filter((c) => c.object || c.column)
+    .map(
+      (c) =>
+        ({
+          id: chartCountPrefix + c.id,
+          type: ft.int,
+          label: label(c.title || c.id),
+        }) as Field,
+    );

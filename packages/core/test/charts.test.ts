@@ -144,3 +144,23 @@ describe("SQLchartField", () => {
     assert.ok(!sql!.includes("WHERE"));
   });
 });
+
+describe("SQLchartField: number of records of a collection", () => {
+  const album = getModel("album")!;
+  it("counts the records of the collection of each record", () => {
+    const { sql, errorMessage } = chartsModule.SQLchartField(
+      album,
+      "_count_music_track",
+    );
+    assert.ok(!errorMessage, `unexpected error: ${errorMessage}`);
+    assert.ok(sql!.includes('FROM "'));
+    assert.ok(sql!.includes('"music_track" AS c1'));
+    assert.ok(sql!.includes("c1.album_id") || sql!.includes('c1."album_id"'));
+    // - a number: by value or by range
+    assert.ok(sql!.includes("::numeric AS v"));
+  });
+  it("refuses unknown collections", () => {
+    const r = chartsModule.SQLchartField(album, "_count_nope");
+    assert.equal(r.errorCode, 404);
+  });
+});

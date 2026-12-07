@@ -17,7 +17,9 @@ import { lovTextIsPii } from "./pii.ts";
 import { sqlFilters } from "./list.ts";
 import config from "./config.ts";
 import { sqlVisibility, viewerOf, type Viewer } from "./visibility.ts";
-import type { Model } from "./types.ts";
+import { sqlNotDeleted } from "./soft-delete.ts";
+import { sqlCollecLink } from "./collec-link.ts";
+import type { Collection, Field, Model } from "./types.ts";
 
 const schema = '"' + (config.schema || "metamorphe") + '"',
   defaultPageSize = config.pageSize || 50;
@@ -29,6 +31,9 @@ export const chartMaxValues = 12;
 // - numbers by range: about this number of ranges
 const chartBuckets = 10;
 export const chartOtherId = "_other";
+// - "field" of a chart: the number of records of a collection of each record
+// - (ex: "_count_music_album": the albums of each artist)
+export const chartCountPrefix = "_count_";
 
 // - returns data for a single chart
 // - sample REST url: http://localhost:2000/api/v1/todo/chart/category
@@ -78,7 +83,15 @@ export function SQLchartField(
   const sqlCount = "count(*)::integer AS value";
   let sql: string;
 
-  const f = m.fieldsH![fid];
+  // - number of records of a collection: a number "field"
+  const collec: Collection | undefined = fid.startsWith(chartCountPrefix)
+    ? m.collections?.find(
+        (c) => chartCountPrefix + c.id === fid && c.table && c.column,
+      )
+    : undefined;
+  const f: Field | undefined = collec
+    ? ({ id: fid, type: ft.int, column: fid, label: fid } as Field)
+    : m.fieldsH![fid];
   if (!f) {
     return { errorMessage: `Field not found: "${fid}".`, errorCode: 404 };
   }
@@ -90,7 +103,7 @@ export function SQLchartField(
     };
   }
   // - not on personal information (pii), not even as the labels of a lov
-  if (!fieldInCharts(f) || lovTextIsPii(f)) {
+  if (!collec && (!fieldInCharts(f) || lovTextIsPii(f))) {
     return {
       errorMessage: `Field "${fid}" not allowed in Charts.`,
       errorCode: 400,
@@ -129,7 +142,22 @@ export function SQLchartField(
   }
   const sqlBy = `${byId} AS by_id, ${byLabel} AS by_label`;
 
-  const col = `t1."${f.column}"`,
+  // - collection: its number of records (only the ones the user can see)
+  let colCount = "";
+  if (collec) {
+    const visC =
+      collec.object && getModel(collec.object)
+        ? sqlVisibility(viewer, params, "c1")
+        : null;
+    const delC = sqlNotDeleted(collec.object, "c1");
+    colCount =
+      `(SELECT count(*) FROM ${schema}."${collec.table}" AS c1` +
+      ` WHERE ${sqlCollecLink(collec, "c1", "t1." + m.pKey)}` +
+      (visC ? " AND " + visC : "") +
+      (delC ? " AND " + delC : "") +
+      ")";
+  }
+  const col = colCount || `t1."${f.column}"`,
     sqlFrom = " FROM " + m.schemaTable + " AS t1" + byJoin;
   const sqlAnd = (w: string) => (sqlWhere ? sqlWhere + " AND " : " WHERE ") + w;
 

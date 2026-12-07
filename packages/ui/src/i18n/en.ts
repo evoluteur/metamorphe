@@ -257,6 +257,7 @@ export const i18n_upload: Record<string, string> = {
 
 // --- charts ---
 export const i18n_charts: Record<string, string> = {
+  countOf: "Number of {0}",
   dash: "{0} Dashboard",
   nocharts: "No default charts, the object doesn't have numeric fields.",
   total: "Total",
