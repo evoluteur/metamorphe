@@ -188,3 +188,32 @@
     }
   }
 }
+
+// - small icons above the title: List and Graph
+.evo-page-header .view-switch {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 2px;
+  a {
+    display: inline-flex;
+    padding: 2px;
+    border: solid 1px transparent;
+    border-radius: 4px;
+    line-height: 0;
+    svg {
+      width: 16px;
+      height: 16px;
+      fill: $color-icon;
+    }
+    &:hover svg {
+      fill: $color-icon-hover;
+    }
+    &.active {
+      border-color: $color-icon-active;
+      cursor: default;
+      svg {
+        fill: $color-text;
+      }
+    }
+  }
+}
