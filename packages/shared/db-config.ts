@@ -32,7 +32,8 @@ export interface DbConfig {
 }
 
 export const dbConfig: DbConfig = {
-  connectionString: process.env.DATABASE_URL,
+  // - required: checked w/ the other settings in core (env.ts)
+  connectionString: process.env.DATABASE_URL || "",
   schema: process.env.DB_SCHEMA || "morphe",
 
   wWhoIs: true,

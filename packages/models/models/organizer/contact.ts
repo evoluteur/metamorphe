@@ -200,13 +200,13 @@ export const contact = {
       type: "panel",
       label: "Identity",
       width: 7,
-      fields: ["lastname", "firstname", "jobtitle", "company", "email"],
+      fields: ["lastname", "firstname", "jobtitle", "company", "email", "web"],
     },
     {
       type: "panel",
       label: "Contact Info",
       width: 5,
-      fields: ["mobile", "phonework", "phonehome", "web", "linkedin", "github"],
+      fields: ["mobile", "phonework", "phonehome", "linkedin", "github"],
     },
     // - tabs (Identity and Contact Info above them)
     { type: "tab", label: "Address" },

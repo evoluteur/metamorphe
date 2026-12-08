@@ -6,6 +6,10 @@
 import pgPromise from "pg-promise";
 import config from "./config.ts";
 import logger from "./logger.ts";
+import { checkEnv } from "./env.ts";
+
+// - stop now w/ a clear message if a setting is missing or wrong
+checkEnv();
 
 const pgp = pgPromise();
 

@@ -11,14 +11,15 @@ import pkg from "../../package.json" with { type: "json" };
 
 // #region  ---- helpers -------------------------------------------------------------------
 
+// - database url w/o its password (any form: w/ or w/o user, password, port)
 function maskedConnection() {
-  const conn = config.connectionString || "";
-  const s = conn.split(":");
-  if (s.length > 1) {
-    s[2] = `(SECRET)${s[2].substring(s[2].indexOf("@"))}`;
-    return s.join(":");
+  try {
+    const u = new URL(config.connectionString || "");
+    if (u.password) u.password = "(SECRET)";
+    return u.toString();
+  } catch {
+    return "N/A";
   }
-  return "N/A";
 }
 
 const pubConnection = maskedConnection();
