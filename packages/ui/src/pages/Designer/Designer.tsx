@@ -24,6 +24,8 @@ import {
   i18n_setup,
 } from "i18n/i18n";
 
+import { pixPath } from "utils/format";
+
 import "./Designer.scss";
 
 const Designer = () => {
@@ -113,23 +115,31 @@ const Designer = () => {
   return (
     <div className="evo-designer evo-designer-home">
       <h1 className="page-title">{i18n.title}</h1>
-      <div className="evo-designer-links">
+      <div className="evo-designer-links evo-icon-links">
         <ul>
           <li>
-            <Link to="/setup">{i18n_setup.title}</Link>
+            <Link to="/setup">
+              <img className="e-icon" src={pixPath + "template.svg"} alt="" />
+              <span>{i18n_setup.title}</span>
+            </Link>
           </li>
           <li>
             <Link to="/import" title={i18n_import.title}>
-              {i18n.importCsv}
+              <img className="e-icon" src={pixPath + "import.svg"} alt="" />
+              <span>{i18n.importCsv}</span>
             </Link>
           </li>
           <li>
             <Link to="/import/sheet" title={i18n_import.sheetTitle}>
-              {i18n.importSheet}
+              <img className="e-icon" src={pixPath + "sheet.svg"} alt="" />
+              <span>{i18n.importSheet}</span>
             </Link>
           </li>
           <li>
-            <Link to="/designer/map-table">{i18n_mapTable.title}</Link>
+            <Link to="/designer/map-table">
+              <img className="e-icon" src={pixPath + "db-table.svg"} alt="" />
+              <span>{i18n_mapTable.title}</span>
+            </Link>
           </li>
         </ul>
         <ul>
@@ -140,7 +150,8 @@ const Designer = () => {
               onClick={exportModels}
               disabled={exporting}
             >
-              {i18n.exportModels}
+              <img className="e-icon" src={pixPath + "export.svg"} alt="" />
+              <span>{i18n.exportModels}</span>
             </button>
           </li>
           <li>
@@ -150,7 +161,8 @@ const Designer = () => {
               onClick={() => fileRef.current?.click()}
               disabled={importing}
             >
-              {importing ? i18n.importing : i18n.importModels}
+              <img className="e-icon" src={pixPath + "import.svg"} alt="" />
+              <span>{importing ? i18n.importing : i18n.importModels}</span>
             </button>
             <input
               ref={fileRef}
@@ -166,7 +178,10 @@ const Designer = () => {
           </li>
 
           <li>
-            <Link to="/apps/evol_model/list">{i18n.models}</Link>
+            <Link to="/apps/evol_model/list">
+              <img className="e-icon" src={pixPath + "doc/model.svg"} alt="" />
+              <span>{i18n.models}</span>
+            </Link>
           </li>
         </ul>
       </div>

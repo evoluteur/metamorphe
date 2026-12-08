@@ -94,3 +94,25 @@
     color: $color-text-secondary;
   }
 }
+
+// - links w/ icons (as in the left nav bar): Designer and Admin home pages
+.evo-designer-home .evo-icon-links {
+  &,
+  ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  li {
+    margin: 6px 0;
+  }
+  a,
+  .evo-designer-export {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .e-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
