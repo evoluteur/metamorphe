@@ -9,7 +9,7 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=../../.env --watch ./bin/www.ts",
-    "user:add": "node scripts/setup/user-add.ts",
+    "user:add": "node --env-file-if-exists=../../.env scripts/setup/user-add.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "test:watch": "node --test \"test/**/*.test.ts\" --watch",
     "typecheck": "tsc --noEmit",

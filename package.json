@@ -19,7 +19,7 @@
     "codegen": "npm run codegen -w @metamorphe/models",
     "db:create": "npm run db:create -w @metamorphe/models",
     "db:migrate": "npm run db:migrate -w @metamorphe/models",
-    "user:add": "node packages/api/scripts/setup/user-add.ts",
+    "user:add": "node --env-file-if-exists=.env packages/api/scripts/setup/user-add.ts",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test -w @metamorphe/core && npm test -w @metamorphe/api && npm test -w @metamorphe/mcp && npm run test:run -w @metamorphe/ui",
     "lint": "npm run lint -w @metamorphe/ui"
