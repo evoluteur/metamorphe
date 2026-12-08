@@ -12,6 +12,7 @@ import rateLimit from "express-rate-limit";
 import logger from "./utils/logger.ts";
 import { badRequest } from "./utils/errors.ts";
 import { verifyGoogleToken } from "./utils/google.ts";
+import loginLock from "./utils/login-lock.ts";
 import auth, {
   authConfig,
   meColumns,
@@ -31,6 +32,11 @@ export const loginLimiter = rateLimit({
   message: { error: "Too many failed logins, try again later." },
 });
 
+const tooManyFailures = (res: Response, ms: number) => {
+  res.setHeader("Retry-After", String(Math.ceil(ms / 1000)));
+  return badRequest(res, "Too many failed logins, try again later.", 429);
+};
+
 // - POST auth/login { email, password } ("email": the email or the name)
 export async function login(req: Request, res: Response) {
   logger.logReq("LOGIN", req);
@@ -43,11 +49,21 @@ export async function login(req: Request, res: Response) {
   ) {
     return badRequest(res, "Email (or name) and password are required.");
   }
+  // - account locked after failed logins (see utils/login-lock.ts): same
+  // - answer as the IP limit, the password is not checked
+  const lockedMs = loginLock.lockedFor(email);
+  if (lockedMs) return tooManyFailures(res, lockedMs);
   try {
     const r = await auth.login(email, password);
     if (!r) {
+      const lockMs = loginLock.loginFailed(email);
+      if (lockMs) {
+        logger.logError(`Login locked for ${lockMs / 60000} min: "${email}".`);
+        return tooManyFailures(res, lockMs);
+      }
       return badRequest(res, "Invalid login or password.", 401);
     }
+    loginLock.loginSucceeded(email);
     res.setHeader("Set-Cookie", sessionCookie(r.token, r.maxAgeSec));
     return res.json({ user: r.user });
   } catch (err) {

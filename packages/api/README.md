@@ -810,7 +810,7 @@ PATCH  /auth/users/{id}  { "name", "role", "active", "password", "resetPassword"
 DELETE /auth/users/{id}
 ```
 
-Requests without the role needed are refused with a 401 error (not logged in) or 403 (logged in, but role too low). After 10 failed logins in 15 minutes, logins from that IP address are refused for a while.
+Requests without the role needed are refused with a 401 error (not logged in) or 403 (logged in, but role too low). After 10 failed logins in 15 minutes, logins from that IP address are refused for a while. After 10 failed logins in a row for the same account (from any IP), its password login is locked for 15 minutes, then 30 minutes, 1 hour... (doubled each time, up to 24 hours); a successful login resets the count. "Sign in with Google" is not locked. Locks are kept in memory (a restart clears them).
 
 To disable login (all requests are allowed), set `{ auth: { enabled: false } }` in the configuration.
 
