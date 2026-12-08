@@ -110,6 +110,13 @@ export const templates: TemplateDef[] = [
     category: "Spirituality",
     models: ["tarot"],
   },
+  {
+    id: "chakras",
+    name: "Chakras",
+    description: "The 7 main chakras w/ their colors, elements and meanings.",
+    category: "Spirituality",
+    models: ["chakra"],
+  },
   // - Fitness
   {
     id: "gym",

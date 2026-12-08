@@ -1,0 +1,444 @@
+{
+ "id": "chakras",
+ "name": "Chakras",
+ "description": "The 7 main chakras w/ their colors, elements and meanings.",
+ "icon": "chakra.svg",
+ "category": "Spirituality",
+ "version": "0.3.0",
+ "models": [
+  {
+   "id": "chakra",
+   "oid": 151,
+   "active": true,
+   "position": 73,
+   "world": "spirituality",
+   "icon": "chakra.svg",
+   "title": "Chakras",
+   "table": "spirit_chakra",
+   "name": "chakra",
+   "namePlural": "chakras",
+   "titleField": "name",
+   "noStats": true,
+   "groups": [
+    {
+     "type": "panel",
+     "label": "Chakra",
+     "width": 12,
+     "fields": [
+      "name",
+      "sanskrit",
+      "position",
+      "color",
+      "colors",
+      "motto",
+      "element",
+      "sense",
+      "mantra",
+      "petals"
+     ]
+    },
+    {
+     "type": "tab",
+     "label": "Meaning"
+    },
+    {
+     "type": "panel",
+     "label": "Meaning",
+     "width": 12,
+     "fields": [
+      "lesson",
+      "powers",
+      "governs_physical",
+      "governs_mental",
+      "governs_emotional",
+      "governs_spiritual",
+      "symbol",
+      "description"
+     ]
+    },
+    {
+     "type": "tab",
+     "label": "Body"
+    },
+    {
+     "type": "panel",
+     "label": "Body",
+     "width": 12,
+     "fields": [
+      "gland",
+      "body_parts"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "name",
+     "type": "text",
+     "label": "Name",
+     "column": "name",
+     "required": true,
+     "maxLength": 50,
+     "width": 4,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "sanskrit",
+     "type": "text",
+     "label": "Sanskrit name",
+     "column": "sanskrit",
+     "maxLength": 50,
+     "width": 4,
+     "inMany": true,
+     "inSearch": true
+    },
+    {
+     "id": "position",
+     "type": "integer",
+     "label": "Position",
+     "help": "From the base of the spine (1) to the top of the head (7).",
+     "column": "position",
+     "min": 1,
+     "max": 7,
+     "required": true,
+     "width": 2,
+     "inMany": true
+    },
+    {
+     "id": "color",
+     "type": "color",
+     "label": "Color",
+     "column": "color",
+     "maxLength": 7,
+     "width": 2,
+     "inMany": true
+    },
+    {
+     "id": "colors",
+     "type": "text",
+     "label": "Colors",
+     "column": "colors",
+     "maxLength": 100,
+     "width": 6
+    },
+    {
+     "id": "motto",
+     "type": "text",
+     "label": "Motto",
+     "column": "motto",
+     "maxLength": 50,
+     "width": 6,
+     "inMany": true
+    },
+    {
+     "id": "element",
+     "type": "lov",
+     "label": "Element",
+     "column": "element_id",
+     "lovTable": "spirit_chakra_element",
+     "list": [
+      {
+       "id": 1,
+       "text": "Earth"
+      },
+      {
+       "id": 2,
+       "text": "Water"
+      },
+      {
+       "id": 3,
+       "text": "Fire"
+      },
+      {
+       "id": 4,
+       "text": "Air"
+      },
+      {
+       "id": 5,
+       "text": "Ether"
+      },
+      {
+       "id": 6,
+       "text": "Inner sound"
+      },
+      {
+       "id": 7,
+       "text": "Inner light"
+      }
+     ],
+     "width": 3,
+     "inMany": true
+    },
+    {
+     "id": "sense",
+     "type": "text",
+     "label": "Sense",
+     "column": "sense",
+     "maxLength": 50,
+     "width": 3
+    },
+    {
+     "id": "mantra",
+     "type": "text",
+     "label": "Mantra",
+     "help": "Seed syllable (bija mantra).",
+     "column": "mantra",
+     "maxLength": 50,
+     "width": 3
+    },
+    {
+     "id": "petals",
+     "type": "integer",
+     "label": "Lotus petals",
+     "column": "petals",
+     "width": 3
+    },
+    {
+     "id": "gland",
+     "type": "text",
+     "label": "Gland",
+     "column": "gland",
+     "maxLength": 50,
+     "width": 6,
+     "inSearch": true
+    },
+    {
+     "id": "body_parts",
+     "type": "text",
+     "label": "Body parts",
+     "column": "body_parts",
+     "maxLength": 200,
+     "width": 6,
+     "inSearch": true
+    },
+    {
+     "id": "lesson",
+     "type": "text",
+     "label": "Key lesson",
+     "column": "lesson",
+     "maxLength": 200,
+     "width": 12
+    },
+    {
+     "id": "powers",
+     "type": "text",
+     "label": "Powers and functions",
+     "column": "powers",
+     "maxLength": 200,
+     "width": 12,
+     "inSearch": true
+    },
+    {
+     "id": "governs_physical",
+     "type": "text",
+     "label": "Physical",
+     "column": "governs_physical",
+     "maxLength": 100,
+     "width": 6
+    },
+    {
+     "id": "governs_mental",
+     "type": "text",
+     "label": "Mental",
+     "column": "governs_mental",
+     "maxLength": 100,
+     "width": 6
+    },
+    {
+     "id": "governs_emotional",
+     "type": "text",
+     "label": "Emotional",
+     "column": "governs_emotional",
+     "maxLength": 100,
+     "width": 6
+    },
+    {
+     "id": "governs_spiritual",
+     "type": "text",
+     "label": "Spiritual",
+     "column": "governs_spiritual",
+     "maxLength": 100,
+     "width": 6
+    },
+    {
+     "id": "symbol",
+     "type": "text",
+     "label": "Symbol",
+     "column": "symbol",
+     "maxLength": 200,
+     "width": 12
+    },
+    {
+     "id": "description",
+     "type": "textmultiline",
+     "label": "Description",
+     "column": "description",
+     "maxLength": 2000,
+     "width": 12,
+     "height": 4,
+     "inSearch": true
+    }
+   ],
+   "pKey": "id"
+  }
+ ],
+ "data": {
+  "chakra": [
+   {
+    "name": "Base",
+    "sanskrit": "Muladhara",
+    "position": 1,
+    "color": "#d32f2f",
+    "colors": "Red, Black (secondary color).",
+    "motto": "I Am",
+    "element": 1,
+    "sense": "Smell",
+    "mantra": "Lang",
+    "petals": 4,
+    "gland": "Adrenal glands",
+    "body_parts": "kidneys, spinal column",
+    "lesson": "Learning to relate to your physical environment.",
+    "powers": "Survival, grounding, sexuality (for men), stability.",
+    "governs_physical": "governs sexuality",
+    "governs_mental": "governs stability",
+    "governs_emotional": "governs sensuality",
+    "governs_spiritual": "governs a sense of security",
+    "symbol": "Muladhara is symbolized by a lotus with four petals and the color red.",
+    "description": "Muladhara or root chakra is related to instinct, security, survival and also to basic human potentiality. Key issues involve sexuality, lust and obsession."
+   },
+   {
+    "name": "Sacral",
+    "sanskrit": "Svadhisthana",
+    "position": 2,
+    "color": "#f57c00",
+    "colors": "Orange, Gold, Amber.",
+    "motto": "I Feel",
+    "element": 2,
+    "sense": "Taste",
+    "mantra": "Vang",
+    "petals": 6,
+    "gland": "Gonads",
+    "body_parts": "reproductive system",
+    "lesson": "Learning to relate to others.",
+    "powers": "Creativity, sexual energy (for women), desire, pleasure, stability, self confidence, well-being.",
+    "governs_physical": "governs reproduction",
+    "governs_mental": "governs creativity",
+    "governs_emotional": "governs joy",
+    "governs_spiritual": "governs enthusiasm",
+    "symbol": "The Sacral Chakra is symbolized by a lotus with six petals, and corresponds to the color orange.",
+    "description": "The key issues involving Svadisthana are relationships, violence, addictions, basic emotional needs, and pleasure."
+   },
+   {
+    "name": "Solar plexus",
+    "sanskrit": "Manipura",
+    "position": 3,
+    "color": "#fbc02d",
+    "colors": "Yellow, Gold.",
+    "motto": "I Do",
+    "element": 3,
+    "sense": "Sight",
+    "mantra": "Rang",
+    "petals": 10,
+    "gland": "Pancreas",
+    "body_parts": "stomach, liver, nervous system and gall bladder",
+    "lesson": "Learning to relate to yourself.",
+    "powers": "Will, determination, assertion, personal power, laughter, joy, anger.",
+    "governs_physical": "governs digestion",
+    "governs_mental": "governs personal power",
+    "governs_emotional": "governs expansiveness",
+    "governs_spiritual": "all matters of growth",
+    "symbol": "Symbolised by a lotus with ten petals. The color that corresponds to Manipura is yellow.",
+    "description": "Manipura is related to the metabolic and digestive systems. Key issues governed by Manipura are issues of personal power, fear, anxiety, opinion-formation, introversion, and transition from simple or base emotions to complex."
+   },
+   {
+    "name": "Heart",
+    "sanskrit": "Anahata",
+    "position": 4,
+    "color": "#388e3c",
+    "colors": "Green, Pink (secondary color).",
+    "motto": "I Love",
+    "element": 4,
+    "sense": "Touch",
+    "mantra": "Yang",
+    "petals": 12,
+    "gland": "Thymus gland",
+    "body_parts": "heart, blood and circulatory system",
+    "lesson": "Learning to feel love.",
+    "powers": "Love, wisdom, stability, perseverance, mental patience and equilibrium, or pleasure, compassion.",
+    "governs_physical": "governs circulation",
+    "governs_mental": "governs passion",
+    "governs_emotional": "governs unconditional love for the self and others",
+    "governs_spiritual": "governs devotion",
+    "symbol": "Anahata is symbolised by a lotus flower with twelve petals. Anahata is related to the colors green or pink.",
+    "description": "Anahata involves complex emotions, compassion, tenderness, unconditional love, equilibrium, rejection and well being."
+   },
+   {
+    "name": "Throat",
+    "sanskrit": "Vishuddha",
+    "position": 5,
+    "color": "#29b6f6",
+    "colors": "Sky blue, Silver, Turquoise.",
+    "motto": "I Speak",
+    "element": 5,
+    "sense": "Hearing",
+    "mantra": "Hang",
+    "petals": 16,
+    "gland": "Thyroid gland",
+    "body_parts": "thyroid, lungs, bronchial and vocal apparatus",
+    "lesson": "Learning to express your true self.",
+    "powers": "Creativity, communication, expression, eloquence, intuition, synthesis.",
+    "governs_physical": "governs communication",
+    "governs_mental": "governs fluent thought",
+    "governs_emotional": "governs independence",
+    "governs_spiritual": "governs a sense of security",
+    "symbol": "Symbolised by a lotus with sixteen petals. Vishudda is characterized by the color light or pale blue, or turquoise.",
+    "description": "Vishuddha may be understood as relating to communication and growth through expression. It governs such issues as self-expression and communication."
+   },
+   {
+    "name": "Brow",
+    "sanskrit": "Ajna",
+    "position": 6,
+    "color": "#3949ab",
+    "colors": "Indigo, Dark blue.",
+    "motto": "I See",
+    "element": 6,
+    "sense": "Extra sensory perception",
+    "mantra": "Aum",
+    "petals": 2,
+    "gland": "Pituitary gland",
+    "body_parts": "lower brain, ears, nose and nervous system",
+    "lesson": "Learning to have a higher perspective.",
+    "powers": "Direct perception, intuition, imagination, visualization, concentration, self-mastery.",
+    "governs_physical": "",
+    "governs_mental": "deals with visual consciousness",
+    "governs_emotional": "deals with clarity on an intuitive level",
+    "governs_spiritual": "",
+    "symbol": "Ajna is symbolised by a lotus with two petals, and corresponds to the color white, indigo or deep blue.",
+    "description": "Ajna is also known as the third eye. It's key issues involve balancing the higher & lower selves and trusting inner guidance."
+   },
+   {
+    "name": "Crown",
+    "sanskrit": "Sahasrara",
+    "position": 7,
+    "color": "#8e24aa",
+    "colors": "Violet, Gold, White.",
+    "motto": "I Understand",
+    "element": 7,
+    "sense": "Sense of empathy",
+    "mantra": "Ogum Satyam Om",
+    "petals": 1000,
+    "gland": "Pineal gland",
+    "body_parts": "upper brain",
+    "lesson": "Learning to connect with all that is.",
+    "powers": "Union, bliss.",
+    "governs_physical": "",
+    "governs_mental": "",
+    "governs_emotional": "",
+    "governs_spiritual": "",
+    "symbol": "Sahasrara is symbolized by a lotus with one thousand petals and represented by the color violet.",
+    "description": "Sahasrara is generally considered to be the chakra of pure consciousness. It involves such issues as inner wisdom and the death of the body."
+   }
+  ]
+ },
+ "requires": []
+}

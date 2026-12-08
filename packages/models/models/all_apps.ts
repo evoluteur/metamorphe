@@ -35,6 +35,7 @@ export { playlist_track } from "./music/playlist-track.ts";
 export { dream } from "./spirituality/dream.ts";
 export { dream_interpretation } from "./spirituality/dream-interpretation.ts";
 export { tarot } from "./spirituality/tarot.ts";
+export { chakra } from "./spirituality/chakra.ts";
 
 // - Fitness (gym tracker): exercises, workouts and their sets
 export { exercise } from "./organizer/fitness/exercise.ts";

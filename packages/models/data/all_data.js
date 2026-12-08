@@ -36,6 +36,7 @@ export { playlist_track } from "./music/playlist-track-data.js";
 export { dream } from "./spirituality/dream-data.js";
 export { dream_interpretation } from "./spirituality/dream_interpretation-data.js";
 export { tarot } from "./spirituality/tarot-data.js";
+export { chakra } from "./spirituality/chakra-data.js";
 
 // - Fitness (gym tracker)
 export { exercise } from "./fitness/exercise-data.js";
