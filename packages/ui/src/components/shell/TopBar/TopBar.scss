@@ -139,6 +139,11 @@ $topbar-height: 50px;
         }
       }
     }
+    > .evo-user-menu-sep {
+      height: 1px;
+      margin: 4px 0;
+      background-color: $color-border;
+    }
     > a,
     > button {
       display: block;

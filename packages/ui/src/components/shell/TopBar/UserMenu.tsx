@@ -85,6 +85,7 @@ const UserMenu = () => {
           >
             {i18n.preferences}
           </Link>
+          <div role="separator" className="evo-user-menu-sep" />
           <button
             type="button"
             role="menuitem"
