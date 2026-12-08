@@ -63,7 +63,7 @@ import FiltersBar from "components/views/many/shared/FiltersBar/FiltersBar";
 import ActionMenu, {
   type ActionMenuItem,
 } from "components/ui/ActionMenu/ActionMenu";
-import { fieldInGraph } from "utils/dico";
+import { chartCountFields, fieldInGraph, isChartCount } from "utils/dico";
 import { addGraphTo } from "./AddToDashboard";
 import { graphWorlds, worldLabel } from "./Graph";
 import {
@@ -202,7 +202,13 @@ const DashboardGraph = ({
   titleDraft?: string;
 }) => {
   const m = getModel(String(graph.entity ?? ""));
-  const f = m?.fieldsH?.[String(graph.field ?? "")];
+  const fid = String(graph.field ?? "");
+  // - a field, or the number of records of a collection ("_count_tracks")
+  const f =
+    m?.fieldsH?.[fid] ||
+    chartCountFields(m, (t) => i18n_charts.countOf.replace("{0}", t)).find(
+      (cf) => cf.id === fid,
+    );
   // - filters of the graph: in the list of the graphs ("inMany"), or, w/ a
   // - model not migrated yet (034), from the graph record itself
   const inList = "filters" in graph;
@@ -401,22 +407,37 @@ const Dashboard = () => {
       label: worldLabel(world),
       items: [
         ...models
-          .map((m) => ({ m, fields: m.fields.filter(fieldInGraph) }))
+          .map((m) => ({
+            m,
+            // - its fields, and the number of records of its collections
+            // - ("by Albums": the number of albums of each artist)
+            fields: [
+              ...m.fields.filter(fieldInGraph),
+              ...chartCountFields(m, (t) => t),
+            ],
+          }))
           .filter((x) => x.fields.length > 0)
           .map(({ m, fields }) => ({
             id: "o-" + m.id,
             label: capitalize(m.namePlural || m.title || m.id),
-            items: fields.map((f) => ({
+            items: fields.map((f, idx) => ({
               id: "f-" + f.id,
-              // - "by Priority"
+              // - "by Priority", "by Albums"
               label: i18n.byField.replace("{0}", f.labelCharts || f.label),
+              separator:
+                isChartCount(f) && idx > 0 && !isChartCount(fields[idx - 1]),
               onClick: () =>
                 addGraph({
                   model: m,
                   field: f,
                   title: i18n_charts.objectByField
                     .replace("{0}", capitalize(m.namePlural))
-                    .replace("{1}", f.labelCharts || f.label),
+                    .replace(
+                      "{1}",
+                      isChartCount(f)
+                        ? i18n_charts.countOf.replace("{0}", f.label)
+                        : f.labelCharts || f.label,
+                    ),
                 }),
             })),
           })),

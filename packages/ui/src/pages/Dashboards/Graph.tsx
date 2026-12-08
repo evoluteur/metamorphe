@@ -13,7 +13,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { i18n_charts, i18n_graph as i18n, i18n_nav } from "i18n/i18n";
 import { getModel, modelsArray, useModelsVersion } from "utils/moMa";
-import { fieldChartBy, fieldInCharts, fieldInGraph } from "utils/dico";
+import {
+  chartCountFields,
+  fieldChartBy,
+  fieldInCharts,
+  fieldInGraph,
+  isChartCount,
+} from "utils/dico";
 import { capitalize, evoPath } from "utils/format";
 import { lcRead, lcWrite } from "utils/localStorage";
 import url from "utils/url";
@@ -52,7 +58,7 @@ export const graphWorlds = (): { world: string; models: Model[] }[] => {
         !isDashboardsModel(m) &&
         m.world !== designerWorld &&
         !isHiddenWorld(m.world) &&
-        m.fields.some(fieldInGraph),
+        (m.fields.some(fieldInGraph) || chartCountFields(m, String).length > 0),
     )
     .forEach((m) => {
       const world = m.world || "";
@@ -126,7 +132,14 @@ const Graph = ({ entity }: GraphProps) => {
     : isNetwork
       ? null
       : w?.models.find((x) => x.id === params.object) || w?.models[0] || null;
-  const fields = m ? m.fields.filter(fieldInGraph) : [];
+  // - its fields, and the number of records of its collections ("Number of
+  // - albums": the albums of each artist)
+  const fields = m
+    ? [
+        ...m.fields.filter(fieldInGraph),
+        ...chartCountFields(m, (t) => i18n_charts.countOf.replace("{0}", t)),
+      ]
+    : [];
   // - default: the first field of the Charts view (ex: a list of values,
   // - not a title)
   const f =
@@ -135,9 +148,11 @@ const Graph = ({ entity }: GraphProps) => {
     fields[0];
   // - second field ("_by"): the counts split by its values (stacked bars)
   // - shown w/ the "+" next to "Group by" (or when in the url)
-  const byFields = m
-    ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
-    : [];
+  // - (not for the number of records of a collection)
+  const byFields =
+    m && !isChartCount(f)
+      ? m.fields.filter((x) => fieldChartBy(x) && x.id !== f?.id)
+      : [];
   const byId =
     query._by && byFields.some((x) => x.id === query._by)
       ? String(query._by)
