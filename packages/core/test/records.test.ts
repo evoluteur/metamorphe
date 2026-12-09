@@ -84,3 +84,63 @@ describe("SQLgetOne", () => {
     assert.ok(result!.sql.startsWith("SELECT t1.id as id"));
   });
 });
+
+describe("SQLinsert", () => {
+  const todo = getModel("todo")!;
+  it("inserts the fields given, w/ parameters", () => {
+    const q = crudModule.SQLinsert(todo, { title: "a'b", priority: 1 }, 1)!;
+    assert.ok("sql" in q);
+    assert.match(q.sql, /^INSERT INTO .*"title".* values\(\$1/);
+    assert.ok(q.values.includes("a'b"));
+    assert.ok(!q.sql.includes("a'b"));
+  });
+  it("answers the invalid fields", () => {
+    const q = crudModule.SQLinsert(todo, { title: "" }, 1)!;
+    assert.ok("invalids" in q);
+  });
+});
+
+describe("insertMany (before the database)", () => {
+  it("refuses an unknown object", async () => {
+    await assert.rejects(
+      crudModule.insertMany({ entity: "nope", records: [{}] }),
+      { status: 404 },
+    );
+  });
+  it("refuses no records", async () => {
+    for (const records of [undefined, [], "x", { a: 1 }]) {
+      await assert.rejects(
+        crudModule.insertMany({ entity: "todo", records }),
+        { status: 400 },
+      );
+    }
+  });
+  it("refuses too many records", async () => {
+    const records = Array.from(
+      { length: crudModule.insertManyMax + 1 },
+      () => ({ title: "x" }),
+    );
+    await assert.rejects(crudModule.insertMany({ entity: "todo", records }), {
+      status: 400,
+    });
+  });
+  it("refuses the Designer objects", async () => {
+    await assert.rejects(
+      crudModule.insertMany({ entity: "object", records: [{}] }),
+      { status: 400 },
+    );
+  });
+  it("lists the bad records w/ their row (from 1)", async () => {
+    const res = await crudModule.insertMany({
+      entity: "todo",
+      records: [null, { title: "" }, [1]],
+    });
+    assert.equal(res.inserted, 0);
+    assert.deepEqual(
+      res.errors.map((e) => e.row),
+      [1, 2, 3],
+    );
+    assert.equal(res.errors[1].message, "Invalid record");
+    assert.ok(res.errors[1].invalids?.length);
+  });
+});

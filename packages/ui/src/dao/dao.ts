@@ -215,6 +215,23 @@ export async function insertOne(
   return restToRecord(model.fields, row || {});
 }
 
+// - insert several records (import of a CSV): the API inserts the valid ones
+//   and lists the others in errors (row: position in this list, from 1)
+export interface InsertManyResult {
+  inserted: number;
+  errors: { row: number; message: string; invalids?: unknown[] }[];
+}
+export async function insertMany(
+  entity: string,
+  records: RecordData[],
+): Promise<InsertManyResult> {
+  const model = modelOrThrow(entity);
+  const res = await apiPost<InsertManyResult>(`${entity}/bulk`, {
+    body: { records: records.map((r) => recordToRest(model, r)) },
+  });
+  return res || { inserted: 0, errors: [] };
+}
+
 // - update a record (only the changed fields are sent)
 // - the API must allow PATCH in its "Access-Control-Allow-Methods" header,
 //   otherwise browsers block the request (PUT hits the same end-point)
@@ -768,6 +785,7 @@ const dao = {
   getOne,
   getCollec,
   insertOne,
+  insertMany,
   updateOne,
   deleteOne,
   deleteMany,

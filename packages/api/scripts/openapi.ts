@@ -303,6 +303,63 @@ function modelToPaths(m: Model, apiBase: string) {
     },
   };
 
+  // Bulk insert (import of a CSV)
+  if (!m.dataSource) {
+    paths[`/${base}/bulk`] = {
+      post: {
+        summary: `Insert several ${namePlural}`,
+        description:
+          "Inserts the valid records (at most 1000) and lists the others in errors (row: position in the list, from 1).",
+        operationId: `insertMany_${m.id}`,
+        tags: [tag],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["records"],
+                properties: {
+                  records: {
+                    type: "array",
+                    items: { $ref: `#/components/schemas/${m.id}` },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Number of records inserted, and the errors",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    inserted: { type: "integer" },
+                    errors: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          row: { type: "integer" },
+                          message: { type: "string" },
+                          invalids: { type: "array" },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          400: { description: "Bad request", content: errRef() },
+        },
+      },
+    };
+  }
+
   // Stats
   if (!m.noStats) {
     paths[`/${base}/stats`] = {

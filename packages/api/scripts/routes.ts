@@ -158,6 +158,8 @@ router.get(apiPath + ":entity/details", crud.getSome);
 router.get(apiPath + ":entity/:id", crud.getOne);
 // -  INSERT ONE -
 router.post(apiPath + ":entity", crud.insertOne);
+// -  INSERT MANY (import of a CSV) -
+router.post(apiPath + ":entity/bulk", crud.insertMany);
 // -  UPDATE ONE  -
 router.patch(apiPath + ":entity/:id", crud.updateOne);
 router.put(apiPath + ":entity/:id", crud.updateOne);

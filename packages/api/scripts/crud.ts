@@ -88,6 +88,24 @@ export const insertOne = async (req: Request, res: Response) => {
   }
 };
 
+// - insert several records (import of a CSV), body: { records: [...] }
+// - answers { inserted, errors: [{ row, message, invalids? }] }
+export const insertMany = async (req: Request, res: Response) => {
+  logger.logReq("INSERT MANY", req);
+  try {
+    return res.json(
+      await records.insertMany({
+        entity: req.params.entity as string,
+        records: req.body?.records,
+        user: req.user,
+        role: req.role,
+      }),
+    );
+  } catch (err) {
+    return sendError(res, err);
+  }
+};
+
 // - update a single record
 export const updateOne = async (req: Request, res: Response) => {
   logger.logReq("UPDATE ONE", req);
@@ -113,6 +131,7 @@ export default {
   getOne,
   getSome,
   insertOne,
+  insertMany,
   updateOne,
   deleteX,
   getCollectionsOne,

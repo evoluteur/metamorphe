@@ -10,7 +10,7 @@ import { sqlCollecLink } from "./collec-link.ts";
 import { systemFields } from "./dico.ts";
 import sqls from "./sql-select.ts";
 import { promiseQuery } from "./db.ts";
-import { CoreError } from "./errors.ts";
+import { CoreError, type Invalid } from "./errors.ts";
 import config from "./config.ts";
 import { anonymizeRecords } from "./pii.ts";
 import {
@@ -275,7 +275,46 @@ export const SQLCollecOne = (
 
 // #endregion
 
-// #region --------  INSERT ONE  ----------------------------------------------------
+// #region --------  INSERT ONE / MANY  -----------------------------------------------
+
+// - most records in one call of insertMany (import of a CSV, in batches)
+export const insertManyMax = 1000;
+
+// - SQL to insert a record (or its invalid fields)
+export const SQLinsert = (
+  m: Model,
+  body: Record<string, unknown> | undefined,
+  userId: number | null,
+): { sql: string; values: unknown[] } | { invalids: Invalid[] } | null => {
+  const pKey = m.pKey || "id",
+    q = sqls.namedValues(m, body, "insert", userId);
+  // - new records are private, unless another visibility is given
+  if (withVisibility()) {
+    q.names.push("visibility");
+    q.values.push(insertVisibility(body));
+  }
+  if (q.invalids) {
+    return { invalids: q.invalids };
+  }
+  if (!q.names.length) {
+    return null;
+  }
+  const ps = q.names.map((n, idx) => "$" + (idx + 1));
+  const selectId = pKey === "id" ? pKey : '"' + pKey + '" as id';
+  const sql =
+    "INSERT INTO " +
+    m.schemaTable +
+    ' ("' +
+    q.names.join('","') +
+    '") values(' +
+    ps.join(",") +
+    ") RETURNING " +
+    selectId +
+    ", " +
+    sqls.select(m.fields, false, null, "C") +
+    ";";
+  return { sql, values: q.values };
+};
 
 // - insert a single record
 export const insertOne = async (
@@ -285,39 +324,79 @@ export const insertOne = async (
   if (!m) {
     throw new CoreError("Model not found.", 404);
   }
-  const pKey = m.pKey || "id",
-    q = sqls.namedValues(m, req.body, "insert", req.user?.id ?? null);
-  // - new records are private, unless another visibility is given
-  if (withVisibility()) {
-    q.names.push("visibility");
-    q.values.push(insertVisibility(req.body));
-  }
-
-  if (q.invalids) {
+  const q = SQLinsert(m, req.body, req.user?.id ?? null);
+  if (q && "invalids" in q) {
     throw new CoreError("Invalid record", 400, q.invalids);
-  } else if (q.names.length) {
-    const ps = q.names.map((n, idx) => "$" + (idx + 1));
-    const selectId = pKey === "id" ? pKey : '"' + pKey + '" as id';
-    const sql =
-      "INSERT INTO " +
-      m.schemaTable +
-      ' ("' +
-      q.names.join('","') +
-      '") values(' +
-      ps.join(",") +
-      ") RETURNING " +
-      selectId +
-      ", " +
-      sqls.select(m.fields, false, null, "C") +
-      ";";
-
-    const data = (await promiseQuery(sql, q.values, true)) as Record<
+  } else if (q) {
+    const data = (await promiseQuery(q.sql, q.values, true)) as Record<
       string,
       unknown
     > | null;
     return anonymizeRecords(m.fields, data);
   }
   throw new CoreError("Bad request", 400);
+};
+
+export interface InsertManyResult {
+  inserted: number;
+  // - row: position of the record in the list (from 1)
+  errors: { row: number; message: string; invalids?: Invalid[] }[];
+}
+
+// - insert several records (import of a CSV): the valid ones are inserted,
+//   the others are in "errors" (one bad record doesn't stop the others)
+export const insertMany = async (
+  req: Asker & { entity: string; records?: unknown },
+): Promise<InsertManyResult> => {
+  const m = getModel(req.entity);
+  if (!m) {
+    throw new CoreError("Model not found.", 404);
+  }
+  // - Designer objects and fields: one at a time
+  if (m.dataSource) {
+    throw new CoreError("Bulk insert not supported for this object.", 400);
+  }
+  const list = req.records;
+  if (!Array.isArray(list) || !list.length) {
+    throw new CoreError("Bad request: no records.", 400);
+  }
+  if (list.length > insertManyMax) {
+    throw new CoreError(
+      `Too many records (at most ${insertManyMax} per request).`,
+      400,
+    );
+  }
+  const userId = req.user?.id ?? null;
+  const result: InsertManyResult = { inserted: 0, errors: [] };
+  for (let i = 0; i < list.length; i++) {
+    const body = list[i];
+    const row = i + 1;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      result.errors.push({ row, message: "Bad request" });
+      continue;
+    }
+    const q = SQLinsert(m, body as Record<string, unknown>, userId);
+    if (!q) {
+      result.errors.push({ row, message: "Bad request" });
+    } else if ("invalids" in q) {
+      result.errors.push({
+        row,
+        message: "Invalid record",
+        invalids: q.invalids,
+      });
+    } else {
+      try {
+        await promiseQuery(q.sql, q.values, true);
+        result.inserted++;
+      } catch (err) {
+        result.errors.push({
+          row,
+          message: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+  }
+  return result;
 };
 
 // #endregion
@@ -428,7 +507,10 @@ export default {
   getOne,
   getSome,
   getCollection,
+  SQLinsert,
+  insertManyMax,
   insertOne,
+  insertMany,
   updateOne,
   deleteRecords,
 };

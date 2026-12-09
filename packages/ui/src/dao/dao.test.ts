@@ -9,6 +9,7 @@ import {
   getObjectSearch,
   getOne,
   insertOne,
+  insertMany,
   updateOne,
 } from "./dao";
 import { apiPath } from "./api";
@@ -130,6 +131,23 @@ describe("insertOne and updateOne", () => {
     expect(calls[0].url).toBe(`${apiPath}todo/5`);
     expect(calls[0].method).toBe("PATCH");
     expect(JSON.parse(calls[0].body as string)).toEqual({ title: "Updated" });
+  });
+});
+
+describe("insertMany", () => {
+  it("posts the records to the bulk end-point", async () => {
+    mockFetch({ inserted: 1, errors: [{ row: 2, message: "Invalid record" }] });
+    const res = await insertMany("todo", [
+      { title: "A", category: { id: 2 } },
+      { title: "" },
+    ]);
+    expect(calls[0].url).toBe(`${apiPath}todo/bulk`);
+    expect(calls[0].method).toBe("POST");
+    expect(JSON.parse(calls[0].body as string)).toEqual({
+      records: [{ title: "A", category: 2 }, { title: "" }],
+    });
+    expect(res.inserted).toBe(1);
+    expect(res.errors[0].row).toBe(2);
   });
 });
 

@@ -427,6 +427,23 @@ POST /todo
 
 Even though it is a POST, the request also returns the newly created record, saving a round-trip.
 
+#### Bulk insert
+
+To create many records in one request (ex: import of a CSV), post them in a list (at most 1000 per request).
+
+```
+POST /{model.id}/bulk { records: [{data}, ...] }
+
+POST /todo/bulk
+{ records: [{ title: 'Finish testing', priority: 2 }, { title: 'Ship it', priority: 1 }] }
+```
+
+The valid records are inserted; the others don't stop them and are listed in `errors`, w/ their position in the list (`row`, from 1):
+
+```json
+{ "inserted": 1, "errors": [{ "row": 2, "message": "Invalid record", "invalids": [...] }] }
+```
+
 #### Update
 
 PATCH or PUT can be used to update specific records.

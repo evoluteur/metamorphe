@@ -62,6 +62,7 @@ import {
   deleteUser,
   getModelVersion,
   insertOne,
+  insertMany,
   saveModelDef,
   updateOne,
   type MassUpdateRequest,
@@ -461,8 +462,8 @@ export const useFetchModelVersion = () => {
     });
 };
 
-// - add many records (CSV import), a few requests at a time; a record that
-//   fails doesn't stop the others
+// - add many records (CSV import), in batches (one request each, the API
+//   allows up to 1000); a record that fails doesn't stop the others
 export interface InsertRecordsResult {
   inserted: number;
   errors: { row: number; message: string }[];
@@ -501,33 +502,39 @@ export const useInsertRecords = () => {
       entity,
       records,
       onProgress,
-      concurrency = 4,
+      batchSize = 200,
     }: {
       entity: string;
       records: RecordData[];
       onProgress?: (done: number) => void;
-      concurrency?: number;
+      batchSize?: number;
     }): Promise<InsertRecordsResult> => {
       const result: InsertRecordsResult = { inserted: 0, errors: [] };
-      let next = 0;
-      let done = 0;
-      const worker = async () => {
-        while (next < records.length) {
-          const row = next++;
-          try {
-            await insertOne(entity, records[row]);
-            result.inserted++;
-          } catch (err) {
+      for (let start = 0; start < records.length; start += batchSize) {
+        const batch = records.slice(start, start + batchSize);
+        try {
+          const res = await insertMany(entity, batch);
+          result.inserted += res.inserted;
+          res.errors.forEach((e) =>
             result.errors.push({
-              row: row + 1,
-              message: err instanceof Error ? err.message : String(err),
-            });
-          }
-          onProgress?.(++done);
+              row: start + e.row,
+              message: [
+                e.message,
+                ...((e.invalids || []) as { id: string; condition: string }[])
+                  .filter((i) => i && i.id)
+                  .map((i) => `${i.id}: ${i.condition}`),
+              ].join(" "),
+            }),
+          );
+        } catch (err) {
+          // - the whole batch failed (network, rights...)
+          const message = err instanceof Error ? err.message : String(err);
+          batch.forEach((_r, i) =>
+            result.errors.push({ row: start + i + 1, message }),
+          );
         }
-      };
-      await Promise.all(Array.from({ length: concurrency }, worker));
-      result.errors.sort((a, b) => a.row - b.row);
+        onProgress?.(start + batch.length);
+      }
       return result;
     },
     onSuccess: (_result, { entity }) => {

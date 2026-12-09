@@ -21,36 +21,10 @@ if (config.trustProxy) {
   app.set("trust proxy", 1);
 }
 
-if (config.rateLimit) {
-  app.use(
-    rateLimit({
-      windowMs: 15 * 60 * 1000,
-      limit: config.rateLimit,
-      standardHeaders: "draft-8",
-      legacyHeaders: false,
-    }),
-  );
-}
-
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "https://unpkg.com"],
-        styleSrc: ["'self'", "https://unpkg.com"],
-        imgSrc: ["'self'", "data:", "https://unpkg.com"],
-        connectSrc: ["'self'", "https://unpkg.com"],
-      },
-    },
-  }),
-);
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(express.static(path.join(__dirname, "./client", "public")));
-
 // - Cross origin requests: only from the sites in config.corsOrigins (w/
 // - their cookies). Writes from other sites are refused.
+// - Before the rate limit and the body parser, so their errors (429, 413)
+//   have these headers too (else the browser only says "Failed to fetch").
 const unsafeMethods = ["POST", "PUT", "PATCH", "DELETE"];
 app.use(function (req: Request, res: Response, next: NextFunction) {
   const origin = req.headers.origin;
@@ -75,6 +49,35 @@ app.use(function (req: Request, res: Response, next: NextFunction) {
   );
   next();
 });
+
+if (config.rateLimit) {
+  app.use(
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: config.rateLimit,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+    }),
+  );
+}
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "https://unpkg.com"],
+        styleSrc: ["'self'", "https://unpkg.com"],
+        imgSrc: ["'self'", "data:", "https://unpkg.com"],
+        connectSrc: ["'self'", "https://unpkg.com"],
+      },
+    },
+  }),
+);
+// - bigger than the default (100kb) for the bulk inserts (import of a CSV)
+app.use(express.json({ limit: "5mb" }));
+app.use(express.urlencoded({ extended: false }));
+app.use(express.static(path.join(__dirname, "./client", "public")));
 
 // - REST server
 app.use("/", routes);
