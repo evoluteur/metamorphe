@@ -101,8 +101,6 @@ const field = {
       'Items of the list of values have icons (fields of type "lov").',
     ),
     object: str('Id of the model to link to (fields of type "lov").'),
-    chartObject: str('Object name in charts (fields of type "lov").'),
-    aggregate: str('Aggregation name in charts (fields of type "lov").'),
     chartType: {
       type: "string",
       enum: ["bars", "pie", "table"],

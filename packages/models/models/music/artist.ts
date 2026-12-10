@@ -19,7 +19,6 @@ export const artist = {
   namePlural: "artists",
   titleField: "name",
   defaultViewMany: "cards",
-  noCharts: true,
   noStats: true,
   fields: [
     {

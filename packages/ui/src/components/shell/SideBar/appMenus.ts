@@ -1,28 +1,6 @@
 import { modelsArray } from "utils/moMa";
 import type { Model } from "types/model";
 
-export interface DocMenuItem {
-  id: string;
-  text: string;
-  icon: string;
-}
-
-export const docMenus: DocMenuItem[] = [
-  { id: "install", text: "Installation", icon: "doc/cog.svg" },
-  { id: "config", text: "Configuration", icon: "doc/wrench.svg" },
-  { id: "views", text: "Views", icon: "doc/object.svg" },
-  {
-    id: "metamodel",
-    text: "Metamodel",
-    icon: "doc/tag_pink.svg",
-  },
-  {
-    id: "models",
-    text: "Sample Models",
-    icon: "doc/model.svg",
-  },
-];
-
 export interface DemoMenuItem {
   id: string;
   text: string | undefined;

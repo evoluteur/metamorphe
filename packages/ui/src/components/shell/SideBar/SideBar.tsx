@@ -27,10 +27,8 @@ import {
   designerWorld,
   getDashboardsMenu,
   isDashboardsModel,
-  // docMenus, // - documentation (hidden for now)
   type DemoMenuGroup,
   type DemoMenuItem,
-  // type DocMenuItem,
 } from "./appMenus";
 import { evoPath, pixPath, capitalize } from "utils/format";
 import {
@@ -48,7 +46,6 @@ import { sortedQuery, useNavHandpicks, useNavSelections } from "./navPicks";
 const withPicksInNav = false;
 
 import demoSVG from "./svg/eye.svg";
-// import docSVG from "./svg/book.svg";
 
 import "./SideBar.scss";
 
@@ -199,7 +196,6 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
       "e-icon",
     ),
     // - documentation (hidden for now)
-    // mainLink("Documentation", "/docs", docSVG, page === "docs"),
     canDesign &&
       mainLink(
         i18n_designer.title,
@@ -433,16 +429,6 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
     });
     return [...favs, ...sels, ...picks];
   };
-
-  // - documentation (hidden for now)
-  // const menuLinkDoc = (menu: DocMenuItem) => (
-  //   <li className={classnames({ active: menu.id === view })} key={menu.id}>
-  //     <Link to={`/docs/${menu.id}`}>
-  //       <img className="e-icon" src={pixPath + menu.icon} alt="" />
-  //       <span>{menu.text}</span>
-  //     </Link>
-  //   </li>
-  // );
 
   // - below the main links: the menu of the Designer, or the apps
   // - (none on the Users page)

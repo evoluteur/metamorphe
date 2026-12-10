@@ -101,8 +101,6 @@ export interface Field {
   lovIcon?: boolean;
   lovColumn?: string;
   object?: string;
-  chartObject?: string;
-  aggregate?: string;
   fnValidate?: (field: Field, value: unknown) => string;
   // - DB props (models from the server)
   column?: string;

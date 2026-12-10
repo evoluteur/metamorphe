@@ -42,7 +42,6 @@ import "components/ui/global.scss";
 const baseName = config.baseName || "/";
 
 // - documentation and Designer: loaded when needed
-const DocRoutes = lazy(() => import("routes/DocRoutes"));
 const DesignerRoutes = lazy(() => import("routes/DesignerRoutes"));
 const Chat = lazy(() => import("pages/Chat/Chat"));
 const Import = lazy(() => import("pages/Import/Import"));
@@ -72,14 +71,6 @@ const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Home />} />
     <Route path="/login" element={<LoginRoute />} />
-    <Route
-      path="/docs/*"
-      element={
-        <Suspense fallback={<Spinner />}>
-          <DocRoutes />
-        </Suspense>
-      }
-    />
     <Route path={`/${evoPath}/*`} element={<DemoRoutes />} />
     <Route
       path="/chat"
