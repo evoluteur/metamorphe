@@ -22,6 +22,7 @@ import { initModels } from "@metamorphe/core/model-store";
 import { findUserByEmail } from "@metamorphe/core/users";
 import { closeDb } from "@metamorphe/core/db";
 import { isCoreError } from "@metamorphe/core/errors";
+import { checkEnv } from "@metamorphe/core/env";
 import pkg from "../package.json" with { type: "json" };
 import { tools, type Ctx } from "@metamorphe/core/tools";
 
@@ -100,6 +101,8 @@ export function buildServer(ctx: Ctx) {
 }
 
 export async function main() {
+  // - stop now w/ a clear message if a setting is missing or wrong
+  checkEnv();
   const nb = await initModels();
   const ctx = await contextOf();
   const server = buildServer(ctx);

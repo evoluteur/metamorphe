@@ -6,14 +6,15 @@
 import pgPromise from "pg-promise";
 import config from "./config.ts";
 import logger from "./logger.ts";
-import { checkEnv } from "./env.ts";
-
-// - stop now w/ a clear message if a setting is missing or wrong
-checkEnv();
 
 const pgp = pgPromise();
 
-export const db = { conn: pgp(config.connectionString) };
+// - no connection is made until the first query, so the tests that only
+// - build SQL need no DATABASE_URL (the API and the MCP server check it when
+// - they start: checkEnv)
+export const db = {
+  conn: pgp({ connectionString: config.connectionString }),
+};
 
 // - close all the connections to the database (on shutdown)
 export const closeDb = () => pgp.end();

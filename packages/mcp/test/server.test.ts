@@ -123,7 +123,7 @@ describe("mcp tools", () => {
     );
     await assert.rejects(
       runTool(editor, "model_save", { model: { id: "x" } }),
-      /admin role needed/,
+      /designer role needed/,
     );
   });
 

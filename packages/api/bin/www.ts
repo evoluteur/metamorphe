@@ -13,6 +13,10 @@ import { authConfig, countUsers } from "../scripts/utils/auth.ts";
 import { closeDb } from "../scripts/utils/query.ts";
 import { makeShutdown, handleShutdown } from "../scripts/utils/shutdown.ts";
 import logger from "../scripts/utils/logger.ts";
+import { checkEnv } from "@metamorphe/core/env";
+
+// - stop now w/ a clear message if a setting is missing or wrong
+checkEnv();
 
 const debug = Debug("evolutility:server");
 
