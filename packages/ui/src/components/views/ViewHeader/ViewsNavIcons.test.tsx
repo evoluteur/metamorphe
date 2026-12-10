@@ -1,7 +1,19 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render as rtlRender, screen, fireEvent } from "@testing-library/react";
+import type { ReactElement, ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { resetSession, setSession } from "utils/session";
 import ViewsNavIcons from "./ViewsNavIcons";
+
+// - the component uses react-query (useQueryClient): render it in a provider
+const render = (ui: ReactElement) => {
+  const client = new QueryClient();
+  return rtlRender(ui, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+};
 
 describe("ViewsNavIcons (List and Cards)", () => {
   it("has the views of many records in the split button", () => {

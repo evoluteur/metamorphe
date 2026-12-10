@@ -1,9 +1,21 @@
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import type { ReactElement, ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter as Router } from "react-router-dom";
 
 import config from "config";
 
 import ViewHeader from "./ViewHeader";
+
+// - the component uses react-query (useQueryClient): render it in a provider
+const render = (ui: ReactElement) => {
+  const client = new QueryClient();
+  return rtlRender(ui, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+};
 
 const { withComments } = config;
 

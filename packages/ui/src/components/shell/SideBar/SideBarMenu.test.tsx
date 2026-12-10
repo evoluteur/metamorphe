@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SideBar from "./SideBar";
 
 // - 10 apps (enough for the filter) in 2 sections
-vi.mock("./appMenus", () => {
+// - the rest of the module is the real one (ex: designerWorld)
+vi.mock("./appMenus", async (importOriginal) => {
   const item = (i: number) => ({
     id: "app" + i,
     text: (i % 2 ? "Wine " : "Music ") + i,
@@ -15,6 +16,7 @@ vi.mock("./appMenus", () => {
   });
   const items = Array.from({ length: 10 }, (_, i) => item(i));
   return {
+    ...(await importOriginal<typeof import("./appMenus")>()),
     getDemosMenuByWorld: () => [
       { world: "drinks", items: items.slice(0, 5) },
       { world: "fun", items: items.slice(5) },

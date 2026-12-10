@@ -40,7 +40,13 @@ describe("SideBar widget tests", () => {
     const links = [
       ...screen.getByTestId("sidebar").querySelectorAll("ul a"),
     ].map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/users"]);
+    // - Users, then the Admin pages moved from the Designer
+    expect(links).toEqual([
+      "/users",
+      "/admin/network",
+      "/admin/specs",
+      "/admin/openapi",
+    ]);
   });
 
   it("has a Dashboards link for everyone (viewers too)", () => {

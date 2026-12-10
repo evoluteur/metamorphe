@@ -39,11 +39,18 @@ describe("Graph (Dashboards)", () => {
     renderAt();
     expect(screen.getByLabelText("App")).toHaveValue("demos");
     expect(screen.getByLabelText("Object")).toHaveValue("todo");
-    // - only the fields to chart (lov and boolean): not Title
+    // - the fields to chart: on the Graph page, all the text fields (Title)
+    // - and the dates too
     const fields = [
       ...(screen.getByLabelText("Group by") as HTMLSelectElement).options,
     ].map((o) => o.value);
-    expect(fields).toEqual(["category", "priority", "complete"]);
+    expect(fields).toEqual([
+      "title",
+      "duedate",
+      "category",
+      "priority",
+      "complete",
+    ]);
     // - the objects, then (after a separator) the network of the app
     const objects = [
       ...(screen.getByLabelText("Object") as HTMLSelectElement).options,

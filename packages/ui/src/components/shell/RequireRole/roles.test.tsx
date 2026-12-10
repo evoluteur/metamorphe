@@ -36,22 +36,26 @@ describe("hidden for viewers, shown to editors", () => {
   it("Browse/Edit toggle", () => {
     as("viewer");
     const { unmount } = render(
-      <MemoryRouter>
-        <ViewsNavIcons entity="todo" view="browse" id="5" />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <ViewsNavIcons entity="todo" view="browse" id="5" />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     expect(screen.queryByLabelText("Edit")).toBeNull();
     unmount();
     as("editor");
     render(
-      <MemoryRouter>
-        <ViewsNavIcons entity="todo" view="browse" id="5" />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <ViewsNavIcons entity="todo" view="browse" id="5" />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     expect(screen.getByLabelText("Edit")).toBeTruthy();
   });
 
-  it("menu (⋮) on cards: edit, duplicate, delete", () => {
+  it("menu (⋮) on cards: edit, delete (no duplicate)", () => {
     const renderCards = () =>
       render(
         <QueryClientProvider client={new QueryClient()}>
@@ -69,7 +73,6 @@ describe("hidden for viewers, shown to editors", () => {
     fireEvent.click(screen.getByLabelText(i18n_actions.moreActions));
     expect(screen.getAllByRole("menuitem").map((b) => b.textContent)).toEqual([
       i18n_actions.edit,
-      i18n_actions.duplicate,
       i18n_actions.delete1,
     ]);
   });
