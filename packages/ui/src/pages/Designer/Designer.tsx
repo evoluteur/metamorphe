@@ -6,9 +6,14 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { getModelDef, getModelDefs, saveModelDef } from "dao/dao";
+import {
+  getAllRecords,
+  getModelDef,
+  getModelDefs,
+  saveModelDef,
+} from "dao/dao";
 import { restToModel } from "dao/mapping";
-import { setModels } from "utils/moMa";
+import { modelsArray, setModels } from "utils/moMa";
 import { downloadJson } from "utils/downloadJson";
 import {
   importOrder,
@@ -17,6 +22,7 @@ import {
   withoutMeta,
   type ImportResult,
 } from "./importModels";
+import { exportData, exportableModels } from "./exportData";
 import {
   i18n_designer as i18n,
   i18n_import,
@@ -33,6 +39,7 @@ const Designer = () => {
     document.title = i18n.title;
   }, []);
   const [exporting, setExporting] = useState(false);
+  const [exportingData, setExportingData] = useState(false);
   const [importing, setImporting] = useState(false);
   const [imported, setImported] = useState<ImportResult[] | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -112,6 +119,33 @@ const Designer = () => {
     }
   };
 
+  // - the records of all the objects (JSON file: { [model id]: records })
+  const exportAllData = async () => {
+    setExportingData(true);
+    try {
+      const ids = exportableModels(modelsArray).map((m) => m.id);
+      const r = await exportData(ids, getAllRecords);
+      const day = new Date().toISOString().slice(0, 10);
+      downloadJson(r.data, `metamorphe-data-${day}.json`);
+      toast.success(
+        i18n.exportedData
+          .replace("{0}", String(r.nbRecords))
+          .replace("{1}", String(Object.keys(r.data).length)),
+      );
+      if (r.errors.length)
+        toast.error(
+          i18n.exportDataErrors.replace(
+            "{0}",
+            r.errors.map((e) => `${e.id} (${e.message})`).join(", "),
+          ),
+        );
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setExportingData(false);
+    }
+  };
+
   return (
     <div className="evo-designer evo-designer-home">
       <h1 className="page-title">{i18n.title}</h1>
@@ -152,6 +186,19 @@ const Designer = () => {
             >
               <img className="e-icon" src={pixPath + "export.svg"} alt="" />
               <span>{i18n.exportModels}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="btn-link evo-designer-export"
+              onClick={exportAllData}
+              disabled={exportingData}
+            >
+              <img className="e-icon" src={pixPath + "export.svg"} alt="" />
+              <span>
+                {exportingData ? i18n.exportingData : i18n.exportData}
+              </span>
             </button>
           </li>
           <li>

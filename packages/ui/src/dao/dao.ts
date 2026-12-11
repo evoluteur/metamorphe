@@ -105,6 +105,11 @@ export async function getMany(
   };
 }
 
+// - all the records of an object, w/ all their fields, as stored (no
+// - pages, up to jsonSize records on the server)
+export const getAllRecords = async (entity: string): Promise<RecordData[]> =>
+  (await apiGet<RecordData[]>(entity, { params: { format: "json" } })) || [];
+
 // - url to download all records as a CSV file
 export const getManyCSVUrl = (
   entity: string,
