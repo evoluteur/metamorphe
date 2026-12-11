@@ -5,6 +5,7 @@
 // - for the selected field: its values as checkboxes (list fields), w/ a
 //   search on top when more than 20, or a condition (operator and value)
 //   for the other fields
+// and at the bottom of the fields: "Save filters as selection" (w/ filters)
 // The filters are in the url (see utils/advancedFilter.ts).
 
 // https://github.com/evoluteur/evolutility-ui-react
@@ -65,6 +66,8 @@ export interface FilterPopupProps {
   fieldId?: string;
   onChange: (query: ManyQueryOptions) => void;
   onClose: () => void;
+  /** "Save filters as selection" at the bottom of the fields (none: hidden) */
+  onSaveSelection?: () => void;
 }
 
 // - lists of values w/ more items: a search on top
@@ -84,6 +87,7 @@ const FilterPopup = ({
   fieldId,
   onChange,
   onClose,
+  onSaveSelection,
 }: FilterPopupProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState(
@@ -240,7 +244,19 @@ const FilterPopup = ({
     const list = getList(field);
     const selected = selectedValues(query, field.id);
     if (!list.length) {
-      return <p className="evo-filter-popup-none">{i18n.noValues}</p>;
+      // - "Created by", "Updated by": none of the records has a user
+      const who =
+        field.id === "_created_by"
+          ? i18n.noCreator
+          : field.id === "_updated_by"
+            ? i18n.noEditor
+            : null;
+      const records = getModel(entity)?.namePlural || "";
+      return (
+        <p className="evo-filter-popup-none">
+          {who ? who.replace("{0}", records) : i18n.noValues}
+        </p>
+      );
     }
     const withSearch = list.length > searchMin;
     const q = fold(findText.trim());
@@ -354,6 +370,14 @@ const FilterPopup = ({
               {i18n.handpicked}
             </button>
           </>
+        )}
+        {onSaveSelection && (
+          <div className="evo-filter-popup-save">
+            <button type="button" onClick={onSaveSelection}>
+              <Icon name="save" theme="none" size="small" />
+              {i18n.addToSelections}
+            </button>
+          </div>
         )}
       </nav>
       {showSelections ? (

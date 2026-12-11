@@ -181,6 +181,44 @@
       width: 120px;
     }
   }
+  // - a few conditions: option buttons (one row, the radios hidden)
+  .evo-filter-ops {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: $border;
+    border-radius: $radius;
+    overflow: hidden;
+    > label {
+      margin: 0;
+      padding: 5px 12px;
+      font-weight: normal;
+      white-space: nowrap;
+      background-color: $bgcolor-main;
+      cursor: pointer;
+      & + label {
+        border-left: $border;
+      }
+      &:hover {
+        background-color: $bgcolor-menu-hover;
+      }
+      &.active {
+        background-color: $color-link;
+        color: #fff;
+      }
+      &:has(:focus-visible) {
+        outline: 2px solid $color-link;
+        outline-offset: -2px;
+      }
+      > input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
+  &.with-ops .evo-filter-form-btns {
+    flex-basis: 100%;
+  }
   .evo-filter-form-btns {
     display: flex;
     gap: 8px;
@@ -198,11 +236,6 @@
 }
 
 // - menu ⋯ of the filters (Add to Selections)
-.evo-filters-menu {
-  display: inline-flex;
-  align-items: center;
-}
-
 // - right panel "Add to selection"
 .evo-add-selection {
   .evo-add-selection-field {

@@ -1,11 +1,13 @@
 // Evolutility-UI-React :: /views/many/shared/FiltersBar/FilterForm.tsx
 
-// Form to add or edit one filter (field, condition, value).
+// Form to add or edit one filter (field, condition, value). A few
+// conditions: option buttons, more: a dropdown.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
 import { Fragment, useState, type FormEvent } from "react";
+import classnames from "classnames";
 import { i18n_filters as i18n, i18n_actions } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
 import {
@@ -31,6 +33,10 @@ export interface FilterFormProps {
   /** Operators not offered (ex: "in" when the values are shown elsewhere) */
   excludeOperators?: FilterOperator[];
 }
+
+// - fewer than 8 conditions (ex: favorite, empty or not): option
+// - buttons instead of a dropdown
+const maxOptionButtons = 7;
 
 const inputType = (f: Field) => {
   switch (f.type) {
@@ -171,7 +177,10 @@ const FilterForm = ({
 
   return (
     <form
-      className="evo-filter-form"
+      // - option buttons: Apply and Cancel on the next line, below them
+      className={classnames("evo-filter-form", {
+        "with-ops": operators.length <= maxOptionButtons,
+      })}
       onSubmit={onSubmit}
       data-testid="filterform"
     >
@@ -191,18 +200,42 @@ const FilterForm = ({
           ))}
         </select>
       )}
-      <select
-        className="form-control"
-        aria-label={i18n.operator}
-        value={flt.operator}
-        onChange={(evt) => changeOperator(evt.target.value as FilterOperator)}
-      >
-        {operators.map((op) => (
-          <option key={op} value={op}>
-            {i18n[op]}
-          </option>
-        ))}
-      </select>
+      {operators.length <= maxOptionButtons ? (
+        <div
+          className="evo-filter-ops"
+          role="radiogroup"
+          aria-label={i18n.operator}
+        >
+          {operators.map((op) => (
+            <label
+              key={op}
+              className={classnames({ active: flt.operator === op })}
+            >
+              <input
+                type="radio"
+                name={"op-" + field?.id}
+                value={op}
+                checked={flt.operator === op}
+                onChange={() => changeOperator(op)}
+              />
+              {i18n[op]}
+            </label>
+          ))}
+        </div>
+      ) : (
+        <select
+          className="form-control"
+          aria-label={i18n.operator}
+          value={flt.operator}
+          onChange={(evt) => changeOperator(evt.target.value as FilterOperator)}
+        >
+          {operators.map((op) => (
+            <option key={op} value={op}>
+              {i18n[op]}
+            </option>
+          ))}
+        </select>
+      )}
       {valueInput()}
       <div className="evo-filter-form-btns">
         <button type="submit" className="btn btn-primary" disabled={!canApply}>

@@ -5,7 +5,7 @@ import type { Field, LovListItem } from "types/model";
 
 const field = { id: "actors", type: "lov", label: "Actors" } as Field;
 
-const renderPopup = (list: LovListItem[]) =>
+const renderPopup = (list: LovListItem[], onSaveSelection?: () => void) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <FilterPopup
@@ -14,6 +14,7 @@ const renderPopup = (list: LovListItem[]) =>
         getList={() => list}
         onChange={() => {}}
         onClose={() => {}}
+        onSaveSelection={onSaveSelection}
       />
     </QueryClientProvider>,
   );
@@ -38,5 +39,17 @@ describe("FilterPopup", () => {
       target: { value: "zzz" },
     });
     expect(screen.getByText("No match.")).toBeInTheDocument();
+  });
+
+  it("has 'Save filters as selection' at the bottom only when given", () => {
+    renderPopup(names(3));
+    expect(screen.queryByText("Save filters as selection")).toBeNull();
+  });
+
+  it("saves the filters as a selection", () => {
+    const onSave = vi.fn();
+    renderPopup(names(3), onSave);
+    fireEvent.click(screen.getByText("Save filters as selection"));
+    expect(onSave).toHaveBeenCalled();
   });
 });

@@ -126,7 +126,6 @@ export const i18n_actions: Record<string, string> = {
 // --- filters bar (List & Cards views) ---
 export const i18n_filters: Record<string, string> = {
   addFilter: "Add filter",
-  filtersMenu: "More actions on the filters",
   pickedRecords: "Records",
   addToSelections: "Save filters as selection",
   selectionOf: "Filters of {0}",
@@ -165,6 +164,11 @@ export const i18n_filters: Record<string, string> = {
   searchValues: "Search...",
   noMatch: "No match.",
   noValues: "No values available.",
+  // - "Created by" and "Updated by" w/o users ({0}: the records, ex: "artists")
+  noCreator: "No one is recorded as having created these {0}.",
+  // noCreator: "No creator recorded.",
+  noEditor: "No one is recorded as having updated these {0}.",
+  // noEditor: "No editor recorded.",
   advanced: "Advanced filter",
   // - operators
   eq: "=",

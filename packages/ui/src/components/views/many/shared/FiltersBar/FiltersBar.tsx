@@ -32,7 +32,6 @@ import { removeAnySelections, selectedSelections } from "utils/selections";
 import Icon from "components/ui/Icon/Icon";
 import classnames from "classnames";
 import FilterPopup from "../FilterPopup/FilterPopup";
-import ActionMenu from "components/ui/ActionMenu/ActionMenu";
 import AddToSelections from "./AddToSelections";
 import { getModel } from "utils/moMa";
 import { useCan } from "utils/session";
@@ -184,7 +183,7 @@ const FiltersBar = ({
   // - (a tag, set by a click on a tag of a record, is one of the filters)
   const hasCriteria = !!filters.length || !!urlSearch || anySel;
 
-  // - menu ⋯ of the filters: save them as a selection (editors)
+  // - "Save filters as selection" (editors), at the bottom of the popup
   const canEdit = useCan("editor");
   const [addSelection, setAddSelection] = useState(false);
   const canSelect =
@@ -309,23 +308,6 @@ const FiltersBar = ({
 
         {!addLabel && addButton}
 
-        {hasCriteria && canSelect && (
-          <span className="evo-filters-menu">
-            {/* - opens to the right (the button may be on the left side) */}
-            <ActionMenu
-              align="left"
-              label={i18n.filtersMenu}
-              items={[
-                {
-                  id: "selection",
-                  label: i18n.addToSelections,
-                  onClick: () => setAddSelection(true),
-                },
-              ]}
-            />
-          </span>
-        )}
-
         {hasCriteria && !noClearAll && (
           <button
             type="button"
@@ -356,6 +338,14 @@ const FiltersBar = ({
           fieldId={popup.fieldId}
           onChange={go}
           onClose={closePopup}
+          onSaveSelection={
+            hasCriteria && canSelect
+              ? () => {
+                  closePopup();
+                  setAddSelection(true);
+                }
+              : undefined
+          }
         />
       )}
     </div>

@@ -60,6 +60,34 @@
       }
     }
   }
+  // - "Save filters as selection": a small panel at the bottom of the
+  //   fields (stays visible when they scroll)
+  .evo-filter-popup-save {
+    position: sticky;
+    bottom: -6px;
+    margin: auto -6px -6px;
+    padding: 6px;
+    border-top: $border;
+    background-color: $bgcolor-background;
+    > button {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      background: none;
+      color: $color-link;
+      font: inherit;
+      font-size: 0.9em;
+      text-align: left;
+      cursor: pointer;
+      &:hover {
+        background-color: rgba(128, 128, 128, 0.12);
+      }
+    }
+  }
   // - selections of the object: one button each (a click applies it)
   .evo-filter-popup-selections {
     display: flex;

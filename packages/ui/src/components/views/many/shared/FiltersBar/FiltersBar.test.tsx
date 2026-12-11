@@ -62,14 +62,22 @@ describe("FiltersBar tests", () => {
     // - collapsed until opened
     const advanced = screen.getByRole("button", { name: i18n.advanced });
     expect(advanced).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("combobox", { name: i18n.operator })).toBeNull();
+    expect(
+      screen.queryByRole("radiogroup", { name: i18n.operator }),
+    ).toBeNull();
     fireEvent.click(advanced);
     expect(advanced).toHaveAttribute("aria-expanded", "true");
-    const ops = screen.getByRole("combobox", { name: i18n.operator });
-    expect(ops).toHaveValue("null");
+    // - a few conditions: option buttons, not a dropdown
+    expect(screen.queryByRole("combobox", { name: i18n.operator })).toBeNull();
+    const ops = screen.getAllByRole("radio").map((r) => r as HTMLInputElement);
+    expect(ops.map((o) => o.value)).toEqual(["null", "nn"]);
+    expect(ops[0]).toBeChecked();
+    // - another field w/ many conditions (text): a dropdown
+    fireEvent.click(screen.getByRole("button", { name: "Title" }));
     expect(
-      Array.from((ops as HTMLSelectElement).options).map((o) => o.value),
-    ).not.toContain("in");
+      screen.getByRole("combobox", { name: i18n.operator }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Priority" }));
     // - another field: a condition
     fireEvent.click(screen.getByRole("button", { name: "Title" }));
     expect(screen.getByTestId("filterform")).toBeInTheDocument();
@@ -87,9 +95,7 @@ describe("FiltersBar tests", () => {
       "aria-expanded",
       "true",
     );
-    expect(screen.getByRole("combobox", { name: i18n.operator })).toHaveValue(
-      "null",
-    );
+    expect(screen.getByRole("radio", { name: i18n.null })).toBeChecked();
   });
 
   it("a click on a chip opens the popup on its field", () => {
