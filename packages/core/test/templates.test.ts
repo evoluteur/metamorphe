@@ -187,6 +187,22 @@ describe("copyTemplate", async () => {
     });
   });
 
+  it("renames a parent that is an object of the app", () => {
+    const films = {
+      id: "films",
+      name: "Films",
+      models: [
+        model("actor", [{ id: "name" }], { parent: "movie" }),
+        model("movie", [
+          { id: "title" },
+          { id: "actors", type: "lov", object: "actor", isArray: true },
+        ]),
+      ],
+    } as unknown as Parameters<typeof copyTemplate>[0];
+    const c = copyTemplate(films, { name: "My films" });
+    assert.equal(c.models[0].parent, "my_films_movie");
+  });
+
   it("copies an app on the same tables (shared data)", () => {
     const c = copyTemplate(dreams, { name: "Night dreams", newTables: false });
     assert.deepEqual(

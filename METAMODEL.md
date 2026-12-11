@@ -98,7 +98,7 @@ export const todo = {
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
 | `softDelete` | Deleting a record only flags it as deleted (see [Soft delete](#soft-delete)). | | X |
-| `parent` | Second-class object: id of its lov field linking to the object it belongs to (see [parent](#first-and-second-class-objects-parent)). | X | X |
+| `parent` | Second-class object: id of its lov field linking to the object it belongs to, or id of that object when it links to this one (see [parent](#first-and-second-class-objects-parent)). | X | X |
 | `onlyDB` | Only to generate the table: not stored w/ the other models, so no API and no app (ex: `user`, table `evol_user`). | | X |
 | `help` | Help text for the object. | X | |
 | `dataSource` | Records come from the stored models, not from a table: `models` (one record per model) or `fields` (one record per field). Used by the [Designer](#designer). | X | X |
@@ -387,10 +387,26 @@ No extra column: the link is the lov field (its column, foreign key and
 joins). A link model w/ two lov fields (ex: `playlist_track`) has the one it
 belongs to as `parent` (`playlist`); the other one stays a plain lov field.
 
+When the link goes the other way (the object it belongs to has a lov field
+to it, often a list of ids), `parent` is the id of that object:
+
+```ts
+// model "actor": the movies list their actors ("actors" of "movie")
+parent: "movie",
+
+// model "movie"
+fields: [
+  { id: "actors", type: "lov", object: "actor", isArray: true, ... },
+  ...
+]
+```
+
+`parent` is read as a field of the model first, then as an object.
+
 | | |
 |---|---|
-| Validation | `parent` must be a lov field (not `isArray`) linking to another object. |
-| Menus | Second-class objects are not in the side bar: they are reached from the records of their parent (collections). |
+| Validation | `parent` must be a lov field (not `isArray`) linking to another object, or another object w/ a lov field linking to this one. |
+| Menus | Second-class objects are shown in the side bar below their parent, when the parent (or one of its second-class objects) is the current page. A `parent` that can't be found: shown as a first-class object. |
 | Designer | "Parent" in the Database panel of an object. |
 
 Second-class objects: `workout_set`, `playlist_track`, `recipe_ingredient`,

@@ -301,3 +301,54 @@ describe("validateModel actions (addTo)", () => {
     assert.deepEqual(ids({ from: "shelf" }), ["actions[0].field"]);
   });
 });
+
+describe("validateModel: parent", () => {
+  const library = {
+    ...base(),
+    id: "library",
+    name: "library",
+    namePlural: "libraries",
+    fields: [
+      { id: "name", type: "text", label: "Name" },
+      {
+        id: "books",
+        type: "lov",
+        label: "Books",
+        object: "book",
+        isArray: true,
+      },
+    ],
+  } as Model;
+  const shelf = {
+    ...base(),
+    id: "shelf",
+    name: "shelf",
+    namePlural: "shelves",
+    fields: [{ id: "name", type: "text", label: "Name" }],
+  } as Model;
+  const withParent = (parent: string, fields: Field[] = []) =>
+    ({ ...base(), parent, fields: [...base().fields, ...fields] }) as Model;
+
+  it("accepts its lov field to another object", () => {
+    const m = withParent("shelf", [
+      { id: "shelf", type: "lov", label: "Shelf", object: "shelf" } as Field,
+    ]);
+    assert.deepEqual(conditions(m, { shelf }), []);
+  });
+
+  it("accepts an object that links to it", () => {
+    assert.deepEqual(conditions(withParent("library"), { library }), []);
+  });
+
+  it("refuses an object that doesn't link to it, or no object", () => {
+    assert.deepEqual(conditions(withParent("shelf"), { shelf }), ["parent"]);
+    assert.deepEqual(conditions(withParent("nowhere"), { library }), [
+      "parent",
+    ]);
+    assert.deepEqual(conditions(withParent("book"), { library }), ["parent"]);
+  });
+
+  it("refuses a field that is not a lov to another object", () => {
+    assert.deepEqual(conditions(withParent("title"), { library }), ["parent"]);
+  });
+});

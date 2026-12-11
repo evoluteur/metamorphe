@@ -82,3 +82,53 @@ describe("Demos menu grouped by app", () => {
     expect(getDemosMenuByWorld().map((g) => g.world)).toEqual(["organizer"]);
   });
 });
+
+describe("Second-class objects (parent)", () => {
+  afterAll(() => setModels([todo]));
+  const movies = () => {
+    const movie = {
+      ...model("movie", "collections", 150),
+      fields: [
+        ...todo.fields,
+        {
+          id: "actors",
+          type: "lov",
+          label: "Actors",
+          object: "actor",
+          isArray: true,
+        },
+      ],
+    } as ModelInput;
+    const actor = {
+      ...model("actor", "collections", 151),
+      parent: "movie",
+    } as ModelInput;
+    const lost = {
+      ...model("lost", "collections", 152),
+      parent: "nowhere",
+    } as ModelInput;
+    setModels([movie, actor, lost]);
+  };
+
+  it("shows an object w/ a parent that links to it below its parent", async () => {
+    const { getDemosMenu, parentObject } = await import("./appMenus");
+    movies();
+    const { models } = await import("utils/moMa");
+    expect(parentObject(models.actor)).toBe("movie");
+    // - only w/ the parent (or a sibling) as the current object
+    expect(getDemosMenu().map((i) => i.id)).not.toContain("actor");
+    expect(getDemosMenu({ current: "movie" }).map((i) => i.id)).toEqual([
+      "movie",
+      "actor",
+      "lost",
+    ]);
+  });
+
+  it("shows an object whose parent can't be found as first-class", async () => {
+    const { getDemosMenu, parentObject } = await import("./appMenus");
+    movies();
+    const { models } = await import("utils/moMa");
+    expect(parentObject(models.lost)).toBeNull();
+    expect(getDemosMenu().map((i) => i.id)).toContain("lost");
+  });
+});

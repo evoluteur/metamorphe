@@ -318,25 +318,38 @@ export function validateModel(
   if (m.titleField && !ids.has(m.titleField)) {
     bad("titleField", m.titleField, "must be the id of a field");
   }
-  // - second-class object: "parent" is its lov field to another object
+  // - second-class object: "parent" is its lov field to another object, or
+  //   the id of another object w/ a lov field linking to this one (ex: the
+  //   actors of the movies: "actors" of "movie" links to "actor")
   if (m.parent !== undefined && m.parent !== null && m.parent !== "") {
     const fp = Array.isArray(m.fields)
       ? m.fields.find((f) => f?.id === m.parent)
       : undefined;
-    if (
-      !fp ||
-      fp.type !== "lov" ||
-      !fp.object ||
-      fp.isArray ||
-      fp.object === m.id
+    const po = fp ? undefined : otherModels[m.parent];
+    if (fp) {
+      if (fp.type !== "lov" || !fp.object || fp.isArray || fp.object === m.id) {
+        bad(
+          "parent",
+          m.parent,
+          "must be the id of a lov field linking to another object",
+        );
+      } else if (!otherModels[fp.object]) {
+        bad("parent", m.parent, `"${fp.object}" is not a model`);
+      }
+    } else if (!po || m.parent === m.id) {
+      bad(
+        "parent",
+        m.parent,
+        "must be the id of a lov field linking to another object, or of an object linking to this one",
+      );
+    } else if (
+      !(po.fields || []).some((f) => f?.type === "lov" && f.object === m.id)
     ) {
       bad(
         "parent",
         m.parent,
-        "must be the id of a lov field linking to another object",
+        `"${m.parent}" has no lov field linking to "${m.id}"`,
       );
-    } else if (!otherModels[fp.object]) {
-      bad("parent", m.parent, `"${fp.object}" is not a model`);
     }
   }
   if (Array.isArray(m.searchFields)) {

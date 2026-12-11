@@ -197,7 +197,7 @@ export const object = {
       type: FieldType.text,
       maxLength: 50,
       width: 6,
-      help: 'Second-class object: id of its field linking to the object it belongs to (ex: "workout"). Empty: first-class object, in the menus.',
+      help: 'Second-class object: id of its field linking to the object it belongs to (ex: "workout"), or of the object it belongs to when that object links to it (ex: "movie" for actors). Empty: first-class object, in the menus.',
     },
     {
       id: "nbFields",

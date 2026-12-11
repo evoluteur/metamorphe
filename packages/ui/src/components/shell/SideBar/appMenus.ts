@@ -1,4 +1,4 @@
-import { modelsArray } from "utils/moMa";
+import { models, modelsArray } from "utils/moMa";
 import type { Model } from "types/model";
 
 export interface DemoMenuItem {
@@ -70,11 +70,17 @@ export const hiddenWorlds = ["core", "social"];
 export const isHiddenWorld = (world: string | null | undefined) =>
   !!world && hiddenWorlds.includes(world);
 
-// - object a second-class object belongs to (the object of its "parent"
-// - field), null for first-class objects
+// - object a second-class object belongs to, null for first-class objects:
+//   the object of its "parent" field, or the object "parent" when it has a
+//   lov field linking to this one (ex: "movie" for "actor")
 export const parentObject = (m: Model | undefined): string | null => {
   if (!m?.parent) return null;
-  return m.fields.find((f) => f.id === m.parent)?.object || null;
+  const f = m.fields.find((x) => x.id === m.parent);
+  if (f) return f.object || null;
+  const p = models[m.parent];
+  return p && p.id !== m.id && p.fields.some((x) => x.object === m.id)
+    ? p.id
+    : null;
 };
 
 // - second-class objects of an object: its children, then theirs (in the
@@ -124,7 +130,8 @@ export const getDemosMenu = (opts: DemosMenuOptions = {}): DemoMenuItem[] => {
     .filter(
       (m) =>
         !m.dataSource &&
-        (!m.parent || !children || children.has(m.id)) &&
+        // - (a parent that can't be found: in the menus, as first-class)
+        (!parentObject(m) || !children || children.has(m.id)) &&
         m.world !== adminWorld &&
         !isDashboardsModel(m) &&
         m.world !== designerWorld &&
@@ -136,7 +143,7 @@ export const getDemosMenu = (opts: DemosMenuOptions = {}): DemoMenuItem[] => {
       icon: m.icon,
       defaultViewMany: m.defaultViewMany || "list",
       world: m.world || "",
-      child: !!m.parent,
+      child: !!parentObject(m),
     }));
   if (opts.all) return items;
   // - children right below their parent (in its section)

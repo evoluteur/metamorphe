@@ -264,6 +264,12 @@ export function copyTemplate(bp: Template, copy: TemplateCopy): Template {
   const models = bp.models.map((m) => ({
     ...m,
     id: ids.get(m.id)!,
+    // - "parent": an object of the app (not a field of the model)
+    ...(m.parent &&
+    !m.fields.some((f) => f.id === m.parent) &&
+    ids.has(m.parent)
+      ? { parent: ids.get(m.parent) }
+      : {}),
     table: newTables ? ids.get(m.id)! : m.table || m.id,
     world: name,
     title: single ? name : m.title,
@@ -358,12 +364,12 @@ export async function installTemplates(
     }),
   );
 
-  // - 1. the models (and their tables) w/o their collections and actions
-  // - (they can point to models created after)
+  // - 1. the models (and their tables) w/o their collections, actions and
+  // - parent (they can point to models created after)
   const created: Model[] = [];
   for (const m of modelsOrder(toCreate)) {
     try {
-      const { collections: _c, actions: _a, ...noCollecs } = m;
+      const { collections: _c, actions: _a, parent: _p, ...noCollecs } = m;
       await store.saveModel(noCollecs, { create: true });
       created.push(m);
     } catch (err) {
@@ -379,7 +385,7 @@ export async function installTemplates(
   for (const m of created) {
     try {
       const model =
-        m.collections?.length || m.actions?.length
+        m.collections?.length || m.actions?.length || m.parent
           ? (await store.saveModel(m, { id: m.id, version: 1 })).model
           : mm.models[m.id];
       const bpm = bpOf.get(m.id)!;

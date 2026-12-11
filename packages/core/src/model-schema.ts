@@ -292,7 +292,7 @@ export const modelSchema = {
     parent: {
       type: "string",
       description:
-        'Second-class object: id of its lov field linking to the object it belongs to (ex: "workout" on "workout_set"). Not set: first-class object (in the menus).',
+        'Second-class object: id of its lov field linking to the object it belongs to (ex: "workout" on "workout_set"), or id of the object it belongs to when that object links to it (ex: "movie" on "actor": "movie" has a lov field "actors" to "actor"). Not set: first-class object (in the menus).',
     },
     dataSource: {
       type: "string",
