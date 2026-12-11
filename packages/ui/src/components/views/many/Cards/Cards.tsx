@@ -31,8 +31,8 @@ export interface CardsProps {
 const Cards = ({ entity, model, data }: CardsProps) => {
   const fields = useMemo(
     () => model?.fields.filter((f) => f.inMany),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [entity],
+    // - a new model object when the model changes (Designer)
+    [model],
   );
   const rowMenu = useRowActions(entity);
   const cardsData = Array.isArray(data) ? data : undefined;

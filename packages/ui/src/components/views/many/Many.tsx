@@ -17,7 +17,7 @@ import { i18n_msg, i18n_errors } from "i18n/i18n";
 import url from "utils/url";
 import { clearFilters, filterFields, parseFilters } from "utils/advancedFilter";
 import { capitalize } from "utils/format";
-import { getModel } from "utils/moMa";
+import { getModel, useModelsVersion } from "utils/moMa";
 import { useMany } from "dao/queries";
 import Spinner from "components/ui/Spinner/Spinner";
 import Alert from "components/ui/Alert/Alert";
@@ -46,6 +46,8 @@ const Many = () => {
   const { entity, view } = useParams<{ entity: string; view: string }>();
   const { search } = useLocation();
   const navigate = useNavigate();
+  // - re-render when the models change (ex: "List and Cards fields")
+  useModelsVersion();
   const model = getModel(entity);
   const title =
     view === "cards"

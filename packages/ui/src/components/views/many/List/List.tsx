@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 // Evolutility-UI-React :: /views/many/List.tsx
 
 // List view to display a collection as a list (table w/ sorting and paging).
@@ -117,7 +116,8 @@ const List = ({
   let body;
   const fields = useMemo(
     () => model?.fields.filter((f) => f.inMany) || [],
-    [entity],
+    // - a new model object when the model changes (Designer)
+    [model],
   );
   const listData = Array.isArray(data) ? data : undefined;
   // - menu of rows: edit (side panel), handpick, delete
