@@ -89,6 +89,8 @@ export interface FieldBase {
 export interface Field extends FieldBase {
   // UI properties
   labelShort?: string;
+  // - most characters of the text in the List and Cards views (0: no limit)
+  cardMaxLength?: number;
   labelEdit?: string;
   labelCharts?: string;
   labelFalse?: string;

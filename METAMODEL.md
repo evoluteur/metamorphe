@@ -168,6 +168,7 @@ The API returns a lov field as three flat columns (`category`,
 | Property | Meaning | UI | API |
 |---|---|:-:|:-:|
 | `labelShort` | Shorter label for List and Cards. | X | |
+| `cardMaxLength` | Most characters of the text in List and Cards (`text`, `textmultiline`, `markdown`): longer text is cut at a word, w/ "…" (the whole text as tooltip). `0`: no limit. Default: `cardMaxLength` of the UI config (200). | X | |
 | `labelEdit` | Label in Edit view. | X | |
 | `labelCharts` / `labelCards` | Label in Charts / Cards. | X | |
 | `labelTrue` / `labelFalse` | Labels for boolean values. | X | |

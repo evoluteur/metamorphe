@@ -294,12 +294,18 @@ export function validateModel(
         bad(`${pf}.widget`, f.widget, "needs min and max (min < max)");
       }
     }
-    ["minLength", "maxLength", "min", "max"].forEach((k) => {
+    ["minLength", "maxLength", "min", "max", "cardMaxLength"].forEach((k) => {
       const v = (f as unknown as Record<string, unknown>)[k];
       if (v !== undefined && v !== null && typeof v !== "number") {
         bad(`${pf}.${k}`, v, "must be a number");
       }
     });
+    if (
+      typeof f.cardMaxLength === "number" &&
+      (f.cardMaxLength < 0 || !Number.isInteger(f.cardMaxLength))
+    ) {
+      bad(`${pf}.cardMaxLength`, f.cardMaxLength, "must be 0 or more");
+    }
     if (f.regExp) {
       try {
         new RegExp(f.regExp);

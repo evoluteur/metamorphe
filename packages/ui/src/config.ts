@@ -16,6 +16,10 @@ interface Config {
   // - Pagination
   pageSize: number;
 
+  // - List and Cards: most characters of a text, cut at a word w/ "…"
+  //   (0: no limit). Fields can have their own ("cardMaxLength").
+  cardMaxLength: number;
+
   // - Network view: max number of records (dots) shown for each object
   //   (the server's maxPageSize must be at least as big)
   networkMaxRecords: number;
@@ -63,6 +67,9 @@ const config: Config = {
 
   // - Pagination
   pageSize: 50,
+
+  // - List and Cards: most characters of a text (fields: "cardMaxLength")
+  cardMaxLength: 200,
 
   // - Network view: max number of records (dots) shown for each object
   networkMaxRecords: 100,

@@ -50,6 +50,7 @@ export const fieldProps = [
   "type",
   "column",
   "labelShort",
+  "cardMaxLength",
   "required",
   "readOnly",
   "inMany",
@@ -85,6 +86,7 @@ const numberProps = new Set([
   "max",
   "width",
   "height",
+  "cardMaxLength",
 ]);
 
 export const modelLabel = (m?: Model) =>

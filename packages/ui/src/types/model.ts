@@ -70,6 +70,9 @@ export interface Field {
   // - personally identifiable information: the API sends it anonymized
   pii?: boolean;
   label: string;
+  /** Most characters of the text in the List and Cards views (0: no
+   *  limit, default: config.cardMaxLength) */
+  cardMaxLength?: number;
   labelShort?: string;
   labelEdit?: string;
   labelCharts?: string;

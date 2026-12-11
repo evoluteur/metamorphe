@@ -4,7 +4,7 @@ import { fieldIsNumber, fieldTypes as ft } from "utils/dico";
 import config from "config";
 import { i18n_comments } from "i18n/i18n";
 import Icon from "components/ui/Icon/Icon";
-import { pixPath } from "utils/format";
+import { cardMaxLength, pixPath } from "utils/format";
 import FieldValue from "components/Field/browse/FieldValue";
 import type { Field, RecordData } from "types/model";
 
@@ -78,7 +78,15 @@ const TableBody = ({
         <td key={f.id}>
           <Link to={to} onClick={onClick}>
             {icon}
-            {value ? <FieldValue fieldDef={f} value={value} /> : `(${d.id})`}
+            {value ? (
+              <FieldValue
+                fieldDef={f}
+                value={value}
+                maxLength={cardMaxLength(f)}
+              />
+            ) : (
+              `(${d.id})`
+            )}
           </Link>
           {config.withComments && Number(d._comment_count) > 0 && (
             <Link
@@ -142,7 +150,12 @@ const TableBody = ({
     }
     return (
       <td className={css} key={f.id}>
-        <FieldValue fieldDef={f} value={value} compact={true} />
+        <FieldValue
+          fieldDef={f}
+          value={value}
+          compact={true}
+          maxLength={cardMaxLength(f)}
+        />
       </td>
     );
   };

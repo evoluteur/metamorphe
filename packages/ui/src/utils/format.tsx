@@ -201,3 +201,19 @@ const formatLib = {
 };
 
 export default formatLib;
+
+// - text cut at a word, w/ "…", when longer than max (0: not cut)
+export const cutText = (text: string, max: number): string => {
+  if (!max || text.length <= max) return text;
+  const cut = text.slice(0, max);
+  // - ends at the end of a word: kept whole
+  if (/\s/.test(text[max])) return cut.trimEnd() + "…";
+  const space = cut.lastIndexOf(" ");
+  // - at the last word, unless it would cut too much
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd() + "…";
+};
+
+// - most characters of the text of a field in the List and Cards views (its
+//   "cardMaxLength", or the one of the config)
+export const cardMaxLength = (f: Field): number =>
+  f.cardMaxLength ?? config.cardMaxLength ?? 0;

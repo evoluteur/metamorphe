@@ -58,6 +58,9 @@ const field = {
     },
     label: str("Field title (displayed with an asterisk for required fields)."),
     labelShort: str("Shorter label (used in List and Cards views)."),
+    cardMaxLength: num(
+      'Most characters of the text in the List and Cards views (longer text is cut at a word, w/ "…"). 0: no limit. Default: "cardMaxLength" of the UI config (200).',
+    ),
     labelEdit: str("Label in the Edit view (if different)."),
     labelCharts: str("Label in charts (if different)."),
     labelCards: str("Label in the Cards view (if different)."),

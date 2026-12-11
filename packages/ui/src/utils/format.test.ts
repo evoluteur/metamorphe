@@ -3,6 +3,7 @@ import {
   decimalString,
   moneyString,
   capitalize,
+  cutText,
   xItemsCount,
   jsonString,
 } from "./format";
@@ -66,4 +67,18 @@ test("check jsonString (JSON5)", () => {
   );
   expect(jsonString("{ a: ")).toEqual("{ a: ");
   expect(jsonString(null)).toEqual("");
+});
+
+describe("cutText", () => {
+  it("keeps short text", () => {
+    expect(cutText("hello world", 20)).toBe("hello world");
+    expect(cutText("a long text", 0)).toBe("a long text");
+  });
+  it("cuts long text at a word, w/ …", () => {
+    expect(cutText("the quick brown fox jumps", 15)).toBe("the quick brown…");
+    expect(cutText("the quick brown fox jumps", 12)).toBe("the quick…");
+  });
+  it("cuts inside a very long word", () => {
+    expect(cutText("a supercalifragilistic", 10)).toBe("a supercal…");
+  });
 });

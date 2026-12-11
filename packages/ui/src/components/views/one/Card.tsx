@@ -9,7 +9,7 @@ import { memo, type ReactNode } from "react";
 import Icon from "components/ui/Icon/Icon";
 import { Link } from "react-router-dom";
 import { getModel } from "utils/moMa";
-import { pixPath } from "utils/format";
+import { pixPath, cardMaxLength } from "utils/format";
 import config from "config";
 import { i18n_comments } from "i18n/i18n";
 import { fieldTypes as ft } from "utils/dico";
@@ -52,7 +52,13 @@ const Card = memo(
     return (
       <div className={checked ? "panel card-checked" : "panel"}>
         {fields?.map((f, idx) => {
-          const fv = <FieldValue fieldDef={f} value={d[f.id]} />;
+          const fv = (
+            <FieldValue
+              fieldDef={f}
+              value={d[f.id]}
+              maxLength={cardMaxLength(f)}
+            />
+          );
           if (idx === 0) {
             return (
               <div key={f.id} className="card-title">

@@ -55,7 +55,7 @@ export const field = {
       type: "panel",
       label: "Layout",
       width: 5,
-      fields: ["width", "height", "widget"],
+      fields: ["width", "height", "widget", "cardMaxLength"],
     },
     {
       type: "panel",
@@ -226,6 +226,14 @@ export const field = {
       min: 1,
       max: 30,
       width: 6,
+    },
+    {
+      id: "cardMaxLength",
+      label: "Max length in List and Cards",
+      type: FieldType.integer,
+      min: 0,
+      width: 6,
+      help: 'Most characters shown in the List and Cards views (cut at a word, w/ "…"). 0: no limit. Empty: 200.',
     },
     {
       id: "object",
