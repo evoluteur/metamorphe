@@ -485,7 +485,7 @@ export const i18n_errors: Record<string, string> = {
 export const i18n_handpick: Record<string, string> = {
   addTo: "Handpick",
   newList: "New handpicked list",
-  newListItem: "New list",
+  newListItem: "New handpicked list",
   name: "Name",
   description: "Description",
   added: 'Added to "{0}".',
