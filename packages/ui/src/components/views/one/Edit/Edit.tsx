@@ -181,6 +181,7 @@ const Edit = ({
                 // - artist): "Add {name}" and the menus of the rows open
                 // - another side panel, on top of it
                 withActions
+                openInPanel
                 panel={{
                   title: c.title,
                   count: cData?.length,

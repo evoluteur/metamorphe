@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { fieldIsNumber, fieldTypes as ft } from "utils/dico";
 import config from "config";
@@ -26,6 +26,9 @@ export interface TableBodyProps {
   link: string;
   /** Page a record opens instead (ex: a selection opens its filtered list) */
   recordUrl?: (d: RecordData) => string | null;
+  /** Opens a record in place (ex: a side panel) instead of going to its page
+   *  (Ctrl/Cmd-click still opens the page) */
+  onOpen?: (d: RecordData) => void;
   /** Path to images (image value added at the end of it) */
   iconPath?: string;
   /** Extra cells after the fields (ex: visibility, count of collection records) */
@@ -46,6 +49,7 @@ const TableBody = ({
   iconPath,
   link,
   recordUrl,
+  onOpen,
   extraColumns,
   rowActions,
   rowLead,
@@ -59,11 +63,20 @@ const TableBody = ({
   const tableCell = (d: RecordData, f: Field, idx: number) => {
     const value = d[f.id];
     const to = recordUrl?.(d) || link + d.id;
+    // - plain click: opened in place (modified clicks keep the link)
+    const onClick = onOpen
+      ? (e: MouseEvent) => {
+          if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+            return;
+          e.preventDefault();
+          onOpen(d);
+        }
+      : undefined;
     if (idx === 0) {
       // - First column is a link
       return (
         <td key={f.id}>
-          <Link to={to}>
+          <Link to={to} onClick={onClick}>
             {icon}
             {value ? <FieldValue fieldDef={f} value={value} /> : `(${d.id})`}
           </Link>
@@ -88,7 +101,7 @@ const TableBody = ({
       return (
         <td key={f.id}>
           {value && (
-            <Link to={to}>
+            <Link to={to} onClick={onClick}>
               <FieldValue fieldDef={f} value={value} compact={true} />
             </Link>
           )}

@@ -1,9 +1,15 @@
 // Preferences of the user: light or dark theme, number of records per page
-// of the lists (saved in the browser), color of the avatar (saved w/ the
+// of the lists, how the records of collections open (saved in the browser), color of the avatar (saved w/ the
 // user: "auth/me"). The profile is in pages/Profile.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getPageSize, pageSizes, setPageSize } from "utils/pageSize";
+import {
+  collecOpens,
+  getCollecOpen,
+  setCollecOpen,
+  type CollecOpen,
+} from "utils/collecOpen";
 import { i18n_prefs as i18n } from "i18n/i18n";
 import { getTheme, setTheme, subscribeTheme, type Theme } from "utils/theme";
 import { avatarColors, avatarColorOf } from "utils/avatarColor";
@@ -33,6 +39,13 @@ const Preferences = () => {
     setPageSize(n);
     setSize(n);
     queryClient.invalidateQueries({ queryKey: ["evol"] });
+  };
+
+  // - records of collections: side panel or their page
+  const [collecOpen, setOpen] = useState(getCollecOpen);
+  const changeCollecOpen = (v: CollecOpen) => {
+    setCollecOpen(v);
+    setOpen(v);
   };
 
   useEffect(() => {
@@ -73,6 +86,20 @@ const Preferences = () => {
             </label>
           ))}
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>{i18n.collecOpen}</legend>
+        {collecOpens.map((v) => (
+          <label key={v}>
+            <input
+              type="radio"
+              name="collec-open"
+              checked={collecOpen === v}
+              onChange={() => changeCollecOpen(v)}
+            />
+            {v === "panel" ? i18n.collecPanel : i18n.collecPage}
+          </label>
+        ))}
       </fieldset>
       {user && (
         <fieldset>

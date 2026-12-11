@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter as Router } from "react-router-dom";
 
 import TableBody from "./TableBody";
@@ -44,5 +44,27 @@ describe("TableBody tests", () => {
       expect(component).toHaveTextContent(v),
     );
     expect(component).toHaveTextContent("(12)");
+  });
+
+  it("opens the record in place w/ onOpen (Ctrl-click keeps the link)", () => {
+    const onOpen = vi.fn();
+    render(
+      <Router>
+        <table>
+          <TableBody
+            fields={fields}
+            data={data}
+            link="/somewhere/"
+            onOpen={onOpen}
+          />
+        </table>
+      </Router>,
+    );
+    const link = screen.getByText("abc").closest("a")!;
+    expect(link).toHaveAttribute("href", "/somewhere/1");
+    fireEvent.click(link);
+    expect(onOpen).toHaveBeenCalledWith(data[0]);
+    fireEvent.click(link, { ctrlKey: true });
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,12 +1,16 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { compareMax, compareUrl } from "utils/compare";
-import { evoPath } from "utils/format";
+import { capitalize, evoPath } from "utils/format";
 import { getModel } from "utils/moMa";
+import { getCollecOpen } from "utils/collecOpen";
 import { fieldIsArray } from "utils/dico";
 import Icon from "components/ui/Icon/Icon";
 import Panel, { type PanelProps } from "components/ui/Panel/Panel";
 import { i18n_actions, i18n_compare } from "i18n/i18n";
+import { useRefreshEntity } from "dao/queries";
+import Drawer from "components/ui/Drawer/Drawer";
+import One from "components/views/one/One";
 import TableBody from "components/views/many/shared/TableBody/TableBody";
 import { useRowActions } from "components/views/many/shared/RowActions/useRowActions";
 import EmptyState from "components/views/many/shared/EmptyState/EmptyState";
@@ -62,6 +66,9 @@ export interface CollectionProps {
   parentId?: string | number;
   /** Title of that record (shown in the field of the new record) */
   parentTitle?: string;
+  /** Rows open in a side panel instead of going to their page (if the
+   *  user prefers it: Preferences) */
+  openInPanel?: boolean;
   /** The collection in its own panel w/ "Add {name}" in its header */
   panel?: Omit<PanelProps, "children" | "actions">;
 }
@@ -73,6 +80,7 @@ const Collection = ({
   withActions = false,
   parentId,
   parentTitle,
+  openInPanel = false,
   panel,
 }: CollectionProps) => {
   const childEntity = collecModel.object || collecModel.id;
@@ -110,6 +118,44 @@ const Collection = ({
         {i18n_actions.addEntity.replace("{0}", childModel?.name || "")}
       </button>
     ) : null;
+  // - row opened in a side panel (edit if allowed, else browse)
+  const [opened, setOpened] = useState<RecordData | null>(null);
+  const refresh = useRefreshEntity();
+  const openView = showActions ? "edit" : "browse";
+  const drawer =
+    openInPanel && childModel && getCollecOpen() === "panel" ? (
+      <Drawer
+        isOpen={!!opened}
+        onClose={() => setOpened(null)}
+        title={capitalize(childModel.name || "")}
+        link={
+          opened
+            ? {
+                to: `/${evoPath}/${childEntity}/${openView}/${opened.id}`,
+                label: i18n_actions.openPage.replace(
+                  "{0}",
+                  childModel.name || "",
+                ),
+              }
+            : null
+        }
+      >
+        {opened && (
+          <One
+            key={childEntity + opened.id}
+            entity={childEntity}
+            id={String(opened.id)}
+            view={openView}
+            onCancel={() => setOpened(null)}
+            onSaved={() => {
+              setOpened(null);
+              refresh(parentEntity || childEntity);
+            }}
+          />
+        )}
+      </Drawer>
+    ) : null;
+
   // - sort (click on column headers), applied on the client
   const [sort, setSort] = useState<{ id: string; dir: "asc" | "desc" } | null>(
     null,
@@ -230,11 +276,13 @@ const Collection = ({
           data={rows as RecordData[]}
           iconPath={collecModel?.icon}
           link={link}
+          onOpen={drawer ? setOpened : undefined}
           rowActions={showActions ? menu : undefined}
         />
       </table>
       {inside}
       {dialogs}
+      {drawer}
     </div>,
   );
 };
