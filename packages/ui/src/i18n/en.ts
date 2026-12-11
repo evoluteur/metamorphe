@@ -56,9 +56,11 @@ export const i18n_actions: Record<string, string> = {
   newEntity: "New {0}", // 'New Item',
   addEntity: "Add {0}",
   export1: "Export",
-  exportCSV: "CSV Export",
-  exportJSON: "JSON Export",
-  exportModel: "Export model",
+  export: "Export",
+  csvData: "CSV data",
+  jsonData: "JSON data",
+  appModel: "App model",
+  manyFields: "List and Cards fields",
   // import: 'Import',
   massUpdate: "Mass update",
   addValue: "Add",
@@ -67,6 +69,7 @@ export const i18n_actions: Record<string, string> = {
   switchTo: "Switch to {0}",
   views: "Views",
   editField: "Edit field",
+  newField: "New field",
   removeValue: "Remove value",
   expend: "Expend",
   collapse: "Collapse",
@@ -886,8 +889,20 @@ export const i18n_layout: Record<string, string> = {
 };
 
 // --- "Edit field" of Browse and Edit: the side panel of a field ---
+// --- "Designer > List and Cards fields": side panel of the list ---
+export const i18n_manyFields: Record<string, string> = {
+  title: "List and Cards fields",
+  id: "Id",
+  label: "Label",
+  inMany: "Shown",
+  save: "Save",
+  saved: "Fields of the List and Cards saved.",
+  noneShown: "Show at least one field.",
+};
+
 export const i18n_fieldsMode: Record<string, string> = {
   title: "Field: {0}",
+  newTitle: "New field",
 };
 
 // --- mass update view ---
@@ -962,6 +977,7 @@ const allStrings = {
   i18n_openapi,
   i18n_specs,
   i18n_fieldsMode,
+  i18n_manyFields,
   i18n_validation,
   i18n_charts,
   i18n_graph,

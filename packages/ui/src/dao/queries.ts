@@ -88,6 +88,7 @@ import type {
 } from "types/api";
 import type { Model } from "types/model";
 import { applyLayout, type LayoutDraft } from "utils/layout";
+import { applyManyFields, type ManyFieldRow } from "utils/manyFields";
 
 //#region  ----- Query keys ----------------------------
 
@@ -568,6 +569,29 @@ export const useSaveLayout = () => {
   });
 };
 
+// - save the fields of the List and Cards views (labels, inMany) in the
+//   model ("Designer > List and Cards fields"), the lists are fetched again
+export const useSaveManyFields = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      entity,
+      rows,
+    }: {
+      entity: string;
+      rows: ManyFieldRow[];
+    }) => saveModelDef(applyManyFields(await getModelDef(entity), rows)),
+    onSuccess: (result) => {
+      const id = result.model.id;
+      setModel(restToModel(result.model));
+      queryClient.setQueryData(queryKeys.modelDef(id), result.model);
+      queryClient.invalidateQueries({ queryKey: queryKeys.modelDefs() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.modelHistory(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity(id) });
+    },
+  });
+};
+
 // - check or save a model; once saved, the views use it right away
 export const useSaveModelDef = () => {
   const queryClient = useQueryClient();
@@ -923,6 +947,7 @@ const queries = {
   useFetchModelVersion,
   useSaveModelDef,
   useSaveLayout,
+  useSaveManyFields,
   useInsertRecords,
   useAddLovValues,
   useDeleteModelDef,

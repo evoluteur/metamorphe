@@ -22,6 +22,9 @@ export interface DrawerProps {
   width?: number | string;
   /** Link at the top right (ex: the page of the record in the panel) */
   link?: { to: string; label: string } | null;
+  /** As tall as its content (scrolls when taller than the window), not the
+   *  full height of the window */
+  fit?: boolean;
 }
 
 const Drawer = ({
@@ -31,6 +34,7 @@ const Drawer = ({
   children,
   width,
   link,
+  fit = false,
 }: DrawerProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -53,7 +57,7 @@ const Drawer = ({
   return (
     <dialog
       ref={dialogRef}
-      className="evo-drawer"
+      className={fit ? "evo-drawer fit" : "evo-drawer"}
       style={width ? { width } : undefined}
       aria-labelledby={title ? titleId : undefined}
       onClose={onClose}

@@ -20,6 +20,7 @@ export const i18n_browse = allStrings.i18n_browse;
 export const i18n_openapi = allStrings.i18n_openapi;
 export const i18n_specs = allStrings.i18n_specs;
 export const i18n_fieldsMode = allStrings.i18n_fieldsMode;
+export const i18n_manyFields = allStrings.i18n_manyFields;
 export const i18n_validation = allStrings.i18n_validation;
 export const i18n_charts = allStrings.i18n_charts;
 export const i18n_graph = allStrings.i18n_graph;

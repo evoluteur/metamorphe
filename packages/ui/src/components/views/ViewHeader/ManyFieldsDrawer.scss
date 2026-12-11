@@ -1,0 +1,39 @@
+@import "variables";
+
+// - side panel "List and Cards fields": table of the fields, Save at the bottom
+.evo-many-fields {
+  table {
+    width: 100%;
+    margin-bottom: 0;
+  }
+  th,
+  td {
+    vertical-align: middle;
+  }
+  .evo-many-fields-id {
+    color: $color-text-secondary;
+    font-family: monospace;
+    white-space: nowrap;
+  }
+  .td-check {
+    width: 70px;
+    text-align: center;
+  }
+  // - stays at the bottom of the panel (the table scrolls)
+  .evo-many-fields-footer {
+    position: sticky;
+    bottom: -20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 12px -20px -20px;
+    padding: 12px 20px;
+    border-top: $border;
+    background-color: var(--evo-bg);
+  }
+  .evo-many-fields-warn {
+    margin-right: auto;
+    color: $color-text-secondary;
+  }
+}

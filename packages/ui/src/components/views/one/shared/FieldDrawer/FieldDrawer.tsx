@@ -16,17 +16,41 @@ export interface FieldDrawerProps {
   model: Model;
   /** Id of the field (null: closed) */
   fid: string | null;
+  /** A new field of the model (fid ignored) */
+  isNew?: boolean;
   onClose: () => void;
 }
 
-const FieldDrawer = ({ model, fid, onClose }: FieldDrawerProps) => {
-  const f = fid ? model.fieldsH?.[fid] : undefined;
+const FieldDrawer = ({
+  model,
+  fid,
+  isNew = false,
+  onClose,
+}: FieldDrawerProps) => {
+  const f = fid && !isNew ? model.fieldsH?.[fid] : undefined;
   return (
     <Drawer
-      isOpen={!!f}
+      isOpen={!!f || isNew}
       onClose={onClose}
-      title={f ? i18n_fieldsMode.title.replace("{0}", f.label) : ""}
+      title={
+        isNew
+          ? i18n_fieldsMode.newTitle
+          : f
+            ? i18n_fieldsMode.title.replace("{0}", f.label)
+            : ""
+      }
     >
+      {isNew && (
+        // - the object of the field filled in
+        <One
+          key="new-field"
+          entity="field"
+          id="0"
+          prefill={{ model: model.id }}
+          onSaved={onClose}
+          onCancel={onClose}
+        />
+      )}
       {f && (
         <One
           key={fid}

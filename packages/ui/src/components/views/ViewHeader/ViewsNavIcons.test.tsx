@@ -37,7 +37,7 @@ describe("ViewsNavIcons (List and Cards)", () => {
     expect(screen.queryByRole("menuitem", { name: "Mass update" })).toBeNull();
   });
 
-  it("has CSV Export in the menu of List and Cards (w/ the filters)", async () => {
+  it("has Export > CSV data in the menu of List and Cards (w/ the filters)", async () => {
     const fetchMock = vi.fn(async () => new Response("a,b\n1,2"));
     vi.stubGlobal("fetch", fetchMock);
     URL.createObjectURL = vi.fn(() => "blob:x");
@@ -48,7 +48,8 @@ describe("ViewsNavIcons (List and Cards)", () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByLabelText("More actions"));
-    fireEvent.click(screen.getByRole("menuitem", { name: "CSV Export" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Export/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "CSV data" }));
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const calledUrl = String(
       (fetchMock.mock.calls[0] as unknown as [string])[0],
@@ -60,7 +61,7 @@ describe("ViewsNavIcons (List and Cards)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("has JSON Export in the menu of List and Cards", async () => {
+  it("has Export > JSON data in the menu of List and Cards", async () => {
     const fetchMock = vi.fn(async () => new Response("[]"));
     vi.stubGlobal("fetch", fetchMock);
     URL.createObjectURL = vi.fn(() => "blob:x");
@@ -71,7 +72,8 @@ describe("ViewsNavIcons (List and Cards)", () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByLabelText("More actions"));
-    fireEvent.click(screen.getByRole("menuitem", { name: "JSON Export" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Export/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "JSON data" }));
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const calledUrl = String(
       (fetchMock.mock.calls[0] as unknown as [string])[0],

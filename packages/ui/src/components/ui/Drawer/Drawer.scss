@@ -99,6 +99,16 @@
   }
 }
 
+// - as tall as its content (up to the height of the window)
+.evo-drawer.fit {
+  bottom: auto;
+  max-height: calc(100vh - 20px);
+  .evo-drawer-content {
+    height: auto;
+    max-height: calc(100vh - 22px);
+  }
+}
+
 @keyframes evo-drawer-in {
   from {
     transform: translateX(40px);

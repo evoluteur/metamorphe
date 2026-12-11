@@ -27,6 +27,7 @@ import DeleteRecordModal from "./DeleteRecordModal";
 import { useHandpickMenu } from "./useHandpickMenu";
 import { useAddToMenus } from "./useAddToMenus";
 import FieldDrawer from "components/views/one/shared/FieldDrawer/FieldDrawer";
+import ManyFieldsDrawer from "./ManyFieldsDrawer";
 import "components/views/many/shared/FiltersBar/FiltersBar.scss";
 import {
   views,
@@ -58,6 +59,10 @@ const ViewsNavIcons = ({
   const [confirmDelete, setConfirmDelete] = useState(false);
   // - field whose definition is edited in a side panel ("Edit field")
   const [editFieldId, setEditFieldId] = useState<string | null>(null);
+  // - "New field" (side panel)
+  const [newField, setNewField] = useState(false);
+  // - "List and Cards fields" (side panel)
+  const [manyFields, setManyFields] = useState(false);
   const queryClient = useQueryClient();
   // - "addTo" actions of the model (ex: "Add to playlist"), Browse and Edit
   const addToMenus = useAddToMenus(
@@ -114,11 +119,20 @@ const ViewsNavIcons = ({
         designItems.push({
           id: "fields",
           label: i18n_actions.editField,
-          items: fids.map((fid) => ({
-            id: "f-" + fid,
-            label: m.fieldsH[fid].label,
-            onClick: () => setEditFieldId(fid),
-          })),
+          items: [
+            ...fids.map((fid) => ({
+              id: "f-" + fid,
+              label: m.fieldsH[fid].label,
+              onClick: () => setEditFieldId(fid),
+            })),
+            // - below a line: a new field of the model
+            {
+              id: "new-field",
+              label: i18n_actions.newField,
+              separator: true,
+              onClick: () => setNewField(true),
+            },
+          ],
         });
       }
       menu.push({
@@ -173,6 +187,14 @@ const ViewsNavIcons = ({
             model={getModel(entity)!}
             fid={editFieldId}
             onClose={() => setEditFieldId(null)}
+          />
+        )}
+        {newField && getModel(entity) && (
+          <FieldDrawer
+            model={getModel(entity)!}
+            fid={null}
+            isNew
+            onClose={() => setNewField(false)}
           />
         )}
         {confirmDelete && (
@@ -238,32 +260,50 @@ const ViewsNavIcons = ({
           toast.error(err.message),
         );
       };
-      // - CSV and JSON in the same group (no separator between them), the
-      // - model below a separator
-      viewsMenu.push(
+      // - "Export": CSV and JSON data, then the model (admins) below a line
+      const exportItems: ActionMenuItem[] = [
         {
           id: "export-csv",
-          label: i18n_actions.exportCSV,
-          group: "export",
+          label: i18n_actions.csvData,
           onClick: onExport("csv"),
         },
         {
           id: "export-json",
-          label: i18n_actions.exportJSON,
-          group: "export",
+          label: i18n_actions.jsonData,
           onClick: onExport("json"),
         },
-      );
+      ];
       // - the model of the object (JSON, as stored on the server): admins
       if (isAdmin) {
-        viewsMenu.push({
+        exportItems.push({
           id: "export-model",
-          label: i18n_actions.exportModel,
+          label: i18n_actions.appModel,
+          separator: true,
           onClick: () => {
             getModelDef(entity)
               .then((def) => downloadJson(def, `${entity}-model.json`))
               .catch((err: Error) => toast.error(err.message));
           },
+        });
+      }
+      viewsMenu.push({
+        id: "export",
+        label: i18n_actions.export,
+        items: exportItems,
+      });
+      // - "Designer" (designers, not for the Designer models): the fields of
+      //   the List and Cards (labels, shown or not) in a side panel
+      if (canDesign && model && !model.dataSource) {
+        viewsMenu.push({
+          id: "designer",
+          label: i18n_actions.designer,
+          items: [
+            {
+              id: "many-fields",
+              label: i18n_actions.manyFields,
+              onClick: () => setManyFields(true),
+            },
+          ],
         });
       }
     }
@@ -333,6 +373,12 @@ const ViewsNavIcons = ({
       {viewsButton}
       {viewsMenu.length > 0 && (
         <ActionMenu label={i18n_actions.moreActions} items={viewsMenu} />
+      )}
+      {manyFields && getModel(entity) && (
+        <ManyFieldsDrawer
+          model={getModel(entity)!}
+          onClose={() => setManyFields(false)}
+        />
       )}
     </div>
   );
