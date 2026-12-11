@@ -615,13 +615,12 @@ export const i18n_import: Record<string, string> = {
 export const i18n_designer: Record<string, string> = {
   title: "Designer",
   models: "Models",
-  exportModels: "Export models (JSON)",
+  exportModels: "Export models",
   exported: "{0} models exported.",
-  exportData: "Export data (JSON)",
-  exportingData: "Exporting data...",
+  exportData: "Export data",
   exportedData: "{0} records of {1} objects exported.",
   exportDataErrors: "Not exported: {0}.",
-  importModels: "Import models (JSON)",
+  importModels: "Import models",
   importing: "Importing models...",
   importDone: "Models imported.",
   importErrors: "{0} models could not be imported.",
@@ -631,7 +630,7 @@ export const i18n_designer: Record<string, string> = {
   import_unchanged: "unchanged",
   import_skipped: "skipped (part of the Designer)",
   import_error: "not imported",
-  importCsv: "Upload a CSV or JSON file",
+  importCsv: "Create app from CSV or JSON file",
   importSheet: "Import a Google Sheet or a link",
   intro:
     "Models stored on the server. Changes apply right away: new fields add columns to the tables (nothing is ever dropped).",
@@ -820,6 +819,27 @@ export const i18n_openapi: Record<string, string> = {
   docs: "Swagger",
 };
 
+// --- Designer pages "Export models" and "Export data" ---
+export const i18n_export: Record<string, string> = {
+  modelsTitle: "Export models",
+  dataTitle: "Export data",
+  modelsIntro:
+    'The models of the objects, as stored on the server (JSON). Choose the objects, check the preview, then download the file. It can be imported back with "Import models (JSON)".',
+  dataIntro:
+    "The records of the objects, in one JSON file (by object id). Choose the objects, check the preview, then download the file.",
+  objects: "Objects",
+  all: "All",
+  none: "None",
+  other: "Other",
+  noObjects: "Select at least one object.",
+  modelsSummary: "{0} models",
+  dataSummary: "{0} objects, {1} records",
+  download: "Download",
+  exporting: "Exporting...",
+  preview: "Preview",
+  dataPreview: "Preview: the first {0} records of each object",
+};
+
 // --- Designer page "Specifications" ---
 export const i18n_specs: Record<string, string> = {
   title: "Specifications",
@@ -975,6 +995,7 @@ const allStrings = {
   i18n_layout,
   i18n_browse,
   i18n_openapi,
+  i18n_export,
   i18n_specs,
   i18n_fieldsMode,
   i18n_manyFields,

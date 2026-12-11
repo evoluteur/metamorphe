@@ -1,0 +1,29 @@
+@import "variables";
+
+// - export of the models or of the data (Designer)
+.evo-export {
+  .evo-export-back {
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .evo-export-intro {
+    color: $color-text-secondary;
+    max-width: 760px;
+  }
+  .evo-export-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+    > span {
+      flex: 1;
+      color: $color-text-secondary;
+    }
+  }
+  .evo-export-preview {
+    margin: 16px 0 8px;
+    font-size: 1em;
+    font-weight: 600;
+  }
+}

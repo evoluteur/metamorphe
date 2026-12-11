@@ -44,6 +44,7 @@ import {
   getModelHistory,
   getModelSchema,
   getUrlData,
+  getRecordsSample,
   getCounts,
   getOpenApi,
   getDbTables,
@@ -985,6 +986,30 @@ export const useCounts = () =>
   useQuery({
     queryKey: ["evol-meta", "counts"],
     queryFn: ({ signal }) => getCounts(signal),
+  });
+
+// - the first records of each object (preview of "Export data"): by object
+//   id, an error message for the ones that couldn't be read
+export const useRecordsSamples = (ids: string[], n: number) =>
+  useQuery({
+    queryKey: ["evol-meta", "samples", n, ...ids],
+    queryFn: async ({ signal }) => {
+      const entries = await Promise.all(
+        ids.map(async (id) => {
+          try {
+            return [id, await getRecordsSample(id, n, signal)] as const;
+          } catch (err) {
+            return [id, { error: (err as Error).message }] as const;
+          }
+        }),
+      );
+      return Object.fromEntries(entries) as Record<
+        string,
+        RecordData[] | { error: string }
+      >;
+    },
+    enabled: ids.length > 0,
+    placeholderData: (prev) => prev,
   });
 
 // - tables of the database (Designer page "Map a table")

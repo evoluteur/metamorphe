@@ -4,6 +4,7 @@
 // (c) 2026 Olivier Giulieri
 
 import type { RecordData } from "types/model";
+import type { ModelDef } from "types/api";
 
 export interface DataExport {
   data: Record<string, RecordData[]>;
@@ -33,4 +34,28 @@ export const exportData = async (
     }
   }
   return result;
+};
+
+// - sections (worlds) of the models, for the checkboxes of the export page:
+//   sorted by name ("Other": the models w/o a world, last), their models by
+//   title
+export const exportGroups = (defs: ModelDef[]) => {
+  const byWorld = new Map<string, ModelDef[]>();
+  exportableModels(defs).forEach((d) => {
+    const w = String(d.world || "");
+    byWorld.set(w, [...(byWorld.get(w) || []), d]);
+  });
+  const title = (d: ModelDef) => String(d.title || d.label || d.id);
+  return [...byWorld.entries()]
+    .sort(([a], [b]) => (!a ? 1 : !b ? -1 : a.localeCompare(b)))
+    .map(([world, items]) => ({
+      world,
+      items: items
+        .map((d) => ({
+          id: d.id,
+          text: title(d),
+          icon: d.icon ? String(d.icon) : undefined,
+        }))
+        .sort((a, b) => a.text.localeCompare(b.text)),
+    }));
 };

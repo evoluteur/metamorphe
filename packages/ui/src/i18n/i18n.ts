@@ -18,6 +18,7 @@ export const i18n_massUpdate = allStrings.i18n_massUpdate;
 export const i18n_layout = allStrings.i18n_layout;
 export const i18n_browse = allStrings.i18n_browse;
 export const i18n_openapi = allStrings.i18n_openapi;
+export const i18n_export = allStrings.i18n_export;
 export const i18n_specs = allStrings.i18n_specs;
 export const i18n_fieldsMode = allStrings.i18n_fieldsMode;
 export const i18n_manyFields = allStrings.i18n_manyFields;

@@ -9,6 +9,8 @@ import Designer from "pages/Designer/Designer";
 
 // - the editor (CodeMirror) is only loaded when a model is edited
 const ModelEdit = lazy(() => import("pages/Designer/ModelEdit/ModelEdit"));
+// - export of the models or of the data (objects to choose, preview)
+const Export = lazy(() => import("pages/Designer/Export/Export"));
 // - model for a table that is already in the database
 const MapTable = lazy(() => import("pages/Designer/MapTable/MapTable"));
 // - moved to the Admin section (w/ the world in the url: "?world=music")
@@ -27,6 +29,22 @@ const DesignerRoutes = () => (
       element={
         <Suspense fallback={<Spinner />}>
           <MapTable />
+        </Suspense>
+      }
+    />
+    <Route
+      path="/export/models"
+      element={
+        <Suspense fallback={<Spinner />}>
+          <Export key="models" kind="models" />
+        </Suspense>
+      }
+    />
+    <Route
+      path="/export/data"
+      element={
+        <Suspense fallback={<Spinner />}>
+          <Export key="data" kind="data" />
         </Suspense>
       }
     />

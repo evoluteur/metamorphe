@@ -6,16 +6,16 @@
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import config from "config";
 import { i18n_openapi as i18n } from "i18n/i18n";
 import { useOpenApi } from "dao/queries";
-import { capitalize, pixPath } from "utils/format";
 import { useModelsVersion } from "utils/moMa";
 import { getDemosMenuByWorld } from "components/shell/SideBar/appMenus";
 import Alert from "components/ui/Alert/Alert";
 import Spinner from "components/ui/Spinner/Spinner";
+import ModelsPicker from "../shared/ModelsPicker";
 
 import "./OpenApi.scss";
 
@@ -28,41 +28,6 @@ const docsUrl = (): string | null => {
   } catch {
     return null;
   }
-};
-
-// - checkbox of a section (world): all its objects (checked), some of them
-//   (indeterminate), or none
-const GroupCheckbox = ({
-  ids,
-  excluded,
-  onChange,
-}: {
-  ids: string[];
-  excluded: string[];
-  onChange: (excluded: string[]) => void;
-}) => {
-  const ref = useRef<HTMLInputElement>(null);
-  const nbOut = ids.filter((id) => excluded.includes(id)).length;
-  const all = nbOut === 0;
-  const some = !all && nbOut < ids.length;
-  useEffect(() => {
-    if (ref.current) ref.current.indeterminate = some;
-  }, [some]);
-  return (
-    <input
-      ref={ref}
-      type="checkbox"
-      checked={all}
-      aria-checked={some ? "mixed" : all}
-      onChange={() =>
-        onChange(
-          all
-            ? [...excluded, ...ids.filter((id) => !excluded.includes(id))]
-            : excluded.filter((id) => !ids.includes(id)),
-        )
-      }
-    />
-  );
 };
 
 const OpenApi = () => {
@@ -83,11 +48,6 @@ const OpenApi = () => {
   useEffect(() => {
     document.title = i18n.title;
   }, []);
-
-  const toggle = (id: string) =>
-    setExcluded((ex) =>
-      ex.includes(id) ? ex.filter((x) => x !== id) : [...ex, id],
-    );
 
   const download = () => {
     const url = URL.createObjectURL(
@@ -116,42 +76,15 @@ const OpenApi = () => {
       <h1 className="page-title">{i18n.title}</h1>
       <p className="evo-openapi-intro">{i18n.intro}</p>
 
-      <div className="evo-openapi-objects">
-        <div className="evo-openapi-all">
-          <b>{i18n.objects}</b>
-          <button type="button" onClick={() => setExcluded([])}>
-            {i18n.all}
-          </button>
-          <button type="button" onClick={() => setExcluded(allIds)}>
-            {i18n.none}
-          </button>
-        </div>
-        {groups.map((g) => (
-          <fieldset key={g.world}>
-            <legend>
-              <label>
-                <GroupCheckbox
-                  ids={g.items.map((m) => m.id)}
-                  excluded={excluded}
-                  onChange={setExcluded}
-                />
-                {g.world ? capitalize(g.world) : i18n.other}
-              </label>
-            </legend>
-            {g.items.map((m) => (
-              <label key={m.id}>
-                <input
-                  type="checkbox"
-                  checked={!excluded.includes(m.id)}
-                  onChange={() => toggle(m.id)}
-                />
-                {m.icon && <img src={pixPath + m.icon} alt="" />}
-                {m.text}
-              </label>
-            ))}
-          </fieldset>
-        ))}
-      </div>
+      <ModelsPicker
+        groups={groups.map((g) => ({
+          world: g.world,
+          items: g.items.map((m) => ({ id: m.id, text: m.text, icon: m.icon })),
+        }))}
+        excluded={excluded}
+        onChange={setExcluded}
+        labels={i18n}
+      />
 
       {selected.length === 0 ? (
         <Alert type="info" message={i18n.noObjects} />

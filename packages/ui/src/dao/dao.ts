@@ -110,6 +110,19 @@ export async function getMany(
 export const getAllRecords = async (entity: string): Promise<RecordData[]> =>
   (await apiGet<RecordData[]>(entity, { params: { format: "json" } })) || [];
 
+// - the first records of an object, as stored (preview of an export)
+export const getRecordsSample = async (
+  entity: string,
+  n: number,
+  signal?: AbortSignal,
+): Promise<RecordData[]> =>
+  (
+    await apiGet<{ rows: RecordData[] }>(entity, {
+      params: { pageSize: n },
+      signal,
+    })
+  )?.rows || [];
+
 // - url to download all records as a CSV file
 export const getManyCSVUrl = (
   entity: string,
