@@ -6,7 +6,8 @@
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 30;
+  // - over the footer (z-index 50) and the page
+  z-index: 60;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -52,6 +53,21 @@
     &:hover {
       background: transparent;
       color: $color-text;
+    }
+  }
+  // - star (outline, filled when all the rows are favorites)
+  .evo-selection-favorite {
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+    }
+    &:hover svg {
+      stroke: #f5b301;
+    }
+    &.active svg {
+      fill: #f5b301;
+      stroke: #f5b301;
     }
   }
   .evo-selection-delete:hover {

@@ -1,7 +1,7 @@
 // Evolutility-UI-React :: /views/many/shared/SelectionBar.tsx
 
 // Floating bar at the bottom of the page when rows are checked (List view):
-// the number of rows, "Handpick" (sub-menu of the handpicks), the "addTo"
+// the number of rows, "Favorite" (star), "Handpick" (sub-menu of the handpicks), the "addTo"
 // actions of the model (ex: "Add to playlist"), "Delete"
 // (same actions as the menu of a row), "Compare" (2 to 5 rows), and "x" to
 // clear the selection.
@@ -13,7 +13,15 @@ import ActionMenu, {
   type ActionMenuItem,
 } from "components/ui/ActionMenu/ActionMenu";
 import Icon from "components/ui/Icon/Icon";
-import { i18n_actions, i18n_compare, i18n_handpick, i18n_msg } from "i18n/i18n";
+import classnames from "classnames";
+import {
+  i18n_actions,
+  i18n_compare,
+  i18n_favorites,
+  i18n_handpick,
+  i18n_msg,
+} from "i18n/i18n";
+import type { FavoriteSelection } from "./useFavoriteSelection";
 
 import "./SelectionBar.scss";
 
@@ -30,6 +38,8 @@ export interface SelectionBarProps {
   onCompare?: (() => void) | null;
   /** Most rows to compare (the button is disabled above) */
   compareMax?: number;
+  /** Star: adds the rows to the favorites (or removes them), null: none */
+  favorite?: FavoriteSelection | null;
 }
 
 // - pin (as the icon of the handpicks), in the color of the text
@@ -53,6 +63,7 @@ const SelectionBar = ({
   onClear,
   onCompare = null,
   compareMax = 5,
+  favorite = null,
 }: SelectionBarProps) => (
   <div
     className="evo-selection-bar noprint"
@@ -76,6 +87,23 @@ const SelectionBar = ({
         onClick={onCompare}
       >
         <Icon name="compare" theme="none" />
+      </button>
+    )}
+    {favorite && (
+      <button
+        type="button"
+        className={classnames("evo-selection-btn evo-selection-favorite", {
+          active: favorite.on,
+        })}
+        title={favorite.on ? i18n_favorites.remove : i18n_favorites.add}
+        aria-label={favorite.on ? i18n_favorites.remove : i18n_favorites.add}
+        aria-pressed={favorite.on}
+        disabled={favorite.pending}
+        onClick={favorite.onToggle}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+        </svg>
       </button>
     )}
     {handpick?.items && (

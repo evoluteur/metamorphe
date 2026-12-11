@@ -786,6 +786,25 @@ export const useSetFavorite = (entity: string, id: RecordId) => {
   });
 };
 
+// - add several records to the favorites of the user, or remove them (rows
+//   checked in the List and Cards views)
+export const useSetFavorites = (entity: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, favorite }: { ids: RecordId[]; favorite: boolean }) =>
+      Promise.all(ids.map((id) => setFavorite(entity, id, favorite))),
+    onSuccess: (_r, { ids, favorite }) => {
+      ids.forEach((id) =>
+        queryClient.setQueryData(queryKeys.favorite(entity, id), favorite),
+      );
+      queryClient.invalidateQueries({
+        queryKey: ["evol", entity, "many"],
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.entity("favorite") });
+    },
+  });
+};
+
 // - chat w/ Claude: once Claude changed data (a write confirmed), every view
 //   gets the new data
 export const useChat = () => {

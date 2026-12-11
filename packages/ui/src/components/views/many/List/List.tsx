@@ -18,6 +18,7 @@ import Visibility from "components/views/one/shared/Visibility/Visibility";
 import RowFavorite from "../shared/RowFavorite/RowFavorite";
 import SelectionBar from "../shared/SelectionBar/SelectionBar";
 import { useSelection } from "../shared/SelectionBar/useSelection";
+import { useFavoriteSelection } from "../shared/SelectionBar/useFavoriteSelection";
 import { compareMax, compareUrl } from "utils/compare";
 import { useSession } from "utils/session";
 import { pickUrl } from "components/shell/SideBar/navPicks";
@@ -125,6 +126,7 @@ const List = ({
   //   (only the rows of the current page count)
   const { picked, isChecked, toggle, allPicked, toggleAll, clear } =
     useSelection(listData, rowMenu.show);
+  const favoriteSel = useFavoriteSelection(entity, picked);
   const navigate = useNavigate();
   // - extra columns: visibility of records, count of records in the first collection
   const collec = model?.collections?.[0];
@@ -244,6 +246,7 @@ const List = ({
             )
           }
           compareMax={compareMax}
+          favorite={favoriteSel}
         />
       )}
       {rowMenu.dialogs}

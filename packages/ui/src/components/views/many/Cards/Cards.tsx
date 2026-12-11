@@ -16,6 +16,7 @@ import Alert from "components/ui/Alert/Alert";
 import { useRowActions } from "../shared/RowActions/useRowActions";
 import SelectionBar from "../shared/SelectionBar/SelectionBar";
 import { useSelection } from "../shared/SelectionBar/useSelection";
+import { useFavoriteSelection } from "../shared/SelectionBar/useFavoriteSelection";
 import { compareMax, compareUrl } from "utils/compare";
 import type { Model, RecordData } from "types/model";
 
@@ -39,6 +40,7 @@ const Cards = ({ entity, model, data }: CardsProps) => {
     cardsData,
     rowMenu.show,
   );
+  const favoriteSel = useFavoriteSelection(entity, picked);
   const navigate = useNavigate();
 
   if (!model) {
@@ -90,6 +92,7 @@ const Cards = ({ entity, model, data }: CardsProps) => {
             )
           }
           compareMax={compareMax}
+          favorite={favoriteSel}
         />
       )}
       {rowMenu.dialogs}
