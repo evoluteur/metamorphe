@@ -3,9 +3,11 @@ import {
   byCategory,
   copiesToSend,
   extraObjects,
+  groupState,
   isPartly,
   missingNames,
   reportLines,
+  toggleGroup,
 } from "./setupUtils";
 import type { TemplateInfo } from "types/api";
 
@@ -91,5 +93,21 @@ describe("setupUtils", () => {
         movies: { name: "Films", newTables: true },
       }),
     ).toEqual({ contacts: { name: "Clients", newTables: false } });
+  });
+});
+
+describe("section checkbox", () => {
+  const ids = ["a", "b"];
+  it("gives the state from the apps picked", () => {
+    expect(groupState(ids, [])).toBe("none");
+    expect(groupState(ids, ["a", "x"])).toBe("some");
+    expect(groupState(ids, ["b", "a"])).toBe("all");
+  });
+  it("picks all the apps of the section, keeping the others", () => {
+    expect(toggleGroup(ids, ["x", "a"])).toEqual(["x", "a", "b"]);
+    expect(toggleGroup(ids, ["x"])).toEqual(["x", "a", "b"]);
+  });
+  it("unpicks them all when all are picked", () => {
+    expect(toggleGroup(ids, ["a", "x", "b"])).toEqual(["x"]);
   });
 });

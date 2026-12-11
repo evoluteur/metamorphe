@@ -12,6 +12,14 @@
     margin: 24px 0 10px;
     font-size: 1.1em;
   }
+  .evo-setup-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: inherit;
+    margin: 0;
+  }
   .evo-setup-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

@@ -22,6 +22,21 @@ export const byCategory = (list: TemplateInfo[]) => {
   return groups;
 };
 
+// - state of a section's checkbox from the apps picked in it
+export const groupState = (
+  ids: string[],
+  picked: string[],
+): "all" | "some" | "none" => {
+  const n = ids.filter((id) => picked.includes(id)).length;
+  return n === 0 ? "none" : n === ids.length ? "all" : "some";
+};
+
+// - section checkbox: picks all its apps, or unpicks them all if all picked
+export const toggleGroup = (ids: string[], picked: string[]): string[] =>
+  groupState(ids, picked) === "all"
+    ? picked.filter((id) => !ids.includes(id))
+    : [...picked, ...ids.filter((id) => !picked.includes(id))];
+
 export const isPartly = (bp: TemplateInfo) =>
   !bp.installed && bp.models.some((m) => m.installed);
 
