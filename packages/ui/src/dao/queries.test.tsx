@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useAddComment, useDeleteComment, useUpdateComment } from "./queries";
+import {
+  chatWrites,
+  useAddComment,
+  useDeleteComment,
+  useUpdateComment,
+} from "./queries";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -53,5 +58,31 @@ describe("comments: the views that show them are refreshed", () => {
     await act(() => result.current.mutateAsync({ commentId: 1, body: "Hey" }));
     expect(keys()).toContainEqual(["evol", "todo", "comments", 3]);
     expect(keys()).not.toContainEqual(["evol", "todo", "many"]);
+  });
+});
+
+describe("chat: writes confirmed in the new messages", () => {
+  const use = (name: string, confirm?: boolean) => ({
+    role: "assistant",
+    content: [{ type: "tool_use", name, input: confirm ? { confirm } : {} }],
+  });
+  const old = [{ role: "user", content: "hi" }, use("model_save", true)];
+
+  it("finds nothing w/o a confirmed write (or in the old messages)", () => {
+    expect(chatWrites([...old, use("record_create")], old.length)).toEqual({
+      data: false,
+      models: false,
+    });
+  });
+
+  it("knows data writes and model changes", () => {
+    expect(chatWrites([...old, use("record_create", true)], 2)).toEqual({
+      data: true,
+      models: false,
+    });
+    expect(chatWrites([...old, use("model_save", true)], 2)).toEqual({
+      data: true,
+      models: true,
+    });
   });
 });

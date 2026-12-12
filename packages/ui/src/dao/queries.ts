@@ -675,6 +675,11 @@ const reloadModelsIfDesigner = async (
   if (!getModel(entity)?.dataSource) {
     return;
   }
+  await reloadModels(queryClient);
+};
+
+// - reload the models, then the data (views re-render w/ the new models)
+const reloadModels = async (queryClient: ReturnType<typeof useQueryClient>) => {
   try {
     setModels(((await getModelDefs()) || []).map(restToModel));
   } catch (err) {
@@ -806,23 +811,32 @@ export const useSetFavorites = (entity: string) => {
   });
 };
 
+// - writes confirmed in the new messages of the chat: { data, models }
+//   (models: a model saved, "model_save" w/ confirm: true)
+export const chatWrites = (messages: { content?: unknown }[], from: number) => {
+  const confirmed = messages
+    .slice(from)
+    .flatMap((m) => (Array.isArray(m.content) ? m.content : []))
+    .filter((b) => b?.type === "tool_use" && b.input?.confirm === true) as {
+    name?: string;
+  }[];
+  return {
+    data: confirmed.length > 0,
+    models: confirmed.some((b) => b.name === "model_save"),
+  };
+};
+
 // - chat w/ Claude: once Claude changed data (a write confirmed), every view
-//   gets the new data
+//   gets the new data; once it changed a model, the views use the new model
 export const useChat = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: postChat,
     onSuccess: (messages, sent) => {
-      const wrote = messages
-        .slice(sent.messages.length)
-        .some(
-          (m) =>
-            Array.isArray(m.content) &&
-            m.content.some(
-              (b) => b.type === "tool_use" && b.input?.confirm === true,
-            ),
-        );
-      if (wrote) {
+      const wrote = chatWrites(messages, sent.messages.length);
+      if (wrote.models) {
+        reloadModels(queryClient);
+      } else if (wrote.data) {
         queryClient.invalidateQueries({ queryKey: ["evol"] });
       }
     },

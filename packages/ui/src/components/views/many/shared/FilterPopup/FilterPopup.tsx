@@ -374,7 +374,6 @@ const FilterPopup = ({
         {onSaveSelection && (
           <div className="evo-filter-popup-save">
             <button type="button" onClick={onSaveSelection}>
-              <Icon name="save" theme="none" size="small" />
               {i18n.addToSelections}
             </button>
           </div>

@@ -66,6 +66,15 @@
   @media (max-width: $media-small) {
     grid-template-columns: 1fr;
   }
+  .mm-v-separator {
+    display: inline-block;
+    width: 1px;
+    height: 10px;
+    // width: 100%;
+    // height: 2px;
+    // margin: 0 10px;
+    // background-color: var(--evo-border);
+  }
 }
 
 // - "Export models": a button that looks like the links

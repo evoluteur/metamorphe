@@ -106,6 +106,7 @@ const Designer = () => {
               <span>{i18n_setup.title}</span>
             </Link>
           </li>
+          <li className="mm-v-separator" />
           <li>
             <Link to="/import" title={i18n_import.title}>
               <img className="e-icon" src={pixPath + "import.svg"} alt="" />
@@ -118,6 +119,7 @@ const Designer = () => {
               <span>{i18n.importSheet}</span>
             </Link>
           </li>
+          <li className="mm-v-separator" />
           <li>
             <Link to="/designer/map-table">
               <img className="e-icon" src={pixPath + "db-table.svg"} alt="" />
@@ -130,12 +132,6 @@ const Designer = () => {
             <Link to="/designer/export/models">
               <img className="e-icon" src={pixPath + "export.svg"} alt="" />
               <span>{i18n.exportModels}</span>
-            </Link>
-          </li>
-          <li>
-            <Link to="/designer/export/data">
-              <img className="e-icon" src={pixPath + "export.svg"} alt="" />
-              <span>{i18n.exportData}</span>
             </Link>
           </li>
           <li>
@@ -165,6 +161,13 @@ const Designer = () => {
             <Link to="/apps/evol_model/list">
               <img className="e-icon" src={pixPath + "doc/model.svg"} alt="" />
               <span>{i18n.models}</span>
+            </Link>
+          </li>
+          <li className="mm-v-separator" />
+          <li>
+            <Link to="/designer/export/data">
+              <img className="e-icon" src={pixPath + "export.svg"} alt="" />
+              <span>{i18n.exportData}</span>
             </Link>
           </li>
         </ul>

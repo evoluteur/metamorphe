@@ -78,6 +78,7 @@ const UserMenu = () => {
           <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}>
             {i18n.profile}
           </Link>
+          <div role="separator" className="evo-user-menu-sep" />
           <Link
             to="/preferences"
             role="menuitem"

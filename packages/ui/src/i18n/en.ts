@@ -529,7 +529,7 @@ export const i18n_setup: Record<string, string> = {
 };
 
 export const i18n_mapTable: Record<string, string> = {
-  title: "Map a table",
+  title: "Map a database table",
   intro:
     "Creates a model for a database table that is already in the database. Its columns become fields, its foreign keys lists of values. The data is kept: the columns the app needs (dates, owner, visibility) are added, existing rows are public.",
   table: "Table",
@@ -568,7 +568,7 @@ export const i18n_import: Record<string, string> = {
   id: "Id",
   idHelp: "Letters, digits and _ (also the name of the table)",
   name: "Name",
-  namePlural: "Plural name",
+  namePlural: "Name (plural)",
   world: "World (menu group)",
   worldHelp: "Optional",
   fields: "Fields",
@@ -583,7 +583,7 @@ export const i18n_import: Record<string, string> = {
   idInvalid: "Not a valid id",
   idExists: "An object with this id already exists",
   idDuplicate: "Used by another field",
-  nameMissing: "Name and plural name are required",
+  nameMissing: "Name and name plural are required",
   noFields: "Select at least one field",
   labelMissing: "A label is required",
   doImport: "Import {0} records",
