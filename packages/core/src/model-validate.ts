@@ -141,6 +141,16 @@ export function normalizeModel(
   return m;
 }
 
+// - a third object links both objects: it has a lov field to each one (ex:
+//   "workout_set" to "workout" and "exercise")
+export const linksBoth = (link: Model | undefined, a: string, b: string) =>
+  !!link &&
+  link.id !== a &&
+  link.id !== b &&
+  [a, b].every((id) =>
+    (link.fields || []).some((f) => f?.type === "lov" && f.object === id),
+  );
+
 // - check a model (normalized) against the metamodel and the other models
 export function validateModel(
   m: Model,
@@ -323,7 +333,9 @@ export function validateModel(
   }
   // - second-class object: "parent" is its lov field to another object, or
   //   the id of another object w/ a lov field linking to this one (ex: the
-  //   actors of the movies: "actors" of "movie" links to "actor")
+  //   actors of the movies: "actors" of "movie" links to "actor"), or linked
+  //   to this one through a third object (ex: the exercises of the workouts:
+  //   "workout_set" has a lov field to "workout" and one to "exercise")
   if (m.parent !== undefined && m.parent !== null && m.parent !== "") {
     const fp = Array.isArray(m.fields)
       ? m.fields.find((f) => f?.id === m.parent)
@@ -346,12 +358,13 @@ export function validateModel(
         "must be the id of a lov field linking to another object, or of an object linking to this one",
       );
     } else if (
-      !(po.fields || []).some((f) => f?.type === "lov" && f.object === m.id)
+      !(po.fields || []).some((f) => f?.type === "lov" && f.object === m.id) &&
+      !Object.values(otherModels).some((o) => linksBoth(o, po.id, m.id))
     ) {
       bad(
         "parent",
         m.parent,
-        `"${m.parent}" has no lov field linking to "${m.id}"`,
+        `"${m.parent}" has no lov field linking to "${m.id}", and no object links them`,
       );
     }
   }

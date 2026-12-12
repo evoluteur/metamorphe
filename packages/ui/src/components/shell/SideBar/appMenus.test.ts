@@ -124,6 +124,29 @@ describe("Second-class objects (parent)", () => {
     ]);
   });
 
+  it("shows an object linked to its parent through a third object below it", async () => {
+    const { parentObject } = await import("./appMenus");
+    const workout = model("workout", "organizer", 160) as ModelInput;
+    const exercise = {
+      ...model("exercise", "organizer", 161),
+      parent: "workout",
+    } as ModelInput;
+    const set = {
+      ...model("workout_set", "organizer", 162),
+      fields: [
+        ...todo.fields,
+        { id: "workout", type: "lov", label: "Workout", object: "workout" },
+        { id: "exercise", type: "lov", label: "Exercise", object: "exercise" },
+      ],
+    } as ModelInput;
+    setModels([workout, exercise, set]);
+    const { models } = await import("utils/moMa");
+    expect(parentObject(models.exercise)).toBe("workout");
+    // - w/o the third object: no parent
+    setModels([workout, exercise]);
+    expect(parentObject(models.exercise)).toBeNull();
+  });
+
   it("shows an object whose parent can't be found as first-class", async () => {
     const { getDemosMenu, parentObject } = await import("./appMenus");
     movies();

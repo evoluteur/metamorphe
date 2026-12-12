@@ -104,7 +104,7 @@ export const todo = {
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
 | `softDelete` | Deleting a record only flags it as deleted (see [Soft delete](#soft-delete)). | | X |
-| `parent` | Second-class object: id of its lov field linking to the object it belongs to, or id of that object when it links to this one (see [parent](#first-and-second-class-objects-parent)). | X | X |
+| `parent` | Second-class object: id of its lov field linking to the object it belongs to, or id of that object when it links to this one, directly or through a third object (see [parent](#first-and-second-class-objects-parent)). | X | X |
 | `onlyDB` | Only to generate the table: not stored w/ the other models, so no API and no app (ex: `user`, table `evol_user`). | | X |
 | `help` | Help text for the object. | X | |
 | `dataSource` | Records come from the stored models, not from a table: `models` (one record per model) or `fields` (one record per field). Used by the [Designer](#designer). | X | X |
@@ -431,15 +431,25 @@ fields: [
 ]
 ```
 
-`parent` is read as a field of the model first, then as an object.
+When a third object links them (a lov field to each one), `parent` is the
+id of the object too:
+
+```ts
+// model "exercise": the sets of the workouts link them ("workout_set" has a
+// lov field "workout" and a lov field "exercise")
+parent: "workout",
+```
+
+`parent` is read as a field of the model first, then as an object (linking
+to it, or linked through a third object).
 
 | | |
 |---|---|
-| Validation | `parent` must be a lov field (not `isArray`) linking to another object, or another object w/ a lov field linking to this one. |
+| Validation | `parent` must be a lov field (not `isArray`) linking to another object, or another object w/ a lov field linking to this one, or another object linked to this one by a third object (a lov field to each). |
 | Menus | Second-class objects are shown in the side bar below their parent, when the parent (or one of its second-class objects) is the current page. A `parent` that can't be found: shown as a first-class object. |
 | Designer | "Parent" in the Database panel of an object. |
 
-Second-class objects: `workout_set`, `playlist_track`, `recipe_ingredient`,
+Second-class objects: `workout_set`, `exercise`, `playlist_track`, `recipe_ingredient`,
 `dream_interpretation`, `winetasting`, and the system objects
 `dashboard_graph`, `handpick_item`, `user_group_member`.
 

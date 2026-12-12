@@ -70,15 +70,25 @@ export const hiddenWorlds = ["core", "social"];
 export const isHiddenWorld = (world: string | null | undefined) =>
   !!world && hiddenWorlds.includes(world);
 
+// - a third object links both objects: a lov field to each one (ex:
+//   "workout_set" to "workout" and "exercise")
+const linksBoth = (link: Model, a: string, b: string) =>
+  link.id !== a &&
+  link.id !== b &&
+  [a, b].every((id) => link.fields.some((f) => f.object === id));
+
 // - object a second-class object belongs to, null for first-class objects:
 //   the object of its "parent" field, or the object "parent" when it has a
-//   lov field linking to this one (ex: "movie" for "actor")
+//   lov field linking to this one (ex: "movie" for "actor"), or when a third
+//   object links them (ex: "workout" for "exercise", w/ "workout_set")
 export const parentObject = (m: Model | undefined): string | null => {
   if (!m?.parent) return null;
   const f = m.fields.find((x) => x.id === m.parent);
   if (f) return f.object || null;
   const p = models[m.parent];
-  return p && p.id !== m.id && p.fields.some((x) => x.object === m.id)
+  if (!p || p.id === m.id) return null;
+  return p.fields.some((x) => x.object === m.id) ||
+    modelsArray.some((o) => linksBoth(o, p.id, m.id))
     ? p.id
     : null;
 };

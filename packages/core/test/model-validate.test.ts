@@ -364,6 +364,21 @@ describe("validateModel: parent", () => {
     assert.deepEqual(conditions(withParent("library"), { library }), []);
   });
 
+  it("accepts an object linked to it through a third object", () => {
+    // - "loan": a lov field to "shelf" and one to "book" (the model tested)
+    const loan = {
+      ...base(),
+      id: "loan",
+      name: "loan",
+      namePlural: "loans",
+      fields: [
+        { id: "shelf", type: "lov", label: "Shelf", object: "shelf" },
+        { id: "book", type: "lov", label: "Book", object: "book" },
+      ],
+    } as Model;
+    assert.deepEqual(conditions(withParent("shelf"), { shelf, loan }), []);
+  });
+
   it("refuses an object that doesn't link to it, or no object", () => {
     assert.deepEqual(conditions(withParent("shelf"), { shelf }), ["parent"]);
     assert.deepEqual(conditions(withParent("nowhere"), { library }), [
