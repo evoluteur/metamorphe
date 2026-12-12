@@ -6,14 +6,16 @@ import UserMenu from "./UserMenu";
 import NavMenu from "./NavMenu";
 
 import "./TopBar.scss";
+import LogoMark from "components/ui/Logo/LogoMark";
+import Wordmark from "components/ui/Logo/Wordmark";
 
 const TopBar = () => {
   const { authEnabled, user } = useSession();
   return (
     <nav className="evo-topbar">
       <Link to="/" className="evo-logo" aria-label="Home">
-        <span className="logo-meta">meta</span>
-        <span className="logo-morphe">morphe</span>
+        <LogoMark className="logo-mark" size={24} />
+        <Wordmark className="logo-wordmark" height={22} />
       </Link>
       {/* - sitemap: menu of the apps (objects), favorites, selections...
           right after the logo */}

@@ -3,9 +3,6 @@
 .evo-home {
   h1 {
     margin: 30px 0 40px !important;
-    .version {
-      font-size: 0.3em;
-    }
   }
   section {
     margin-top: 40px;
@@ -34,12 +31,26 @@
       margin-top: 0;
     }
   }
+  .home-logo {
+    color: var(--evo-brand); // - same colors as the top bar logo
+    margin-top: 10px;
+    svg {
+      display: inline-block;
+    }
+  }
   .siteTitle {
-    // - same font as the logo
-    font-family: "Space Grotesk", sans-serif;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: #2e9ec9;
+    position: relative;
+    // - the grid wordmark: "meta" in the text color, "morphe" in coral
+    line-height: 0;
+    .wm-meta {
+      stroke: var(--evo-text);
+    }
+    .wm-morphe {
+      stroke: var(--evo-brand);
+    }
+    svg {
+      display: inline-block;
+    }
     font-size: 48px;
     padding: 2px 0;
     margin: 0 10px 20px 0;
@@ -57,9 +68,10 @@
     .rest {
       text-shadow: 2px 2px 4px grey;
     }
-    .ns {
-      white-space: nowrap;
-    }
+    // .morphe-version {
+    //   white-space: nowrap;
+    //   font-size: 1rem;
+    // }
   }
   .home-intro {
     max-width: 640px;
@@ -144,10 +156,3 @@
   border-radius: $radius;
 }
 
-// - "Welcome to", above the big title
-.evo-home .home-hello {
-  margin: 0 0 -6px;
-  font-size: 20px;
-  font-weight: 300;
-  color: var(--evo-text-secondary);
-}

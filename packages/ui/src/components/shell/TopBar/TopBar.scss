@@ -12,22 +12,27 @@ $topbar-height: 50px;
   z-index: 101;
   background-color: $color-almostblack;
   color: $color-almostwhite;
-  // - logo: the name in Space Grotesk (SVG versions in assets/logos)
+  // - logo: the symbol + the grid wordmark (SVG versions in assets/logos)
   .evo-logo {
     position: absolute;
     top: 0;
     left: 16px;
     line-height: $topbar-height;
-    font-family: "Space Grotesk", sans-serif;
-    font-weight: 600;
-    font-size: 26px;
-    letter-spacing: -0.02em;
     text-decoration: none;
-    > .logo-meta {
-      color: $color-almostwhite;
-    }
-    > .logo-morphe {
+    display: flex;
+    align-items: center;
+    height: $topbar-height;
+    > .logo-mark {
       color: #fb7185; // - coral
+      margin-right: 8px;
+    }
+    > .logo-wordmark {
+      .wm-meta {
+        stroke: $color-almostwhite;
+      }
+      .wm-morphe {
+        stroke: #fb7185; // - coral
+      }
     }
   }
 }
@@ -169,7 +174,7 @@ $topbar-height: 50px;
 .evo-nav-menu-pos {
   position: absolute;
   top: 9px;
-  left: 192px;
+  left: 224px;
   .evo-action-menu-btn {
     padding: 4px;
     > svg {

@@ -5,11 +5,13 @@
 */
 
 import { useEffect } from "react";
-import pkg from "../../../package.json";
+// import pkg from "../../../package.json";
 import { Link } from "react-router-dom";
 import { i18n_home as i18n, i18n_setup } from "i18n/i18n";
 import { useTemplates } from "dao/queries";
 import { useCan } from "utils/session";
+import LogoMark from "components/ui/Logo/LogoMark";
+import Wordmark from "components/ui/Logo/Wordmark";
 
 import "./Home.scss";
 
@@ -52,13 +54,11 @@ const Home = () => {
   return (
     <div className="evo-home">
       <section className="co-splash">
-        <p className="home-hello text-center">{i18n.welcome}</p>
+        <div className="home-logo text-center">
+          <LogoMark size={72} strokeWidth={5} />
+        </div>
         <h1 className="siteTitle text-center">
-          <span>Metamorphe</span>
-          <span className="ns">
-            {" "}
-            <span className="version">v.{pkg.version}</span>
-          </span>
+          <Wordmark height={48} />
         </h1>
         <h2 className="tBlue text-center">{i18n.tagline}</h2>
         <p className="home-intro text-center">{i18n.intro}</p>

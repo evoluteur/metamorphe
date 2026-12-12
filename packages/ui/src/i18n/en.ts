@@ -671,8 +671,6 @@ export const i18n_designer: Record<string, string> = {
 };
 
 export const i18n_home: Record<string, string> = {
-  // - above the big "Metamorphe" title
-  welcome: "Welcome to",
   tagline: "Your database. Any AI. Any shape.",
   intro:
     "Describe what you want to track, and Claude builds the app (database, forms, charts and API) in your own PostgreSQL. Use it from the built-in chat or any MCP client, and nothing changes until you confirm.",
