@@ -74,6 +74,9 @@ export { field } from "./designer/field.ts";
 // - "evol_dashboard_graph")
 export { dashboard } from "./core/dashboard.ts";
 export { dashboard_graph } from "./core/dashboard-graph.ts";
+// - Custom views: generated html, css and js for the records of an object
+// - (table "evol_view")
+export { view } from "./core/view.ts";
 
 // // - Tessera: knowledge base (kb) and data harmonization (dh)
 // export { kbtopic } from "./tessera/kb-topic.ts";

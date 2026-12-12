@@ -16,6 +16,7 @@ import { useRowActions } from "../shared/RowActions/useRowActions";
 import Visibility from "components/views/one/shared/Visibility/Visibility";
 import RowFavorite from "../shared/RowFavorite/RowFavorite";
 import SelectionBar from "../shared/SelectionBar/SelectionBar";
+import { useHandfulViews } from "components/views/custom/useHandfulViews";
 import { useSelection } from "../shared/SelectionBar/useSelection";
 import { useFavoriteSelection } from "../shared/SelectionBar/useFavoriteSelection";
 import { compareMax, compareUrl } from "utils/compare";
@@ -127,6 +128,8 @@ const List = ({
   const { picked, isChecked, toggle, allPicked, toggleAll, clear } =
     useSelection(listData, rowMenu.show);
   const favoriteSel = useFavoriteSelection(entity, picked);
+  // - custom views of a few records for the rows checked
+  const handfulViews = useHandfulViews(entity);
   const navigate = useNavigate();
   // - extra columns: visibility of records, count of records in the first collection
   const collec = model?.collections?.[0];
@@ -247,6 +250,7 @@ const List = ({
           }
           compareMax={compareMax}
           favorite={favoriteSel}
+          views={handfulViews(picked.map((d) => d.id!))}
         />
       )}
       {rowMenu.dialogs}

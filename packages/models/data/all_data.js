@@ -48,5 +48,8 @@ export { handpick } from "./social/handpick-data.js";
 export { handpick_item } from "./social/handpick-item-data.js";
 export { selection } from "./social/selection-data.js";
 
+// - Custom views (model "view")
+export { view } from "./core/view-data.js";
+
 // - Test
 export { test } from "./tests/test-data.js";

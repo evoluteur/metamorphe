@@ -7,6 +7,7 @@ import { useCan } from "utils/session";
 
 import One from "components/views/one/One";
 import Many from "components/views/many/Many";
+import CustomViewPage from "components/views/custom/CustomViewPage";
 
 // - views w/ charts (nivo) and less used views: loaded when needed
 const MassUpdate = lazy(
@@ -72,6 +73,10 @@ const EvolRoutes = () => (
       }
     />
     <Route path="/:entity/overview" element={later(<Overview />)} />
+    {/* - custom view of a record (model "view") */}
+    <Route path="/:entity/v/:viewId/:id" element={<One />} />
+    {/* - custom view of several records: Handful or Many */}
+    <Route path="/:entity/v/:viewId" element={<CustomViewPage />} />
     <Route path="/:entity/:view/:id" element={<OneRoute />} />
     <Route path="/:entity/:view" element={<Many />} />
     <Route

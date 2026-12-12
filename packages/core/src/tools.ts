@@ -26,7 +26,7 @@ import store from "./model-store.ts";
 import sqls from "./sql-select.ts";
 import { CoreError } from "./errors.ts";
 import { fieldInCharts } from "./dico.ts";
-import { hasRole, type Role } from "./roles.ts";
+import { hasRole, writeRoleOf, type Role } from "./roles.ts";
 import type { Model } from "./types.ts";
 
 // - who uses the tools (the user of the MCP server)
@@ -307,8 +307,8 @@ export const tools: Tool[] = [
       confirm: confirmArg,
     },
     run: async (ctx, a) => {
-      need(ctx, "editor");
       const m = modelOf(a.object);
+      need(ctx, writeRoleOf(m.id));
       const values = (a.values || {}) as Record<string, unknown>;
       const q = sqls.namedValues(m, values, "insert", ctx.user?.id ?? null);
       if (q.invalids) {
@@ -334,8 +334,8 @@ export const tools: Tool[] = [
       confirm: confirmArg,
     },
     run: async (ctx, a) => {
-      need(ctx, "editor");
       const m = modelOf(a.object);
+      need(ctx, writeRoleOf(m.id));
       const id = String(a.id);
       const values = (a.values || {}) as Record<string, unknown>;
       if (!a.confirm) {
@@ -371,8 +371,8 @@ export const tools: Tool[] = [
       confirm: confirmArg,
     },
     run: async (ctx, a) => {
-      need(ctx, "editor");
       const m = modelOf(a.object);
+      need(ctx, writeRoleOf(m.id));
       const ids = (a.ids as unknown[]).map(String);
       if (!a.confirm) {
         const found = await Promise.all(

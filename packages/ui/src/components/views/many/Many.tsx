@@ -27,18 +27,17 @@ import ErrorBoundary from "components/ErrorBoundary";
 import List from "./List/List";
 import Cards from "./Cards/Cards";
 import Pagination from "./shared/Pagination/Pagination";
+import {
+  clickedPage,
+  pageRangeText,
+  queryWithPage,
+} from "./shared/Pagination/paging";
 import EmptyState from "./shared/EmptyState/EmptyState";
 import FiltersBar from "./shared/FiltersBar/FiltersBar";
 import type { ManyQueryOptions } from "types/api";
 // #endregion
 
 import "./Many.scss";
-
-const getRange = (pageIdx: number, pageSize: number, totalSize: number) => {
-  const start = pageIdx * pageSize + 1;
-  const end = pageIdx < 1 ? pageSize : start + pageSize - 1;
-  return { start, end: Math.min(end, totalSize) };
-};
 
 const Many = () => {
   // - records per page (Preferences)
@@ -106,38 +105,23 @@ const Many = () => {
 
   const clickPagination = useCallback(
     (evt: MouseEvent<HTMLElement>) => {
-      const id = evt.currentTarget.textContent;
-      let pageIdx: number;
-      if (id === ">" || id === "<") {
-        pageIdx = parseInt(String(query.page), 10) || 0;
-        if (id === "<") {
-          pageIdx--;
-        } else {
-          pageIdx++;
-        }
-      } else {
-        pageIdx = parseInt(id as string, 10) - 1;
-      }
-      const newQuery: ManyQueryOptions = { ...query };
-      if (pageIdx) {
-        newQuery.page = pageIdx;
-      } else {
-        delete newQuery.page;
-      }
-      navigate(`../${entity}/${view}?` + url.querySearch(newQuery));
+      const pageIdx = clickedPage(evt.currentTarget.textContent, query);
+      navigate(
+        `../${entity}/${view}?` +
+          url.querySearch(queryWithPage(query, pageIdx)),
+      );
     },
     [entity, query, view],
   );
 
   // - range of the page, beside the pages ("351 to 400 of 500 contacts")
-  const pageRange = () => {
-    const { start, end } = getRange(pageIndex, pageSize, paginationCount || 0);
-    return i18n_msg.range // - '{0} to {1} of {2} {3}' w/ 0=rangeBegin, 1=rangeEnd, 2=mSize, 3=entities'
-      .replace("{0}", String(start))
-      .replace("{1}", String(end))
-      .replace("{2}", String(paginationCount))
-      .replace("{3}", model?.namePlural || "");
-  };
+  const pageRange = () =>
+    pageRangeText(
+      pageIndex,
+      pageSize,
+      paginationCount || 0,
+      model?.namePlural || "",
+    );
 
   const body = () => {
     if (!model) {

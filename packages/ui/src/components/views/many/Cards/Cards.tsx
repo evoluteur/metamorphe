@@ -15,6 +15,7 @@ import Card from "components/views/one/Card";
 import Alert from "components/ui/Alert/Alert";
 import { useRowActions } from "../shared/RowActions/useRowActions";
 import SelectionBar from "../shared/SelectionBar/SelectionBar";
+import { useHandfulViews } from "components/views/custom/useHandfulViews";
 import { useSelection } from "../shared/SelectionBar/useSelection";
 import { useFavoriteSelection } from "../shared/SelectionBar/useFavoriteSelection";
 import { compareMax, compareUrl } from "utils/compare";
@@ -41,6 +42,8 @@ const Cards = ({ entity, model, data }: CardsProps) => {
     rowMenu.show,
   );
   const favoriteSel = useFavoriteSelection(entity, picked);
+  // - custom views of a few records for the rows checked
+  const handfulViews = useHandfulViews(entity);
   const navigate = useNavigate();
 
   if (!model) {
@@ -93,6 +96,7 @@ const Cards = ({ entity, model, data }: CardsProps) => {
           }
           compareMax={compareMax}
           favorite={favoriteSel}
+          views={handfulViews(picked.map((d) => d.id!))}
         />
       )}
       {rowMenu.dialogs}

@@ -22,6 +22,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Where models live](#where-models-live)
 - [Designer](#designer)
 - [Dashboards](#dashboards)
+- [Custom views](#custom-views)
 - [Visibility](#visibility)
 - [Soft delete](#soft-delete)
 - [Personal information (pii)](#personal-information-pii)
@@ -495,6 +496,50 @@ tables (`evol_…`), w/ two models in `packages/models/models/core/`:
 
 A graph is the chart of the Charts view for one field of an object
 (`/{entity}/chart/{field}` in the API).
+
+## Custom views
+
+A custom view shows the records of an object in its own way: html, css and
+js (kept apart), stored in the system table `evol_view` w/ the model `view`
+(`packages/models/models/core/view.ts`).
+
+| Field | Meaning |
+|---|---|
+| `label` | Name of the view (in the menu of the record). |
+| `entity` | Id of the object (ex: `todo`). |
+| `kind` | `One` (a record), `Handful` (2 to 10 records checked in a list), `Many` (the records of the list). |
+| `saveMode` | Changes asked by the view: `Saved at once`, or `Saved w/ Save` (kept until the Save button of the app, as in Edit; One views only). |
+| `roles` | Roles that see the view. None: everyone who can see the object. |
+| `position` | Order in the menu. |
+| `html` / `css` / `js` | The code of the view. |
+
+The view runs in a sandboxed iframe (no same-origin: no session, no API, no
+network) inside the app's shell (title, menu, Edit, Delete):
+
+| Kind | Url | Where |
+|---|---|---|
+| One | `/{entity}/v/{viewId}/{id}` | menu ⋮ of the record (Browse, Edit) |
+| Handful | `/{entity}/v/{viewId}?ids=1,2,3` | menu "Custom views" of the rows checked in List and Cards |
+| Many | `/{entity}/v/{viewId}?search=…` (filters, order, page as for List) | views of the list, after List and Cards |
+
+The app adds the design system (the variables
+of the theme, a base stylesheet w/ `evol-panel`, `evol-badge`, `evol-label`,
+`evol-muted`, buttons) and the bridge `evol.js`, before the view's js:
+
+| Call | |
+|---|---|
+| `evol.onData(fn)` | `fn({ model, record, records, canEdit, mode, invalids })` on load and when the data changes (`mode`: `now` or `draft`; `invalids`: fields refused by Save). |
+| `evol.update(id, values)` | Changes the record shown (values by field id, lov: id). A promise: rejected w/ the message, and the invalid fields in `err.invalids`. |
+| `evol.open(id)` | Opens a record (Browse). |
+| `evol.setQuery(query)` | Many views: other records, w/ `search`, `page` (from 0), `order` (`title.desc`) and filters by field id (`priority: "in.1,2"`). The data has the `query`, the `total` of records and the `pageSize`. |
+| `evol.format(fieldId, value)` | Value as text (lov names, dates, numbers…). |
+
+Views only update the records they show, w/ the checks of the API (roles,
+validation, visibility); New and Delete stay in the app. Changing the views
+needs the **designer** role; reading them, any role.
+The demo data has three views for the To-Do List: "Task card" (One, w/ a
+button to mark the task as done), "Due dates" (Handful) and "Board by
+priority" (Many, w/ search and pages).
 
 ## Visibility
 

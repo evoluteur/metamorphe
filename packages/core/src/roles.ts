@@ -12,4 +12,12 @@ export type Role = (typeof roles)[number];
 export const hasRole = (role: Role | null | undefined, needed: Role) =>
   !!role && roles.indexOf(role) >= roles.indexOf(needed);
 
-export default { roles, hasRole };
+// - objects whose records change the app (custom views run as code in the
+//   app): changing their records needs the designer role, not editor
+export const designerObjects = new Set(["view"]);
+
+// - role needed to change the records of an object
+export const writeRoleOf = (entity: string | undefined): Role =>
+  entity && designerObjects.has(entity) ? "designer" : "editor";
+
+export default { roles, hasRole, designerObjects, writeRoleOf };

@@ -78,6 +78,11 @@ describe("roles", () => {
       "designer",
     );
     assert.equal(requiredRole("GET", p + "meta/templates"), "designer");
+    // - custom views (model "view"): designers change them, all read them
+    assert.equal(requiredRole("GET", p + "view"), "viewer");
+    assert.equal(requiredRole("POST", p + "view"), "designer");
+    assert.equal(requiredRole("PATCH", p + "view/1"), "designer");
+    assert.equal(requiredRole("DELETE", p + "view/1"), "designer");
     assert.equal(
       requiredRole("POST", p + "meta/templates/install"),
       "designer",

@@ -3,8 +3,8 @@
 // Floating bar at the bottom of the page when rows are checked (List view):
 // the number of rows, "Favorite" (star), "Handpick" (sub-menu of the handpicks), the "addTo"
 // actions of the model (ex: "Add to playlist"), "Delete"
-// (same actions as the menu of a row), "Compare" (2 to 5 rows), and "x" to
-// clear the selection.
+// (same actions as the menu of a row), "Compare" (2 to 5 rows), the custom
+// views of a few records (2 to 10 rows), and "x" to clear the selection.
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
@@ -40,6 +40,8 @@ export interface SelectionBarProps {
   compareMax?: number;
   /** Star: adds the rows to the favorites (or removes them), null: none */
   favorite?: FavoriteSelection | null;
+  /** Custom views of a few records (Handful) for the rows checked */
+  views?: ActionMenuItem[];
 }
 
 // - pin (as the icon of the handpicks), in the color of the text
@@ -64,6 +66,7 @@ const SelectionBar = ({
   onCompare = null,
   compareMax = 5,
   favorite = null,
+  views = [],
 }: SelectionBarProps) => (
   <div
     className="evo-selection-bar noprint"
@@ -88,6 +91,14 @@ const SelectionBar = ({
       >
         <Icon name="compare" theme="none" />
       </button>
+    )}
+    {views.length > 0 && (
+      <ActionMenu
+        label={i18n_actions.customViews}
+        icon={<Icon name="browse" theme="none" />}
+        items={views}
+        up
+      />
     )}
     {favorite && (
       <button

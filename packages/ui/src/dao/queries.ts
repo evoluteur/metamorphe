@@ -4,7 +4,7 @@
   TanStack Query hooks for the REST API (see "src/dao/dao.ts").
 */
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import {
   keepPreviousData,
   useMutation,
@@ -78,6 +78,7 @@ import {
   removeModel,
 } from "utils/moMa";
 import { getSession as getSessionNow, setSession } from "utils/session";
+import { viewVisibleTo, type ViewDef } from "utils/customViews";
 import { staleTime } from "./queryClient";
 import type { RecordData } from "types/model";
 import type {
@@ -86,6 +87,7 @@ import type {
   ModelDef,
   MyProfile,
   RecordId,
+  Role,
 } from "types/api";
 import type { Model } from "types/model";
 import { applyLayout, type LayoutDraft } from "utils/layout";
@@ -192,6 +194,33 @@ export const useOne = (entity: string, id: RecordId) =>
     queryFn: ({ signal }) => getOne(entity, id, signal),
     enabled: !!entity && !!id,
   });
+
+// - custom views of an object (model "view", table "evol_view") of a kind
+//   (utils/customViews viewKinds), in order, that the role can see
+export const useCustomViews = (
+  entity: string,
+  kind: number,
+  role: Role | null | undefined,
+) => {
+  const options = {
+    entity: "eq." + entity,
+    kind: "eq." + kind,
+    order: "position,label",
+  };
+  const { data } = useQuery({
+    queryKey: queryKeys.many("view", options),
+    queryFn: ({ signal }) => getMany("view", options, signal),
+    // - only w/ the model "view" (and not for the views themselves)
+    enabled: !!entity && entity !== "view" && !!getModel("view"),
+  });
+  return useMemo(
+    () =>
+      ((data?.rows || []) as ViewDef[]).filter((v) =>
+        viewVisibleTo(v.roles, role),
+      ),
+    [data, role],
+  );
+};
 
 // - several records by id, w/ all their fields (ex: the Compare view)
 export const useSome = (entity: string, ids: RecordId[]) =>

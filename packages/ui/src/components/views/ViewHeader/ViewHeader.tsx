@@ -41,7 +41,7 @@ const ViewSwitch = ({
   view: string | null;
 }) => {
   const { search } = useLocation();
-  const many = view !== "edit" && view !== "browse";
+  const many = view !== "edit" && view !== "browse" && view !== "custom";
   const withGraph = modelViewsAnalytics(getModel(entity)).some(
     (v) => v.id === views.graph.id,
   );

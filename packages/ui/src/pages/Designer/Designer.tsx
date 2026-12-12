@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { getModelDef, getModelDefs, saveModelDef } from "dao/dao";
 import { restToModel } from "dao/mapping";
-import { setModels } from "utils/moMa";
+import { getModel, setModels } from "utils/moMa";
 import {
   importOrder,
   parseModels,
@@ -126,6 +126,22 @@ const Designer = () => {
               <span>{i18n_mapTable.title}</span>
             </Link>
           </li>
+          {/* - custom views of the objects (model "view") */}
+          {getModel("view") && (
+            <>
+              <li className="mm-v-separator" />
+              <li>
+                <Link to="/apps/view/list">
+                  <img
+                    className="e-icon"
+                    src={pixPath + "doc/object.svg"}
+                    alt=""
+                  />
+                  <span>{i18n.customViews}</span>
+                </Link>
+              </li>
+            </>
+          )}
         </ul>
         <ul>
           <li>

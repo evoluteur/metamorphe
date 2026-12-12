@@ -21,6 +21,7 @@ import { valuesToRecord } from "dao/mapping";
 import type { PrefillState } from "utils/chatUi";
 import Edit from "./Edit/Edit";
 import Browse from "./Browse/Browse";
+import CustomViewOne from "components/views/custom/CustomViewOne";
 import ViewHeader from "components/views/ViewHeader/ViewHeader";
 import Timestamps from "./shared/Timestamps/Timestamps";
 import Visibility from "./shared/Visibility/Visibility";
@@ -130,10 +131,13 @@ const One = ({
     entity: string;
     view: string;
     id: string;
+    // - custom view ("/{entity}/v/{viewId}/{id}")
+    viewId: string;
   }>();
   const entity = entityProp ?? params.entity;
   const id = idProp ?? params.id;
-  const view = embedded ? viewProp : params.view;
+  const viewId = embedded ? undefined : params.viewId;
+  const view = embedded ? viewProp : viewId ? "custom" : params.view;
   const model = getModel(entity);
   const isNew = id === "0";
   const recordId = id && !isNew ? toRecordId(id) : 0;
@@ -174,7 +178,8 @@ const One = ({
   const setUserData = (newData: RecordData) =>
     setEdited({ source: data, prefillKey, data: newData });
 
-  const viewData = view === "edit" ? userData : data;
+  // - Edit and custom views: the record w/ the changes not saved yet
+  const viewData = view === "edit" || view === "custom" ? userData : data;
   // - only the owner (or admins) can change who can see the record
   const session = useSession();
   const canChangeVisibility =
@@ -234,6 +239,15 @@ const One = ({
     [userData],
   );
 
+  // - several fields at once (custom views)
+  const onValuesChange = useCallback(
+    (values: RecordData) =>
+      setUserData({ ...structuredClone(userData || {}), ...values }),
+    [userData],
+  );
+  // - drop the changes not saved (Cancel of the custom views)
+  const onReset = useCallback(() => setEdited(null), []);
+
   const onSave = useCallback(() => {
     if (!model) {
       return;
@@ -287,6 +301,20 @@ const One = ({
     }
     if (!model) {
       return null;
+    }
+    if (viewId) {
+      return (
+        <CustomViewOne
+          viewId={viewId}
+          model={model}
+          record={data || {}}
+          data={viewData || {}}
+          onValuesChange={onValuesChange}
+          onSave={onSave}
+          onReset={onReset}
+          saving={saveOne.isPending}
+        />
+      );
     }
     return view === "edit" ? (
       <Edit

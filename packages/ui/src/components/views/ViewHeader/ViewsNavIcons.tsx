@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import Icon from "components/ui/Icon/Icon";
 import SplitButton from "components/ui/SplitButton/SplitButton";
 import { getModel } from "utils/moMa";
 import { capitalize } from "utils/format";
 import { onClickNew } from "utils/newRecord";
-import { useCan } from "utils/session";
+import { useCan, useSession } from "utils/session";
+import { viewKinds } from "utils/customViews";
 import url from "utils/url";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -26,6 +27,7 @@ import ActionMenu, {
 import DeleteRecordModal from "./DeleteRecordModal";
 import { useHandpickMenu } from "./useHandpickMenu";
 import { useAddToMenus } from "./useAddToMenus";
+import { useCustomViews } from "dao/queries";
 import FieldDrawer from "components/views/one/shared/FieldDrawer/FieldDrawer";
 import ManyFieldsDrawer from "./ManyFieldsDrawer";
 import "components/views/many/shared/FiltersBar/FiltersBar.scss";
@@ -76,6 +78,12 @@ const ViewsNavIcons = ({
     id,
     canWrite && (view === "edit" || view === "browse"),
   );
+  // - custom views of one record (model "view") the role can see
+  const { role } = useSession();
+  const customViews = useCustomViews(entity, viewKinds.one, role);
+  // - custom views of many records (with the other views of the list)
+  const customMany = useCustomViews(entity, viewKinds.many, role);
+  const { viewId } = useParams<{ viewId: string }>();
   const navigate = useNavigate();
   const { search } = useLocation();
   let iconViews: ViewInfo[] = [];
@@ -86,13 +94,22 @@ const ViewsNavIcons = ({
   if (view === "activity") {
     return null;
   }
-  if (view === "edit" || view === "browse") {
-    // - nothing for new records or roles w/o editing
-    if (!id || id === "0" || !canWrite) {
+  if (view === "edit" || view === "browse" || view === "custom") {
+    // - nothing for new records, or for roles w/o editing and custom views
+    if (!id || id === "0" || (!canWrite && !customViews.length)) {
       return null;
     }
     // - icon of the other view (Edit or Browse) and menu (Delete)
     const menu: ActionMenuItem[] = [];
+    // - custom views of the record (first in the menu)
+    customViews.forEach((cv) =>
+      menu.push({
+        id: "cv-" + cv.id,
+        label: cv.label || String(cv.id),
+        group: "views",
+        onClick: () => navigate(`../${entity}/v/${cv.id}/${id}`),
+      }),
+    );
     // - actions of the model (ex: "Add to playlist")
     addToMenus.forEach((m) => menu.push({ ...m, group: "picks" }));
     // - "handpick"
@@ -102,7 +119,16 @@ const ViewsNavIcons = ({
     // - "Designer" (designers, not for the Designer models): a sub-menu w/
     //   "Edit layout" and "Edit field" (a sub-menu of the fields, in the
     //   order of the panels, a click edits its definition in a side panel)
-    if (canDesign && !getModel(entity)?.dataSource) {
+    // - in a custom view: edit it (designers)
+    if (canDesign && view === "custom" && viewId) {
+      menu.push({
+        id: "edit-view",
+        label: i18n_actions.editView,
+        group: "design",
+        onClick: () => navigate(`../view/edit/${viewId}`),
+      });
+    }
+    if (canDesign && view !== "custom" && !getModel(entity)?.dataSource) {
       const designItems: ActionMenuItem[] = [
         {
           id: "layout",
@@ -143,12 +169,14 @@ const ViewsNavIcons = ({
       });
     }
     // - JSON of the record, just before Delete (a line above and below it)
-    menu.push({
-      id: "json",
-      label: i18n_actions.json,
-      onClick: () => navigate({ search: "?json=1" }),
-    });
-    if (!getModel(entity)?.readOnly) {
+    if (canWrite && view !== "custom") {
+      menu.push({
+        id: "json",
+        label: i18n_actions.json,
+        onClick: () => navigate({ search: "?json=1" }),
+      });
+    }
+    if (canWrite && !getModel(entity)?.readOnly) {
       menu.push({
         id: "delete",
         label: i18n_actions.delete1,
@@ -158,7 +186,7 @@ const ViewsNavIcons = ({
     }
     return (
       <div className="title-icons record-actions">
-        {view === "edit" && (
+        {(view === "edit" || view === "custom") && (
           <Link
             to={`../${entity}/browse/${id}${params}`}
             aria-label={views.browse.label}
@@ -168,7 +196,7 @@ const ViewsNavIcons = ({
             <Icon name={views.browse.icon || "browse"} theme="light" />
           </Link>
         )}
-        {view === "browse" && (
+        {(view === "browse" || view === "custom") && canWrite && (
           <Link
             to={`../${entity}/edit/${id}${params}`}
             aria-label={views.edit.label}
@@ -218,8 +246,17 @@ const ViewsNavIcons = ({
       ...modelViewsCalendar(model),
       ...modelViewsAnalytics(model),
     ];
-    iconViews = [views.list, views.cards, ...others];
-    sepAfter = new Set([views.cards.id, others[others.length - 1].id]);
+    const custom: ViewInfo[] = customMany.map((cv) => ({
+      id: "v/" + cv.id,
+      label: cv.label || String(cv.id),
+      icon: "browse",
+    }));
+    const mains = [views.list, views.cards, ...custom];
+    iconViews = [...mains, ...others];
+    sepAfter = new Set([
+      mains[mains.length - 1].id,
+      others[others.length - 1].id,
+    ]);
     if (isAdmin && !model?.dataSource) {
       iconViews.push(views.massupdate);
     }
