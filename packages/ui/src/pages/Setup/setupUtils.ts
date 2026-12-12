@@ -10,7 +10,24 @@ export const fill = (txt: string, ...values: (string | number)[]) =>
     txt,
   );
 
-// - templates by category (in the order of the library)
+// - order of the categories on the Setup page (others after them, in the
+// - order of the library; templates w/o category last)
+export const categoryOrder = [
+  "Organizer",
+  "Collections",
+  "Cooking",
+  "Music",
+  "Developer",
+  "Spirituality",
+];
+
+const rank = (category: string) => {
+  if (!category) return categoryOrder.length + 1;
+  const i = categoryOrder.indexOf(category);
+  return i < 0 ? categoryOrder.length : i;
+};
+
+// - templates by category (in the order above, then the library's)
 export const byCategory = (list: TemplateInfo[]) => {
   const groups: { category: string; items: TemplateInfo[] }[] = [];
   list.forEach((bp) => {
@@ -19,7 +36,8 @@ export const byCategory = (list: TemplateInfo[]) => {
     if (!g) groups.push((g = { category, items: [] }));
     g.items.push(bp);
   });
-  return groups;
+  // - stable sort: categories not in the list keep the library's order
+  return groups.sort((a, b) => rank(a.category) - rank(b.category));
 };
 
 // - state of a section's checkbox from the apps picked in it

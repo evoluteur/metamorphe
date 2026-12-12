@@ -51,6 +51,22 @@ describe("setupUtils", () => {
     ]);
   });
 
+  it("puts the categories in a fixed order, others after", () => {
+    const more = [
+      bp("tarot", "Spirituality", [["card", false]]),
+      bp("misc", "", [["thing", false]]),
+      bp("garden", "Garden", [["plant", false]]),
+      ...list,
+    ];
+    expect(byCategory(more).map((g) => g.category)).toEqual([
+      "Organizer",
+      "Collections",
+      "Spirituality",
+      "Garden",
+      "",
+    ]);
+  });
+
   it("knows partly installed apps", () => {
     expect(list.map(isPartly)).toEqual([false, true, false, false]);
   });
