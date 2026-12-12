@@ -44,7 +44,6 @@ export const playlist_track = {
       column: "playlist_id",
       object: "playlist",
       required: true,
-      width: 6,
       inMany: true,
       lovTable: "music_playlist",
       lovColumn: "name",
@@ -56,7 +55,6 @@ export const playlist_track = {
       column: "track_id",
       object: "track",
       required: true,
-      width: 6,
       inMany: true,
       lovTable: "music_track",
       lovColumn: "name",
@@ -67,8 +65,19 @@ export const playlist_track = {
       label: "#",
       column: "position",
       min: 1,
-      width: 2,
       inMany: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Playlist track",
+      fields: [
+        { id: "playlist", width: 6 },
+        { id: "track", width: 6 },
+        { id: "position", width: 2 },
+      ],
     },
   ],
 } satisfies Model;

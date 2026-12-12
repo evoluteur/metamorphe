@@ -1,6 +1,13 @@
 import { fieldInCharts, fieldInSearch, fieldIsText } from "./dico";
 import { capitalize } from "./format";
-import type { Field, Model, ModelInput } from "types/model";
+import { prepPanel } from "./layout";
+import type {
+  Field,
+  LayoutItem,
+  LayoutPanel,
+  Model,
+  ModelInput,
+} from "types/model";
 
 export const prepModel = (m: ModelInput): Model => {
   const model = m as Model;
@@ -54,18 +61,22 @@ export const prepModel = (m: ModelInput): Model => {
         texts.forEach((f) => (f.inSearch = true));
       }
     }
-    // - Groups ---------------------------
-    if (!model.groups || model?.groups.length === 0) {
-      model.groups = [
-        {
-          id: "g1",
-          type: "panel",
-          label: capitalize(model.name),
-          width: 12,
-          fields: Object.keys(model.fieldsH),
-        },
-      ];
-    }
+    // - Layout ---------------------------
+    // - panels w/ the ids of their fields and their widths (default: one
+    //   panel w/ all the fields)
+    const layout = (model.layout || []) as (LayoutItem | LayoutPanel)[];
+    model.layout = layout.length
+      ? layout.map(prepPanel)
+      : [
+          {
+            id: "g1",
+            type: "panel",
+            label: capitalize(model.name),
+            width: 12,
+            fields: Object.keys(model.fieldsH),
+            widths: {},
+          },
+        ];
     // - Model ---------------------------
     if (!model.title) {
       model.title = capitalize(model.namePlural || model.name);

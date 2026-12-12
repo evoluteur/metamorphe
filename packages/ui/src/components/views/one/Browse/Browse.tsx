@@ -1,6 +1,6 @@
 // Evolutility-UI-React :: /views/one/Browse.tsx
 
-// Read-only view to browse one record. Same panels as the Edit view (groups,
+// Read-only view to browse one record. Same panels as the Edit view (layout,
 // widths, order of the fields); all fields are shown, even empty ones.
 // The editing actions are in the header (pencil and menu).
 // In "Edit layout" mode: the panels of the form.
@@ -51,8 +51,14 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
   const canEdit = useCan("editor") && !model.readOnly && !onClose;
   const showComments = config.withComments && !!Number(id) && !model.dataSource;
 
-  const fnFieldReadOnly = (f: FieldDef) => (
-    <Field key={f.id} fieldDef={f} value={data?.[f.id]} readOnly />
+  const fnFieldReadOnly = (f: FieldDef, width?: number) => (
+    <Field
+      key={f.id}
+      fieldDef={f}
+      width={width}
+      value={data?.[f.id]}
+      readOnly
+    />
   );
 
   const { groups } = browseGroups(model, data, true);
@@ -68,7 +74,7 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
         {designMode ? (
           <FormGroups model={model} renderField={fnFieldReadOnly} />
         ) : (
-          // - panels (in tabs if the model has groups of type "tab")
+          // - panels (in tabs if the layout of the model has tabs)
           <TabbedGroups
             groups={groups.map((x) => x.group)}
             renderPanel={(g, idx) => {
@@ -87,7 +93,7 @@ const Browse = ({ entity, model, data, id: idProp, onClose }: BrowseProps) => {
                         key={f.id}
                         className="evol-fld evo-browse-fld"
                         style={{
-                          width: colsPercent(browseFieldWidth(f, alone)),
+                          width: colsPercent(browseFieldWidth(g, f.id, alone)),
                         }}
                       >
                         <FieldLabel field={f} readOnly />

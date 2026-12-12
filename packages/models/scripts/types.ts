@@ -95,7 +95,6 @@ export interface FieldUI extends FieldBase {
   labelFalse?: string;
   labelTrue?: string;
   labelCards?: string;
-  width?: number | string;
   height?: number | string;
   chartType?: string;
   help?: string;
@@ -129,7 +128,6 @@ export interface Field extends FieldBase {
   labelFalse?: string;
   labelTrue?: string;
   labelCards?: string;
-  width?: number | string;
   height?: number | string;
   chartType?: string;
   help?: string;
@@ -235,6 +233,23 @@ export interface ModelBase {
   actions?: ModelAction[];
 }
 
+// - layout of the Browse and Edit views: panels and tabs. A field of a panel
+//   is its id, or { id, width } when narrower (columns of a grid of 12)
+export type LayoutField = string | { id: string; width?: number };
+
+export interface LayoutItem {
+  id?: string;
+  /** "panel": fields (default); "tab": starts a tab (w/ the panels after it) */
+  type?: "panel" | "tab";
+  label?: string;
+  title?: string;
+  width?: number;
+  help?: string;
+  header?: string;
+  footer?: string;
+  fields?: LayoutField[];
+}
+
 export interface ModelUI extends ModelBase {
   oid?: string | number;
   position?: number;
@@ -242,7 +257,7 @@ export interface ModelUI extends ModelBase {
   defaultViewOne?: string;
   titleFunction?: string | null | ((d: any) => string);
   fields: FieldUI[];
-  groups?: unknown[];
+  layout?: LayoutItem[];
   collections?: CollectionUI[];
 }
 
@@ -262,7 +277,7 @@ export interface Model extends ModelBase {
   pKey?: string;
   table?: string;
   fields: Field[];
-  groups?: unknown[];
+  layout?: LayoutItem[];
   collections?: Collection[];
   help?: string;
   searchFields?: string[];

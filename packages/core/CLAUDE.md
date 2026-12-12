@@ -42,6 +42,7 @@ dico.ts           field types + field predicates + systemFields
 model-manager.ts  loads + prepares models, getModel(), setModel() (hot reload)
 model-validate.ts checks and normalizes a model
 model-schema.ts   JSON Schema of the metamodel (Designer)
+layout.ts         layout of the Browse and Edit views (panels, fields width), upgrade of older models (groups, fields width)
 ddl.ts            SQL to create / change the tables of a model (never drops)
 visibility.ts     who can see / change a record (private, managed, public)
 pii.ts            anonymizes personal information

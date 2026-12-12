@@ -57,10 +57,11 @@ const FieldJsonForm = ({
 
   return (
     <div className="evo-json-form evol-fset" data-testid="json-form">
-      {propFields.map(({ key, field }) => (
+      {propFields.map(({ key, field, width }) => (
         <Field
           key={key}
           fieldDef={field}
+          width={width}
           value={propToFieldValue(field, obj[key])}
           readOnly={readOnly}
           onChange={readOnly ? null : propChange(key, field)}

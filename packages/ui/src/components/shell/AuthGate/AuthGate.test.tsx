@@ -131,7 +131,9 @@ describe("AuthGate", () => {
     await screen.findByTestId("login");
     const form = screen.getByTestId("login").querySelector("form")!;
     expect(form.getAttribute("method")).toBe("post");
-    expect(screen.getByLabelText("Email or name").getAttribute("name")).toBe("email");
+    expect(screen.getByLabelText("Email or name").getAttribute("name")).toBe(
+      "email",
+    );
     expect(screen.getByLabelText("Password").getAttribute("autocomplete")).toBe(
       "current-password",
     );

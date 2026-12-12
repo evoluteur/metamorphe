@@ -112,9 +112,9 @@ const ViewsNavIcons = ({
       ];
       const m = getModel(entity);
       if (getModel("field") && m) {
-        const inGroups = (m.groups || []).flatMap((g) => g.fields || []);
+        const inLayout = (m.layout || []).flatMap((g) => g.fields || []);
         const fids = [
-          ...new Set([...inGroups, ...m.fields.map((f) => f.id)]),
+          ...new Set([...inLayout, ...m.fields.map((f) => f.id)]),
         ].filter((fid) => m.fieldsH?.[fid]);
         designItems.push({
           id: "fields",

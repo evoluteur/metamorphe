@@ -15,7 +15,7 @@ import logger from "./utils/logger.ts";
 import type { Field, Model } from "@metamorphe/core/types";
 import {
   applyPatch,
-  fieldProps,
+  applyFieldPatch,
   fieldRecordId,
   fieldRecords,
   modelOfBody,
@@ -247,12 +247,9 @@ export const insertOne = async (req: Request, res: Response, meta: Model) => {
         409,
       );
     }
-    const f = applyPatch(
-      { id: body.fid } as Rec,
-      body,
-      fieldProps,
-    ) as unknown as Field;
+    const f = { id: body.fid } as unknown as Field;
     m.fields.push(f);
+    applyFieldPatch(m, f, body);
     return await saveAndAnswer(
       res,
       meta,
@@ -314,7 +311,7 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
     const m = stripMeta(stored);
     const f = m.fields.find((x) => x.id === ids[1]);
     if (!f) throw new ModelError(`Field not found: "${id}".`, 404);
-    applyPatch(f as unknown as Rec, body, fieldProps);
+    applyFieldPatch(m, f, body);
     const newId = body.fid ? String(body.fid) : f.id;
     if (newId !== f.id) {
       if (m.fields.some((x) => x.id === newId)) {

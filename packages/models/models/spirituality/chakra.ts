@@ -21,22 +21,22 @@ export const chakra = {
   namePlural: "chakras",
   titleField: "name",
   noStats: true,
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Chakra",
       width: 12,
       fields: [
-        "name",
-        "sanskrit",
-        "position",
-        "color",
-        "colors",
-        "motto",
-        "element",
-        "sense",
-        "mantra",
-        "petals",
+        { id: "name", width: 4 },
+        { id: "sanskrit", width: 4 },
+        { id: "position", width: 2 },
+        { id: "color", width: 2 },
+        { id: "colors", width: 6 },
+        { id: "motto", width: 6 },
+        { id: "element", width: 3 },
+        { id: "sense", width: 3 },
+        { id: "mantra", width: 3 },
+        { id: "petals", width: 3 },
       ],
     },
     { type: "tab", label: "Meaning" },
@@ -47,10 +47,10 @@ export const chakra = {
       fields: [
         "lesson",
         "powers",
-        "governs_physical",
-        "governs_mental",
-        "governs_emotional",
-        "governs_spiritual",
+        { id: "governs_physical", width: 6 },
+        { id: "governs_mental", width: 6 },
+        { id: "governs_emotional", width: 6 },
+        { id: "governs_spiritual", width: 6 },
         "symbol",
         "description",
       ],
@@ -60,7 +60,10 @@ export const chakra = {
       type: "panel",
       label: "Body",
       width: 12,
-      fields: ["gland", "body_parts"],
+      fields: [
+        { id: "gland", width: 6 },
+        { id: "body_parts", width: 6 },
+      ],
     },
   ],
   fields: [
@@ -71,7 +74,6 @@ export const chakra = {
       column: "name",
       required: true,
       maxLength: 50,
-      width: 4,
       inMany: true,
       inSearch: true,
     },
@@ -81,7 +83,6 @@ export const chakra = {
       label: "Sanskrit name",
       column: "sanskrit",
       maxLength: 50,
-      width: 4,
       inMany: true,
       inSearch: true,
     },
@@ -94,7 +95,6 @@ export const chakra = {
       min: 1,
       max: 7,
       required: true,
-      width: 2,
       inMany: true,
     },
     {
@@ -103,7 +103,6 @@ export const chakra = {
       label: "Color",
       column: "color",
       maxLength: 7,
-      width: 2,
       inMany: true,
     },
     {
@@ -112,7 +111,6 @@ export const chakra = {
       label: "Colors",
       column: "colors",
       maxLength: 100,
-      width: 6,
     },
     {
       id: "motto",
@@ -120,7 +118,6 @@ export const chakra = {
       label: "Motto",
       column: "motto",
       maxLength: 50,
-      width: 6,
       inMany: true,
     },
     {
@@ -138,7 +135,6 @@ export const chakra = {
         { id: 6, text: "Inner sound" },
         { id: 7, text: "Inner light" },
       ],
-      width: 3,
       inMany: true,
     },
     {
@@ -147,7 +143,6 @@ export const chakra = {
       label: "Sense",
       column: "sense",
       maxLength: 50,
-      width: 3,
     },
     {
       id: "mantra",
@@ -156,14 +151,12 @@ export const chakra = {
       help: "Seed syllable (bija mantra).",
       column: "mantra",
       maxLength: 50,
-      width: 3,
     },
     {
       id: "petals",
       type: FieldType.integer,
       label: "Lotus petals",
       column: "petals",
-      width: 3,
     },
     {
       id: "gland",
@@ -171,7 +164,6 @@ export const chakra = {
       label: "Gland",
       column: "gland",
       maxLength: 50,
-      width: 6,
       inSearch: true,
     },
     {
@@ -180,7 +172,6 @@ export const chakra = {
       label: "Body parts",
       column: "body_parts",
       maxLength: 200,
-      width: 6,
       inSearch: true,
     },
     {
@@ -189,7 +180,6 @@ export const chakra = {
       label: "Key lesson",
       column: "lesson",
       maxLength: 200,
-      width: 12,
     },
     {
       id: "powers",
@@ -197,7 +187,6 @@ export const chakra = {
       label: "Powers and functions",
       column: "powers",
       maxLength: 200,
-      width: 12,
       inSearch: true,
     },
     {
@@ -206,7 +195,6 @@ export const chakra = {
       label: "Physical",
       column: "governs_physical",
       maxLength: 100,
-      width: 6,
     },
     {
       id: "governs_mental",
@@ -214,7 +202,6 @@ export const chakra = {
       label: "Mental",
       column: "governs_mental",
       maxLength: 100,
-      width: 6,
     },
     {
       id: "governs_emotional",
@@ -222,7 +209,6 @@ export const chakra = {
       label: "Emotional",
       column: "governs_emotional",
       maxLength: 100,
-      width: 6,
     },
     {
       id: "governs_spiritual",
@@ -230,7 +216,6 @@ export const chakra = {
       label: "Spiritual",
       column: "governs_spiritual",
       maxLength: 100,
-      width: 6,
     },
     {
       id: "symbol",
@@ -238,7 +223,6 @@ export const chakra = {
       label: "Symbol",
       column: "symbol",
       maxLength: 200,
-      width: 12,
     },
     {
       id: "description",
@@ -246,7 +230,6 @@ export const chakra = {
       label: "Description",
       column: "description",
       maxLength: 2000,
-      width: 12,
       height: 4,
       inSearch: true,
     },

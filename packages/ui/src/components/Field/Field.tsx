@@ -13,6 +13,8 @@ import { colsPercent } from "utils/width";
 export interface FieldProps {
   /** Field metadata */
   fieldDef: FieldDef;
+  /** Width (columns of a grid of 12, default: 12) */
+  width?: number;
   /** Callback functions for changed field value */
   onChange?: FieldOnChange | null;
   /** Field value (object or scalar values depending on field type) */
@@ -30,6 +32,7 @@ export interface FieldProps {
 
 const Field = ({
   fieldDef,
+  width,
   onChange = null,
   label = null,
   readOnly = null,
@@ -43,7 +46,7 @@ const Field = ({
   return (
     <div
       className={classnames("evol-fld", { "has-error": invalid })}
-      style={{ width: colsPercent(fieldDef.width) }}
+      style={{ width: colsPercent(width) }}
     >
       <FieldLabel
         label={label || fieldDef.label}

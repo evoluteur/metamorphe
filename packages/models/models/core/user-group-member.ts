@@ -35,7 +35,6 @@ export const user_group_member = {
       required: true,
       deleteTrigger: true,
       inMany: true,
-      width: 6,
     },
     {
       // - users: model "user" only for the table (see the Users page), their email
@@ -47,7 +46,17 @@ export const user_group_member = {
       lovColumn: "email",
       required: true,
       inMany: true,
-      width: 6,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Group member",
+      fields: [
+        { id: "group", width: 6 },
+        { id: "user", width: 6 },
+      ],
     },
   ],
 } satisfies Model;

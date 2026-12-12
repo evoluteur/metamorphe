@@ -27,7 +27,6 @@ export const winetasting = {
       type: FieldType.date,
       label: "Date",
       inMany: true,
-      width: 5,
       required: true,
     },
     {
@@ -37,7 +36,6 @@ export const winetasting = {
       type: FieldType.lov,
       label: "Wine",
       inMany: true,
-      width: 7,
       required: true,
       lovTable: "wine",
       deleteTrigger: true,
@@ -49,7 +47,6 @@ export const winetasting = {
       label: "Taste",
       maxLength: 100,
       inMany: true,
-      width: 12,
       inSearch: true,
     },
     {
@@ -59,7 +56,6 @@ export const winetasting = {
       label: "Robe",
       maxLength: 100,
       inMany: true,
-      width: 12,
       inSearch: true,
     },
     {
@@ -69,7 +65,6 @@ export const winetasting = {
       label: "Nose",
       maxLength: 100,
       inMany: true,
-      width: 12,
       inSearch: true,
     },
     {
@@ -80,16 +75,19 @@ export const winetasting = {
       inMany: true,
       inSearch: true,
       height: 5,
-      width: 12,
     },
   ],
-  groups: [
+  layout: [
     {
       id: "p1",
       type: "panel",
       label: "Degustation",
       width: 7,
-      fields: ["drink_date", "wine", "notes"],
+      fields: [
+        { id: "drink_date", width: 5 },
+        { id: "wine", width: 7 },
+        "notes",
+      ],
     },
     {
       id: "p2",

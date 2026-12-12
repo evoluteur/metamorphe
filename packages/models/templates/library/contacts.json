@@ -25,7 +25,6 @@
      "label": "Last name",
      "maxLength": 50,
      "required": true,
-     "width": 7,
      "inMany": true,
      "column": "lastname",
      "inSearch": true
@@ -36,7 +35,6 @@
      "label": "First name",
      "maxLength": 50,
      "required": true,
-     "width": 5,
      "inMany": true,
      "column": "firstname",
      "inSearch": true
@@ -46,7 +44,6 @@
      "id": "jobtitle",
      "label": "Title",
      "maxLength": 50,
-     "width": 12,
      "column": "jobtitle",
      "inSearch": true
     },
@@ -55,7 +52,6 @@
      "id": "company",
      "label": "Company",
      "maxLength": 50,
-     "width": 12,
      "inMany": true,
      "column": "company",
      "inSearch": true
@@ -65,7 +61,6 @@
      "id": "email",
      "label": "email",
      "maxLength": 100,
-     "width": 12,
      "column": "email",
      "inMany": true,
      "inSearch": true
@@ -75,7 +70,6 @@
      "id": "web",
      "label": "web",
      "maxLength": 255,
-     "width": 12,
      "column": "web"
     },
     {
@@ -83,7 +77,6 @@
      "id": "linkedin",
      "label": "LinkedIn",
      "maxLength": 255,
-     "width": 12,
      "column": "linkedin"
     },
     {
@@ -91,14 +84,12 @@
      "id": "github",
      "label": "GitHub",
      "maxLength": 255,
-     "width": 12,
      "column": "github"
     },
     {
      "type": "lov",
      "id": "category",
      "label": "Category",
-     "width": 12,
      "list": [
       {
        "id": 1,
@@ -146,7 +137,6 @@
      "id": "phonework",
      "label": "Work Phone",
      "maxLength": 20,
-     "width": 12,
      "mini": "1",
      "column": "phone",
      "inSearch": true
@@ -156,7 +146,6 @@
      "id": "mobile",
      "label": "Cell.",
      "maxLength": 20,
-     "width": 12,
      "mini": "1",
      "column": "mobile",
      "inSearch": true
@@ -166,14 +155,12 @@
      "id": "phonehome",
      "label": "Home Phone",
      "maxLength": 20,
-     "width": 12,
      "column": "phonehome"
     },
     {
      "type": "textmultiline",
      "id": "address",
      "label": "Address",
-     "width": 12,
      "height": 3,
      "column": "address"
     },
@@ -183,7 +170,6 @@
      "inCharts": true,
      "label": "City",
      "maxLength": 100,
-     "width": 7,
      "column": "city",
      "inSearch": true
     },
@@ -192,7 +178,6 @@
      "id": "state",
      "inCharts": true,
      "label": "State",
-     "width": 3,
      "column": "state"
     },
     {
@@ -200,7 +185,6 @@
      "id": "zip",
      "label": "Zip",
      "maxLength": 12,
-     "width": 2,
      "column": "zip"
     },
     {
@@ -209,7 +193,6 @@
      "inCharts": true,
      "label": "Country",
      "maxLength": 60,
-     "width": 12,
      "column": "country"
     },
     {
@@ -217,19 +200,24 @@
      "id": "notes",
      "label": "Notes",
      "maxLength": 1000,
-     "width": 12,
      "height": 6,
      "column": "notes"
     }
    ],
-   "groups": [
+   "layout": [
     {
      "type": "panel",
      "label": "Identity",
      "width": 7,
      "fields": [
-      "lastname",
-      "firstname",
+      {
+       "id": "lastname",
+       "width": 7
+      },
+      {
+       "id": "firstname",
+       "width": 5
+      },
       "jobtitle",
       "company",
       "email"
@@ -258,9 +246,18 @@
      "width": 12,
      "fields": [
       "address",
-      "city",
-      "state",
-      "zip",
+      {
+       "id": "city",
+       "width": 7
+      },
+      {
+       "id": "state",
+       "width": 3
+      },
+      {
+       "id": "zip",
+       "width": 2
+      },
       "country"
      ]
     },

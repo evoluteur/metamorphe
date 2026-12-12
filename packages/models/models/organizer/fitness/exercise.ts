@@ -30,7 +30,6 @@ export const exercise = {
       column: "name",
       required: true,
       maxLength: 100,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -47,7 +46,6 @@ export const exercise = {
         { id: 4, text: "Balance" },
       ],
       required: true,
-      width: 5,
       inMany: true,
     },
     {
@@ -66,7 +64,6 @@ export const exercise = {
         { id: 7, text: "Core" },
         { id: 8, text: "Full body" },
       ],
-      width: 6,
       inMany: true,
     },
     {
@@ -87,7 +84,6 @@ export const exercise = {
         { id: 9, text: "Bike" },
         { id: 10, text: "Rower" },
       ],
-      width: 6,
       inMany: true,
     },
     {
@@ -96,9 +92,22 @@ export const exercise = {
       label: "How to",
       column: "notes",
       maxLength: 2000,
-      width: 12,
       height: 4,
       inSearch: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Exercise",
+      fields: [
+        { id: "name", width: 7 },
+        { id: "category", width: 5 },
+        { id: "muscle", width: 6 },
+        { id: "equipment", width: 6 },
+        "notes",
+      ],
     },
   ],
   // - history: the sets of the exercise in the workouts

@@ -32,7 +32,6 @@ export const workout_set = {
       lovColumn: "title",
       required: true,
       deleteTrigger: true,
-      width: 6,
       inMany: true,
     },
     {
@@ -44,7 +43,6 @@ export const workout_set = {
       lovTable: "fit_exercise",
       lovColumn: "name",
       required: true,
-      width: 6,
       inMany: true,
     },
     {
@@ -53,7 +51,6 @@ export const workout_set = {
       label: "Set #",
       column: "set_num",
       min: 1,
-      width: 3,
       inMany: true,
     },
     {
@@ -62,7 +59,6 @@ export const workout_set = {
       label: "Reps",
       column: "reps",
       min: 0,
-      width: 3,
       inMany: true,
     },
     {
@@ -71,7 +67,6 @@ export const workout_set = {
       label: "Weight (kg)",
       column: "weight",
       min: 0,
-      width: 2,
       inMany: true,
     },
     {
@@ -80,7 +75,6 @@ export const workout_set = {
       label: "Time (min)",
       column: "minutes",
       min: 0,
-      width: 2,
       inMany: true,
     },
     {
@@ -89,7 +83,6 @@ export const workout_set = {
       label: "Distance (km)",
       column: "distance",
       min: 0,
-      width: 2,
       inMany: true,
     },
     {
@@ -98,7 +91,23 @@ export const workout_set = {
       label: "Notes",
       column: "notes",
       maxLength: 500,
-      width: 12,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Set",
+      fields: [
+        { id: "workout", width: 6 },
+        { id: "exercise", width: 6 },
+        { id: "setnum", width: 3 },
+        { id: "reps", width: 3 },
+        { id: "weight", width: 2 },
+        { id: "minutes", width: 2 },
+        { id: "distance", width: 2 },
+        "notes",
+      ],
     },
   ],
 } satisfies Model;

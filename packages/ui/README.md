@@ -121,7 +121,7 @@ Code: [/src/components/views/one/Edit/Edit.tsx](https://github.com/evoluteur/evo
 Route: "/{entity}/edit/{id}"
 
 #### Edit layout
-In Browse and Edit, the menu (⋮) has "Edit layout" (admins). In this mode, drag fields to move them (also to another panel) and drag their right edge to resize them (or use the arrow keys on it, by 1 column of 12). "Save" saves the fields order and widths in the model (groups and field widths), "Cancel" drops the changes. Route: "/{entity}/browse/{id}?layout=1" (or edit).
+In Browse and Edit, the menu (⋮) has "Edit layout" (admins). In this mode, drag fields to move them (also to another panel) and drag their right edge to resize them (or use the arrow keys on it, by 1 column of 12). "Save" saves the fields order and widths in the model (its `layout`), "Cancel" drops the changes. Route: "/{entity}/browse/{id}?layout=1" (or edit).
 
 Code: [/src/components/views/one/shared/FormGroups/FormGroups.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/one/shared/FormGroups/FormGroups.tsx)
 

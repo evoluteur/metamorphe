@@ -29,7 +29,6 @@ export const genre = {
       column: "name",
       required: true,
       maxLength: 100,
-      width: 12,
       inMany: true,
       inSearch: true,
     },

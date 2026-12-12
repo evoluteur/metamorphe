@@ -17,22 +17,22 @@ export const winecellar = {
   icon: "wine-bottle.svg",
   titleField: "name",
   defaultViewMany: "cards",
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Wine",
       width: 10,
       fields: [
-        "name",
-        "vintage",
-        "winery",
-        "bsize",
-        "grape",
-        "type",
+        { id: "name", width: 7 },
+        { id: "vintage", width: 5 },
+        { id: "winery", width: 7 },
+        { id: "bsize", width: 5 },
+        { id: "grape", width: 7 },
+        { id: "type", width: 5 },
         "appellation",
-        "country",
-        "region",
-        "area",
+        { id: "country", width: 4 },
+        { id: "region", width: 4 },
+        { id: "area", width: 4 },
       ],
     },
     {
@@ -48,11 +48,11 @@ export const winecellar = {
       label: "Purchase",
       width: 12,
       fields: [
-        "buying_date",
-        "price",
-        "value",
-        "purchased",
-        "remaining",
+        { id: "buying_date", width: 5 },
+        { id: "price", width: 4 },
+        { id: "value", width: 3 },
+        { id: "purchased", width: 5 },
+        { id: "remaining", width: 7 },
         "notes",
       ],
     },
@@ -61,7 +61,13 @@ export const winecellar = {
       type: "panel",
       label: "Drinking",
       width: 7,
-      fields: ["drink_from", "drink_to", "peak_from", "peak_to", "meal"],
+      fields: [
+        { id: "drink_from", width: 6 },
+        { id: "drink_to", width: 6 },
+        { id: "peak_from", width: 6 },
+        { id: "peak_to", width: 6 },
+        "meal",
+      ],
     },
     {
       type: "panel",
@@ -87,7 +93,6 @@ export const winecellar = {
       maxLength: 150,
       inMany: true,
       inSearch: true,
-      width: 7,
       help: "Name of the wine as indicated on the label.",
     },
     {
@@ -99,7 +104,6 @@ export const winecellar = {
       format: "0000",
       maxLength: 4,
       inMany: true,
-      width: 5,
       min: 1950,
       max: 2022,
       help: "Year the wine was produced.",
@@ -112,7 +116,6 @@ export const winecellar = {
       maxLength: 100,
       required: true,
       inMany: true,
-      width: 7,
       help: "The establishment where this wine is made.",
       inSearch: true,
     },
@@ -122,7 +125,6 @@ export const winecellar = {
       type: "lov",
       label: "Bottle size",
       labelShort: "Bottle",
-      width: 5,
       list: [
         {
           id: 1,
@@ -161,7 +163,6 @@ export const winecellar = {
       type: "lov",
       label: "Grape",
       inMany: false,
-      width: 7,
       list: [
         {
           id: 1,
@@ -484,7 +485,6 @@ export const winecellar = {
       type: "lov",
       label: "Type",
       inMany: true,
-      width: 5,
       list: [
         {
           id: 1,
@@ -520,7 +520,6 @@ export const winecellar = {
       column: "appellation",
       type: "text",
       label: "Appellation",
-      width: 12,
       help: "An appellation is a legally defined and protected geographical indication used to identify where the grapes for a wine were grown.",
       inSearch: true,
     },
@@ -529,7 +528,6 @@ export const winecellar = {
       column: "country_id",
       type: "lov",
       label: "Country",
-      width: 4,
       list: [
         {
           id: 1,
@@ -631,7 +629,6 @@ export const winecellar = {
       type: "text",
       label: "Region",
       maxLength: 100,
-      width: 4,
       inSearch: true,
     },
     {
@@ -640,7 +637,6 @@ export const winecellar = {
       type: "text",
       label: "Area",
       maxLength: 100,
-      width: 4,
     },
     {
       id: "label_img",
@@ -649,7 +645,6 @@ export const winecellar = {
       label: "Label",
       labelCards: "",
       maxLength: 200,
-      width: 12,
       inMany: true,
     },
     {
@@ -657,7 +652,6 @@ export const winecellar = {
       column: "buying_date",
       type: "date",
       label: "Buying date",
-      width: 5,
     },
     {
       id: "price",
@@ -665,14 +659,12 @@ export const winecellar = {
       type: "money",
       label: "Price",
       inMany: true,
-      width: 4,
     },
     {
       id: "value",
       column: "value",
       type: "money",
       label: "Value",
-      width: 3,
     },
     {
       id: "purchased",
@@ -682,7 +674,6 @@ export const winecellar = {
       label: "Bottles purchased",
       labelShort: "Purchased",
       maxLength: 10,
-      width: 5,
     },
     {
       id: "remaining",
@@ -691,7 +682,6 @@ export const winecellar = {
       label: "Remaining",
       labelEdit: "Bottles remaining",
       maxLength: 10,
-      width: 7,
       inCharts: false,
     },
     {
@@ -700,7 +690,6 @@ export const winecellar = {
       type: "textmultiline",
       label: "Notes",
       maxLength: 150,
-      width: 12,
       height: 2,
       inSearch: true,
     },
@@ -713,7 +702,6 @@ export const winecellar = {
       labelCharts: "Wines by Start drinking period",
       placeholder: "2012",
       maxLength: 10,
-      width: 6,
       min: 1900,
       max: 2100,
     },
@@ -724,7 +712,6 @@ export const winecellar = {
       label: "to",
       labelCharts: "Wines by End drinking period",
       maxLength: 4,
-      width: 6,
       min: 1900,
       max: 2100,
     },
@@ -735,7 +722,6 @@ export const winecellar = {
       label: "Peak from",
       labelCharts: "Wines by Start peak period",
       maxLength: 4,
-      width: 6,
       min: 1900,
       max: 2100,
     },
@@ -746,7 +732,6 @@ export const winecellar = {
       label: "to",
       labelCharts: "Wines by End peak period",
       maxLength: 4,
-      width: 6,
       min: 1900,
       max: 2100,
     },
@@ -756,7 +741,6 @@ export const winecellar = {
       type: "textmultiline",
       label: "Meal",
       maxLength: 200,
-      width: 12,
       height: 2,
     },
     {
@@ -798,7 +782,6 @@ export const winecellar = {
       min: 50,
       max: 100,
       maxLength: 3,
-      width: 12,
     },
     {
       id: "score_winespectator",
@@ -809,7 +792,6 @@ export const winecellar = {
       min: 0,
       max: 100,
       maxLength: 3,
-      width: 12,
     },
     {
       id: "comments",
@@ -817,7 +799,6 @@ export const winecellar = {
       type: "textmultiline",
       label: "Comments",
       maxLength: 500,
-      width: 12,
       height: 8,
     },
   ],

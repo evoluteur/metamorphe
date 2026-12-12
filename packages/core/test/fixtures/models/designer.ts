@@ -16,18 +16,18 @@ export const object = {
   "titleField": "label",
   "noCharts": true,
   "noStats": true,
-  "groups": [
+  "layout": [
     {
       "type": "panel",
       "label": "Object",
       "width": 7,
       "fields": [
-        "label",
-        "id",
-        "name",
-        "namePlural",
-        "world",
-        "icon"
+        { "id": "label", "width": 7 },
+        { "id": "id", "width": 5 },
+        { "id": "name", "width": 6 },
+        { "id": "namePlural", "width": 6 },
+        { "id": "world", "width": 6 },
+        { "id": "icon", "width": 6 }
       ]
     },
     {
@@ -35,12 +35,12 @@ export const object = {
       "label": "Options",
       "width": 5,
       "fields": [
-        "active",
-        "position",
-        "defaultViewMany",
-        "defaultViewOne",
-        "noCharts",
-        "noStats"
+        { "id": "active", "width": 6 },
+        { "id": "position", "width": 6 },
+        { "id": "defaultViewMany", "width": 6 },
+        { "id": "defaultViewOne", "width": 6 },
+        { "id": "noCharts", "width": 6 },
+        { "id": "noStats", "width": 6 }
       ]
     },
     {
@@ -48,8 +48,8 @@ export const object = {
       "label": "Database",
       "width": 7,
       "fields": [
-        "table",
-        "titleField"
+        { "id": "table", "width": 6 },
+        { "id": "titleField", "width": 6 }
       ]
     },
     {
@@ -57,9 +57,9 @@ export const object = {
       "label": "Info",
       "width": 5,
       "fields": [
-        "nbFields",
-        "version",
-        "json"
+        { "id": "nbFields", "width": 4 },
+        { "id": "version", "width": 4 },
+        { "id": "json", "width": 4 }
       ]
     },
     {
@@ -80,7 +80,6 @@ export const object = {
       "inMany": true,
       "inSearch": true,
       "maxLength": 100,
-      "width": 7,
       "help": "Name of the application, e.g. \"Address book\".",
       "column": "label"
     },
@@ -93,7 +92,6 @@ export const object = {
       "inSearch": true,
       "maxLength": 50,
       "regExp": "^[a-zA-Z_][a-zA-Z0-9_]*$",
-      "width": 5,
       "help": "Key of the object, used in the API path. Can't be changed once created.",
       "column": "id"
     },
@@ -103,7 +101,6 @@ export const object = {
       "type": "text",
       "required": true,
       "maxLength": 50,
-      "width": 6,
       "help": "Name of one record, e.g. \"contact\".",
       "column": "name"
     },
@@ -113,7 +110,6 @@ export const object = {
       "type": "text",
       "required": true,
       "maxLength": 50,
-      "width": 6,
       "help": "Name of several records, e.g. \"contacts\".",
       "column": "namePlural"
     },
@@ -123,7 +119,6 @@ export const object = {
       "type": "text",
       "inMany": true,
       "maxLength": 50,
-      "width": 6,
       "help": "Application group the object belongs to, e.g. \"organizer\".",
       "column": "world"
     },
@@ -132,7 +127,6 @@ export const object = {
       "label": "Icon",
       "type": "text",
       "maxLength": 100,
-      "width": 6,
       "help": "Icon file in \"pix/\", e.g. \"todo.svg\".",
       "column": "icon"
     },
@@ -141,7 +135,6 @@ export const object = {
       "label": "Active",
       "type": "boolean",
       "inMany": true,
-      "width": 6,
       "defaultValue": true,
       "help": "Shown in the menus.",
       "column": "active"
@@ -150,7 +143,6 @@ export const object = {
       "id": "position",
       "label": "Position",
       "type": "integer",
-      "width": 6,
       "help": "Order in menus.",
       "column": "position"
     },
@@ -172,7 +164,6 @@ export const object = {
           "text": "Charts"
         }
       ],
-      "width": 6,
       "column": "defaultViewMany",
       "lovTable": "object_defaultViewMany"
     },
@@ -190,7 +181,6 @@ export const object = {
           "text": "Edit"
         }
       ],
-      "width": 6,
       "column": "defaultViewOne",
       "lovTable": "object_defaultViewOne"
     },
@@ -198,14 +188,12 @@ export const object = {
       "id": "noCharts",
       "label": "No Charts",
       "type": "boolean",
-      "width": 6,
       "column": "noCharts"
     },
     {
       "id": "noStats",
       "label": "No Stats",
       "type": "boolean",
-      "width": 6,
       "column": "noStats"
     },
     {
@@ -214,7 +202,6 @@ export const object = {
       "type": "text",
       "maxLength": 63,
       "regExp": "^[a-zA-Z_][a-zA-Z0-9_]*$",
-      "width": 6,
       "help": "Database table. Default: the object id.",
       "column": "table"
     },
@@ -223,7 +210,6 @@ export const object = {
       "label": "Title field",
       "type": "text",
       "maxLength": 50,
-      "width": 6,
       "help": "Id of the field used as record title.",
       "column": "titleField"
     },
@@ -233,7 +219,6 @@ export const object = {
       "type": "integer",
       "readOnly": true,
       "inMany": true,
-      "width": 4,
       "column": "nbFields"
     },
     {
@@ -242,7 +227,6 @@ export const object = {
       "type": "integer",
       "readOnly": true,
       "inMany": true,
-      "width": 4,
       "column": "version"
     },
     {
@@ -250,7 +234,6 @@ export const object = {
       "label": "JSON",
       "type": "url",
       "readOnly": true,
-      "width": 4,
       "help": "Edit the whole model as JSON (all properties).",
       "column": "json"
     },
@@ -259,7 +242,6 @@ export const object = {
       "label": "Help",
       "type": "textmultiline",
       "height": 3,
-      "width": 12,
       "column": "help"
     }
   ],
@@ -296,18 +278,18 @@ export const field = {
   "titleField": "label",
   "noCharts": true,
   "noStats": true,
-  "groups": [
+  "layout": [
     {
       "type": "panel",
       "label": "Field",
       "width": 7,
       "fields": [
-        "label",
-        "fid",
-        "type",
-        "model",
-        "column",
-        "labelShort"
+        { "id": "label", "width": 7 },
+        { "id": "fid", "width": 5 },
+        { "id": "type", "width": 6 },
+        { "id": "model", "width": 6 },
+        { "id": "column", "width": 6 },
+        { "id": "labelShort", "width": 6 }
       ]
     },
     {
@@ -315,13 +297,13 @@ export const field = {
       "label": "Options",
       "width": 5,
       "fields": [
-        "required",
-        "readOnly",
-        "inMany",
-        "inSearch",
-        "unique",
-        "isArray",
-        "position"
+        { "id": "required", "width": 6 },
+        { "id": "readOnly", "width": 6 },
+        { "id": "inMany", "width": 6 },
+        { "id": "inSearch", "width": 6 },
+        { "id": "unique", "width": 6 },
+        { "id": "isArray", "width": 6 },
+        { "id": "position", "width": 6 }
       ]
     },
     {
@@ -329,10 +311,10 @@ export const field = {
       "label": "Validation",
       "width": 7,
       "fields": [
-        "minLength",
-        "maxLength",
-        "min",
-        "max",
+        { "id": "minLength", "width": 6 },
+        { "id": "maxLength", "width": 6 },
+        { "id": "min", "width": 6 },
+        { "id": "max", "width": 6 },
         "regExp"
       ]
     },
@@ -341,8 +323,8 @@ export const field = {
       "label": "Layout",
       "width": 5,
       "fields": [
-        "width",
-        "height"
+        { "id": "width", "width": 6 },
+        { "id": "height", "width": 6 }
       ]
     },
     {
@@ -350,10 +332,10 @@ export const field = {
       "label": "List of values (lov)",
       "width": 12,
       "fields": [
-        "object",
-        "lovTable",
-        "lovColumn",
-        "lovIcon",
+        { "id": "object", "width": 6 },
+        { "id": "lovTable", "width": 6 },
+        { "id": "lovColumn", "width": 6 },
+        { "id": "lovIcon", "width": 6 },
         "list"
       ]
     },
@@ -375,7 +357,6 @@ export const field = {
       "inMany": true,
       "inSearch": true,
       "maxLength": 100,
-      "width": 7,
       "column": "label"
     },
     {
@@ -387,7 +368,6 @@ export const field = {
       "inSearch": true,
       "maxLength": 63,
       "regExp": "^[a-zA-Z_][a-zA-Z0-9_]*$",
-      "width": 5,
       "help": "Name of the field in the API.",
       "column": "fid"
     },
@@ -479,7 +459,6 @@ export const field = {
       ],
       "required": true,
       "inMany": true,
-      "width": 6,
       "column": "type",
       "lovTable": "field_type"
     },
@@ -490,7 +469,6 @@ export const field = {
       "object": "object",
       "required": true,
       "inMany": true,
-      "width": 6,
       "help": "Object the field belongs to.",
       "column": "model",
       "lovTable": "object"
@@ -501,7 +479,6 @@ export const field = {
       "type": "text",
       "maxLength": 63,
       "regExp": "^[a-zA-Z_][a-zA-Z0-9_]*$",
-      "width": 6,
       "help": "Database column. Default: the field id.",
       "column": "column"
     },
@@ -510,7 +487,6 @@ export const field = {
       "label": "Short label",
       "type": "text",
       "maxLength": 50,
-      "width": 6,
       "help": "Used in List and Cards views.",
       "column": "labelShort"
     },
@@ -519,14 +495,12 @@ export const field = {
       "label": "Required",
       "type": "boolean",
       "inMany": true,
-      "width": 6,
       "column": "required"
     },
     {
       "id": "readOnly",
       "label": "Read only",
       "type": "boolean",
-      "width": 6,
       "column": "readOnly"
     },
     {
@@ -534,7 +508,6 @@ export const field = {
       "label": "In lists",
       "type": "boolean",
       "inMany": true,
-      "width": 6,
       "help": "Shown in List, Cards and Charts.",
       "column": "inMany"
     },
@@ -542,21 +515,18 @@ export const field = {
       "id": "inSearch",
       "label": "In search",
       "type": "boolean",
-      "width": 6,
       "column": "inSearch"
     },
     {
       "id": "unique",
       "label": "Unique",
       "type": "boolean",
-      "width": 6,
       "column": "unique"
     },
     {
       "id": "isArray",
       "label": "Many values",
       "type": "boolean",
-      "width": 6,
       "help": "A list of values (for types text, integer, decimal, date, email, url).",
       "column": "isArray"
     },
@@ -566,35 +536,30 @@ export const field = {
       "type": "integer",
       "readOnly": true,
       "inMany": true,
-      "width": 6,
       "column": "position"
     },
     {
       "id": "minLength",
       "label": "Min. length",
       "type": "integer",
-      "width": 6,
       "column": "minLength"
     },
     {
       "id": "maxLength",
       "label": "Max. length",
       "type": "integer",
-      "width": 6,
       "column": "maxLength"
     },
     {
       "id": "min",
       "label": "Min. value",
       "type": "decimal",
-      "width": 6,
       "column": "min"
     },
     {
       "id": "max",
       "label": "Max. value",
       "type": "decimal",
-      "width": 6,
       "column": "max"
     },
     {
@@ -602,7 +567,6 @@ export const field = {
       "label": "Regular expression",
       "type": "text",
       "maxLength": 200,
-      "width": 12,
       "column": "regExp"
     },
     {
@@ -611,7 +575,6 @@ export const field = {
       "type": "integer",
       "min": 1,
       "max": 12,
-      "width": 6,
       "column": "width"
     },
     {
@@ -620,7 +583,6 @@ export const field = {
       "type": "integer",
       "min": 1,
       "max": 30,
-      "width": 6,
       "column": "height"
     },
     {
@@ -628,7 +590,6 @@ export const field = {
       "label": "Linked object",
       "type": "lov",
       "object": "object",
-      "width": 6,
       "help": "For type \"lov\": object whose records are the values.",
       "column": "object",
       "lovTable": "object"
@@ -637,7 +598,6 @@ export const field = {
       "id": "lovIcon",
       "label": "Values have icons",
       "type": "boolean",
-      "width": 6,
       "column": "lovIcon"
     },
     {
@@ -645,7 +605,6 @@ export const field = {
       "label": "Values table",
       "type": "text",
       "maxLength": 63,
-      "width": 6,
       "column": "lovTable"
     },
     {
@@ -653,7 +612,6 @@ export const field = {
       "label": "Values column",
       "type": "text",
       "maxLength": 63,
-      "width": 6,
       "column": "lovColumn"
     },
     {
@@ -661,7 +619,6 @@ export const field = {
       "label": "Values",
       "type": "json",
       "height": 5,
-      "width": 12,
       "help": "For type \"lov\" or \"list\": the values, e.g. [{ \"id\": 1, \"text\": \"Work\" }].",
       "column": "list"
     },
@@ -670,7 +627,6 @@ export const field = {
       "label": "Help",
       "type": "textmultiline",
       "height": 3,
-      "width": 12,
       "column": "help"
     }
   ],

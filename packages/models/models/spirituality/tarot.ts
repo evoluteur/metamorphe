@@ -22,12 +22,18 @@ export const tarot = {
   namePlural: "cards",
   titleField: "name",
   noStats: true,
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Card",
       width: 12,
-      fields: ["name", "suit", "rank", "image", "keywords"],
+      fields: [
+        { id: "name", width: 8 },
+        { id: "suit", width: 2 },
+        { id: "rank", width: 2 },
+        "image",
+        "keywords",
+      ],
     },
     { type: "tab", label: "Light" },
     {
@@ -59,7 +65,6 @@ export const tarot = {
       column: "name",
       required: true,
       maxLength: 100,
-      width: 8,
       inMany: true,
       inSearch: true,
     },
@@ -77,7 +82,6 @@ export const tarot = {
         { id: 5, text: "Coins" },
       ],
       required: true,
-      width: 2,
       inMany: true,
     },
     {
@@ -87,7 +91,6 @@ export const tarot = {
       help: "0 to 21 (major arcana), 1 to 10, page, knight, queen, king.",
       column: "rank",
       maxLength: 20,
-      width: 2,
       inMany: true,
     },
     {
@@ -95,7 +98,6 @@ export const tarot = {
       type: FieldType.image,
       label: "Image",
       column: "image",
-      width: 12,
       inMany: true,
     },
     {
@@ -104,7 +106,6 @@ export const tarot = {
       label: "Keywords",
       column: "keywords",
       isArray: true,
-      width: 12,
       inMany: true,
       inSearch: true,
     },
@@ -114,7 +115,6 @@ export const tarot = {
       label: "Light meanings",
       column: "meanings_light",
       isArray: true,
-      width: 12,
       inSearch: true,
     },
     {
@@ -123,7 +123,6 @@ export const tarot = {
       label: "Shadow meanings",
       column: "meaning_shadow",
       isArray: true,
-      width: 12,
       inSearch: true,
     },
     {
@@ -132,7 +131,6 @@ export const tarot = {
       label: "Fortune telling",
       column: "fortune_telling",
       isArray: true,
-      width: 12,
       inSearch: true,
     },
   ],

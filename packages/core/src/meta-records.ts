@@ -11,6 +11,12 @@
 import { getModel } from "./model-manager.ts";
 import { pageParam, pageSizeParam } from "./sql-select.ts";
 import { ModelError } from "./model-store.ts";
+import {
+  layoutWidth,
+  removeLayoutField,
+  renameLayoutField,
+  setLayoutWidth,
+} from "./layout.ts";
 import type { Field, Model } from "./types.ts";
 
 export type StoredModel = Model & { _version?: number; _updatedAt?: unknown };
@@ -64,7 +70,6 @@ export const fieldProps = [
   "min",
   "max",
   "regExp",
-  "width",
   "height",
   "widget",
   "object",
@@ -84,7 +89,6 @@ const numberProps = new Set([
   "maxLength",
   "min",
   "max",
-  "width",
   "height",
   "cardMaxLength",
 ]);
@@ -191,7 +195,17 @@ export function toFieldRecord(
     position: idx + 1,
   };
   fieldProps.forEach((p) => (rec[p] = src[p] ?? null));
+  // - width: in the layout of the model (not a property of the field)
+  rec.width = layoutWidth(m, f.id) ?? null;
   return withLovText(rec, meta, all);
+}
+
+// - writes the values of the payload into a field (and its width into the
+//   layout of the model)
+export function applyFieldPatch(m: Model, f: Field, body: Rec) {
+  applyPatch(f as unknown as Rec, body, fieldProps);
+  if ("width" in body) setLayoutWidth(m, f.id, body.width);
+  return f;
 }
 
 export const fieldRecords = (m: StoredModel, meta: Model, all: StoredModel[]) =>
@@ -239,19 +253,11 @@ export function newModel(body: Rec): Model {
 // - renames a field in the places that refer to it by id
 export function renameFieldRefs(m: Model, from: string, to: string) {
   if (m.titleField === from) m.titleField = to;
-  (m.groups as { fields?: string[] }[] | undefined)?.forEach((g) => {
-    if (Array.isArray(g.fields)) {
-      g.fields = g.fields.map((fid) => (fid === from ? to : fid));
-    }
-  });
+  renameLayoutField(m, from, to);
 }
 
 export function removeFieldRefs(m: Model, fid: string) {
-  (m.groups as { fields?: string[] }[] | undefined)?.forEach((g) => {
-    if (Array.isArray(g.fields)) {
-      g.fields = g.fields.filter((id) => id !== fid);
-    }
-  });
+  removeLayoutField(m, fid);
 }
 
 // #endregion

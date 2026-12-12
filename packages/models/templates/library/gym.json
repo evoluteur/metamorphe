@@ -27,7 +27,6 @@
      "column": "name",
      "required": true,
      "maxLength": 100,
-     "width": 7,
      "inMany": true,
      "inSearch": true
     },
@@ -56,7 +55,6 @@
       }
      ],
      "required": true,
-     "width": 5,
      "inMany": true
     },
     {
@@ -99,7 +97,6 @@
        "text": "Full body"
       }
      ],
-     "width": 6,
      "inMany": true
     },
     {
@@ -150,7 +147,6 @@
        "text": "Rower"
       }
      ],
-     "width": 6,
      "inMany": true
     },
     {
@@ -159,7 +155,6 @@
      "label": "How to",
      "column": "notes",
      "maxLength": 2000,
-     "width": 12,
      "height": 4,
      "inSearch": true
     }
@@ -183,7 +178,33 @@
      ]
     }
    ],
-   "pKey": "id"
+   "pKey": "id",
+   "layout": [
+    {
+     "id": "g1",
+     "type": "panel",
+     "label": "Exercise",
+     "fields": [
+      {
+       "id": "name",
+       "width": 7
+      },
+      {
+       "id": "category",
+       "width": 5
+      },
+      {
+       "id": "muscle",
+       "width": 6
+      },
+      {
+       "id": "equipment",
+       "width": 6
+      },
+      "notes"
+     ]
+    }
+   ]
   },
   {
    "id": "workout",
@@ -205,7 +226,6 @@
      "column": "title",
      "required": true,
      "maxLength": 100,
-     "width": 7,
      "inMany": true,
      "inSearch": true
     },
@@ -215,7 +235,6 @@
      "label": "Date",
      "column": "workout_date",
      "required": true,
-     "width": 5,
      "inMany": true
     },
     {
@@ -225,7 +244,6 @@
      "column": "duration",
      "min": 0,
      "max": 600,
-     "width": 5,
      "inMany": true
     },
     {
@@ -237,7 +255,6 @@
      "min": 1,
      "max": 10,
      "widget": "slider",
-     "width": 7,
      "inMany": true
     },
     {
@@ -246,7 +263,6 @@
      "label": "Notes",
      "column": "notes",
      "maxLength": 2000,
-     "width": 12,
      "height": 3,
      "inSearch": true
     }
@@ -269,7 +285,33 @@
      ]
     }
    ],
-   "pKey": "id"
+   "pKey": "id",
+   "layout": [
+    {
+     "id": "g1",
+     "type": "panel",
+     "label": "Workout",
+     "fields": [
+      {
+       "id": "title",
+       "width": 7
+      },
+      {
+       "id": "wdate",
+       "width": 5
+      },
+      {
+       "id": "duration",
+       "width": 5
+      },
+      {
+       "id": "effort",
+       "width": 7
+      },
+      "notes"
+     ]
+    }
+   ]
   },
   {
    "id": "workout_set",
@@ -295,7 +337,6 @@
      "lovColumn": "title",
      "required": true,
      "deleteTrigger": true,
-     "width": 6,
      "inMany": true
     },
     {
@@ -307,7 +348,6 @@
      "lovTable": "fit_exercise",
      "lovColumn": "name",
      "required": true,
-     "width": 6,
      "inMany": true
     },
     {
@@ -316,7 +356,6 @@
      "label": "Set #",
      "column": "set_num",
      "min": 1,
-     "width": 3,
      "inMany": true
     },
     {
@@ -325,7 +364,6 @@
      "label": "Reps",
      "column": "reps",
      "min": 0,
-     "width": 3,
      "inMany": true
     },
     {
@@ -334,7 +372,6 @@
      "label": "Weight (kg)",
      "column": "weight",
      "min": 0,
-     "width": 2,
      "inMany": true
     },
     {
@@ -343,7 +380,6 @@
      "label": "Time (min)",
      "column": "minutes",
      "min": 0,
-     "width": 2,
      "inMany": true
     },
     {
@@ -352,7 +388,6 @@
      "label": "Distance (km)",
      "column": "distance",
      "min": 0,
-     "width": 2,
      "inMany": true
     },
     {
@@ -360,11 +395,48 @@
      "type": "text",
      "label": "Notes",
      "column": "notes",
-     "maxLength": 500,
-     "width": 12
+     "maxLength": 500
     }
    ],
-   "pKey": "id"
+   "pKey": "id",
+   "layout": [
+    {
+     "id": "g1",
+     "type": "panel",
+     "label": "Set",
+     "fields": [
+      {
+       "id": "workout",
+       "width": 6
+      },
+      {
+       "id": "exercise",
+       "width": 6
+      },
+      {
+       "id": "setnum",
+       "width": 3
+      },
+      {
+       "id": "reps",
+       "width": 3
+      },
+      {
+       "id": "weight",
+       "width": 2
+      },
+      {
+       "id": "minutes",
+       "width": 2
+      },
+      {
+       "id": "distance",
+       "width": 2
+      },
+      "notes"
+     ]
+    }
+   ]
   }
  ],
  "data": {

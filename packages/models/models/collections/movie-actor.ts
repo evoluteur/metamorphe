@@ -28,7 +28,6 @@ export const actor = {
       column: "name",
       required: true,
       maxLength: 200,
-      width: 8,
       inMany: true,
       inSearch: true,
     },
@@ -39,7 +38,6 @@ export const actor = {
       label: "Born",
       help: "Year of birth.",
       column: "born",
-      width: 2,
       inMany: true,
     },
     {
@@ -48,7 +46,6 @@ export const actor = {
       label: "Country",
       column: "country",
       maxLength: 100,
-      width: 2,
       inMany: true,
       inSearch: true,
     },
@@ -57,9 +54,21 @@ export const actor = {
       type: FieldType.textmultiline,
       label: "Notes",
       column: "notes",
-      width: 12,
       height: 4,
       inSearch: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Actor",
+      fields: [
+        { id: "name", width: 8 },
+        { id: "born", width: 2 },
+        { id: "country", width: 2 },
+        "notes",
+      ],
     },
   ],
   collections: [

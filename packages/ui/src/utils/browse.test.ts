@@ -23,9 +23,10 @@ describe("browse", () => {
   });
 
   it("uses the widths of the Edit view", () => {
-    expect(browseFieldWidth(f("text", { width: 5 }), false)).toBe(5);
-    expect(browseFieldWidth(f("text", { width: 5 }), true)).toBe(12);
-    expect(browseFieldWidth(f("text"), false)).toBe(12);
+    const p = { fields: ["x", "y"], widths: { x: 5 } };
+    expect(browseFieldWidth(p, "x", false)).toBe(5);
+    expect(browseFieldWidth(p, "x", true)).toBe(12);
+    expect(browseFieldWidth(p, "y", false)).toBe(12);
   });
 
   it("has the panels of the Edit view, w/o the empty fields and panels", () => {
@@ -33,13 +34,13 @@ describe("browse", () => {
     const data = { id: 1, title: "Milk", duedate: "2026-01-01" };
     const { groups, nbEmpty } = browseGroups(m, data, false);
     expect(groups.map((g) => g.group)).toEqual(
-      m.groups?.filter((g) => g.fields.some((fid) => fid in data)),
+      m.layout?.filter((g) => g.fields.some((fid) => fid in data)),
     );
     const ids = groups.flatMap((g) => g.fields.map((x) => x.id));
     expect(ids).toEqual(["title", "duedate"]);
     expect(nbEmpty).toBeGreaterThan(0);
     const all = browseGroups(m, data, true).groups;
-    expect(all.length).toBe(m.groups?.length);
+    expect(all.length).toBe(m.layout?.length);
     expect(all.flatMap((g) => g.fields).length).toBe(ids.length + nbEmpty);
   });
 

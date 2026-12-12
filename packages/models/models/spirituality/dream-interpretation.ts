@@ -34,7 +34,6 @@ export const dream_interpretation = {
       lovColumn: "title",
       required: true,
       deleteTrigger: true,
-      width: 7,
       inMany: true,
     },
     {
@@ -43,7 +42,6 @@ export const dream_interpretation = {
       label: "Date",
       column: "interp_date",
       required: true,
-      width: 5,
       inMany: true,
     },
     {
@@ -53,7 +51,6 @@ export const dream_interpretation = {
       column: "title",
       required: true,
       maxLength: 200,
-      width: 12,
       inMany: true,
       inSearch: true,
     },
@@ -63,9 +60,21 @@ export const dream_interpretation = {
       label: "Interpretation",
       column: "content",
       maxLength: 20000,
-      width: 12,
       height: 10,
       inSearch: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Interpretation",
+      fields: [
+        { id: "dream", width: 7 },
+        { id: "interpdate", width: 5 },
+        "title",
+        "content",
+      ],
     },
   ],
 } satisfies Model;

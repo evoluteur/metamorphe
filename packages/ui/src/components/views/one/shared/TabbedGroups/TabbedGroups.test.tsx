@@ -1,15 +1,15 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import TabbedGroups from "./TabbedGroups";
-import type { FieldGroup } from "types/model";
+import type { LayoutPanel } from "types/model";
 
-const groups: FieldGroup[] = [
-  { label: "Top", fields: ["a"] },
-  { type: "tab", label: "Main", fields: [] },
-  { label: "P1", fields: ["b"] },
-  { type: "tab", label: "More", fields: [] },
-  { label: "P2", fields: ["c"] },
+const groups: LayoutPanel[] = [
+  { label: "Top", fields: ["a"], widths: {} },
+  { type: "tab", label: "Main", fields: [], widths: {} },
+  { label: "P1", fields: ["b"], widths: {} },
+  { type: "tab", label: "More", fields: [], widths: {} },
+  { label: "P2", fields: ["c"], widths: {} },
 ];
-const renderPanel = (g: FieldGroup, idx: number) => (
+const renderPanel = (g: LayoutPanel, idx: number) => (
   <section key={idx} aria-label={g.label}>
     <input aria-label={"field " + g.fields[0]} />
   </section>
@@ -65,7 +65,7 @@ describe("TabbedGroups", () => {
   it("shows only panels w/o tabs", () => {
     render(
       <TabbedGroups
-        groups={[{ label: "P", fields: ["x"] }]}
+        groups={[{ label: "P", fields: ["x"], widths: {} }]}
         renderPanel={renderPanel}
       />,
     );

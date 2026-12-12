@@ -2,7 +2,7 @@
 
 The metamodel is the model of models: the language used to describe an
 application. One model describes one **object** (e.g. a to-do task) with its
-**fields**, **groups** and **collections**. The same model drives the database,
+**fields**, **layout** and **collections**. The same model drives the database,
 the REST API, the MCP tools and every UI view (List, Cards, Edit, Browse,
 Charts, Stats).
 
@@ -14,7 +14,7 @@ Source of truth for the types: `packages/models/scripts/types.ts`.
 - [Field](#field)
 - [Field types](#field-types)
 - [Many values (isArray)](#many-values-isarray)
-- [Field group](#field-group)
+- [Layout](#layout)
 - [Collection](#collection)
 - [Actions](#actions)
 - [First and second-class objects (parent)](#first-and-second-class-objects-parent)
@@ -50,7 +50,6 @@ export const todo = {
       maxLength: 255,
       inMany: true,
       inSearch: true,
-      width: 12,
     },
     {
       id: "duedate",
@@ -58,7 +57,6 @@ export const todo = {
       label: "Due Date",
       type: "date",
       inMany: true,
-      width: 5,
     },
     {
       id: "category",
@@ -70,6 +68,13 @@ export const todo = {
         { id: 2, text: "Work" },
       ],
       inMany: true,
+    },
+  ],
+  layout: [
+    {
+      type: "panel",
+      label: "Task",
+      fields: ["title", { id: "duedate", width: 5 }, "category"],
     },
   ],
 } satisfies Model;
@@ -87,7 +92,7 @@ export const todo = {
 | `active` | The object is enabled. | X | X |
 | `position` | Order in menus. | X | |
 | `fields` | Array of [fields](#field). | X | X |
-| `groups` | Array of [groups](#field-group). Default: one group with all fields. | X | |
+| `layout` | [Layout](#layout) of the Browse and Edit views: panels (w/ their fields and widths) and tabs. Default: one panel with all fields. | X | |
 | `collections` | Array of [collections](#collection) (nested lists, master-details). | X | X |
 | `actions` | Array of [actions](#actions) in the menu of a record (ex: "Add to playlist"). | X | X |
 | `titleField` | Id of the field used as the record title. | X | X |
@@ -172,7 +177,6 @@ The API returns a lov field as three flat columns (`category`,
 | `labelEdit` | Label in Edit view. | X | |
 | `labelCharts` / `labelCards` | Label in Charts / Cards. | X | |
 | `labelTrue` / `labelFalse` | Labels for boolean values. | X | |
-| `width` | Width in Browse and Edit, in columns of a grid of 12 (1 to 12). Default: 12 (whole width). | X | |
 | `height` | Number of lines (`textmultiline`, `markdown`). | X | |
 | `format` | Display format for numbers: `"year"` (no thousands separator, ex: 1962), `"0000"` (4 digits, no separator), `"0,0"`, `"0,0.00"`, `"$0,0.00"`. | X | |
 | `widget` | Input in Edit: `slider` (integer and decimal fields w/ `min` and `max`; shown w/ a bar in Browse, List and Cards). | X | |
@@ -258,29 +262,54 @@ of" (`in.1,2`) keeps the records w/ at least one of the values.
 `isArray` is different from the `list` type: `list` picks several values from
 a fixed list of values (ids), `isArray` holds free values.
 
-## Field group
+## Layout
 
-Groups lay out fields in Browse and Edit. Optional, UI only.
+The layout places the fields in Browse and Edit: panels, their fields in
+order and the width of each field, and tabs. Optional, UI only.
 
 | Property | Meaning |
 |---|---|
-| `id` | Key of the group (optional). |
+| `id` | Key of the panel (optional). |
 | `type` | `panel` (default) or `tab`. |
-| `label` | Group title (title of the tab). |
-| `fields` | Array of field ids (panels only). |
-| `width` | Width in columns of a grid of 12 (1 to 12). Default: 12. |
+| `label` | Title of the panel (title of the tab). |
+| `fields` | Fields of the panel, in order (panels only): a field id, or `{ id, width }` for a narrower field. |
+| `width` | Width of the panel in columns of a grid of 12 (1 to 12). Default: 12. |
 | `header` / `footer` | Text above / below the fields. |
 | `help` | Help text. |
 
+The width of a field is in columns of the grid of its panel (1 to 12, default
+12: the whole width). A field alone in its panel always takes the whole width.
+
+```ts
+layout: [
+  {
+    type: "panel",
+    label: "Task",
+    width: 7,
+    fields: ["title", { id: "duedate", width: 5 }, { id: "category", width: 7 }],
+  },
+  { type: "panel", label: "Status", width: 5, fields: ["priority", "complete"] },
+]
+```
+
+The width is part of the layout, not of the field: the field says what the
+data is, the layout says where it goes. "Edit layout" mode (menu ⋮ of Browse
+and Edit) saves the layout, and the "Width" of a field in the Designer is its
+width in the layout.
+
+> Older models had `groups` (now `layout`) and `width` on the fields. They
+> are still read: the API turns them into a layout when it loads or saves a
+> model.
+
 ### Tabs
 
-A group of type `tab` starts a tab: the panels after it, until the next
+An item of type `tab` starts a tab: the panels after it, until the next
 tab, are in it. The panels before the first tab are shown above the tabs.
 Tabs w/o panels are not shown. In "Edit layout" mode, all the panels are
 shown (the tabs as headings).
 
 ```ts
-groups: [
+layout: [
   { type: "panel", label: "Contact", fields: ["firstname", "lastname"] },
   { type: "tab", label: "Details" },
   { type: "panel", label: "Address", fields: ["address", "city"] },
@@ -452,7 +481,7 @@ Both are in `packages/models/models/designer/`. No table is generated for
 them: the API builds their records from the stored models, and saving a
 record saves the model (validation, table changes, history, hot reload).
 Changing them needs the **designer** role. The JSON editor (`/designer/{id}`) is
-still there for the properties the forms don't cover (groups, collections…).
+still there for the properties the forms don't cover (layout, collections…).
 
 ## Dashboards
 

@@ -31,7 +31,6 @@ export const favorite = {
       label: "Title",
       column: "title",
       maxLength: 255,
-      width: 12,
       inMany: true,
       inSearch: true,
     },
@@ -42,7 +41,6 @@ export const favorite = {
       column: "entity",
       required: true,
       maxLength: 100,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -52,9 +50,20 @@ export const favorite = {
       label: "Record id",
       column: "record_id",
       required: true,
-      width: 5,
       inMany: true,
       noCharts: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Favorite",
+      fields: [
+        "title",
+        { id: "entity", width: 7 },
+        { id: "record_id", width: 5 },
+      ],
     },
   ],
 } satisfies Model;

@@ -26,7 +26,6 @@ export const movie = {
       column: "title",
       required: true,
       maxLength: 255,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -36,7 +35,6 @@ export const movie = {
       label: "English title",
       column: "title_us",
       maxLength: 255,
-      width: 5,
       inMany: true,
       inSearch: true,
     },
@@ -45,7 +43,6 @@ export const movie = {
       type: FieldType.lov,
       label: "Language",
       column: "language_id",
-      width: 3,
       inMany: true,
       lovTable: "movie_language",
       lovIcon: true,
@@ -59,7 +56,6 @@ export const movie = {
       type: FieldType.integer,
       label: "Year",
       column: "year",
-      width: 3,
       inMany: true,
     },
     {
@@ -72,7 +68,6 @@ export const movie = {
       lovTable: "movie_genre",
       lovColumn: "name",
       isArray: true,
-      width: 6,
       inMany: true,
     },
     {
@@ -84,7 +79,6 @@ export const movie = {
       object: "director",
       lovTable: "movie_director",
       lovColumn: "name",
-      width: 6,
       inMany: true,
     },
     {
@@ -97,7 +91,6 @@ export const movie = {
       lovTable: "movie_actor",
       lovColumn: "name",
       isArray: true,
-      width: 12,
       inMany: true,
     },
     {
@@ -105,7 +98,6 @@ export const movie = {
       type: FieldType.image,
       label: "Poster",
       column: "pix",
-      width: 6,
       inMany: true,
     },
     {
@@ -113,14 +105,12 @@ export const movie = {
       type: FieldType.url,
       label: "IMDb",
       column: "imdb",
-      width: 12,
     },
     {
       id: "seen",
       type: FieldType.boolean,
       label: "Seen",
       column: "seen",
-      width: 3,
       inMany: true,
     },
     {
@@ -128,9 +118,28 @@ export const movie = {
       type: FieldType.textmultiline,
       label: "Notes",
       column: "notes",
-      width: 12,
       height: 5,
       inSearch: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Movie",
+      fields: [
+        { id: "title", width: 7 },
+        { id: "title_us", width: 5 },
+        { id: "language", width: 3 },
+        { id: "year", width: 3 },
+        { id: "genre", width: 6 },
+        { id: "director", width: 6 },
+        "actors",
+        { id: "pix", width: 6 },
+        "imdb",
+        { id: "seen", width: 3 },
+        "notes",
+      ],
     },
   ],
 } satisfies Model;

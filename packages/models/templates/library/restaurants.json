@@ -24,7 +24,6 @@
      "type": "text",
      "label": "Name",
      "required": true,
-     "width": 7,
      "inMany": true,
      "inSearch": true,
      "column": "name"
@@ -34,7 +33,6 @@
      "type": "lov",
      "column": "cuisine_id",
      "label": "Cuisine",
-     "width": 5,
      "list": [
       {
        "id": "1",
@@ -101,7 +99,6 @@
      "type": "lov",
      "column": "price_id",
      "label": "Price",
-     "width": 5,
      "list": [
       {
        "id": "1",
@@ -131,14 +128,12 @@
      "id": "web",
      "type": "url",
      "label": "web",
-     "width": 12,
      "column": "web"
     },
     {
      "id": "yelp",
      "type": "url",
      "label": "Yelp",
-     "width": 7,
      "column": "yelp"
     },
     {
@@ -146,7 +141,6 @@
      "type": "textmultiline",
      "label": "Favorite dish",
      "maxLength": 2000,
-     "width": 7,
      "height": 2,
      "column": "favorite",
      "inSearch": true
@@ -155,7 +149,6 @@
      "id": "hours",
      "type": "textmultiline",
      "label": "Hours",
-     "width": 5,
      "height": 2,
      "column": "hours"
     },
@@ -164,7 +157,6 @@
      "type": "textmultiline",
      "label": "Notes",
      "maxLength": 2000,
-     "width": 12,
      "height": 3,
      "column": "notes",
      "inSearch": true
@@ -174,7 +166,6 @@
      "type": "text",
      "label": "Phone",
      "maxLength": 20,
-     "width": 12,
      "column": "phone"
     },
     {
@@ -182,7 +173,6 @@
      "type": "textmultiline",
      "label": "Address",
      "maxLength": 150,
-     "width": 12,
      "height": 2,
      "column": "address",
      "inSearch": true
@@ -192,7 +182,6 @@
      "type": "text",
      "label": "City",
      "maxLength": 100,
-     "width": 6,
      "inMany": true,
      "inSearch": true,
      "column": "city"
@@ -201,7 +190,6 @@
      "id": "state",
      "type": "text",
      "label": "State",
-     "width": 2,
      "column": "state"
     },
     {
@@ -209,23 +197,40 @@
      "type": "text",
      "label": "Zip",
      "maxLength": 12,
-     "width": 2,
      "column": "zip"
     }
    ],
-   "groups": [
+   "layout": [
     {
      "id": "pResto",
      "type": "panel",
      "label": "Restaurant",
      "width": 7,
      "fields": [
-      "name",
-      "cuisine",
-      "yelp",
-      "price",
-      "favorite",
-      "hours",
+      {
+       "id": "name",
+       "width": 7
+      },
+      {
+       "id": "cuisine",
+       "width": 5
+      },
+      {
+       "id": "yelp",
+       "width": 7
+      },
+      {
+       "id": "price",
+       "width": 5
+      },
+      {
+       "id": "favorite",
+       "width": 7
+      },
+      {
+       "id": "hours",
+       "width": 5
+      },
       "notes"
      ]
     },
@@ -238,9 +243,18 @@
       "phone",
       "web",
       "address",
-      "city",
-      "state",
-      "zip"
+      {
+       "id": "city",
+       "width": 6
+      },
+      {
+       "id": "state",
+       "width": 2
+      },
+      {
+       "id": "zip",
+       "width": 2
+      }
      ]
     }
    ],

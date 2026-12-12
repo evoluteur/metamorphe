@@ -27,7 +27,6 @@ export const workout = {
       column: "title",
       required: true,
       maxLength: 100,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -37,7 +36,6 @@ export const workout = {
       label: "Date",
       column: "workout_date",
       required: true,
-      width: 5,
       inMany: true,
     },
     {
@@ -47,7 +45,6 @@ export const workout = {
       column: "duration",
       min: 0,
       max: 600,
-      width: 5,
       inMany: true,
     },
     {
@@ -59,7 +56,6 @@ export const workout = {
       min: 1,
       max: 10,
       widget: "slider",
-      width: 7,
       inMany: true,
     },
     {
@@ -68,9 +64,22 @@ export const workout = {
       label: "Notes",
       column: "notes",
       maxLength: 2000,
-      width: 12,
       height: 3,
       inSearch: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Workout",
+      fields: [
+        { id: "title", width: 7 },
+        { id: "wdate", width: 5 },
+        { id: "duration", width: 5 },
+        { id: "effort", width: 7 },
+        "notes",
+      ],
     },
   ],
   collections: [

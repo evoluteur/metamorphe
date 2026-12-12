@@ -21,12 +21,17 @@ export const evol_model = {
   titleField: "label",
   noCharts: true,
   noStats: true,
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Model",
       width: 12,
-      fields: ["id", "label", "nbFields", "version"],
+      fields: [
+        { id: "id", width: 4 },
+        { id: "label", width: 4 },
+        { id: "nbFields", width: 2 },
+        { id: "version", width: 2 },
+      ],
     },
     {
       type: "panel",
@@ -43,7 +48,6 @@ export const evol_model = {
       readOnly: true,
       inMany: true,
       inSearch: true,
-      width: 4,
       help: "Key of the object, set in the JSON (can't be changed once created).",
     },
     {
@@ -53,7 +57,6 @@ export const evol_model = {
       readOnly: true,
       inMany: true,
       inSearch: true,
-      width: 4,
     },
     {
       id: "nbFields",
@@ -61,7 +64,6 @@ export const evol_model = {
       type: FieldType.integer,
       readOnly: true,
       inMany: true,
-      width: 2,
     },
     {
       id: "version",
@@ -69,7 +71,6 @@ export const evol_model = {
       type: FieldType.integer,
       readOnly: true,
       inMany: true,
-      width: 2,
     },
     {
       id: "model",
@@ -77,7 +78,6 @@ export const evol_model = {
       type: FieldType.json,
       required: true,
       height: 30,
-      width: 12,
       help: "The whole model (all properties), as JSON.",
     },
   ],

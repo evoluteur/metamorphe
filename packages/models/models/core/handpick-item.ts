@@ -30,7 +30,6 @@ export const handpick_item = {
       column: "handpick_id",
       object: "handpick",
       required: true,
-      width: 6,
       inMany: true,
       lovTable: "evol_handpick",
       lovColumn: "name",
@@ -42,7 +41,6 @@ export const handpick_item = {
       help: "Id of the record (of the object of the handpick).",
       column: "record_id",
       required: true,
-      width: 4,
       inMany: true,
       noCharts: true,
     },
@@ -52,7 +50,6 @@ export const handpick_item = {
       label: "#",
       column: "position",
       min: 1,
-      width: 2,
       inMany: true,
     },
     {
@@ -61,10 +58,22 @@ export const handpick_item = {
       label: "Notes",
       column: "notes",
       maxLength: 2000,
-      width: 12,
       height: 3,
       inMany: true,
       inSearch: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Handpicked item",
+      fields: [
+        { id: "handpick", width: 6 },
+        { id: "record_id", width: 4 },
+        { id: "position", width: 2 },
+        "notes",
+      ],
     },
   ],
 } satisfies Model;

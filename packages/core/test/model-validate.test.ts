@@ -173,26 +173,50 @@ describe("validateModel", () => {
     assert.deepEqual(conditions(m), ["fields[0] (title).widget"]);
   });
 
-  it("accepts tabs in groups (w/o fields), not other types", () => {
+  it("accepts tabs in the layout (w/o fields), not other types", () => {
     const m = base();
-    m.groups = [
+    m.layout = [
       { type: "tab", label: "Main" },
       { type: "panel", label: "P1", fields: ["title"] },
       { type: "tab", label: "More", fields: [] },
-    ] as Model["groups"];
+    ] as Model["layout"];
     assert.deepEqual(conditions(m), []);
-    m.groups = [{ type: "accordion", fields: ["title"] }] as Model["groups"];
-    assert.deepEqual(conditions(m), ["groups[0].type"]);
-    m.groups = [{ type: "panel", label: "P1" }] as Model["groups"];
-    assert.deepEqual(conditions(m), ["groups[0].fields"]);
+    m.layout = [
+      { type: "accordion", fields: ["title"] },
+    ] as unknown as Model["layout"];
+    assert.deepEqual(conditions(m), ["layout[0].type"]);
+    m.layout = [{ type: "panel", label: "P1" }] as Model["layout"];
+    assert.deepEqual(conditions(m), ["layout[0].fields"]);
   });
 
-  it("warns about unknown fields in groups", () => {
+  it("checks the fields of the panels: ids or { id, width }", () => {
     const m = base();
-    m.groups = [{ id: "g1", fields: ["title", "nope"] }];
+    m.layout = [{ fields: ["title", { id: "pages", width: 6 }] }];
+    assert.deepEqual(conditions(m), []);
+    m.layout = [{ fields: [{ id: "pages", width: 13 }] }];
+    assert.deepEqual(conditions(m), ["layout[0].fields[0].width"]);
+    m.layout = [{ fields: [{ width: 6 }] }] as unknown as Model["layout"];
+    assert.deepEqual(conditions(m), ["layout[0].fields[0]"]);
+  });
+
+  it("warns about unknown fields in the layout", () => {
+    const m = base();
+    m.layout = [{ id: "g1", fields: ["title", { id: "nope", width: 4 }] }];
     const r = validateModel(normalizeModel(m));
     assert.equal(r.invalids.length, 0);
     assert.equal(r.warnings.length, 1);
+  });
+
+  it("turns the groups and fields width of older models into the layout", () => {
+    const m = base() as Model & { groups?: unknown };
+    m.groups = [{ id: "g1", fields: ["title", "pages"] }];
+    (m.fields[1] as Field & { width?: number }).width = 6;
+    const n = normalizeModel(m) as Model & { groups?: unknown };
+    assert.equal(n.groups, undefined);
+    assert.deepEqual(n.layout, [
+      { id: "g1", fields: ["title", { id: "pages", width: 6 }] },
+    ]);
+    assert.ok(n.fields.every((f) => !("width" in f)));
   });
 });
 

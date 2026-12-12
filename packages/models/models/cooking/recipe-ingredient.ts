@@ -31,7 +31,6 @@ export const recipe_ingredient = {
       column: "recipe_id",
       object: "recipe",
       required: true,
-      width: 6,
       inMany: true,
       lovTable: "cooking_recipe",
       lovColumn: "title",
@@ -43,7 +42,6 @@ export const recipe_ingredient = {
       column: "ingredient_id",
       object: "ingredient",
       required: true,
-      width: 6,
       inMany: true,
       lovTable: "cooking_ingredient",
       lovColumn: "name",
@@ -53,7 +51,6 @@ export const recipe_ingredient = {
       type: FieldType.decimal,
       label: "Quantity",
       column: "quantity",
-      width: 3,
       inMany: true,
     },
     {
@@ -61,7 +58,6 @@ export const recipe_ingredient = {
       type: FieldType.lov,
       label: "Unit",
       column: "unit_id",
-      width: 3,
       inMany: true,
       lovTable: "cooking_unit",
       list: [
@@ -83,7 +79,6 @@ export const recipe_ingredient = {
       type: FieldType.boolean,
       label: "Optional",
       column: "optional",
-      width: 3,
       inMany: true,
     },
     {
@@ -92,9 +87,23 @@ export const recipe_ingredient = {
       label: "Notes",
       column: "notes",
       maxLength: 255,
-      width: 12,
       height: 5,
       inMany: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Recipe ingredient",
+      fields: [
+        { id: "recipe", width: 6 },
+        { id: "ingredient", width: 6 },
+        { id: "quantity", width: 3 },
+        { id: "unit", width: 3 },
+        { id: "optional", width: 3 },
+        "notes",
+      ],
     },
   ],
 } satisfies Model;

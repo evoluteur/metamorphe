@@ -33,7 +33,7 @@ const byPosition = (a: Model, b: Model) =>
 const cloneModel = (m: ModelInput): ModelInput => ({
   ...m,
   fields: (m.fields || []).map((f) => ({ ...f, list: f.list && [...f.list] })),
-  groups: m.groups?.map((g) => ({ ...g, fields: [...(g.fields || [])] })),
+  layout: m.layout?.map((g) => ({ ...g, fields: [...(g.fields || [])] })),
   collections: m.collections?.map((c) => ({
     ...c,
     fields: c.fields ? [...c.fields] : c.fields,

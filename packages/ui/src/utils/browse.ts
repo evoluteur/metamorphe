@@ -2,7 +2,7 @@
   Evolutility-UI-React :: utils/browse.ts
 
   Rules of the Browse view (generic, for every model). The view has the same
-  panels as the Edit view (groups, widths, order of the fields); empty fields
+  panels as the Edit view (layout, widths, order of the fields); empty fields
   are hidden (they can be shown), and so are the panels w/o any value.
 
   https://github.com/evoluteur/evolutility-ui-react
@@ -13,7 +13,7 @@ import { isTab } from "utils/tabs";
 import { fieldTypes as ft } from "utils/dico";
 import type {
   Field,
-  FieldGroup,
+  LayoutPanel,
   LovValue,
   Model,
   RecordData,
@@ -36,26 +36,29 @@ export const isEmptyValue = (f: Field, v: unknown): boolean => {
 };
 
 /** Width of a field in its panel (columns, 1 to 12), as in the Edit view: a
- *  field alone in its group takes the whole width */
-export const browseFieldWidth = (f: Field, alone: boolean): number =>
-  alone ? gridCols : toCols(f.width);
+ *  field alone in its panel takes the whole width */
+export const browseFieldWidth = (
+  panel: LayoutPanel,
+  fid: string,
+  alone: boolean,
+): number => (alone ? gridCols : toCols(panel.widths?.[fid]));
 
 export interface BrowseGroup {
-  group: FieldGroup;
+  group: LayoutPanel;
   /** Fields shown (w/ a value, or all of them w/ showEmpty) */
   fields: Field[];
-  /** The group has a single field (it takes the whole width) */
+  /** The panel has a single field (it takes the whole width) */
   alone: boolean;
 }
 
-/** Panels of the view (the groups of the model) w/ the fields to show */
+/** Panels of the view (the layout of the model) w/ the fields to show */
 export const browseGroups = (
   model: Model,
   data: RecordData,
   showEmpty: boolean,
 ): { groups: BrowseGroup[]; nbEmpty: number } => {
   let nbEmpty = 0;
-  const groups = (model.groups || [])
+  const groups = (model.layout || [])
     .map((g) => {
       const all = g.fields
         .map((fid) => model.fieldsH?.[fid])

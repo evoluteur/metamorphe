@@ -8,6 +8,7 @@
 
 import type { Field, Model, Collection } from "./types.ts";
 import { arrayTypes } from "./dico.ts";
+import { layoutFieldId, upgradeLayout } from "./layout.ts";
 
 export interface Invalid {
   id: string; // - path of the property (ex: "fields[2].column")
@@ -95,6 +96,8 @@ export function normalizeModel(
   const m = stripComputed(
     structuredClone(input) as unknown as Record<string, unknown>,
   );
+  // - older models: "groups" and fields width -> "layout"
+  upgradeLayout(m);
   if (!m.table && m.id) m.table = m.id;
   if (!m.pKey) m.pKey = "id";
   if (Array.isArray(m.fields)) {
@@ -358,37 +361,58 @@ export function validateModel(
     });
   }
 
-  // - Groups (only used by the UI)
-  if (m.groups !== undefined) {
-    if (!Array.isArray(m.groups)) {
-      bad("groups", m.groups, "must be a list");
+  // - Layout of the Browse and Edit views (only used by the UI)
+  if (m.layout !== undefined) {
+    if (!Array.isArray(m.layout)) {
+      bad("layout", m.layout, "must be a list");
     } else {
       (
-        m.groups as { id?: string; type?: string; fields?: unknown[] }[]
+        m.layout as { id?: string; type?: string; fields?: unknown[] }[]
       ).forEach((g, idx) => {
-        // - a tab: its panels are the groups after it (no fields)
+        // - a tab: its panels are the ones after it (no fields)
         if (g?.type === "tab") {
           if (g.fields !== undefined && !Array.isArray(g.fields)) {
-            bad(`groups[${idx}].fields`, g.fields, "must be a list");
+            bad(`layout[${idx}].fields`, g.fields, "must be a list");
           }
           return;
         }
         if (g?.type !== undefined && g.type !== "panel") {
-          bad(`groups[${idx}].type`, g.type, 'must be "panel" or "tab"');
+          bad(`layout[${idx}].type`, g.type, 'must be "panel" or "tab"');
           return;
         }
         if (!g || !Array.isArray(g.fields)) {
           bad(
-            `groups[${idx}].fields`,
+            `layout[${idx}].fields`,
             g?.fields,
             "must be a list of field ids",
           );
           return;
         }
-        g.fields.forEach((fid) => {
-          if (!ids.has(fid as string)) {
+        g.fields.forEach((e, i) => {
+          const fid = layoutFieldId(e);
+          if (!fid) {
+            bad(
+              `layout[${idx}].fields[${i}]`,
+              e,
+              "must be a field id or { id, width }",
+            );
+            return;
+          }
+          const w = (e as { width?: unknown }).width;
+          if (
+            typeof e === "object" &&
+            w !== undefined &&
+            !(Number.isInteger(w) && (w as number) >= 1 && (w as number) <= 12)
+          ) {
+            bad(
+              `layout[${idx}].fields[${i}].width`,
+              w,
+              "must be a number of columns from 1 to 12",
+            );
+          }
+          if (!ids.has(fid)) {
             warnings.push(
-              `Group "${g.id || idx}" has an unknown field "${fid}".`,
+              `Panel "${g.id || idx}" has an unknown field "${fid}".`,
             );
           }
         });

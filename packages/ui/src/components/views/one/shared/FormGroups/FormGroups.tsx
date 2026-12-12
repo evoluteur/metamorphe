@@ -1,10 +1,10 @@
 // Evolutility-UI-React :: /views/one/shared/FormGroups/FormGroups.tsx
 
-// Groups (panels) of fields of the Browse and Edit views.
+// Panels of fields of the Browse and Edit views (layout of the model).
 // In "Edit layout" mode (url "?layout=1"), fields are shown on a grid of 12
-// columns. They can be moved (drag and drop, also to another group) and
+// columns. They can be moved (drag and drop, also to another panel) and
 // resized (drag their right edge, by column), then the layout is saved in the
-// model (admins) w/ widths in % (standard model).
+// model (admins).
 
 // https://github.com/evoluteur/evolutility-ui-react
 // (c) 2026 Olivier Giulieri
@@ -38,6 +38,7 @@ import {
   sameLayout,
   gridCols,
   setFieldCols,
+  panelFieldCols,
   type LayoutDraft,
 } from "utils/layout";
 import { toCols } from "utils/width";
@@ -61,8 +62,8 @@ export const useDesignMode = (): boolean => {
 
 export interface FormGroupsProps {
   model: Model;
-  /** Field in the view (Browse: read only, Edit: input) */
-  renderField: (f: Field) => ReactNode;
+  /** Field in the view (Browse: read only, Edit: input), w/ its width */
+  renderField: (f: Field, width?: number) => ReactNode;
   /** Invalid fields (Edit): their tab is flagged, the first one shown */
   invalids?: Record<string, string> | null;
 }
@@ -326,7 +327,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
           "drop-after":
             isTarget &&
             dropTarget?.index === index + 1 &&
-            index === draft.groups[group].length - 1,
+            index === draft.fields[group].length - 1,
         })}
         style={{ gridColumn: `span ${cols}` }}
         draggable
@@ -337,7 +338,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
         data-testid={"layout-" + fid}
       >
         <div className="evo-layout-fld-content" aria-hidden="true">
-          {renderField({ ...f, width: gridCols })}
+          {renderField(f, gridCols)}
         </div>
         <span className="evo-layout-width">
           {cols}/{gridCols}
@@ -370,11 +371,11 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
         />
       </div>
       {panelsOf(draft).map((p, gIdx) => {
-        const g = p.src !== undefined ? model.groups?.[p.src] : undefined;
+        const g = p.src !== undefined ? model.layout?.[p.src] : undefined;
         if (g && isTab(g)) return tabHeading(g.label || g.title, gIdx);
         const isNew = p.src === undefined;
         const label = p.label ?? (g?.label || g?.title || "");
-        const empty = !draft.groups[gIdx]?.length;
+        const empty = !draft.fields[gIdx]?.length;
         const width = p.width ?? g?.width ?? gridCols;
         const wCols = toCols(width);
         return (
@@ -442,7 +443,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
               "drop-after":
                 draggedPanel !== null &&
                 panelTarget === gIdx + 1 &&
-                gIdx === draft.groups.length - 1,
+                gIdx === draft.fields.length - 1,
             })}
             rootProps={{
               // - the whole panel can be dragged (not while its title is
@@ -500,7 +501,7 @@ const LayoutEditor = ({ model, renderField }: FormGroupsProps) => {
               onDrop={onDrop}
               data-testid={"layout-group-" + gIdx}
             >
-              {draft.groups[gIdx]?.map((fid, idx) => fieldBox(fid, gIdx, idx))}
+              {draft.fields[gIdx]?.map((fid, idx) => fieldBox(fid, gIdx, idx))}
               {empty && <div className="evo-layout-empty">{i18n.dropHere}</div>}
             </div>
           </Panel>
@@ -515,7 +516,7 @@ const FormGroups = ({ model, renderField, invalids }: FormGroupsProps) => {
   if (layoutMode && !model.dataSource) {
     return <LayoutEditor model={model} renderField={renderField} />;
   }
-  const groups = model.groups || [];
+  const groups = model.layout || [];
   // - panels w/ invalid fields (their tab is flagged)
   const flagged = invalids
     ? groups
@@ -537,12 +538,8 @@ const FormGroups = ({ model, renderField, invalids }: FormGroupsProps) => {
           <div className="evol-fset">
             {g.fields.map((fid) => {
               const f = model.fieldsH?.[fid];
-              // - alone in its group: the whole width (ex: an image)
-              return f
-                ? renderField(
-                    g.fields.length === 1 ? { ...f, width: gridCols } : f,
-                  )
-                : null;
+              // - alone in its panel: the whole width (ex: an image)
+              return f ? renderField(f, panelFieldCols(g, fid)) : null;
             })}
           </div>
         </Panel>

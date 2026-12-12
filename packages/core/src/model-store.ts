@@ -9,6 +9,7 @@ import { CoreError } from "./errors.ts";
 import logger from "./logger.ts";
 import { schema, diffModels } from "./ddl.ts";
 import mm from "./model-manager.ts";
+import { upgradeLayout } from "./layout.ts";
 import {
   normalizeModel,
   validateModel,
@@ -60,12 +61,12 @@ export async function initModels(): Promise<number> {
       `No models in ${T}. Run the SQL script "004_seed_models" from packages/models (npm run codegen).`,
     );
   }
-  mm.setModels(rows.map((r) => r.model));
+  mm.setModels(rows.map((r) => upgradeLayout(r.model)));
   return rows.length;
 }
 
 const withVersion = (r: Row) => ({
-  ...r.model,
+  ...upgradeLayout(r.model),
   _version: r.version,
   _updatedAt: r.updated_at,
 });
@@ -97,7 +98,7 @@ export async function getHistoryVersion(id: string, version: number) {
     `SELECT model, version FROM ${H} WHERE model_id=$1 AND version=$2`,
     [id, version],
   );
-  return r ? { ...r.model, _version: r.version } : null;
+  return r ? { ...upgradeLayout(r.model), _version: r.version } : null;
 }
 
 // - other models (to check references to objects)

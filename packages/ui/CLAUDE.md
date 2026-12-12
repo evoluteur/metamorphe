@@ -44,7 +44,7 @@ Models are stored in the server's database. `index.tsx` gets them
 `pages/Designer`, `useModelsVersion` to re-render). Tests use the fixture
 `src/fixtures/todo.ts` (loaded in `setupTests.ts`). `utils/moMaPrep.ts` prepares each one:
 computes `fieldsH` (field map), `_lovNoList` (lov fields with no inline list),
-default groups, `title`, `titleField`. `getModel(entity)` is the single accessor.
+the layout (panels w/ their field ids and `widths`; default: one panel w/ all fields), `title`, `titleField`. `getModel(entity)` is the single accessor.
 
 Model prep **mutates** the model objects, and `_lovNoList` is *deleted* once the
 lists of values have been fetched and attached to `field.list` (see `One.tsx`).

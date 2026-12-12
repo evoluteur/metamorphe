@@ -24,14 +24,12 @@ const model: ModelInput = {
       maxLength: 255,
       inMany: true,
       inSearch: true,
-      width: 12,
     },
     {
       id: "duedate",
       type: "date",
       label: "Due Date",
       inMany: true,
-      width: 5,
     },
     {
       id: "category",
@@ -60,7 +58,6 @@ const model: ModelInput = {
         },
       ],
       inMany: true,
-      width: 7,
     },
     {
       id: "priority",
@@ -91,14 +88,12 @@ const model: ModelInput = {
       ],
       defaultValue: 4,
       inMany: true,
-      width: 12,
     },
     {
       id: "complete",
       type: "boolean",
       label: "Complete",
       inMany: true,
-      width: 12,
     },
     {
       id: "description",
@@ -110,13 +105,17 @@ const model: ModelInput = {
       height: 3,
     },
   ],
-  groups: [
+  layout: [
     {
       id: "p1",
       type: "panel",
       label: "Task",
       width: 7,
-      fields: ["title", "duedate", "category"],
+      fields: [
+        "title",
+        { id: "duedate", width: 5 },
+        { id: "category", width: 7 },
+      ],
     },
     {
       id: "p2",

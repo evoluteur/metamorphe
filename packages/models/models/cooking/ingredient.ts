@@ -29,7 +29,6 @@ export const ingredient = {
       column: "name",
       required: true,
       maxLength: 255,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -38,7 +37,6 @@ export const ingredient = {
       type: FieldType.lov,
       label: "Category",
       column: "category_id",
-      width: 5,
       inMany: true,
       lovTable: "cooking_ingredient_category",
       list: [
@@ -53,13 +51,16 @@ export const ingredient = {
       ],
     },
   ],
-  groups: [
+  layout: [
     {
       id: "p-ingredient",
       type: "panel",
       label: "Ingredient",
       width: 12,
-      fields: ["name", "category"],
+      fields: [
+        { id: "name", width: 7 },
+        { id: "category", width: 5 },
+      ],
     },
   ],
   collections: [

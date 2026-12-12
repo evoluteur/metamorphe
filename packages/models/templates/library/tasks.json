@@ -23,7 +23,6 @@
      "id": "title",
      "label": "Title",
      "type": "text",
-     "width": 12,
      "required": true,
      "inMany": true,
      "inSearch": true,
@@ -34,7 +33,6 @@
      "id": "duedate",
      "type": "date",
      "label": "Due date",
-     "width": 5,
      "inMany": true,
      "column": "duedate"
     },
@@ -72,7 +70,6 @@
        "text": "Misc."
       }
      ],
-     "width": 7,
      "inMany": true,
      "column": "category_id",
      "lovTable": "task_category"
@@ -81,7 +78,6 @@
      "id": "priority",
      "type": "lov",
      "label": "Priority",
-     "width": 12,
      "inMany": true,
      "list": [
       {
@@ -114,7 +110,6 @@
      "id": "complete",
      "type": "boolean",
      "label": "Complete",
-     "width": 12,
      "inMany": true,
      "column": "complete"
     },
@@ -129,7 +124,7 @@
      "inSearch": true
     }
    ],
-   "groups": [
+   "layout": [
     {
      "id": "p1",
      "type": "panel",
@@ -137,8 +132,14 @@
      "width": 7,
      "fields": [
       "title",
-      "duedate",
-      "category"
+      {
+       "id": "duedate",
+       "width": 5
+      },
+      {
+       "id": "category",
+       "width": 7
+      }
      ]
     },
     {

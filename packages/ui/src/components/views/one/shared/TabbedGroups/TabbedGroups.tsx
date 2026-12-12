@@ -7,14 +7,14 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import classnames from "classnames";
 import { splitTabs } from "utils/tabs";
-import type { FieldGroup } from "types/model";
+import type { LayoutPanel } from "types/model";
 
 import "./TabbedGroups.scss";
 
 export interface TabbedGroupsProps {
-  groups: FieldGroup[];
+  groups: LayoutPanel[];
   /** Panel of a group (by its index in groups) */
-  renderPanel: (group: FieldGroup, index: number) => ReactNode;
+  renderPanel: (group: LayoutPanel, index: number) => ReactNode;
   /** Indexes of panels w/ a problem (ex: invalid fields): their tab is
    *  flagged, and the first one is shown */
   flagged?: number[];

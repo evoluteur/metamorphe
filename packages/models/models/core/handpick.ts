@@ -21,12 +21,16 @@ export const handpick = {
   namePlural: "handpicks",
   titleField: "name",
   noStats: true,
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Handpick",
       width: 12,
-      fields: ["name", "entity", "description"],
+      fields: [
+        { id: "name", width: 6 },
+        { id: "entity", width: 6 },
+        "description",
+      ],
     },
   ],
   fields: [
@@ -37,7 +41,6 @@ export const handpick = {
       column: "name",
       required: true,
       maxLength: 200,
-      width: 6,
       inMany: true,
       inSearch: true,
     },
@@ -49,7 +52,6 @@ export const handpick = {
       column: "entity",
       required: true,
       maxLength: 100,
-      width: 6,
       inMany: true,
       inSearch: true,
     },
@@ -59,7 +61,6 @@ export const handpick = {
       label: "Description",
       column: "description",
       maxLength: 2000,
-      width: 12,
       height: 4,
       inMany: true,
       inSearch: true,

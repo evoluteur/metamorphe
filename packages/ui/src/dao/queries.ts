@@ -546,7 +546,7 @@ export const useInsertRecords = () => {
 };
 
 // - save the layout of the Browse and Edit views ("Edit layout" mode) in the
-//   model: gets the stored model, changes its groups and fields width, saves it
+//   model: gets the stored model, changes its layout (panels, fields width), saves it
 export const useSaveLayout = () => {
   const queryClient = useQueryClient();
   return useMutation({

@@ -465,7 +465,6 @@ export function modelFromTable(
       nbInMany++;
     }
     if (f === titleF || f.type === "email") f.inSearch = true;
-    f.width = big ? 12 : 6;
     if (big) f.height = 4;
   });
   // - the title first
@@ -490,6 +489,21 @@ export function modelFromTable(
     pKey,
     titleField: titleF.id,
     fields,
+    // - one panel: big fields (long text, json) on the whole width, the
+    //   others side by side
+    layout: [
+      {
+        id: "g1",
+        type: "panel",
+        label: name.charAt(0).toUpperCase() + name.slice(1),
+        fields: fields.map((f) => {
+          const big = ["textmultiline", "markdown", "json", "html"].includes(
+            f.type as string,
+          );
+          return big ? f.id : { id: f.id, width: 6 };
+        }),
+      },
+    ],
   } as Model;
   return { model, warnings };
 }

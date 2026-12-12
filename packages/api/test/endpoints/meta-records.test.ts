@@ -5,8 +5,10 @@ import "../../../core/test/fixtures/models/index.ts";
 import { getModel } from "@metamorphe/core/model-manager";
 import { requiredRole } from "../../scripts/utils/auth.ts";
 import {
+  applyFieldPatch,
   applyPatch,
   fieldRecords,
+  toFieldRecord,
   modelOfBody,
   newModel,
   queryRecords,
@@ -91,13 +93,41 @@ describe("designer json records", () => {
 
 describe("designer changes", () => {
   it("writes the values, removes empty ones and defaults", () => {
-    const f: Record<string, unknown> = { id: "x", label: "X", required: true, help: "h" };
+    const f: Record<string, unknown> = {
+      id: "x",
+      label: "X",
+      required: true,
+      help: "h",
+    };
     applyPatch(
       f,
       { label: "Y", required: false, help: "", maxLength: "20", other: "no" },
       ["label", "required", "help", "maxLength"],
     );
     assert.deepEqual(f, { id: "x", label: "Y", maxLength: 20 });
+  });
+
+  it("reads and writes the width of a field in the layout of the model", () => {
+    const m = {
+      id: "book",
+      fields: [
+        { id: "title", type: "text" },
+        { id: "pages", type: "integer" },
+      ],
+      layout: [{ type: "panel", fields: ["title", { id: "pages", width: 4 }] }],
+    } as unknown as StoredModel;
+    const rec = toFieldRecord(m, m.fields[1], 1, fieldMeta, [m]);
+    assert.equal(rec.width, 4);
+    applyFieldPatch(m, m.fields[0], { label: "Title", width: "6" });
+    assert.deepEqual(m.fields[0], {
+      id: "title",
+      type: "text",
+      label: "Title",
+    });
+    assert.deepEqual(m.layout![0].fields, [
+      { id: "title", width: 6 },
+      { id: "pages", width: 4 },
+    ]);
   });
 
   it('keeps "active: false"', () => {
@@ -107,7 +137,12 @@ describe("designer changes", () => {
   });
 
   it("creates a model w/ a first field", () => {
-    const m = newModel({ id: "book", label: "Books", name: "book", namePlural: "books" });
+    const m = newModel({
+      id: "book",
+      label: "Books",
+      name: "book",
+      namePlural: "books",
+    });
     assert.equal(m.id, "book");
     assert.equal(m.label, "Books");
     assert.equal(m.titleField, "name");
@@ -126,14 +161,20 @@ describe("designer queries", () => {
   it("filters, searches, sorts and pages like the list end-point", () => {
     const ids = (q: Record<string, string>) =>
       queryRecords(rows, objectMeta, q).rows.map((r) => r.id);
-    assert.deepEqual(ids({ world: "eq.organizer", order: "label" }), ["c", "a"]);
+    assert.deepEqual(ids({ world: "eq.organizer", order: "label" }), [
+      "c",
+      "a",
+    ]);
     assert.deepEqual(ids({ search: "alb" }), ["b"]);
     assert.deepEqual(ids({ order: "nbFields.desc" }), ["c", "a", "b"]);
     assert.deepEqual(ids({ order: "label", pageSize: "2", page: "1" }), ["a"]);
   });
 
   it("gives the number of matching records, and of all w/ filters", () => {
-    const r = queryRecords(rows, objectMeta, { world: "eq.organizer", pageSize: "1" });
+    const r = queryRecords(rows, objectMeta, {
+      world: "eq.organizer",
+      pageSize: "1",
+    });
     assert.equal(r.rows.length, 1);
     assert.equal(r.total, 2);
     assert.equal(r.totalAll, 3);

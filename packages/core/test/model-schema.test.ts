@@ -1,21 +1,24 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { modelSchema } from "../src/model-schema.ts";
-import {
-  fieldTypeIds,
-  normalizeModel,
-} from "../src/model-validate.ts";
+import { fieldTypeIds, normalizeModel } from "../src/model-validate.ts";
 import { testModels } from "./fixtures/models/index.ts";
 
 type Obj = Record<string, unknown>;
 const defs = modelSchema.definitions;
 
 // - checks "required" and "additionalProperties: false" (what the editor flags)
-const unknownOrMissing = (obj: Obj, schema: { properties: Obj; required: string[] }, path: string) => [
+const unknownOrMissing = (
+  obj: Obj,
+  schema: { properties: Obj; required: string[] },
+  path: string,
+) => [
   ...Object.keys(obj)
     .filter((k) => !(k in schema.properties))
     .map((k) => `${path}.${k} (unknown)`),
-  ...schema.required.filter((k) => !(k in obj)).map((k) => `${path}.${k} (missing)`),
+  ...schema.required
+    .filter((k) => !(k in obj))
+    .map((k) => `${path}.${k} (missing)`),
 ];
 
 describe("modelSchema", () => {
@@ -37,7 +40,12 @@ describe("modelSchema", () => {
   });
 
   it("describes every property (for hover tooltips)", () => {
-    for (const s of [modelSchema, defs.field, defs.group, defs.collection]) {
+    for (const s of [
+      modelSchema,
+      defs.field,
+      defs.layoutItem,
+      defs.collection,
+    ]) {
       for (const [k, p] of Object.entries(s.properties)) {
         assert.ok((p as Obj).description, k);
       }
@@ -52,11 +60,15 @@ describe("modelSchema", () => {
       (n.fields as Obj[]).forEach((f) =>
         problems.push(...unknownOrMissing(f, defs.field, `${n.id}.${f.id}`)),
       );
-      ((n.groups as Obj[]) || []).forEach((g) =>
-        problems.push(...unknownOrMissing(g, defs.group, `${n.id}.group`)),
+      ((n.layout as Obj[]) || []).forEach((g) =>
+        problems.push(
+          ...unknownOrMissing(g, defs.layoutItem, `${n.id}.layout`),
+        ),
       );
       ((n.collections as Obj[]) || []).forEach((c) =>
-        problems.push(...unknownOrMissing(c, defs.collection, `${n.id}.${c.id}`)),
+        problems.push(
+          ...unknownOrMissing(c, defs.collection, `${n.id}.${c.id}`),
+        ),
       );
     });
     assert.deepEqual(problems, []);

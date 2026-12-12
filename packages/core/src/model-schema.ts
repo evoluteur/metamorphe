@@ -109,9 +109,6 @@ const field = {
       enum: ["bars", "pie", "table"],
       description: "Default chart type for the field.",
     },
-    width: size(
-      "Field width in Browse and Edit views (columns of a grid of 12, from 1 to 12). Default: 12.",
-    ),
     height: size('Number of lines (fields of type "textmultiline").'),
     format: str(
       "Display format (dayjs for dates, Intl.NumberFormat for numbers).",
@@ -150,30 +147,50 @@ const field = {
   additionalProperties: false,
 };
 
-const group = {
+const layoutItem = {
   type: "object",
   description:
-    'Group of fields (panel) in Browse and Edit views, or a tab (type "tab"): the panels after a tab (until the next one) are in it, the panels before the first tab are above the tabs.',
+    'Item of the layout of the Browse and Edit views: a panel of fields, or a tab (type "tab"): the panels after a tab (until the next one) are in it, the panels before the first tab are above the tabs.',
   properties: {
-    id: str("Unique key for the group (optional)."),
+    id: str("Unique key for the panel (optional)."),
     type: {
       type: "string",
       enum: ["panel", "tab"],
       description:
-        'Type of group: "panel" (fields, default) or "tab" (starts a tab, no fields).',
+        '"panel" (fields, default) or "tab" (starts a tab, no fields).',
     },
-    label: str("Group title."),
+    label: str("Title of the panel (or of the tab)."),
     title: str('Same as "label".'),
     width: size(
-      "Width of the group (columns of a grid of 12, from 1 to 12). Default: 12.",
+      "Width of the panel (columns of a grid of 12, from 1 to 12). Default: 12.",
     ),
-    help: str("Help on the group."),
-    header: str("Text displayed at the top of the group."),
-    footer: str("Text displayed below the group."),
+    help: str("Help on the panel."),
+    header: str("Text displayed at the top of the panel."),
+    footer: str("Text displayed below the panel."),
     fields: {
       type: "array",
-      items: { type: "string" },
-      description: "Ids of the fields in the group (panels).",
+      items: {
+        oneOf: [
+          { type: "string", description: "Id of a field (whole width)." },
+          {
+            type: "object",
+            properties: {
+              id: str("Id of the field."),
+              width: {
+                type: "integer",
+                minimum: 1,
+                maximum: 12,
+                description:
+                  "Width of the field (columns of a grid of 12, from 1 to 12). Default: 12.",
+              },
+            },
+            required: ["id"],
+            additionalProperties: false,
+          },
+        ],
+      },
+      description:
+        'Fields of the panel, in order: field ids, or { id, width } for narrower fields (ex: ["title", { "id": "duedate", "width": 5 }]).',
     },
   },
   // - "fields": for panels (see model-validate)
@@ -248,7 +265,7 @@ export const modelSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
   $id: "evolutility-model",
   title: "Evolutility model",
-  description: "Model of an object: its table, fields, groups and collections.",
+  description: "Model of an object: its table, fields, layout and collections.",
   type: "object",
   properties: {
     id: sqlName(
@@ -332,10 +349,11 @@ export const modelSchema = {
       items: { $ref: "#/definitions/field" },
       description: "Fields of the model.",
     },
-    groups: {
+    layout: {
       type: "array",
-      items: { $ref: "#/definitions/group" },
-      description: "Groups of fields (default: one group w/ all fields).",
+      items: { $ref: "#/definitions/layoutItem" },
+      description:
+        "Layout of the Browse and Edit views: panels (w/ their fields and widths) and tabs. Default: one panel w/ all the fields.",
     },
     collections: {
       type: "array",
@@ -351,7 +369,7 @@ export const modelSchema = {
   },
   required: ["id", "name", "namePlural", "fields"],
   additionalProperties: false,
-  definitions: { field, group, collection, action },
+  definitions: { field, layoutItem, collection, action },
 };
 
 export default modelSchema;

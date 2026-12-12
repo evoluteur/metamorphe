@@ -39,7 +39,6 @@ export const track = {
       column: "name",
       required: true,
       height: 3,
-      width: 12,
       inMany: true,
       inSearch: true,
     },
@@ -50,7 +49,6 @@ export const track = {
       column: "album_id",
       object: "album",
       height: 1,
-      width: 12,
       inMany: true,
       lovTable: "music_album",
       lovColumn: "title",
@@ -60,7 +58,6 @@ export const track = {
       type: FieldType.text,
       label: "Length",
       column: "length",
-      width: 5,
       inMany: true,
     },
     {
@@ -68,7 +65,6 @@ export const track = {
       type: FieldType.lov,
       label: "Genre",
       column: "genre_id",
-      width: 7,
       inMany: true,
       lovTable: "music_genre",
       list: [
@@ -90,6 +86,20 @@ export const track = {
       label: "Description",
       height: 3,
       inSearch: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Track",
+      fields: [
+        "name",
+        "album",
+        { id: "length", width: 5 },
+        { id: "genre", width: 7 },
+        "description",
+      ],
     },
   ],
   // - playlists w/ this track

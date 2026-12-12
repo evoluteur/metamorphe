@@ -27,7 +27,7 @@
    "namePlural": "packages",
    "titleField": "name",
    "defaultViewMany": "list",
-   "groups": [
+   "layout": [
     {
      "type": "panel",
      "label": "Package",
@@ -35,8 +35,14 @@
      "fields": [
       "name",
       "description",
-      "version",
-      "license",
+      {
+       "id": "version",
+       "width": 6
+      },
+      {
+       "id": "license",
+       "width": 6
+      },
       "keywords",
       "npm",
       "homepage",
@@ -48,11 +54,26 @@
      "label": "Downloads",
      "width": 5,
      "fields": [
-      "downloads_day",
-      "downloads_week",
-      "downloads_month",
-      "downloads_year",
-      "published"
+      {
+       "id": "downloads_day",
+       "width": 3
+      },
+      {
+       "id": "downloads_week",
+       "width": 3
+      },
+      {
+       "id": "downloads_month",
+       "width": 3
+      },
+      {
+       "id": "downloads_year",
+       "width": 3
+      },
+      {
+       "id": "published",
+       "width": 6
+      }
      ]
     }
    ],
@@ -64,7 +85,6 @@
      "column": "name",
      "required": true,
      "maxLength": 214,
-     "width": 12,
      "inMany": true,
      "inSearch": true
     },
@@ -73,7 +93,6 @@
      "type": "textmultiline",
      "label": "Description",
      "column": "description",
-     "width": 12,
      "height": 3,
      "inSearch": true
     },
@@ -83,7 +102,6 @@
      "label": "Version",
      "column": "version",
      "maxLength": 50,
-     "width": 6,
      "inMany": true
     },
     {
@@ -92,7 +110,6 @@
      "label": "License",
      "column": "license",
      "maxLength": 50,
-     "width": 6,
      "inCharts": true
     },
     {
@@ -101,29 +118,25 @@
      "label": "Keywords",
      "column": "keywords",
      "isArray": true,
-     "width": 12,
      "inSearch": true
     },
     {
      "id": "npm",
      "type": "url",
      "label": "npm",
-     "column": "npm",
-     "width": 12
+     "column": "npm"
     },
     {
      "id": "homepage",
      "type": "url",
      "label": "Home page",
-     "column": "homepage",
-     "width": 12
+     "column": "homepage"
     },
     {
      "id": "repository",
      "type": "url",
      "label": "Repository",
-     "column": "repository",
-     "width": 12
+     "column": "repository"
     },
     {
      "id": "downloads_day",
@@ -131,7 +144,6 @@
      "label": "Last day",
      "column": "downloads_day",
      "format": "0,0",
-     "width": 3,
      "inMany": false
     },
     {
@@ -140,7 +152,6 @@
      "label": "Last week",
      "column": "downloads_week",
      "format": "0,0",
-     "width": 3,
      "inMany": true
     },
     {
@@ -149,7 +160,6 @@
      "label": "Last month",
      "column": "downloads_month",
      "format": "0,0",
-     "width": 3,
      "inMany": true
     },
     {
@@ -158,7 +168,6 @@
      "label": "Last year",
      "column": "downloads_year",
      "format": "0,0",
-     "width": 3,
      "inMany": true
     },
     {
@@ -166,7 +175,6 @@
      "type": "date",
      "label": "Last publish",
      "column": "published",
-     "width": 6,
      "inMany": true
     }
    ],

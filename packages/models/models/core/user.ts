@@ -26,7 +26,6 @@ export const user = {
       label: "Email",
       column: "email",
       required: true,
-      width: 6,
       inMany: true,
     },
     {
@@ -35,7 +34,6 @@ export const user = {
       label: "Name",
       column: "name",
       required: true,
-      width: 6,
       inMany: true,
     },
     {
@@ -48,7 +46,6 @@ export const user = {
       required: true,
       defaultValue: "viewer",
       inMany: true,
-      width: 6,
       list: ["viewer", "editor", "designer", "admin"],
     },
     {
@@ -58,14 +55,12 @@ export const user = {
       column: "active",
       required: true,
       defaultValue: true,
-      width: 6,
     },
     {
       id: "last_login_at",
       type: FieldType.datetime,
       label: "Last login",
       column: "last_login_at",
-      width: 12,
     },
     {
       id: "profile",
@@ -73,14 +68,12 @@ export const user = {
       label: "Profile",
       column: "profile",
       height: 6,
-      width: 12,
     },
     {
       type: FieldType.url,
       id: "homepage",
       label: "homePage",
       maxLength: 300,
-      width: 12,
       column: "homepage",
     },
     {
@@ -88,7 +81,6 @@ export const user = {
       id: "linkedin",
       label: "LinkedIn",
       maxLength: 300,
-      width: 12,
       column: "linkedin",
     },
     {
@@ -96,7 +88,6 @@ export const user = {
       id: "github",
       label: "GitHub",
       maxLength: 300,
-      width: 12,
       column: "github",
     },
     {
@@ -106,7 +97,6 @@ export const user = {
       label: "Avatar color",
       column: "avatar_color",
       maxLength: 7,
-      width: 6,
     },
     {
       id: "password_hash",
@@ -115,7 +105,26 @@ export const user = {
       // - a password until an admin sets one)
       label: "scrypt hash, never the password",
       column: "password_hash",
-      width: 6,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "User",
+      fields: [
+        { id: "email", width: 6 },
+        { id: "name", width: 6 },
+        { id: "role", width: 6 },
+        { id: "active", width: 6 },
+        "last_login_at",
+        "profile",
+        "homepage",
+        "linkedin",
+        "github",
+        { id: "avatar_color", width: 6 },
+        { id: "password_hash", width: 6 },
+      ],
     },
   ],
 } satisfies Model;

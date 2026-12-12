@@ -27,7 +27,6 @@ export const recipe = {
       column: "title",
       required: true,
       maxLength: 255,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -36,7 +35,6 @@ export const recipe = {
       type: FieldType.lov,
       label: "Category",
       column: "category_id",
-      width: 5,
       inMany: true,
       lovTable: "cooking_category",
       list: [
@@ -55,7 +53,6 @@ export const recipe = {
       type: FieldType.integer,
       label: "Prep time (min)",
       column: "prep_time",
-      width: 3,
       inMany: true,
     },
     {
@@ -63,7 +60,6 @@ export const recipe = {
       type: FieldType.integer,
       label: "Cook time (min)",
       column: "cook_time",
-      width: 3,
       inMany: true,
     },
     {
@@ -71,7 +67,6 @@ export const recipe = {
       type: FieldType.integer,
       label: "Servings",
       column: "servings",
-      width: 3,
       inMany: true,
     },
     {
@@ -79,7 +74,6 @@ export const recipe = {
       type: FieldType.lov,
       label: "Difficulty",
       column: "difficulty_id",
-      width: 3,
       lovTable: "cooking_difficulty",
       list: [
         { id: 1, text: "Easy" },
@@ -93,7 +87,6 @@ export const recipe = {
       label: "Tools",
       column: "tools",
       maxLength: 255,
-      width: 12,
       inSearch: true,
     },
     {
@@ -101,7 +94,6 @@ export const recipe = {
       type: FieldType.textmultiline,
       label: "Steps",
       column: "steps",
-      width: 12,
       height: 12,
       inSearch: true,
     },
@@ -110,7 +102,6 @@ export const recipe = {
       type: FieldType.textmultiline,
       label: "Notes",
       column: "notes",
-      width: 12,
       height: 5,
       inSearch: true,
     },
@@ -120,29 +111,27 @@ export const recipe = {
       label: "Source",
       column: "source",
       maxLength: 255,
-      width: 6,
     },
     {
       id: "url",
       type: FieldType.url,
       label: "Link",
       column: "url",
-      width: 6,
     },
   ],
-  groups: [
+  layout: [
     {
       id: "p-recipe",
       type: "panel",
       label: "Recipe",
       width: 12,
       fields: [
-        "title",
-        "category",
-        "prep_time",
-        "cook_time",
-        "servings",
-        "difficulty",
+        { id: "title", width: 7 },
+        { id: "category", width: 5 },
+        { id: "prep_time", width: 3 },
+        { id: "cook_time", width: 3 },
+        { id: "servings", width: 3 },
+        { id: "difficulty", width: 3 },
       ],
     },
     {
@@ -157,7 +146,10 @@ export const recipe = {
       type: "panel",
       label: "More",
       width: 12,
-      fields: ["source", "url"],
+      fields: [
+        { id: "source", width: 6 },
+        { id: "url", width: 6 },
+      ],
     },
   ],
   collections: [

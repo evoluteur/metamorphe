@@ -4,7 +4,9 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getModel } from "utils/moMa";
 import FormGroups from "./FormGroups";
+import { storedPanel } from "utils/layout";
 import type { Field, Model } from "types/model";
+import type { ModelDef } from "types/api";
 
 const calls: { url: string; method?: string; body?: unknown }[] = [];
 
@@ -26,7 +28,7 @@ beforeEach(() => {
               name: "task",
               namePlural: "tasks",
               fields: model?.fields.map((f) => ({ ...f })),
-              groups: model?.groups,
+              layout: model?.layout?.map(storedPanel),
             };
       return Promise.resolve({
         ok: true,
@@ -138,10 +140,12 @@ describe("FormGroups", () => {
     );
     const put = calls.find((c) => c.method === "PUT");
     expect(put?.url).toContain("meta/models/todo");
-    const fields = (put?.body as Model).fields;
-    // - widths in columns of the grid (1 to 12)
-    expect(fields.find((f) => f.id === "title")?.width).toBe(
-      Number(handle.getAttribute("aria-valuenow")),
-    );
+    const body = put?.body as ModelDef;
+    // - widths in the layout, in columns of the grid (1 to 12)
+    expect(body.layout?.[0].fields?.[0]).toEqual({
+      id: "title",
+      width: Number(handle.getAttribute("aria-valuenow")),
+    });
+    expect(body.fields.some((f) => "width" in f)).toBe(false);
   });
 });

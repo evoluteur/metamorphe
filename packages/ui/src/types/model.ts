@@ -1,7 +1,7 @@
 /*
   Evolutility-UI-React :: types/model.ts
 
-  Types for the Evolutility metamodel (models, fields, groups, collections).
+  Types for the Evolutility metamodel (models, fields, layout, collections).
   https://github.com/evoluteur/evolutility-ui-react
 */
 
@@ -87,7 +87,6 @@ export interface Field {
   inMany?: boolean;
   inSearch?: boolean;
   height?: number;
-  width?: number;
   format?: string;
   /** Input of the field in Edit ("slider": a number w/ min and max) */
   widget?: "slider";
@@ -113,7 +112,12 @@ export interface Field {
   onlyUI?: boolean;
 }
 
-export interface FieldGroup {
+// - field of a panel of the layout: its id, or { id, width } when narrower
+//   (width: columns of a grid of 12)
+export type LayoutField = string | { id: string; width?: number };
+
+// - item of the layout of the Browse and Edit views (as in the model)
+export interface LayoutItem {
   id?: string;
   /** "panel": fields; "tab": starts a tab (w/ the panels after it) */
   type?: "panel" | "tab";
@@ -123,7 +127,14 @@ export interface FieldGroup {
   help?: string;
   header?: string;
   footer?: string;
+  fields?: LayoutField[];
+}
+
+// - panel of the layout of a prepared model (utils/moMaPrep): the ids of its
+//   fields, and their widths (columns, when narrower than the panel)
+export interface LayoutPanel extends Omit<LayoutItem, "fields"> {
   fields: string[];
+  widths: Record<string, number>;
 }
 
 export interface Collection {
@@ -179,7 +190,8 @@ export interface Model {
   titleField?: string;
   titleFunction?: (data: RecordData) => string;
   fields: Field[];
-  groups?: FieldGroup[];
+  // - layout of the Browse and Edit views (panels and tabs)
+  layout?: LayoutPanel[];
   collections?: Collection[];
   noCharts?: boolean;
   noStats?: boolean;
@@ -211,9 +223,10 @@ export interface Model {
 }
 
 // - Models as authored (before moMaPrep fills in fieldsH etc.)
-export type ModelInput = Omit<Model, "fieldsH" | "titleField"> & {
+export type ModelInput = Omit<Model, "fieldsH" | "titleField" | "layout"> & {
   fieldsH?: Record<string, Field>;
   titleField?: string;
+  layout?: LayoutItem[];
 };
 
 export interface ChartDatum {

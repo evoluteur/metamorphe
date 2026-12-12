@@ -26,7 +26,6 @@
      "column": "name",
      "required": true,
      "maxLength": 200,
-     "width": 8,
      "inMany": true,
      "inSearch": true
     },
@@ -37,7 +36,6 @@
      "label": "Born",
      "help": "Year of birth.",
      "column": "born",
-     "width": 2,
      "inMany": true
     },
     {
@@ -46,7 +44,6 @@
      "label": "Country",
      "column": "country",
      "maxLength": 100,
-     "width": 2,
      "inMany": true,
      "inSearch": true
     },
@@ -55,7 +52,6 @@
      "type": "textmultiline",
      "label": "Notes",
      "column": "notes",
-     "width": 12,
      "height": 4,
      "inSearch": true
     }
@@ -75,7 +71,29 @@
      ]
     }
    ],
-   "pKey": "id"
+   "pKey": "id",
+   "layout": [
+    {
+     "id": "g1",
+     "type": "panel",
+     "label": "Actor",
+     "fields": [
+      {
+       "id": "name",
+       "width": 8
+      },
+      {
+       "id": "born",
+       "width": 2
+      },
+      {
+       "id": "country",
+       "width": 2
+      },
+      "notes"
+     ]
+    }
+   ]
   },
   {
    "id": "director",
@@ -97,7 +115,6 @@
      "column": "name",
      "required": true,
      "maxLength": 200,
-     "width": 8,
      "inMany": true,
      "inSearch": true
     },
@@ -108,7 +125,6 @@
      "label": "Born",
      "help": "Year of birth.",
      "column": "born",
-     "width": 2,
      "inMany": true
     },
     {
@@ -117,7 +133,6 @@
      "label": "Country",
      "column": "country",
      "maxLength": 100,
-     "width": 2,
      "inMany": true,
      "inSearch": true
     },
@@ -126,7 +141,6 @@
      "type": "textmultiline",
      "label": "Notes",
      "column": "notes",
-     "width": 12,
      "height": 4,
      "inSearch": true
     },
@@ -135,7 +149,6 @@
      "type": "markdown",
      "label": "Profile",
      "column": "profile",
-     "width": 12,
      "height": 4,
      "inSearch": true
     }
@@ -155,7 +168,30 @@
      ]
     }
    ],
-   "pKey": "id"
+   "pKey": "id",
+   "layout": [
+    {
+     "id": "g1",
+     "type": "panel",
+     "label": "Director",
+     "fields": [
+      {
+       "id": "name",
+       "width": 8
+      },
+      {
+       "id": "born",
+       "width": 2
+      },
+      {
+       "id": "country",
+       "width": 2
+      },
+      "notes",
+      "profile"
+     ]
+    }
+   ]
   },
   {
    "id": "genre",
@@ -178,7 +214,6 @@
      "column": "name",
      "required": true,
      "maxLength": 100,
-     "width": 12,
      "inMany": true,
      "inSearch": true
     }
@@ -220,7 +255,6 @@
      "column": "title",
      "required": true,
      "maxLength": 255,
-     "width": 7,
      "inMany": true,
      "inSearch": true
     },
@@ -230,7 +264,6 @@
      "label": "English title",
      "column": "title_us",
      "maxLength": 255,
-     "width": 5,
      "inMany": true,
      "inSearch": true
     },
@@ -239,7 +272,6 @@
      "type": "lov",
      "label": "Language",
      "column": "language_id",
-     "width": 3,
      "inMany": true,
      "lovTable": "movie_language",
      "lovIcon": true,
@@ -261,7 +293,6 @@
      "type": "integer",
      "label": "Year",
      "column": "year",
-     "width": 3,
      "inMany": true
     },
     {
@@ -274,7 +305,6 @@
      "lovTable": "movie_genre",
      "lovColumn": "name",
      "isArray": true,
-     "width": 6,
      "inMany": true
     },
     {
@@ -286,7 +316,6 @@
      "object": "director",
      "lovTable": "movie_director",
      "lovColumn": "name",
-     "width": 6,
      "inMany": true
     },
     {
@@ -299,7 +328,6 @@
      "lovTable": "movie_actor",
      "lovColumn": "name",
      "isArray": true,
-     "width": 12,
      "inMany": true
     },
     {
@@ -307,22 +335,19 @@
      "type": "image",
      "label": "Poster",
      "column": "pix",
-     "width": 6,
      "inMany": true
     },
     {
      "id": "imdb",
      "type": "url",
      "label": "IMDb",
-     "column": "imdb",
-     "width": 12
+     "column": "imdb"
     },
     {
      "id": "seen",
      "type": "boolean",
      "label": "Seen",
      "column": "seen",
-     "width": 3,
      "inMany": true
     },
     {
@@ -330,12 +355,55 @@
      "type": "textmultiline",
      "label": "Notes",
      "column": "notes",
-     "width": 12,
      "height": 5,
      "inSearch": true
     }
    ],
-   "pKey": "id"
+   "pKey": "id",
+   "layout": [
+    {
+     "id": "g1",
+     "type": "panel",
+     "label": "Movie",
+     "fields": [
+      {
+       "id": "title",
+       "width": 7
+      },
+      {
+       "id": "title_us",
+       "width": 5
+      },
+      {
+       "id": "language",
+       "width": 3
+      },
+      {
+       "id": "year",
+       "width": 3
+      },
+      {
+       "id": "genre",
+       "width": 6
+      },
+      {
+       "id": "director",
+       "width": 6
+      },
+      "actors",
+      {
+       "id": "pix",
+       "width": 6
+      },
+      "imdb",
+      {
+       "id": "seen",
+       "width": 3
+      },
+      "notes"
+     ]
+    }
+   ]
   }
  ],
  "data": {

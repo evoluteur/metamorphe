@@ -22,7 +22,6 @@ export const todo = {
       id: "title",
       label: "Title",
       type: FieldType.text,
-      width: 12,
       required: true,
       inMany: true,
       inSearch: true,
@@ -33,7 +32,6 @@ export const todo = {
       id: "duedate",
       type: FieldType.date,
       label: "Due date",
-      width: 5,
       inMany: true,
       column: "duedate",
     },
@@ -50,7 +48,6 @@ export const todo = {
         { id: 6, text: "Others" },
         { id: 7, text: "Misc." },
       ],
-      width: 7,
       inMany: true,
       column: "category_id",
       lovTable: "task_category",
@@ -59,7 +56,6 @@ export const todo = {
       id: "priority",
       type: FieldType.lov,
       label: "Priority",
-      width: 12,
       inMany: true,
       list: [
         { id: 1, text: "1 - ASAP" },
@@ -77,7 +73,6 @@ export const todo = {
       id: "complete",
       type: FieldType.boolean,
       label: "Complete",
-      width: 12,
       inMany: true,
       column: "complete",
     },
@@ -92,13 +87,17 @@ export const todo = {
       inSearch: true,
     },
   ],
-  groups: [
+  layout: [
     {
       id: "p1",
       type: "panel",
       label: "Task",
       width: 7,
-      fields: ["title", "duedate", "category"],
+      fields: [
+        "title",
+        { id: "duedate", width: 5 },
+        { id: "category", width: 7 },
+      ],
     },
     {
       id: "p2",

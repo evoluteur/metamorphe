@@ -47,7 +47,7 @@ const firstProps = [
   "world",
   "active",
 ];
-const lastArrays = ["fields", "groups", "collections"];
+const lastArrays = ["fields", "layout", "collections"];
 const isObject = (v: unknown): v is Obj =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 export const sortProps = (value: unknown): unknown => {

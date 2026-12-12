@@ -69,7 +69,7 @@ describe("sortProps", () => {
       pKey: "id",
       table: "task",
       title: "To-Do List",
-      groups: [],
+      layout: [],
       fields: [
         {
           id: "category",
@@ -94,7 +94,7 @@ describe("sortProps", () => {
       "table",
       "noStats",
       "fields",
-      "groups",
+      "layout",
       "collections",
     ]);
     const field = (sorted.fields as Record<string, unknown>[])[0];

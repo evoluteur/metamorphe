@@ -5,6 +5,8 @@
  *  (c) 2026 Olivier Giulieri
  */
 
+import type { LayoutItem } from "./layout.ts";
+
 export enum FieldType {
   text = "text",
   textmultiline = "textmultiline",
@@ -96,7 +98,6 @@ export interface Field extends FieldBase {
   labelFalse?: string;
   labelTrue?: string;
   labelCards?: string;
-  width?: number | string;
   height?: number | string;
   chartType?: string;
   help?: string;
@@ -203,7 +204,8 @@ export interface Model extends ModelBase {
   pKey?: string;
   table?: string;
   fields: Field[];
-  groups?: unknown[];
+  // - layout of the Browse and Edit views (see layout.ts)
+  layout?: LayoutItem[];
   collections?: Collection[];
   help?: string;
   searchFields?: string[];

@@ -35,20 +35,17 @@ export const artist = {
       label: "Web site",
       type: FieldType.url,
       column: "url",
-      width: 8,
     },
     {
       id: "bdate",
       column: "bdate",
       label: "Birth date",
       type: FieldType.date,
-      width: 4,
     },
     {
       id: "photo",
       type: FieldType.image,
       label: "Photo",
-      width: 12,
       inMany: true,
       column: "photo",
     },
@@ -61,13 +58,18 @@ export const artist = {
       inSearch: true,
     },
   ],
-  groups: [
+  layout: [
     {
       id: "g1",
       type: "panel",
       label: "Artist",
       width: 8,
-      fields: ["name", "url", "bdate", "description"],
+      fields: [
+        "name",
+        { id: "url", width: 8 },
+        { id: "bdate", width: 4 },
+        "description",
+      ],
     },
     {
       id: "g2",

@@ -19,38 +19,53 @@ export const object = {
   titleField: "label",
   noCharts: true,
   noStats: true,
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Object",
       width: 7,
-      fields: ["label", "id", "name", "namePlural", "world", "icon"],
+      fields: [
+        { id: "label", width: 7 },
+        { id: "id", width: 5 },
+        { id: "name", width: 6 },
+        { id: "namePlural", width: 6 },
+        { id: "world", width: 6 },
+        { id: "icon", width: 6 },
+      ],
     },
     {
       type: "panel",
       label: "Options",
       width: 5,
       fields: [
-        "active",
-        "position",
-        "defaultViewMany",
-        "defaultViewOne",
-        "noCharts",
-        "noStats",
-        "softDelete",
+        { id: "active", width: 6 },
+        { id: "position", width: 6 },
+        { id: "defaultViewMany", width: 6 },
+        { id: "defaultViewOne", width: 6 },
+        { id: "noCharts", width: 6 },
+        { id: "noStats", width: 6 },
+        { id: "softDelete", width: 6 },
       ],
     },
     {
       type: "panel",
       label: "Database",
       width: 7,
-      fields: ["table", "titleField", "parent"],
+      fields: [
+        { id: "table", width: 6 },
+        { id: "titleField", width: 6 },
+        { id: "parent", width: 6 },
+      ],
     },
     {
       type: "panel",
       label: "Info",
       width: 5,
-      fields: ["nbFields", "version", "json"],
+      fields: [
+        { id: "nbFields", width: 4 },
+        { id: "version", width: 4 },
+        { id: "json", width: 4 },
+      ],
     },
     {
       type: "panel",
@@ -68,7 +83,6 @@ export const object = {
       inMany: true,
       inSearch: true,
       maxLength: 100,
-      width: 7,
       help: 'Name of the application, e.g. "Address book".',
     },
     {
@@ -80,7 +94,6 @@ export const object = {
       inSearch: true,
       maxLength: 50,
       regExp: "^[a-zA-Z_][a-zA-Z0-9_]*$",
-      width: 5,
       help: "Key of the object, used in the API path. Can't be changed once created.",
     },
     {
@@ -89,7 +102,6 @@ export const object = {
       type: FieldType.text,
       required: true,
       maxLength: 50,
-      width: 6,
       help: 'Name of one record, e.g. "contact".',
     },
     {
@@ -98,7 +110,6 @@ export const object = {
       type: FieldType.text,
       required: true,
       maxLength: 50,
-      width: 6,
       help: 'Name of several records, e.g. "contacts".',
     },
     {
@@ -107,7 +118,6 @@ export const object = {
       type: FieldType.text,
       inMany: true,
       maxLength: 50,
-      width: 6,
       help: 'Application group the object belongs to, e.g. "organizer".',
     },
     {
@@ -115,7 +125,6 @@ export const object = {
       label: "Icon",
       type: FieldType.text,
       maxLength: 100,
-      width: 6,
       help: 'Icon file in "pix/", e.g. "todo.svg".',
     },
     {
@@ -123,7 +132,6 @@ export const object = {
       label: "Active",
       type: FieldType.boolean,
       inMany: true,
-      width: 6,
       defaultValue: true,
       help: "Shown in the menus.",
     },
@@ -131,7 +139,6 @@ export const object = {
       id: "position",
       label: "Position",
       type: FieldType.integer,
-      width: 6,
       help: "Order in menus.",
     },
     {
@@ -143,7 +150,6 @@ export const object = {
         { id: "cards", text: "Cards" },
         { id: "charts", text: "Charts" },
       ],
-      width: 6,
     },
     {
       id: "defaultViewOne",
@@ -153,25 +159,21 @@ export const object = {
         { id: "browse", text: "Browse" },
         { id: "edit", text: "Edit" },
       ],
-      width: 6,
     },
     {
       id: "noCharts",
       label: "No Charts",
       type: FieldType.boolean,
-      width: 6,
     },
     {
       id: "noStats",
       label: "No Stats",
       type: FieldType.boolean,
-      width: 6,
     },
     {
       id: "softDelete",
       label: "Soft delete",
       type: FieldType.boolean,
-      width: 6,
       help: "Deleted records are flagged as deleted (and hidden), not removed from the database.",
     },
     {
@@ -180,7 +182,6 @@ export const object = {
       type: FieldType.text,
       maxLength: 63,
       regExp: "^[a-zA-Z_][a-zA-Z0-9_]*$",
-      width: 6,
       help: "Database table. Default: the object id.",
     },
     {
@@ -188,7 +189,6 @@ export const object = {
       label: "Title field",
       type: FieldType.text,
       maxLength: 50,
-      width: 6,
       help: "Id of the field used as record title.",
     },
     {
@@ -196,7 +196,6 @@ export const object = {
       label: "Parent",
       type: FieldType.text,
       maxLength: 50,
-      width: 6,
       help: 'Second-class object: id of its field linking to the object it belongs to (ex: "workout"), or of the object it belongs to when that object links to it (ex: "movie" for actors). Empty: first-class object, in the menus.',
     },
     {
@@ -205,7 +204,6 @@ export const object = {
       type: FieldType.integer,
       readOnly: true,
       inMany: true,
-      width: 4,
     },
     {
       id: "version",
@@ -213,14 +211,12 @@ export const object = {
       type: FieldType.integer,
       readOnly: true,
       inMany: true,
-      width: 4,
     },
     {
       id: "json",
       label: "JSON",
       type: FieldType.url,
       readOnly: true,
-      width: 4,
       help: "Edit the whole model as JSON (all properties).",
     },
     {
@@ -228,7 +224,6 @@ export const object = {
       label: "Help",
       type: FieldType.textmultiline,
       height: 3,
-      width: 12,
     },
   ],
   collections: [

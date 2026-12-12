@@ -19,19 +19,19 @@ export const dream = {
   namePlural: "dreams",
   titleField: "title",
   defaultViewMany: "cards",
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Dream",
       width: 12,
       fields: [
-        "title",
-        "dreamdate",
-        "fear_love_point",
-        "mood",
-        "vividness",
-        "lucid",
-        "recurring",
+        { id: "title", width: 7 },
+        { id: "dreamdate", width: 5 },
+        { id: "fear_love_point", width: 4 },
+        { id: "mood", width: 4 },
+        { id: "vividness", width: 4 },
+        { id: "lucid", width: 2 },
+        { id: "recurring", width: 2 },
       ],
     },
     { type: "tab", label: "Story" },
@@ -39,7 +39,12 @@ export const dream = {
       type: "panel",
       label: "Story",
       width: 12,
-      fields: ["story", "symbols", "people", "places"],
+      fields: [
+        "story",
+        "symbols",
+        { id: "people", width: 6 },
+        { id: "places", width: 6 },
+      ],
     },
     { type: "tab", label: "Meaning" },
     {
@@ -57,7 +62,6 @@ export const dream = {
       column: "title",
       required: true,
       maxLength: 200,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -67,7 +71,6 @@ export const dream = {
       label: "Date",
       column: "dream_date",
       required: true,
-      width: 5,
       inMany: true,
     },
     {
@@ -78,7 +81,6 @@ export const dream = {
       label: "Fear-Love Point",
       column: "fear_love_point",
       required: true,
-      width: 4,
       inMany: true,
       widget: "slider",
       help: "From fear (0) to love (10).",
@@ -98,7 +100,6 @@ export const dream = {
         { id: 6, text: "Fearful" },
         { id: 7, text: "Sad" },
       ],
-      width: 4,
       inMany: true,
     },
     {
@@ -114,7 +115,6 @@ export const dream = {
         { id: 4, text: "4 - Vivid" },
         { id: 5, text: "5 - Very vivid" },
       ],
-      width: 4,
       inMany: true,
     },
     {
@@ -123,7 +123,6 @@ export const dream = {
       label: "Lucid",
       help: "Aware of dreaming during the dream.",
       column: "lucid",
-      width: 2,
       inMany: true,
     },
     {
@@ -131,7 +130,6 @@ export const dream = {
       type: FieldType.boolean,
       label: "Recurring",
       column: "recurring",
-      width: 2,
     },
     {
       id: "story",
@@ -140,7 +138,6 @@ export const dream = {
       help: "What happened, as remembered on waking up.",
       column: "story",
       maxLength: 10000,
-      width: 12,
       height: 8,
       inSearch: true,
     },
@@ -151,7 +148,6 @@ export const dream = {
       help: "Things or themes of the dream (ex: water, flying, a house).",
       column: "symbols",
       isArray: true,
-      width: 12,
       inSearch: true,
     },
     {
@@ -160,7 +156,6 @@ export const dream = {
       label: "People",
       column: "people",
       maxLength: 500,
-      width: 6,
       inSearch: true,
     },
     {
@@ -169,7 +164,6 @@ export const dream = {
       label: "Places",
       column: "places",
       maxLength: 500,
-      width: 6,
       inSearch: true,
     },
     {
@@ -179,7 +173,6 @@ export const dream = {
       help: "What the dream may mean, feelings and insights.",
       column: "interpretation",
       maxLength: 10000,
-      width: 12,
       height: 6,
       inSearch: true,
     },

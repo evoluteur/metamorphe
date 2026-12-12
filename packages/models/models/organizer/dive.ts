@@ -27,7 +27,6 @@ export const dive = {
       column: "site",
       required: true,
       maxLength: 100,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -37,7 +36,6 @@ export const dive = {
       label: "Date",
       column: "dive_date",
       required: true,
-      width: 5,
       inMany: true,
     },
     {
@@ -48,7 +46,6 @@ export const dive = {
       column: "depth",
       min: 0,
       max: 150,
-      width: 4,
       inMany: true,
     },
     {
@@ -59,7 +56,6 @@ export const dive = {
       column: "duration",
       min: 0,
       max: 300,
-      width: 4,
       inMany: true,
     },
     {
@@ -70,7 +66,6 @@ export const dive = {
       column: "temperature",
       min: -2,
       max: 40,
-      width: 4,
     },
     {
       id: "nitrox",
@@ -81,21 +76,18 @@ export const dive = {
       column: "nitrox",
       min: 21,
       max: 100,
-      width: 4,
     },
     {
       id: "night",
       type: FieldType.boolean,
       label: "Night dive",
       column: "night",
-      width: 4,
     },
     {
       id: "wreck",
       type: FieldType.boolean,
       label: "Wreck dive",
       column: "wreck",
-      width: 4,
     },
     {
       id: "city",
@@ -103,7 +95,6 @@ export const dive = {
       label: "City",
       column: "city",
       maxLength: 100,
-      width: 4,
       inMany: true,
       inSearch: true,
     },
@@ -114,7 +105,6 @@ export const dive = {
       labelShort: "State",
       column: "state",
       maxLength: 100,
-      width: 4,
       inCharts: true,
     },
     {
@@ -123,7 +113,6 @@ export const dive = {
       label: "Country",
       column: "country",
       maxLength: 100,
-      width: 4,
       inMany: true,
       inSearch: true,
       inCharts: true,
@@ -135,29 +124,42 @@ export const dive = {
       help: "Class, buddies, what was seen (ex: turtles, sharks).",
       column: "notes",
       maxLength: 1000,
-      width: 12,
       height: 3,
       inSearch: true,
     },
   ],
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Dive",
       width: 7,
-      fields: ["site", "ddate", "depth", "duration", "temperature", "nitrox"],
+      fields: [
+        { id: "site", width: 7 },
+        { id: "ddate", width: 5 },
+        { id: "depth", width: 4 },
+        { id: "duration", width: 4 },
+        { id: "temperature", width: 4 },
+        { id: "nitrox", width: 4 },
+      ],
     },
     {
       type: "panel",
       label: "Kind of dive",
       width: 5,
-      fields: ["night", "wreck"],
+      fields: [
+        { id: "night", width: 4 },
+        { id: "wreck", width: 4 },
+      ],
     },
     {
       type: "panel",
       label: "Location",
       width: 12,
-      fields: ["city", "state", "country"],
+      fields: [
+        { id: "city", width: 4 },
+        { id: "state", width: 4 },
+        { id: "country", width: 4 },
+      ],
     },
     {
       type: "panel",

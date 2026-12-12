@@ -32,7 +32,6 @@ export const comment = {
       column: "body",
       required: true,
       maxLength: 2000,
-      width: 12,
       height: 6,
       inMany: true,
       inSearch: true,
@@ -44,7 +43,6 @@ export const comment = {
       column: "entity",
       required: true,
       maxLength: 100,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -54,7 +52,6 @@ export const comment = {
       label: "Record id",
       column: "record_id",
       required: true,
-      width: 5,
       inMany: true,
     },
     {
@@ -63,7 +60,19 @@ export const comment = {
       label: "Edited",
       column: "edited_at",
       readOnly: true,
-      width: 5,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Comment",
+      fields: [
+        "body",
+        { id: "entity", width: 7 },
+        { id: "record_id", width: 5 },
+        { id: "edited_at", width: 5 },
+      ],
     },
   ],
 } satisfies Model;

@@ -19,6 +19,8 @@ export interface SchemaProp {
   key: string;
   /** Field to edit the property */
   field: Field;
+  /** Width of the field (columns of a grid of 12) */
+  width: number;
 }
 
 // - main type of a property (the first one that is not "null")
@@ -94,8 +96,8 @@ export const schemaFields = (
       type: ft.text as FieldType,
       required: !!schema.required?.includes(key),
       help: prop.description,
-      width: 6,
     };
+    let width = 6;
     if (prop.minimum !== undefined) field.min = prop.minimum;
     if (prop.maximum !== undefined) field.max = prop.maximum;
     if (prop.minLength !== undefined) field.minLength = prop.minLength;
@@ -108,7 +110,7 @@ export const schemaFields = (
       if (prop.enum) {
         field.list = prop.enum.map((v) => ({ id: v, text: String(v) }));
       }
-      if (simple === ft.textml) field.width = 12;
+      if (simple === ft.textml) width = 12;
     } else if (type === "array") {
       const itemType = prop.items && !prop.items.enum && simpleType(prop.items);
       if (itemType && arrayTypes.includes(itemType)) {
@@ -117,14 +119,14 @@ export const schemaFields = (
       } else {
         field.type = ft.json as FieldType;
       }
-      field.width = 12;
+      width = 12;
     } else {
       // - object (nested form) or anything else (edited as JSON)
       field.type = ft.json as FieldType;
       if (type === "object" && prop.properties) field.schema = prop;
-      field.width = 12;
+      width = 12;
     }
-    return { key, field };
+    return { key, field, width };
   });
 
 // - JSON value of a field (an object, or JSON5 text not parsed yet)

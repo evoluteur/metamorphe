@@ -30,7 +30,6 @@ export const tag = {
       column: "name",
       required: true,
       maxLength: 50,
-      width: 5,
       inMany: true,
       inSearch: true,
     },
@@ -41,7 +40,6 @@ export const tag = {
       column: "entity",
       required: true,
       maxLength: 100,
-      width: 4,
       inMany: true,
       inSearch: true,
     },
@@ -51,9 +49,20 @@ export const tag = {
       label: "Record id",
       column: "record_id",
       required: true,
-      width: 3,
       inMany: true,
       noCharts: true,
+    },
+  ],
+  layout: [
+    {
+      id: "g1",
+      type: "panel",
+      label: "Tag",
+      fields: [
+        { id: "name", width: 5 },
+        { id: "entity", width: 4 },
+        { id: "record_id", width: 3 },
+      ],
     },
   ],
 } satisfies Model;

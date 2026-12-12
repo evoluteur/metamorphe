@@ -23,12 +23,17 @@ export const selection = {
   namePlural: "selections",
   titleField: "name",
   noStats: true,
-  groups: [
+  layout: [
     {
       type: "panel",
       label: "Selection",
       width: 12,
-      fields: ["name", "entity", "description", "filters"],
+      fields: [
+        { id: "name", width: 7 },
+        { id: "entity", width: 5 },
+        "description",
+        "filters",
+      ],
     },
   ],
   fields: [
@@ -39,7 +44,6 @@ export const selection = {
       column: "name",
       required: true,
       maxLength: 200,
-      width: 7,
       inMany: true,
       inSearch: true,
     },
@@ -51,7 +55,6 @@ export const selection = {
       column: "entity",
       required: true,
       maxLength: 100,
-      width: 5,
       inMany: true,
       inSearch: true,
     },
@@ -61,7 +64,6 @@ export const selection = {
       label: "Description",
       column: "description",
       maxLength: 2000,
-      width: 12,
       height: 3,
       inMany: true,
       inSearch: true,
@@ -72,7 +74,6 @@ export const selection = {
       label: "Filters",
       help: 'Filters, search and sort, as in the url of a list (ex: { "category": "in.1,2", "search": "milk" }).',
       column: "filters",
-      width: 12,
       height: 5,
       // - in lists: the menu and the list of selections open the filtered lists
       inMany: true,

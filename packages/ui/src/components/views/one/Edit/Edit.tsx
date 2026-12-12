@@ -110,13 +110,14 @@ const Edit = ({
   const linkCancel = `../${entity}/${isNew ? "list" : "browse/" + id}`;
   const layoutMode = useDesignMode() && !model.dataSource;
   const jsonMode = useJsonMode();
-  const fnField = (f: FieldDef | undefined) => {
+  const fnField = (f: FieldDef | undefined, width?: number) => {
     if (f) {
       const invalidMsg = invalids ? invalids[f.id] : null;
       return (
         <Field
           key={f.id}
           fieldDef={f}
+          width={width}
           label={f.labelEdit || f.label}
           value={data?.[f.id]}
           onChange={fieldChange}

@@ -22,7 +22,7 @@ const firstProps = [
   "world",
   "active",
 ]; // - for fields, groups, collections and models
-const lastArrays = ["fields", "groups", "collections"]; // - in this order
+const lastArrays = ["fields", "layout", "collections"]; // - in this order
 
 const isObject = (v: unknown): v is Obj =>
   typeof v === "object" && v !== null && !Array.isArray(v);
