@@ -10,7 +10,7 @@ import { createRequire } from "module";
 import { models, prepModels } from "./model-manager.ts";
 import { makeDirectoryPath, splash } from "./utils.ts";
 import { FieldType as ft } from "./types.ts";
-import * as data from "../data/all_data.js";
+import * as data from "../data/all_data.ts";
 import { config } from "../config.ts";
 import { fieldIsArray } from "./dico.ts";
 import { FieldType, type FieldDB as Field, type Model } from "./types.ts";
@@ -19,7 +19,10 @@ const schema = config.schema ? '"' + config.schema + '"' : "";
 // - owner of the schema: the user of the connection string (default: postgres)
 const dbuser = (() => {
   try {
-    return decodeURIComponent(new URL(config.connectionString).username) || "postgres";
+    return (
+      decodeURIComponent(new URL(config.connectionString).username) ||
+      "postgres"
+    );
   } catch {
     return "postgres";
   }
@@ -317,7 +320,7 @@ const sqlModel = (mid: string): [string, string] => {
   if (config.wWhoIs) {
     colDefs.push(" created_by integer", " updated_by integer");
   }
-    // - who can see the record: private (owner), managed, public
+  // - who can see the record: private (owner), managed, public
   if (config.wVisibility && config.wWhoIs) {
     colDefs.push(
       " visibility text NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'managed', 'public'))",
@@ -351,7 +354,7 @@ const sqlModel = (mid: string): [string, string] => {
   sql += sqlComments;
 
   const allData = data as Record<string, DataRow[]>;
-    if (allData[mid]) {
+  if (allData[mid]) {
     sqlData += sqlInsert(tableNameSchema, m, allData[mid]);
     // - demo data: everyone can see it
     if (config.wVisibility && config.wWhoIs) {

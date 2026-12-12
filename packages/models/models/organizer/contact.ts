@@ -2,7 +2,7 @@
   Evolutility Model for Address Book
 */
 
-import { FieldType, type Model } from "../../scripts/types.js";
+import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const contact = {
   id: "contact",

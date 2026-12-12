@@ -2,7 +2,7 @@
   Evolutility Model for To-Do List
 */
 
-import { FieldType, type Model } from "../../scripts/types.js";
+import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const todo = {
   id: "todo",

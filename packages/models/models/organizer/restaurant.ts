@@ -2,7 +2,7 @@
   Evolutility Model for Restaurants
 */
 
-import { FieldType, type Model } from "../../scripts/types.js";
+import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const restaurant = {
   id: "restaurant",

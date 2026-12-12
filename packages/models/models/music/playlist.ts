@@ -5,7 +5,7 @@
 	(c) 2026 Olivier Giulieri
 */
 
-import { FieldType, type Model } from "../../scripts/types.js";
+import { FieldType, type Model } from "../../scripts/types.ts";
 
 export const playlist = {
   id: "playlist",

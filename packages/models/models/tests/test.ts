@@ -1,5 +1,5 @@
-import type { Field, Model } from "../../scripts/types.js";
-import { FieldType } from "../../scripts/types.js";
+import type { Field, Model } from "../../scripts/types.ts";
+import { FieldType } from "../../scripts/types.ts";
 
 const flavors = [
   { id: 1, text: "Vanilla" },
