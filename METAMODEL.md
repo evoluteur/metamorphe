@@ -522,6 +522,10 @@ network) inside the app's shell (title, menu, Edit, Delete):
 | Handful | `/{entity}/v/{viewId}?ids=1,2,3` | menu "Custom views" of the rows checked in List and Cards |
 | Many | `/{entity}/v/{viewId}?search=…` (filters, order, page as for List) | views of the list, after List and Cards |
 
+Many views get the shell of List and Cards: the count in the header, the
+same filters bar (search, filters) and the pages; the view shows the records
+of the page.
+
 The app adds the design system (the variables
 of the theme, a base stylesheet w/ `evol-panel`, `evol-badge`, `evol-label`,
 `evol-muted`, buttons) and the bridge `evol.js`, before the view's js:
@@ -531,7 +535,7 @@ of the theme, a base stylesheet w/ `evol-panel`, `evol-badge`, `evol-label`,
 | `evol.onData(fn)` | `fn({ model, record, records, canEdit, mode, invalids })` on load and when the data changes (`mode`: `now` or `draft`; `invalids`: fields refused by Save). |
 | `evol.update(id, values)` | Changes the record shown (values by field id, lov: id). A promise: rejected w/ the message, and the invalid fields in `err.invalids`. |
 | `evol.open(id)` | Opens a record (Browse). |
-| `evol.setQuery(query)` | Many views: other records, w/ `search`, `page` (from 0), `order` (`title.desc`) and filters by field id (`priority: "in.1,2"`). The data has the `query`, the `total` of records and the `pageSize`. |
+| `evol.setQuery(query)` | Many views: other records (ex: another order), w/ `search`, `page` (from 0), `order` (`title.desc`) and filters by field id (`priority: "in.1,2"`). The data has the `query`, the `total` of records and the `pageSize`. |
 | `evol.format(fieldId, value)` | Value as text (lov names, dates, numbers…). |
 
 Views only update the records they show, w/ the checks of the API (roles,
@@ -539,7 +543,7 @@ validation, visibility); New and Delete stay in the app. Changing the views
 needs the **designer** role; reading them, any role.
 The demo data has three views for the To-Do List: "Task card" (One, w/ a
 button to mark the task as done), "Due dates" (Handful) and "Board by
-priority" (Many, w/ search and pages).
+priority" (Many).
 
 ## Visibility
 

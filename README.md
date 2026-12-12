@@ -1,4 +1,9 @@
-# Metamorphe
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logos/metamorphe-logo-dark.svg">
+    <img src="assets/logos/metamorphe-logo-light.svg" alt="Metamorphe" width="432" height="66">
+  </picture>
+</h1>
 
 **Your database. Any AI. Any shape.**
 
@@ -116,6 +121,46 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 | `packages/ui` | React UI | [evolutility-ui-react](https://github.com/evoluteur/evolutility-ui-react) |
 | `packages/core` | shared logic for the API and the MCP server | |
 | `packages/mcp` | MCP server, for Claude desktop, Claude Code... | |
+
+### Architecture
+
+```mermaid
+flowchart TB
+  models[("Models<br/>stored in the database<br/>packages/models")]
+  core["core<br/>CRUD, queries, charts, stats,<br/>tools for Claude"]
+  api["api<br/>REST API, auth, users, roles,<br/>chat w/ Claude"]
+  mcp["mcp<br/>MCP server (stdio)"]
+  ui["React UI<br/>List · Cards · Edit · Charts · Designer"]
+  chat["Chat (in the UI)<br/>ask for data, build apps, make charts"]
+  claude["Claude API<br/>key on the server"]
+  clients["Other MCP clients<br/>Claude desktop · Claude Code"]
+
+  models --> core
+  core --> api
+  core --> mcp
+  ui --> api
+  chat --> api
+  api <-- "tool calls" --> claude
+  clients --> mcp
+  mcp -. "creates new apps" .-> models
+  api -. "creates new apps" .-> models
+```
+
+The models are the only source of truth: the REST API, the MCP tools, the
+OpenAPI spec and the UI views are generated from them at runtime. `core` is
+the one logic layer: the API and the MCP server both call it, so they never
+drift. The chat in the UI goes through the API, which calls Claude and runs
+the tools Claude asks for (the same tools as the MCP server, as the
+logged-in user). Writes are proposed first and confirmed by the user. More
+in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Packages README files:
+
+- [api](packages/api/README.md)
+- [core](packages/core/README.md)
+- [mcp](packages/mcp/README.md)
+- [models](packages/models/README.md)
+- [ui](packages/ui/README.md)
 
 ## Setup
 
@@ -264,9 +309,9 @@ records only, as a CSV file.
 | File | Main settings |
 |---|---|
 | `packages/shared/db-config.ts` | Database settings shared by `models` and `api`: `connectionString` (or env `DATABASE_URL`), `schema` (or env `DB_SCHEMA`), system columns (`wTimestamp`, `wWhoIs`, `wVisibility`) and the names of the created and updated date columns |
-| `packages/api/config.ts` | `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth`, `apiDesigner`, page sizes, `uploadPath`, `rateLimit` |
+| `packages/api/config.ts` | `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth` (incl. `googleClientId`), `apiDesigner`, `apiInfo`, `chat`, page sizes, export sizes (`csvSize`, `jsonSize`), `uploadPath` / `uploadMaxSize`, `rateLimit` / `trustProxy` |
 | `packages/models/config.ts` | Settings to generate the SQL: logs and `customFields` |
-| `packages/ui/src/config.ts` | `apiPath` (the API's url), `pageSize`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs`, `withVisibility`, `withComments` |
+| `packages/ui/src/config.ts` | `apiPath` (the API's url), `entityRoot`, `pageSize`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs`, `withVisibility`, `withComments`, `withActivity`, `withCalendar`, `networkMaxRecords`, `importMaxRows` |
 
 `models` and `api` both import `packages/shared/db-config.ts`, so the database
 and the system columns are set once: they decide which columns the tables have
@@ -276,6 +321,25 @@ The UI runs in the browser and can't import that file: keep its `with...`
 options (`withTimestamp`, `withWhoIs`, `withVisibility`) in line with the
 `w...` ones. `withComments` is UI only: it shows the comments (stored in
 `evol_comment`, no columns in the tables).
+
+Environment variables (the settings in the files are used without them):
+
+| Variable | Used by | |
+|---|---|---|
+| `DATABASE_URL` | models, api, mcp | database connection (required) |
+| `DB_SCHEMA` | models, api, mcp | schema of the tables (default "morphe") |
+| `PORT` | api | port of the API (default 2000) |
+| `NODE_ENV` | api | "production": login cookies over HTTPS only |
+| `ANTHROPIC_API_KEY` | api | chat w/ Claude in the app |
+| `CLAUDE_MODEL` | api | model of the chat |
+| `GOOGLE_CLIENT_ID` | api | "Sign in with Google" |
+| `GITHUB_TOKEN` | api | higher GitHub rate limit (app templates, GitHub files) |
+| `ALLOW_PRIVATE_URLS` | api | `true`: imports from links on the local network |
+| `METAMORPHE_USER` | mcp | email of the user the MCP tools act as |
+| `METAMORPHE_LOG` | mcp | `1`: logs to a file |
+
+Users also have their own preferences in the app ("Preferences" in the user
+menu): theme, records per page, and how the records of collections open.
 
 Each package's README has the full list of options.
 
@@ -309,55 +373,55 @@ Each object can be displayed in many ways. There are sets of views for many reco
 **Browse**: one record, read only, w/ its sub-lists (ex: the deals of a
 company), comments, tags and the favorite star.
 
-![Browse](packages/ui/public/pix/screenshots/one-browse.png)
+![Browse](assets/screenshots/one-browse.png)
 
 **Edit**: one record in a form generated from its model (panels, required
 fields, lists of values, links to other objects), checked before saving.
 
-![Edit](packages/ui/public/pix/screenshots/one-edit.png)
+![Edit](assets/screenshots/one-edit.png)
 
 ### Views for Many records
 
 **List**: the records in a table, sorted by any column, w/ search, filters
 and saved selections. Check rows to handpick, delete or compare them.
 
-![List](packages/ui/public/pix/screenshots/many-list.png)
+![List](assets/screenshots/many-list.png)
 
 **Cards**: the same records as cards (title, main fields, image), w/ the
 same search, filters and checkboxes as the List.
 
-![Cards](packages/ui/public/pix/screenshots/many-cards.png)
+![Cards](assets/screenshots/many-cards.png)
 
 **Mass Update**: change one or more fields of many records at once (the
 ones of the current filters). Admins only.
 
-![Mass Update](packages/ui/public/pix/screenshots/many-massupdate.png)
+![Mass Update](assets/screenshots/many-massupdate.png)
 
 ### Views for Analytics
 
 **Graph**: one chart (bars, pie or table) of a field, optionally split by a
 second field. It can be added to a dashboard.
 
-![Graph](packages/ui/public/pix/screenshots/analytics-graph.png)
+![Graph](assets/screenshots/analytics-graph.png)
 
 **Charts**: a chart for each field that can be grouped (lists of values,
 yes/no, numbers...). Click a bar or a slice for its records.
 
-![Charts](packages/ui/public/pix/screenshots/analytics-charts.png)
+![Charts](assets/screenshots/analytics-charts.png)
 
 **Stats**: the numbers of each field (count, min, max, average, total),
 for all the records or the filtered ones.
 
-![Stats](packages/ui/public/pix/screenshots/analytics-stats.png)
+![Stats](assets/screenshots/analytics-stats.png)
 
 **Overview**: the home page of an object: links to its views, a search,
 its selections and handpicked lists, its activity and a chart.
 
-![Overview](packages/ui/public/pix/screenshots/comfort-overview.png)
+![Overview](assets/screenshots/comfort-overview.png)
 
 **Activity**: the records of the object most viewed and last viewed.
 
-![Activity](packages/ui/public/pix/screenshots/comfort-activity.png)
+![Activity](assets/screenshots/comfort-activity.png)
 
 ### API  
 

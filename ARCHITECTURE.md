@@ -17,13 +17,17 @@ Whiteboard: https://claude.ai/artifact/MXBXj2cCH1Gvu6M9Fb8wVE
 ```
                  models (in DB)
                        │
-                     core            shared CRUD / query / chart / stats logic
+                     core            shared CRUD / query / chart / stats logic, tools
                        │
           ┌────────────┴────────────┐
-        api (REST)                 mcp  ◄── tool calls ── Claude API ◄── api ◄── Chat (in UI)
-          │                         ▲
-       React UI              Claude desktop, Claude Code, other MCP clients
+      api (REST)                mcp (stdio)
+      ▲        ▲                    ▲
+  React UI   Claude API      Claude desktop, Claude Code,
+  + Chat     (tool calls)    other MCP clients
 ```
+
+The chat in the UI goes through the API: it calls Claude, and runs the
+tools Claude asks for (`core/tools.ts`, the same ones as the MCP server).
 
 - **One source of truth:** the models. REST endpoints, MCP tools, the OpenAPI
   spec and the UI views are all generated from them at runtime.

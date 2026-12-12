@@ -1,63 +1,41 @@
-# Evolutility-UI-React &middot; [![GitHub license](https://img.shields.io/github/license/evoluteur/evolutility-ui-react)](https://github.com/evoluteur/evolutility-ui-react/blob/main/LICENSE) [![npm version](https://img.shields.io/npm/v/evolutility-ui-react)](https://www.npmjs.com/package/evolutility-ui-react)
+# @metamorphe/ui
+
+Part of [Metamorphe](../../README.md). For the setup, see the main README.
 
 
-Evolutility-UI-React is a set of **model-driven views** to [Browse](#Browse), [Edit](#Edit), [List](#List), [Cards](#Cards), [Charts](#Charts), [Stats](#Stats), [Overview](#Overview), and [Activity](#Activity).
 
-With it you can easily build CRUD applications by writing models rather than code. It uses the REST API of [Evolutility-Server-Node](https://github.com/evoluteur/evolutility-server-node). No hand-coding is necessary!
+The React UI of Metamorphe: a set of **model-driven views** to [Browse](#Browse), [Edit](#Edit), [List](#List), [Cards](#Cards), [Charts](#Charts), [Stats](#Stats), [Overview](#Overview), and [Activity](#Activity).
 
-Check out the [live demos](https://evoluteur.github.io/evodemo/#/demos).
+With it you can easily build CRUD applications by writing models rather than code. It uses the REST API of [@metamorphe/api](../api/README.md). No hand-coding is necessary!
 
-![Edit](public/pix/screenshots/one-edit.png)
+![Edit](../../assets/screenshots/one-edit.png)
 
 
 ### Table of Contents
-1. [Installation](#Installation)
+1. [Start](#Start)
 2. [Configuration](#Configuration)
 3. [Views](#Views) for [One](#ViewsOne), [Many](#ViewsMany) records, and for [Comfort](#ViewsComfort)
 4. [Models](#Models)
 5. [Designer](#Designer)
 6. [Login](#Login)
-7. [Backend](#Backend)
-8. [License](#License)
+7. [License](#License)
 
-<a name="Installation"></a>
-## Installation
+<a name="Start"></a>
+## Start
 
-[**Download**](https://github.com/evoluteur/evolutility-ui-react/archive/master.zip) or **clone** from [GitHub](https://github.com/evoluteur/evolutility-ui-react/).
-
-```bash
-# To get the latest stable version, use git from the command line.
-git clone https://github.com/evoluteur/evolutility-ui-react
-```
-
-or use the [npm package](https://www.npmjs.com/package/evolutility-ui-react):
+Set up the database and start the API first (see the [main README](../../README.md#setup)). Then, from the root of the repo:
 
 ```bash
-# To get the latest stable version, use npm from the command line.
-npm install evolutility-ui-react
+npm run start:ui
 ```
 
-
-In the Evolutility-UI-React directory, use the command line to type the following:
-
-```bash
-# Install dependencies
-npm install
-
-# Run the node.js server
-npm start
-
-```
-
-In a web browser, go to the url [http://localhost:5173/](http://localhost:5173/).
-
-For the REST endpoints, you also need to install and run [Evolutility-Server-Node](https://github.com/evoluteur/evolutility-server-node) which provides the matching REST endpoints based on the same metadata (see [Backend](#Backend)). The UI gets its models from the server when it starts.
+In a web browser, go to the url [http://localhost:5173/](http://localhost:5173/). The UI gets its models from the API when it starts.
 
 
 <a name="Configuration"></a>
 ## Configuration
 
-Configurations options are specified in the file [/src/config.ts](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/config.ts). They apply to all apps (app specific options are specified in models).
+Configurations options are specified in the file [/src/config.ts](src/config.ts). They apply to all apps (app specific options are specified in models).
 
 | Option     | Description      | Example             |
 |------------|------------------|---------------------|
@@ -70,21 +48,37 @@ Configurations options are specified in the file [/src/config.ts](https://github
 | withActivity | Tracks and shows records activity (last visited and most visited). Currently implemented w/ the browser's localStorage, it will be moved to the server later. | true |
 | withTimestamp | Tracks and shows timestamp for creation date and last update for every record. The DB tables need timestamp columns "updated_at" and "created_at" for the feature to work. (partial implementation) | true |
 | withWhoIs | Shows who created and last updated records ("Updated 2 days ago by Ada"). Needs the option "wWhoIs" on the server. | true |
+| withVisibility | Visibility of records: private (owner), managed (owner and editors), or public. Needs the option "wVisibility" on the server. Off: no visibility in the filters, lists, cards, Edit and Browse. | false |
+| withComments | Comments on records (Browse, and their number in the List). | true |
+| withCalendar | Calendar view (models w/ a date field) in the menu of the views. | false |
+| activityListSize | Maximum number of records tracked by "withActivity". | 50 |
+| networkMaxRecords | Network view: maximum number of records (dots) per object. The server's "maxPageSize" must be at least as big. | 100 |
+| importMaxRows | Upload of a CSV or JSON file: maximum number of records in the file. | 10000 |
+| locale | Language of the UI. | "en" |
+| baseName | Prefix to run the app in a sub-directory (also set "homepage" in package.json). | "/evodemo/" |
+
+### Preferences
+
+Each user has a "Preferences" page (user menu, top right), saved in the browser except the avatar color:
+
+- Theme: light or dark.
+- Records per page in the List and Cards views (instead of "pageSize").
+- Records of a collection (Edit view): open in a side panel (default) or on their own page.
+- Avatar color (saved with the user, on the server).
 
 Light and dark modes: the UI follows the OS setting by default, and the sun/moon button in the top bar switches between them (the choice is saved in the browser's localStorage).
-
 
 <a name="Views"></a>
 ## Views
 
 For any object, a single model defines UI elements across views in a simple declarative way.
 
-Evolutility-UI-React provides different types of view:
+The UI provides different types of view:
 
 * Views for One - a single record: [Browse](#Browse), [Edit](#Edit).
 * Views for Many - a collection of records: [List](#List), [Cards](#Cards), [Charts](#Charts), [Stats](#Stats), [Mass update](#MassUpdate).
 
-Evolutility calls the REST API of [Evolutility-Server-Node](https://github.com/evoluteur/evolutility-server-node) with [TanStack Query](https://tanstack.com/query).
+The UI calls the REST API with [TanStack Query](https://tanstack.com/query).
 
 Notes: Views for actions (search, filter, export) will come later.
 
@@ -98,9 +92,9 @@ Notes: Views for actions (search, filter, export) will come later.
 ### Browse
 Shows all fields for viewing (read only). Fields are grouped in panels.
 
-![Browse](public/pix/screenshots/one-browse.png)
+![Browse](../../assets/screenshots/one-browse.png)
 
-Code: [/src/components/views/one/Browse/Browse.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/one/Browse/Browse.tsx)
+Code: [/src/components/views/one/Browse/Browse.tsx](src/components/views/one/Browse/Browse.tsx)
 
 Route: "/{entity}/browse/{id}"
 
@@ -114,16 +108,18 @@ This view shows all fields for edition to create or update records.
 It automatically performs validation based on the model.
 Fields are grouped in panels and tabs.
 
-![Edit](public/pix/screenshots/one-edit.png)
+![Edit](../../assets/screenshots/one-edit.png)
 
-Code: [/src/components/views/one/Edit/Edit.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/one/Edit/Edit.tsx)
+Code: [/src/components/views/one/Edit/Edit.tsx](src/components/views/one/Edit/Edit.tsx)
 
 Route: "/{entity}/edit/{id}"
+
+In Browse and Edit, the menu (⋮) has "Handpick", "Designer" (designers: "Edit layout", and "Edit field" w/ the list of the fields, then "New field"), "JSON", and "Delete". In Edit, a click on a record of a collection opens it in a side panel (or on its page, see [Preferences](#preferences); Ctrl/Cmd-click always opens its page).
 
 #### Edit layout
 In Browse and Edit, the menu (⋮) has "Edit layout" (admins). In this mode, drag fields to move them (also to another panel) and drag their right edge to resize them (or use the arrow keys on it, by 1 column of 12). "Save" saves the fields order and widths in the model (its `layout`), "Cancel" drops the changes. Route: "/{entity}/browse/{id}?layout=1" (or edit).
 
-Code: [/src/components/views/one/shared/FormGroups/FormGroups.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/one/shared/FormGroups/FormGroups.tsx)
+Code: [/src/components/views/one/shared/FormGroups/FormGroups.tsx](src/components/views/one/shared/FormGroups/FormGroups.tsx)
 
 
 <a name="ViewsMany"></a>
@@ -135,9 +131,9 @@ Code: [/src/components/views/one/shared/FormGroups/FormGroups.tsx](https://githu
 ### List
 Gives a tabular view of a collection.
 
-![List](public/pix/screenshots/many-list.png)
+![List](../../assets/screenshots/many-list.png)
 
-Code: [/src/components/views/many/List/List.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/many/List/List.tsx)
+Code: [/src/components/views/many/List/List.tsx](src/components/views/many/List/List.tsx)
 
 Route: "/{entity}/list" (and "/{entity}/" which redirects to it by default, see config option "entityRoot")
 
@@ -145,29 +141,47 @@ Route: "/{entity}/list" (and "/{entity}/" which redirects to it by default, see 
 ### Cards
 Shows records side by side as cards.
 
-![Cards](public/pix/screenshots/many-cards.png)
+![Cards](../../assets/screenshots/many-cards.png)
 
-Code: [/src/components/views/many/Cards/Cards.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/many/Cards/Cards.tsx)
+Code: [/src/components/views/many/Cards/Cards.tsx](src/components/views/many/Cards/Cards.tsx)
 
 Route: "/{entity}/cards"
 
-In List and Cards, the top right has a toggle for List and Cards, and a menu (⋮) for Mass update (admins) and Stats.
+In List and Cards, the top right has "+" (new record), a toggle for List and Cards (its menu has the other views: Overview, Charts, Stats, Mass update...), and a menu (⋮):
+
+- **Export**: "CSV data" and "JSON data" (the records w/ the filters, search and sort of the list), then "App model" (the model as JSON, admins).
+- **Designer** > **List and Cards fields** (designers): a side panel w/ the fields of the object, their label, and whether they are shown in the List and Cards ("inMany"). "Save" updates the model, and the views right away.
+
+Checked rows (List and Cards) show a bar at the bottom of the page: compare (2 to 5 rows), add to the favorites (or remove them, when they all are), handpick (to a list, or "New handpicked list"), the "Add to..." actions of the model, delete, and clear.
+
+Filters: the filter button opens a popup w/ the fields on the left, and for the selected field its values (checkboxes) or a condition. Conditions are option buttons when there are less than 8 of them (ex: Favorite: "is true" or "is false"), a dropdown otherwise. With filters, "Save filters as selection" is at the bottom of the fields (editors).
 
 <a name="MassUpdate"></a>
 ### Mass update
 Changes one or several fields of many records at once. Pick a field, then a transformation (uppercase, trim, find and replace, add a number, shift a date...) or a new value, and add more fields if needed. The filters bar works like the one in the List and selects the records to update. The number of matching records is shown, the first 10 are previewed with their old and new values, and the update asks for confirmation. Only for admins, on models stored in tables.
 
-Code: [/src/components/views/many/MassUpdate/MassUpdate.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/many/MassUpdate/MassUpdate.tsx)
+![Mass Update](../../assets/screenshots/many-massupdate.png)
+
+Code: [/src/components/views/many/MassUpdate/MassUpdate.tsx](src/components/views/many/MassUpdate/MassUpdate.tsx)
 
 Route: "/{entity}/massupdate"
+
+
+## Views for Analytics
+
+**Graph**: one chart (bars, pie or table) of a field, optionally split by a
+second field. It can be added to a dashboard.
+
+![Graph](../../assets/screenshots/analytics-graph.png)
+
 
 <a name="Charts"></a>
 ### Charts
 Draws charts about the collection. Currently bars and pie charts are implemented, a list with count and percentages is also available. Only provided for fields of types like boolean, lov, integer, decimal, date... (not text or textmultilines).
 
-![Charts](public/pix/screenshots/analytics-charts.png)
+![Charts](../../assets/screenshots/analytics-charts.png)
 
-Code: [/src/components/views/analytics/Charts/Charts.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/analytics/Charts/Charts.tsx)
+Code: [/src/components/views/analytics/Charts/Charts.tsx](src/components/views/analytics/Charts/Charts.tsx)
 
 Route: "/{entity}/charts"
 
@@ -175,9 +189,9 @@ Route: "/{entity}/charts"
 ### Stats
 Display last update, number of updates in the last week, the number of nulls for each field, and for numeric fields the min, max, count, average, or for string fields the min and max length.
 
-![Stats](public/pix/screenshots/analytics-stats.png)
+![Stats](../../assets/screenshots/analytics-stats.png)
 
-Code: [/src/components/views/analytics/Stats/Stats.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/analytics/Stats/Stats.tsx)
+Code: [/src/components/views/analytics/Stats/Stats.tsx](src/components/views/analytics/Stats/Stats.tsx)
 
 Route: "/{entity}/stats"
 
@@ -190,9 +204,9 @@ Display a summary of the object and the latest activity on it.
 ### Overview
 Display a summary of the object and the latest activity on it.
 
-![Overview](public/pix/screenshots/comfort-overview.png)
+![Overview](../../assets/screenshots/comfort-overview.png)
 
-Code: [/src/components/views/comfort/Overview/Overview.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/comfort/Overview/Overview.tsx)
+Code: [/src/components/views/comfort/Overview/Overview.tsx](src/components/views/comfort/Overview/Overview.tsx)
 
 Route: "/{entity}/overview" (and "/{entity}/" when the config option "entityRoot" is "overview")
 
@@ -200,9 +214,9 @@ Route: "/{entity}/overview" (and "/{entity}/" when the config option "entityRoot
 ### Activity
 Show list of "last visited" and "most visited" records for the object (stored in the browser's localStorage).
 
-![Activity](public/pix/screenshots/comfort-activity.png)
+![Activity](../../assets/screenshots/comfort-activity.png)
 
-Code: [/src/components/views/comfort/Activity/Activity.tsx](https://github.com/evoluteur/evolutility-ui-react/blob/main/src/components/views/comfort/Activity/Activity.tsx)
+Code: [/src/components/views/comfort/Activity/Activity.tsx](src/components/views/comfort/Activity/Activity.tsx)
 
 Route: "/{entity}/activity"
 
@@ -211,219 +225,12 @@ Route: "/{entity}/activity"
 <a name="Models"></a>
 ## Models
 
-Each model describe an object and its list of fields. A single model is used for all views (Browse, Edit, List, Cards...).
+Each model describes an object and its list of fields. A single model is used for all views (Browse, Edit, List, Cards...).
+All fields are present in the Edit and Browse views. Fields can be flagged with "inMany" to be included in the List and Cards views, or "noCharts" and "noStats" to be excluded from the Charts or Stats views.
 
-For any object, all UI views (List, Cards, Edit, Charts...) share the same model.
-All Fields are present in the Edit and Browse views. Fields can be flagged with "inMany" to be included in the List and Cards views, or "noCharts" and "noStats" to be excluded from the Charts or Stats views.
+Models are stored in the database (as JSON) and the UI gets them from the API when it starts. They are written in [@metamorphe/models](../models/README.md) and can be edited in the app with the [Designer](#Designer), or by Claude. Only models flagged as "active" are listed in the menus.
 
-Models are stored in the database of [Evolutility-Server-Node](https://github.com/evoluteur/evolutility-server-node) (as JSON) and the UI gets them from the server when it starts. They are written in [Evolutility-Models](https://github.com/evoluteur/evolutility-models) and can be edited in the app with the [Designer](#Designer). Only models flagged as "active" are listed in the menus.
-
-
-### Object
-
-| Property     | Meaning                                 |
-|--------------|-----------------------------------------|
-| id           | Unique key to identify the entity (used in route and as API parameter). |
-| icon         | Icon file name for the entity (example: "cube.gif"). |
-| name         | Object name (singular).    |
-| namePlural   | Object name (plural).      |
-| title        | Application name.          |
-| fields       | Array of [Fields](#Field). |
-| groups       | Array of [Groups](#Group). If not provided a single group will be used.   |
-| collections  | Array of [Collections](#Collection).      |
-| titleField      | Id of the field which value is used as record title. titleField can also be a function.                       |
-| titleFunction  | Template to calculate the record title from its data. Example: "{firstname} {lastname}". For fields of type "lov", use "{fieldid.name}" for the label of the value (ex: "{wine.name} {drink_date}").       | X   | X   |
-| defaultViewOne | To have List and Cards link to Edit instead of Browse, set defaultViewOne="edit". |
-| softDelete   | Deleting a record only flags it as deleted on the server (it is kept in the database, but no longer shown). |
-
-
-<a name="Field"></a>
-### Field
-
-Objects have fields.
-
-| Property     | Meaning                               |
-|--------------|---------------------------------------|
-| id           | Unique key for the field (can be the same as column but doesn't have to be). |
-| type         | Field type to show in the UI. Possible field types: <ul><li>boolean (yes/no)</li><li>date</li><li>decimal</li><li>document</li><li>email</li><li>image</li><li>integer</li><li>json</li><li>lov (list of values)</li><li>money</li><li>text</li><li>textmultiline</li><li>time</li><li>url</li></ul> |
-| label        | Field description (displayed with an asterisk for required fields).      |
-| labelShort   | Optional shorter version of the labels (used in List and Cards views). |
-| required     | Determines if the field is required for saving.      |
-| readOnly     | If set to true, the field value cannot be changed.   |
-| pii          | Personally identifiable information: the value comes anonymized from the API (ex: `J*** D***`), and the field is not in search, filters, charts and stats. |
-| isArray      | Many values of the field type (a list): one input per value in Edit, values side by side in Browse, List and Cards. For types text, integer, decimal, date, email, url. |
-| defaultValue | Default field value for new records.    |
-| format       | Field format (using moment for date values and numeral for  numeric values). |
-| max, min     | Maximum/Minimum value allowed (only applies to numeric fields).      |
-| maxLength, minLength | Maximum/Minimum length allowed (only applies to text fields).      |
-| regExp       | Regular expression used to validate the field value.     |
-| list         | List of  items in the dropdown as an array  of id-text objects (only for fields of "lov" type). If ommited, the list will be  retrieved in the first query by id on that object.   |
-| lovIcon      | Set to True to include icon with LOV items(only for fields of "lov" type).    |
-| object       | Model id for the object to link to (only for fields of "lov" type).     |
-| chartObject | Optional overide for object name in charts (only for "lov" fields). |
-| aggregate | Optional overide for aggregation name in charts (only for "lov" fields). |
-| inMany       | Determines if the field is present (by default) in lists of records. |
-| inSearch     | Determine if the field is used in text searches.  |
-| height       | For fields of type "textmultiline", number of lines used in the field (in Browse and Edit views). |
-| width        | Field width in Browse and Edit views (columns of a grid of 12, 1 to 12). |
-| help         | Optional help on the field. |
-| chartType    | Default charts type used for the field ("Bars", "Pie", or "Table"). "Bars" is used if not specified. |
-| noCharts     | Exclude field from charts (only applies to fields of type integer, decimal, money, boolean, list of values which are "chartable"). |
-| noStats      | Exclude field from Stats.   |
-
-<a name="Group"></a>
-### Field Group
-
-Field Groups are used to separate Fields into panels in the Edit and Browse views.
-
-| Property     | Meaning                               |
-|--------------|---------------------------------------|
-| id           | Unique key for the group. It is optional.            |
-| type         | Type of fields group. Only "panel" is currently supported (tab and other types of groups will be added later). |
-| label        | Group title displayed in the group header.      |
-| fields       | Array of field ids.       |
-| width        | Width (columns of a grid of 12, 1 to 12).         |
-| help         | Optional help tooltip text.|
-| header       | Optional text displayed at the top of the group (just below the group title).|
-| footer       | Optional text displayed below the group.    |
-
-Notes:
-- Field Groups are optional. By default a single group holds all fields.
-- Field Groups are positioned based on their "width" property the same way than fields are positioned inside groups.
-
-<a name="Collection"></a>
-### Collection
-
-Multiple details tables can be specified with "collections".
-
-| Property     | Meaning                               |
-|--------------|---------------------------------------|
-| id           | Unique key for the collection.        |
-| title        | Collection title.                     |
-| object       | Model.id for the Object to link to.   |
-| fields       | Array of fields (objects or ids). Fields in collections can be field objects or just ids of fields in the collection's object.   |
-| readOnly     | Specify if the collection is readOnly.   |
-| hideIfEmpty  | Hide Collection when it is empty in Edit view (always hidden when empty in Browse view).  |
-| help         | Optional help tooltip text.|
-| header       | Text to be displayed before the collection.   |
-| footer       | Text to be displayed below the collection.    |
-
-Sample model using collections: [Wine Cellar](https://github.com/evoluteur/evolutility-models/blob/main/models/organizer/winecellar.ts).
-
-### Sample model
-
-The following example is the model for a simple graphic novels inventory app.
-
-```javascript
-{
-    id: "comics",
-    title: "Graphic Novels",
-    name: "graphic novel serie",
-    namePlural: "graphic novel series",
-    icon: "comics.svg",
-    titleField: "title",
-    fields:[
-      {
-          id: "title", type: "text",
-          label: "Title",
-          required: true, maxLength: 255,
-          width: 12, inMany: true,
-      },
-      {
-          id: "authors", type: "text",
-          label: "Authors",
-          inMany: true, width: 7,
-
-      },
-      {
-          id: "genre", type: "lov",
-          label: "Genre",
-          width: 5, inMany: true,
-          list: [
-            {id: 1, text: "Adventure"},
-            {id: 2, text: "Fairy tale"},
-            {id: 3, text: "Erotic"},
-            {id: 4, text: "Fantastic"},
-            {id: 5, text: "Heroic Fantasy"},
-            {id: 6, text: "Historic"},
-            {id: 7, text: "Humor"},
-            {id: 8, text: "One of a kind"},
-            {id: 9, text: "Youth"},
-            {id: 10, text: "Thriller"},
-            {id: 11, text: "Science-fiction"},
-            {id: 12, text: "Super Heros"},
-            {id: 13, text: "Western"}
-          ]
-      },
-      {
-          id: "serie_nb", type: "integer",
-          label: "Albums", noCharts: true,
-          width: 2, inMany: false
-      },
-      {
-          id: "have_nb", type: "integer",
-          label: "Owned",
-          width: 2, inMany: false, noCharts: true
-      },
-      {
-          id: "have", type: "text",
-          label: "Have",
-          width: 2, inMany: false
-      },
-      {
-          id: "language", type: "lov",
-          label: "Language",
-          width: 2, inMany: true,
-          lovIcon: true,
-          list: [
-            {id: 2, text: 'French', icon:'comics/flags/fr.png'},
-            {id: 1, text: 'American', icon:'comics/flags/us.png'}
-          ]
-      },
-      {
-          id: "complete", type: "boolean",
-          label: "Complete",
-          width: 2, inMany: false
-      },
-      {
-          id: "finished", type: "boolean",
-          label: "Finished",
-          width: 2, inMany: false
-      },
-      {
-          id: "pix", type: "image",
-          label: "Cover",
-          width: 4, inMany: true
-      },
-      {
-          id: "notes", type: "textmultiline",
-          label: "Notes",
-          width: 8, height: 7, maxLength: 5000,
-          inMany: false
-      }
-  ],
-
-  groups: [
-      {
-        id:"serie", type: "panel", label: "Serie", width: 8,
-        fields: ["title", "authors", "genre",
-              "serie_nb", "have_nb", "have",
-              "language", "complete", "finished", "notes"
-        ]
-      },
-      {
-        id:"pix", type: "panel", label: "Cover", width: 4,
-        fields: ["pix"]
-      }
-  ]
-}
-
-```
-
-More sample models: [To-do list](https://github.com/evoluteur/evolutility-models/blob/main/models/organizer/todo.ts),
-[Address book](https://github.com/evoluteur/evolutility-models/blob/main/models/organizer/contact.ts),
-[Restaurants list](https://github.com/evoluteur/evolutility-models/blob/main/models/organizer/restaurant.ts),
-[Wine cellar](https://github.com/evoluteur/evolutility-models/blob/main/models/organizer/winecellar.ts).
+The properties of objects, fields, layout and collections are described in [METAMODEL.md](../../METAMODEL.md).
 
 ## Chat
 
@@ -444,8 +251,10 @@ The Designer edits the models stored on the server, directly in the app. It is a
 - Changes apply right away (menus and views use the new model, no restart needed).
 - Older versions of a model can be loaded in the editor (and saved again to restore them).
 - If someone else saved the model in between, saving is refused: reload the model to get the latest version.
+- "Export models (JSON)" and "Export data (JSON)" open a page ("/designer/export/models" or "/designer/export/data") w/ the objects by section (checkboxes, "All", "None"), a preview (the models, or the first 3 records of each object), and "Download". The data is one file of the records by object id (up to "jsonSize" records each on the server). "Import models (JSON)" creates or updates models from an export.
+- The "Install apps" page creates apps from the library of templates: pick apps one by one, or a whole section w/ its checkbox.
 
-Editing models requires the option "apiDesigner" in the server configuration, and the admin role.
+Editing models requires the option "apiDesigner" in the server configuration, and the designer role (or admin).
 
 ### Sections of the menu
 
@@ -460,64 +269,21 @@ The side bar groups the apps by section (the "world" of their model). For admins
 
 When the server requires a login, the app shows a login page first, then loads the models. The user and a "Log out" button are shown in the top bar. When the session expires, the login page is shown again. After a successful login, the browser offers to save the password (Chrome and Edge are told explicitly, w/ the Credential Management API, which needs HTTPS or localhost).
 
-Users have a role (see [Users and Login](https://github.com/evoluteur/evolutility-server-node#Auth) in the server documentation):
+Users have a role (see [Users and Login](../api/README.md#Auth) in the API documentation):
 
 - viewer: read records,
 - editor: also add, edit, and delete records,
-- admin: also edit models (Designer).
+- designer: also edit models (Designer, templates, imports),
+- admin: also users, the admin apps and mass update.
 
-Actions the role can't do are hidden (the server refuses them anyway): viewers don't see the links to add, edit, or delete records (and the Edit view opens as Browse); the Designer and Users screens are for admins.
+Actions the role can't do are hidden (the server refuses them anyway): viewers don't see the links to add, edit, or delete records (and the Edit view opens as Browse); the Designer is for designers and admins, the Users screen for admins.
 
 Admins manage users in the "Users" screen ("/users", link in the side bar): create users (with a password, or a generated one shown once), change their role, deactivate them, give them a new password, or delete them. If the server allows anonymous visitors ("anonymousRole"), the app opens without login and shows a "Log in" link instead.
-
-<a name="Backend"></a>
-## Backend
-
-You will need to setup the REST backend [Evolutility-Server-Node](https://github.com/evoluteur/evolutility-server-node) (Node.js, Express, and PostgreSQL) with the Evolutility demo database and models.
-
-1. Clone or download [evolutility-server-node](https://github.com/evoluteur/evolutility-server-node) and [evolutility-models](https://github.com/evoluteur/evolutility-models).
-2. Create a PostgreSQL database.
-3. From the evolutility-models directory, generate the SQL scripts and run them in order:
-
-```bash
-# Install dependencies
-npm install
-
-# Generate the SQL scripts in "dist/sql/"
-npm run codegen:db
-
-# Create the demo tables w/ sample data, and store the models
-psql -d evolutility -f dist/sql/001_create_db_{datetime}.sql
-psql -d evolutility -f dist/sql/002_seed_data_{datetime}.sql
-psql -d evolutility -f dist/sql/003_create_models_{datetime}.sql
-psql -d evolutility -f dist/sql/004_seed_models_{datetime}.sql
-psql -d evolutility -f dist/sql/005_create_evol_{datetime}.sql
-```
-
-4. In the server's ./config.ts file, set the "connectionString" and the "schema" to access your database.
-5. From the server directory, run:
-
-```bash
-# Install dependencies
-npm install
-
-# Create your user (the password is shown once)
-npm run user:add -- you@example.com admin
-# or with your name and password
-npm run user:add -- you@example.com admin --name="Your Name" --password=a-long-password
-
-# Run the REST API on http://localhost:2000/api/v1/
-npm start
-```
-
-6. In Evolutility-UI-React, set the "apiPath" to the REST API url in the ./src/config.ts file.
 
 <a name="License"></a>
 ## License
 
 Copyright (c) 2026 [Olivier Giulieri](https://evoluteur.github.io/).
 
-Evolutility-UI-React is released under the [AGPL-3.0 license](http://github.com/evoluteur/evolutility-ui-react/blob/main/LICENSE).
-
-To suggest a feature or report a bug: [https://github.com/evoluteur/evolutility-ui-react/issues](https://github.com/evoluteur/evolutility-ui-react/issues)
+Released under the [AGPL-3.0 license](LICENSE).
 

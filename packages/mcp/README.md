@@ -1,5 +1,7 @@
 # @metamorphe/mcp
 
+Part of [Metamorphe](../../README.md). For the setup, see the main README.
+
 MCP server (stdio) for Claude desktop, Claude Code and other MCP clients:
 ask about your data, change it, and create apps from a chat. It calls
 `packages/core` directly (same rules as the REST API: roles, visibility,
@@ -37,6 +39,17 @@ claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -- node /path/to/me
 ```
 
 Needs Node.js 22.18+ (TypeScript run directly).
+
+### Configuration
+
+| Variable | |
+|---|---|
+| `METAMORPHE_USER` | email of the user the tools act as (required when logins are on) |
+| `METAMORPHE_LOG` | `1`: logs to a file (never to stdout) |
+| `DATABASE_URL` / `DB_SCHEMA` | the database (else `packages/shared/db-config.ts`) |
+
+The other settings (page sizes, export sizes, logins) are the ones of
+[packages/core](../core/README.md#configuration).
 
 ## Tools
 
