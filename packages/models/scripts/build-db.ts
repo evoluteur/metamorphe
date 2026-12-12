@@ -10,7 +10,7 @@ import { createRequire } from "module";
 import { models, prepModels } from "./model-manager.ts";
 import { makeDirectoryPath, splash } from "./utils.ts";
 import { FieldType as ft } from "./types.ts";
-import * as data from "../data/all_data.ts";
+import * as data from "../data/all_data.js";
 import { config } from "../config.ts";
 import { fieldIsArray } from "./dico.ts";
 import { FieldType, type FieldDB as Field, type Model } from "./types.ts";

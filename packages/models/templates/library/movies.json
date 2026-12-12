@@ -9,6 +9,7 @@
   {
    "id": "actor",
    "oid": 26,
+   "parent": "movie",
    "active": true,
    "position": 151,
    "world": "collections",
@@ -56,22 +57,6 @@
      "inSearch": true
     }
    ],
-   "collections": [
-    {
-     "id": "movies",
-     "title": "Movies",
-     "object": "movie",
-     "column": "actor_ids",
-     "icon": "movie.svg",
-     "orderBy": "title",
-     "fields": [
-      "title",
-      "year",
-      "director"
-     ]
-    }
-   ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -93,11 +78,28 @@
       "notes"
      ]
     }
-   ]
+   ],
+   "collections": [
+    {
+     "id": "movies",
+     "title": "Movies",
+     "object": "movie",
+     "column": "actor_ids",
+     "icon": "movie.svg",
+     "orderBy": "title",
+     "fields": [
+      "title",
+      "year",
+      "director"
+     ]
+    }
+   ],
+   "pKey": "id"
   },
   {
    "id": "director",
    "oid": 32,
+   "parent": "movie",
    "active": true,
    "position": 152,
    "world": "collections",
@@ -153,22 +155,6 @@
      "inSearch": true
     }
    ],
-   "collections": [
-    {
-     "id": "movies",
-     "title": "Movies",
-     "object": "movie",
-     "column": "director_id",
-     "icon": "movie.svg",
-     "orderBy": "title",
-     "fields": [
-      "title",
-      "year",
-      "actors"
-     ]
-    }
-   ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -191,11 +177,28 @@
       "profile"
      ]
     }
-   ]
+   ],
+   "collections": [
+    {
+     "id": "movies",
+     "title": "Movies",
+     "object": "movie",
+     "column": "director_id",
+     "icon": "movie.svg",
+     "orderBy": "title",
+     "fields": [
+      "title",
+      "year",
+      "actors"
+     ]
+    }
+   ],
+   "pKey": "id"
   },
   {
    "id": "genre",
    "oid": 34,
+   "parent": "movie",
    "active": true,
    "position": 153,
    "world": "collections",
@@ -359,7 +362,6 @@
      "inSearch": true
     }
    ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -403,7 +405,8 @@
       "notes"
      ]
     }
-   ]
+   ],
+   "pKey": "id"
   }
  ],
  "data": {

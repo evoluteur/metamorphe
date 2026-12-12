@@ -14,7 +14,7 @@ import fs from "fs";
 import * as modelsNS from "../models/all_models.ts";
 import * as appsNS from "../models/all_apps.ts";
 import * as templateModelsNS from "../templates/models/index.ts";
-import * as dataNS from "../data/all_data.ts";
+import * as dataNS from "../data/all_data.js";
 import { storedModel } from "./models-mapping.ts";
 import { makeDirectoryPath } from "./utils.ts";
 import { templates, type TemplateDef } from "../templates/templates.ts";

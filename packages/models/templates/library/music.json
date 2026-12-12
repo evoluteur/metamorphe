@@ -19,7 +19,6 @@
    "namePlural": "artists",
    "titleField": "name",
    "defaultViewMany": "cards",
-   "noCharts": true,
    "noStats": true,
    "fields": [
     {
@@ -334,21 +333,6 @@
      "inSearch": true
     }
    ],
-   "collections": [
-    {
-     "id": "playlists",
-     "icon": "playlist.svg",
-     "column": "track_id",
-     "orderBy": "playlist_id",
-     "object": "playlist_track",
-     "fields": [
-      "playlist",
-      "position"
-     ],
-     "title": "Playlists"
-    }
-   ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -368,7 +352,22 @@
       "description"
      ]
     }
-   ]
+   ],
+   "collections": [
+    {
+     "id": "playlists",
+     "icon": "playlist.svg",
+     "column": "track_id",
+     "orderBy": "playlist_id",
+     "object": "playlist_track",
+     "fields": [
+      "playlist",
+      "position"
+     ],
+     "title": "Playlists"
+    }
+   ],
+   "pKey": "id"
   },
   {
    "id": "playlist",
@@ -479,7 +478,6 @@
      "inMany": true
     }
    ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -500,7 +498,8 @@
       }
      ]
     }
-   ]
+   ],
+   "pKey": "id"
   }
  ],
  "data": {

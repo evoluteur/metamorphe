@@ -9,6 +9,7 @@
   {
    "id": "exercise",
    "oid": 42,
+   "parent": "workout",
    "active": true,
    "position": 83,
    "world": "organizer",
@@ -159,26 +160,6 @@
      "inSearch": true
     }
    ],
-   "collections": [
-    {
-     "id": "sets",
-     "title": "History",
-     "object": "workout_set",
-     "column": "exercise_id",
-     "icon": "workout.svg",
-     "orderBy": "workout_id",
-     "order": "desc",
-     "fields": [
-      "workout",
-      "setnum",
-      "reps",
-      "weight",
-      "minutes",
-      "distance"
-     ]
-    }
-   ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -204,7 +185,27 @@
       "notes"
      ]
     }
-   ]
+   ],
+   "collections": [
+    {
+     "id": "sets",
+     "title": "History",
+     "object": "workout_set",
+     "column": "exercise_id",
+     "icon": "workout.svg",
+     "orderBy": "workout_id",
+     "order": "desc",
+     "fields": [
+      "workout",
+      "setnum",
+      "reps",
+      "weight",
+      "minutes",
+      "distance"
+     ]
+    }
+   ],
+   "pKey": "id"
   },
   {
    "id": "workout",
@@ -267,25 +268,6 @@
      "inSearch": true
     }
    ],
-   "collections": [
-    {
-     "id": "sets",
-     "title": "Sets",
-     "object": "workout_set",
-     "column": "workout_id",
-     "icon": "dumbbell.svg",
-     "orderBy": "id",
-     "fields": [
-      "exercise",
-      "setnum",
-      "reps",
-      "weight",
-      "minutes",
-      "distance"
-     ]
-    }
-   ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -311,11 +293,31 @@
       "notes"
      ]
     }
-   ]
+   ],
+   "collections": [
+    {
+     "id": "sets",
+     "title": "Sets",
+     "object": "workout_set",
+     "column": "workout_id",
+     "icon": "dumbbell.svg",
+     "orderBy": "id",
+     "fields": [
+      "exercise",
+      "setnum",
+      "reps",
+      "weight",
+      "minutes",
+      "distance"
+     ]
+    }
+   ],
+   "pKey": "id"
   },
   {
    "id": "workout_set",
    "oid": 41,
+   "parent": "workout",
    "active": true,
    "position": 82,
    "world": "organizer",
@@ -325,7 +327,6 @@
    "name": "set",
    "namePlural": "sets",
    "titleField": "exercise",
-   "parent": "workout",
    "fields": [
     {
      "id": "workout",
@@ -398,7 +399,6 @@
      "maxLength": 500
     }
    ],
-   "pKey": "id",
    "layout": [
     {
      "id": "g1",
@@ -436,7 +436,8 @@
       "notes"
      ]
     }
-   ]
+   ],
+   "pKey": "id"
   }
  ],
  "data": {
