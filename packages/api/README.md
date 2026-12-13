@@ -6,7 +6,7 @@ Part of [Metamorphe](../../README.md). For the setup, see the main README.
 
 @metamorphe/api provides a set of generic model-driven [REST endpoints](#API) for CRUD (Create, Read, Update, Delete) and simple charts on objects of different structures.
 
-![screenshot](./screenshot.png)
+![Server start](./@metamorphe-api.png)
 
 Stack: TypeScript with Node.js, Express, and PostgreSQL.
 
@@ -49,8 +49,6 @@ Configuration options are set in the file [config.ts](config.ts).
 |-------------------|-----------------------------------------|
 | apiPath           | Path for REST API (i.e.: "/api/v1/").   |
 | apiPort           | Port for REST API (i.e.: 2000).         |
-| connectionString  | DB connection string (i.e.: "postgres://evol:love@localhost:5432/evol"). |
-| schema            | DB schema name (i.e.: "morphe").|
 | pageSize          | Number of rows per page in pagination (default = 50).|
 | maxPageSize       | Largest page size a client can request with "pageSize" (default = 1000).|
 | lovSize           | Maximum number of values allowed for form dropdowns (default = 100). |
@@ -63,11 +61,6 @@ Configuration options are set in the file [config.ts](config.ts).
 | logToConsole      | Log SQL and errors to console.|
 | logToFile         | Log SQL and errors to a file. Log files are named like "evol-2019-09-15.log". |
 | apiInfo           | Enables the [discovery](#discovery) endpoints ("GET /": the objects and the urls of their endpoints). Default: `true`. |
-| wTimestamp        | Timestamp columns w/ date of record creation and last update. |
-| wWhoIs            | "Who-is" columns "created_by" and "updated_by", set to the logged-in user when records are created and updated (values sent by clients are ignored). Reading one record also returns the users' names ("created_by_txt", "updated_by_txt"). The tables need these columns: databases created w/ [@metamorphe/models](../models/README.md) have them; for older tables run `ALTER TABLE ... ADD COLUMN created_by integer, ADD COLUMN updated_by integer;`, or set `wWhoIs: false`. Default: `true`. |
-| wVisibility       | "visibility" column of the records: private (only the owner), managed (the owner and editors), or public (everyone). Needs `wWhoIs` (the owner is "created_by"). Default: `true`. |
-| createdDateColumn | Column containing created date (default "created_at"). |
-| updatedDateColumn | Column containing last update date (default "updated_at"). |
 | schemaQueries     | Enables endpoints to query for lists of tables and columns in the database schema. |
 | apiDesigner       | Enables editing models through the API (POST, PUT, DELETE on [/meta/models](#API_Models)). Saving a model can add tables and columns to the database. Default: `true`. |
 | rateLimit         | Maximum number of API requests per IP per 15-minute window. Set to `0` to disable. Default: `500`. |
@@ -82,21 +75,21 @@ Configuration options are set in the file [config.ts](config.ts).
 | auth.cookieName   | Name of the login cookie (optional). |
 | auth.googleClientId | OAuth client ID for "Sign in with Google" (Google Cloud console, "Web application"), or env `GOOGLE_CLIENT_ID`. `null`: no Google login. New users who sign in with Google get the role "viewer". |
 
-The database (`connectionString`, `schema`) and the system columns (`wTimestamp`, `wWhoIs`, `wVisibility`, date columns) are set in [packages/shared/db-config.ts](../shared/db-config.ts), shared with `packages/models`. The other options of `packages/core` (page sizes, logs, auth) can be changed here: the API's values are the ones used.
+The other options of `packages/core` (page sizes, logs, auth) can be changed here: the API's values are the ones used.
 
-Environment variables:
+The database and the system columns are set in [packages/shared/db-config.ts](../shared/db-config.ts), shared with `packages/models` (run `npm run codegen` again after changing them):
 
-| Variable | |
-|---|---|
-| `DATABASE_URL` | Database connection string (instead of `connectionString`). Required. |
-| `DB_SCHEMA` | Schema of the tables (default: "morphe"). |
-| `PORT` | Port of the API (default: 2000). |
-| `NODE_ENV` | "production": login cookies over HTTPS only (`auth.cookieSecure`). |
-| `ANTHROPIC_API_KEY` | Key for the [chat](#chat) w/ Claude (no chat without it). |
-| `CLAUDE_MODEL` | Model of the chat (default: "claude-sonnet-5-5"). |
-| `GOOGLE_CLIENT_ID` | "Sign in with Google" (instead of `auth.googleClientId`). |
-| `GITHUB_TOKEN` | Higher GitHub rate limit when fetching app templates or GitHub files. |
-| `ALLOW_PRIVATE_URLS` | `true` to allow imports from links on the local network (refused by default). |
+| Option            | Description                             |
+|-------------------|-----------------------------------------|
+| connectionString  | DB connection string (i.e.: "postgres://evol:love@localhost:5434/metamorphe"). |
+| schema            | DB schema name (i.e.: "morphe").|
+| wTimestamp        | Timestamp columns w/ date of record creation and last update. |
+| wWhoIs            | "Who-is" columns "created_by" and "updated_by", set to the logged-in user when records are created and updated (values sent by clients are ignored). Reading one record also returns the users' names ("created_by_txt", "updated_by_txt"). The tables need these columns: databases created w/ [@metamorphe/models](../models/README.md) have them; for older tables run `ALTER TABLE ... ADD COLUMN created_by integer, ADD COLUMN updated_by integer;`, or set `wWhoIs: false`. Default: `true`. |
+| wVisibility       | "visibility" column of the records: private (only the owner), managed (the owner and editors), or public (everyone). Needs `wWhoIs` (the owner is "created_by"). Default: `true`. |
+| createdDateColumn | Column containing created date (default "created_at"). |
+| updatedDateColumn | Column containing last update date (default "updated_at"). |
+
+Environment variables (`DATABASE_URL`, `PORT`, `ANTHROPIC_API_KEY`, `GOOGLE_CLIENT_ID`...): see [Configuration](../../README.md#configuration) in the main README.
 
 <a name="Models"></a>
 ## Models
@@ -104,9 +97,9 @@ Environment variables:
 To be accessible by the REST API, each database table must be described in a model.
 Models contain the name of the driving table and the list of fields/columns present in the API.
 
-Models are stored in the database as JSON (one document per model in the table "evol_model", and every saved version in "evol_model_history"). They are loaded when the server starts, and can be edited through the [Models API](#API_Models), in the Designer of the UI, or by Claude (chat and MCP). Changes apply right away, without restarting the server.
+The server loads the models from the database when it starts. They can be edited through the [Models API](#API_Models), in the Designer of the UI, or by Claude (chat and MCP), and changes apply right away, without restarting the server.
 
-The models are written in [@metamorphe/models](../models/README.md), which generates the SQL to store them in the database. The properties of objects, fields and collections are described in [METAMODEL.md](../../METAMODEL.md).
+The properties of objects, fields and collections, and where models are stored, are described in [METAMODEL.md](../../METAMODEL.md).
 
 <a name="API"></a>
 ## REST API

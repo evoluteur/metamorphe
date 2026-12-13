@@ -109,7 +109,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [METAMODEL.md](METAMODEL.md).
 - **Personal information** (`pii` on a field): values are anonymized before
   they are sent to the UI (`J*** D***`).
 - **Users and roles** (viewer, editor, designer, admin), and record **visibility**:
-  *private* (you and admins), *team* (also editors), *public* (everyone can
+  *private* (you and admins), *managed* (also editors), *public* (everyone can
   see it; editors can change it).
 
 ## Packages
@@ -196,11 +196,7 @@ npm run codegen      # SQL in packages/models/dist/sql/
 npm run db:create    # runs it (the latest file of each step), stops at the first error
 ```
 
-The scripts are, in order: `001_create_db` (demo tables), `002_seed_data`
-(demo data), `003_create_models` (tables for the models), `004_seed_models`
-(the models), `005_create_evol` (sessions, and the rules of the users: roles,
-unique emails). The table of the users comes from the model `user`, only used
-to generate it (`onlyDB`).
+What each script does: see [packages/models](packages/models/README.md#database).
 
 **Existing database:** to update it, run `npm run db:migrate` (the scripts of
 `packages/models/sql/`, `006_…` and after, in order; they can be run again),
@@ -215,9 +211,8 @@ npm run user:add -- you@example.com admin
 npm run user:add -- you@example.com admin --name="Your Name" --password=a-long-password
 ```
 
-The password is shown once. Roles: `viewer` (read), `editor` (+ edit
-records), `designer` (+ edit models: Designer, templates, imports), `admin`
-(+ users, admin apps, mass update).
+The password is shown once. Roles: see
+[Users and Login](packages/api/README.md#Auth).
 
 #### Sign in with Google (optional)
 
@@ -258,30 +253,23 @@ ANTHROPIC_API_KEY=sk-ant-...
 Or set it in the environment of the API: `ANTHROPIC_API_KEY=sk-ant-... npm run start:api`.
 
 Then click the chat button at the bottom right. Claude answers as the logged-in user (its
-role, the records it can see). The model is `chat.model` in
-`packages/api/config.ts` (or env `CLAUDE_MODEL`).
+role, the records it can see). Chat settings: `chat` in
+[packages/api](packages/api/README.md#Configuration).
 
 ### 6. Claude (MCP)
 
 The MCP server lets Claude (desktop, Claude Code, any MCP client) read and
 change your data, and create apps. It acts as one of your users (its role
-and what it can see), and changes are only proposed until you agree. In the
-Claude desktop config (`claude_desktop_config.json`):
+and what it can see), and changes are only proposed until you agree.
 
-```json
-{
-  "mcpServers": {
-    "metamorphe": {
-      "command": "node",
-      "args": ["/path/to/metamorphe/packages/mcp/src/server.ts"],
-      "env": { "METAMORPHE_USER": "you@example.com" }
-    }
-  }
-}
+For Claude Code:
+
+```bash
+claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -- node /path/to/metamorphe/packages/mcp/src/server.ts
 ```
 
-Or for Claude Code: `claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -- node /path/to/metamorphe/packages/mcp/src/server.ts`.
-See [packages/mcp/README.md](packages/mcp/README.md) for the tools.
+For Claude desktop and the list of tools, see
+[packages/mcp](packages/mcp/README.md).
 
 ## REST API
 
@@ -331,7 +319,7 @@ Environment variables (the settings in the files are used without them):
 | `PORT` | api | port of the API (default 2000) |
 | `NODE_ENV` | api | "production": login cookies over HTTPS only |
 | `ANTHROPIC_API_KEY` | api | chat w/ Claude in the app |
-| `CLAUDE_MODEL` | api | model of the chat |
+| `CLAUDE_MODEL` | api | model of the chat (default `claude-sonnet-5-5`) |
 | `GOOGLE_CLIENT_ID` | api | "Sign in with Google" |
 | `GITHUB_TOKEN` | api | higher GitHub rate limit (app templates, GitHub files) |
 | `ALLOW_PRIVATE_URLS` | api | `true`: imports from links on the local network |
@@ -366,78 +354,29 @@ A script of one package: `npm run <script> -w @metamorphe/<package>`
 
 ## UI
 
-Each object can be displayed in many ways. There are sets of views for many records (List, Cards), for one record (Edit, Browse), for a handful of records (Compare).
+Each object gets views for one record (Browse, Edit), for many records
+(List, Cards, Mass update) and for analytics (Graph, Charts, Stats), plus an
+Overview and its Activity.
 
-### Views for One record
-
-**Browse**: one record, read only, w/ its sub-lists (ex: the deals of a
-company), comments, tags and the favorite star.
-
-![Browse](assets/screenshots/one-browse.png)
-
-**Edit**: one record in a form generated from its model (panels, required
-fields, lists of values, links to other objects), checked before saving.
+**Edit**: one record in a form generated from its model.
 
 ![Edit](assets/screenshots/one-edit.png)
 
-### Views for Many records
-
-**List**: the records in a table, sorted by any column, w/ search, filters
-and saved selections. Check rows to handpick, delete or compare them.
+**List**: the records in a table, w/ search, filters and saved selections.
 
 ![List](assets/screenshots/many-list.png)
 
-**Cards**: the same records as cards (title, main fields, image), w/ the
-same search, filters and checkboxes as the List.
-
-![Cards](assets/screenshots/many-cards.png)
-
-**Mass Update**: change one or more fields of many records at once (the
-ones of the current filters). Admins only.
-
-![Mass Update](assets/screenshots/many-massupdate.png)
-
-### Views for Analytics
-
-**Graph**: one chart (bars, pie or table) of a field, optionally split by a
-second field. It can be added to a dashboard.
-
-![Graph](assets/screenshots/analytics-graph.png)
-
-**Charts**: a chart for each field that can be grouped (lists of values,
-yes/no, numbers...). Click a bar or a slice for its records.
+**Charts**: a chart for each field that can be grouped. Click a bar or a
+slice for its records.
 
 ![Charts](assets/screenshots/analytics-charts.png)
-
-**Stats**: the numbers of each field (count, min, max, average, total),
-for all the records or the filtered ones.
-
-![Stats](assets/screenshots/analytics-stats.png)
-
-**Overview**: the home page of an object: links to its views, a search,
-its selections and handpicked lists, its activity and a chart.
-
-![Overview](assets/screenshots/comfort-overview.png)
-
-**Activity**: the records of the object most viewed and last viewed.
-
-![Activity](assets/screenshots/comfort-activity.png)
-
-### API  
-
-**Server start**
-
-![API start](packages/api/@metamorphe-api.png)
 
 **API docs** (OpenAPI / Swagger, generated from the models)
 
 ![API docs](packages/api/screenshot-swagger.png)
 
-![API docs - try it](packages/api/screenshot-swagger-try.png)
-
-### Models ([evolutility-models](https://github.com/evoluteur/evolutility-models))
-
-No screenshots: models are code (see [METAMODEL.md](METAMODEL.md)).
+All the views, w/ their screenshots: [packages/ui](packages/ui/README.md#Views).
+The API: [packages/api](packages/api/README.md#APIDocs).
 
 ## About Evolutility
 

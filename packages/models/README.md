@@ -96,11 +96,9 @@ npm run models:pull -w @metamorphe/models -- todo contact
 
 Changed models are written in their file, and new models in "models/{world}/{id}.ts" (added to "models/all_models.ts"). Models only in the files are left alone. The files are written in the form stored in the database, so the SQL generated next is the same as the database (running it again changes nothing).
 
-The database is set in "packages/shared/db-config.ts" ("connectionString", shared with the API) or with the environment variable `DATABASE_URL`. The schema can be set with `DB_SCHEMA`.
-
 ### Configuration
 
-[config.ts](config.ts) has the settings of the SQL generation: `logToConsole`, `logToFile`, and `customFields` (custom fields in a JSON column). The database and the system columns (`wTimestamp`, `wWhoIs`, `wVisibility`, names of the date columns) are in "packages/shared/db-config.ts", shared with the API: run `npm run codegen` again after changing them.
+[config.ts](config.ts) has the settings of the SQL generation: `logToConsole`, `logToFile`, and `customFields` (custom fields in a JSON column). The database and the system columns are in "packages/shared/db-config.ts" (see [Configuration](../../README.md#configuration) in the main README).
 
 Note: Models are stored in full (UI and DB properties). The UI and the API ignore what they do not need.
 

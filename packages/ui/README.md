@@ -228,13 +228,13 @@ Route: "/{entity}/activity"
 Each model describes an object and its list of fields. A single model is used for all views (Browse, Edit, List, Cards...).
 All fields are present in the Edit and Browse views. Fields can be flagged with "inMany" to be included in the List and Cards views, or "noCharts" and "noStats" to be excluded from the Charts or Stats views.
 
-Models are stored in the database (as JSON) and the UI gets them from the API when it starts. They are written in [@metamorphe/models](../models/README.md) and can be edited in the app with the [Designer](#Designer), or by Claude. Only models flagged as "active" are listed in the menus.
+The UI gets the models from the API when it starts. Only models flagged as "active" are listed in the menus. They can be edited in the app with the [Designer](#Designer), or by Claude.
 
-The properties of objects, fields, layout and collections are described in [METAMODEL.md](../../METAMODEL.md).
+The properties of objects, fields, layout and collections, and where models are stored, are described in [METAMODEL.md](../../METAMODEL.md).
 
 ## Chat
 
-"Chat" in the side bar ("/chat"): ask Claude about your data, change it, or create apps. Claude uses the same tools as the MCP server, as the logged-in user. Answers link to the records; the tools Claude used can be opened (with the data of a chart as bars). Changes are proposed first: "Confirm" or "Cancel". The conversation stays in the browser (session) until "New chat". Needs `ANTHROPIC_API_KEY` on the server.
+The chat button at the bottom right opens a panel on the right (docked or floating), which stays open while you navigate. The chat also has its own page ("/chat"). Ask Claude about your data, change it, or create apps. Claude uses the same tools as the MCP server, as the logged-in user. Answers link to the records; the tools Claude used can be opened (with the data of a chart as bars). Changes are proposed first: "Confirm" or "Cancel". The conversation stays in the browser (session) until "New chat". Needs `ANTHROPIC_API_KEY` on the server.
 
 Code: [/src/pages/Chat/Chat.tsx](src/pages/Chat/Chat.tsx)
 
@@ -269,12 +269,7 @@ The side bar groups the apps by section (the "world" of their model). For admins
 
 When the server requires a login, the app shows a login page first, then loads the models. The user and a "Log out" button are shown in the top bar. When the session expires, the login page is shown again. After a successful login, the browser offers to save the password (Chrome and Edge are told explicitly, w/ the Credential Management API, which needs HTTPS or localhost).
 
-Users have a role (see [Users and Login](../api/README.md#Auth) in the API documentation):
-
-- viewer: read records,
-- editor: also add, edit, and delete records,
-- designer: also edit models (Designer, templates, imports),
-- admin: also users, the admin apps and mass update.
+Users have a role: viewer, editor, designer or admin (see [Users and Login](../api/README.md#Auth) for what each can do).
 
 Actions the role can't do are hidden (the server refuses them anyway): viewers don't see the links to add, edit, or delete records (and the Edit view opens as Browse); the Designer is for designers and admins, the Users screen for admins.
 
