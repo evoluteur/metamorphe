@@ -3,8 +3,7 @@
 Model-driven CRUD UI: React 19 + TypeScript + Vite. Every view (List, Cards,
 Browse, Edit, Charts, Stats) is generated at runtime from a **model** — no
 per-entity components. It is the client of the REST API served by
-[evolutility-server-node](https://github.com/evoluteur/evolutility-server-node)
-(sibling package: `packages/api`).
+the sibling package `packages/api`.
 
 ## Commands
 
