@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: /views/many/Cards.tsx
+// @metamorphe/ui :: /views/many/Cards.tsx
 
 // Cards view to display a collection as a set of Cards.
 // Each card has the menu (⋮) of the rows of the List view: edit (side
 // panel), handpick, delete; and a checkbox, as the rows of the List view
 // (actions on the cards checked in a bar at the bottom).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useMemo } from "react";

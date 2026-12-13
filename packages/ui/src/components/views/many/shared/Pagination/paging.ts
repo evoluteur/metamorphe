@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /views/many/shared/Pagination/paging.ts
+// @metamorphe/ui :: /views/many/shared/Pagination/paging.ts
 
 // Pages of the views of many records (List, Cards, custom views): page of a
 // click on the pagination, query w/ the page, range of the page.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { i18n_msg } from "i18n/i18n";

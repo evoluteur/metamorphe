@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: pages/Dashboards/Dashboard.tsx
+// @metamorphe/ui :: pages/Dashboards/Dashboard.tsx
 // One dashboard (record of "dashboard", table "evol_dashboard"): its graphs
 // (records of "dashboard_graph") side by side, in its number of columns,
 // each graph w/ its width (in columns), type and filters.
@@ -12,7 +12,7 @@
 // be edited inline, and lets them be moved (drag and drop) and resized (drag
 // their right edge, by column). The changes are kept as a draft until Save
 // (Cancel: dropped).
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import {

@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: /field/edit/FieldJsonEdit.tsx
+// @metamorphe/ui :: /field/edit/FieldJsonEdit.tsx
 
 // Edits a field of type "json":
 // - JSON5 in the code editor (CodeMirror, loaded only when needed), checked
 //   against the JSON Schema of the field if it has one
 // - w/ a JSON Schema: a form generated from it, and a toggle Form / JSON
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { lazy, Suspense, useState } from "react";

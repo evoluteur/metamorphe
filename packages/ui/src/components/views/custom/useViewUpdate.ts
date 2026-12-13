@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/custom/useViewUpdate.ts
+// @metamorphe/ui :: /views/custom/useViewUpdate.ts
 
 // Changes asked by a custom view (evol.update): only the records it shows,
 // only the fields of the model it can change, checked as in Edit, then saved
 // at once (the API checks again: roles, validation, visibility).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useCallback } from "react";

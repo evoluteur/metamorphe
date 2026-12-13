@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /field/edit/FieldSlider.tsx
+// @metamorphe/ui :: /field/edit/FieldSlider.tsx
 
 // Number between min and max as a slider (fields w/ widget "slider"), w/ its
 // value beside it and the min and max below it. An empty value is shown

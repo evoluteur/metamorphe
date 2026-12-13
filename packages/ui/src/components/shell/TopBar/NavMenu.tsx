@@ -2,7 +2,7 @@
 // (worlds) -> their objects -> a row of their views (List, Cards, Graph,
 // Dashboard, Stats, Mass update) and "+" (new record), then the Favorites,
 // Selections and Handpicked of the object (-> their items)
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useNavigate } from "react-router-dom";

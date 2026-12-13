@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: pages/Dashboards/dashboardLayout.ts
+// @metamorphe/ui :: pages/Dashboards/dashboardLayout.ts
 // Layout of a dashboard in setup mode: order of its graphs (drag and drop)
 // and their widths (in columns, drag their right edge), and the changes to
 // save in their records ("position" and "width" of "dashboard_graph").

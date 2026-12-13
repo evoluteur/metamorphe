@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/many/shared/SelectionBar/useFavoriteSelection.ts
+// @metamorphe/ui :: /views/many/shared/SelectionBar/useFavoriteSelection.ts
 
 // Star of the SelectionBar: adds the rows checked to the favorites of the
 // user, or removes them when they all are. Only when the list tells which

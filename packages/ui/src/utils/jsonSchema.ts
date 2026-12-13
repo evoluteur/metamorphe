@@ -1,12 +1,12 @@
 /*
-  Evolutility-UI-React :: utils/jsonSchema.ts
+  @metamorphe/ui :: utils/jsonSchema.ts
 
   Form generated from the JSON Schema of a field of type "json": each property
   of the schema becomes a field (like the fields of a model in the Edit view).
   Nested objects are nested forms, arrays of simple values are fields w/ many
   values, other arrays are edited as JSON.
 
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
   (c) 2026 Olivier Giulieri
 */
 

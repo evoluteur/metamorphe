@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/Charts/ChartTable.tsx
+// @metamorphe/ui :: /views/Charts/ChartTable.tsx
 
 // Shows a table with the chart data
 

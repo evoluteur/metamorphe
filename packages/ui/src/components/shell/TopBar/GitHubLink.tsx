@@ -1,7 +1,7 @@
 const GitHubLink = () => (
   <a
     className="github"
-    href="https://github.com/evoluteur/evolutility-ui-react"
+    href="https://github.com/evoluteur/metamorphe"
     target="gh"
     rel="noopener noreferrer"
     aria-label="GitHub"

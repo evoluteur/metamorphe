@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/csv.ts
+// @metamorphe/ui :: utils/csv.ts
 
 // Reads CSV text (RFC 4180: quoted values w/ commas, line breaks and "" quotes).
 // The separator (comma, semicolon, tab or pipe) is detected from the first line.

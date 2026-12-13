@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /field/edit/FieldArrayEdit.tsx
+// @metamorphe/ui :: /field/edit/FieldArrayEdit.tsx
 
 // Edits a field w/ many values (isArray): one input per value, plus add/remove.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { memo, useCallback, useMemo } from "react";

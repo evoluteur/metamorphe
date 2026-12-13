@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/jsonData.ts
+// @metamorphe/ui :: utils/jsonData.ts
 
 // Reads a JSON (or JSON5) file of records as rows and columns, like a CSV
 // file (see utils/csv.ts), for the import page.

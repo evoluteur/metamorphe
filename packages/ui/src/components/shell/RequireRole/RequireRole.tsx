@@ -1,6 +1,6 @@
-// Evolutility-UI-React :: shell/RequireRole/RequireRole.tsx
+// @metamorphe/ui :: shell/RequireRole/RequireRole.tsx
 // Shows its content only to users w/ the role needed (the server checks too).
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import type { ReactNode } from "react";

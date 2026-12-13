@@ -1,10 +1,10 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /*
-	Evolutility-UI-React :: /views/many.tsx
+	@metamorphe/ui :: /views/many.tsx
 
 	Super-class for most Views for Many (List, Cards but not Charts).
 
-	https://github.com/evoluteur/evolutility-ui-react
+	https://github.com/evoluteur/metamorphe
 	(c) 2026 Olivier Giulieri
 */
 

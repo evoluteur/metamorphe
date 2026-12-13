@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /views/many/shared/FiltersBar/FiltersBar.tsx
+// @metamorphe/ui :: /views/many/shared/FiltersBar/FiltersBar.tsx
 
 // Filters bar for the List and Cards views: search box, one chip per filter,
 // and a form to add or edit filters. Filters are kept in the URL.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import {

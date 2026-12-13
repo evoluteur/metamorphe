@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/handful/compare/Compare.tsx
+// @metamorphe/ui :: /views/handful/compare/Compare.tsx
 
 // Compare view: a few records side by side (url "compare?ids=1,2,3"), a
 // column per record and a row per field (and the favorite of the user, and
@@ -9,7 +9,7 @@
 // show all their values (the one of the record in bold). Below the table, a
 // graph of the records for a number field picked in a dropdown.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";

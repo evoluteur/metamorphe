@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /views/many/List.tsx
+// @metamorphe/ui :: /views/many/List.tsx
 
 // List view to display a collection as a list (table w/ sorting and paging).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useMemo, type MouseEvent, type ReactNode } from "react";

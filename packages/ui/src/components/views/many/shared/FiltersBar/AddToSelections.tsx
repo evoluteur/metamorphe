@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/many/shared/FiltersBar/AddToSelections.tsx
+// @metamorphe/ui :: /views/many/shared/FiltersBar/AddToSelections.tsx
 
 // Right panel "Add to selection" of the filters bar: saves the current
 // filters, search and sort of a list as a selection (model "selection"),
 // w/ a name and a description.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useState, type FormEvent } from "react";

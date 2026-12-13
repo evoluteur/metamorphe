@@ -1,7 +1,7 @@
-// Evolutility-UI-React :: pages/Users/Users.tsx
+// @metamorphe/ui :: pages/Users/Users.tsx
 // Users management (admin role): list, create, change role or status,
 // new password, delete.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useState, type FormEvent } from "react";

@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /field/edit/FieldLovChecks.tsx
+// @metamorphe/ui :: /field/edit/FieldLovChecks.tsx
 
 // Edits a list of values w/ many values (lov w/ isArray, w/o object, ex:
 // the genres of a movie): a checkbox per value of its list.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { memo } from "react";

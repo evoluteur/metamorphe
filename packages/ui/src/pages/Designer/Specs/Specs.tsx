@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: pages/Designer/Specs/Specs.tsx
+// @metamorphe/ui :: pages/Designer/Specs/Specs.tsx
 
 // Specifications: documentation of the models and of the database, generated
 // from the stored models (tables, columns, types, lists of values, links
 // between objects). Links to the OpenAPI spec (the REST API) and to the
 // Relationships graph. Printable (or saved as a PDF from the browser).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { isHiddenWorld } from "components/shell/SideBar/appMenus";

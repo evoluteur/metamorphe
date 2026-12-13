@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: pages/Dashboards/AddToDashboard.tsx
+// @metamorphe/ui :: pages/Dashboards/AddToDashboard.tsx
 // Ellipsis menu (⋮) of the page "Graph" (editors): "Add to Dashboard" w/ a
 // sub-menu of the dashboards; a click adds the graph (object, field, type, filters) to one,
 // as a record of "dashboard_graph" (its last graph). Also for the network of
 // an app (w/o filters). "New dashboard..." opens
 // a right panel (name, description): the dashboard is created w/ the graph.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useState, type FormEvent } from "react";

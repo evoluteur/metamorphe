@@ -1,5 +1,5 @@
-// Evolutility-UI-React :: pages/Designer/designerUtils.ts
-// https://github.com/evoluteur/evolutility-ui-react
+// @metamorphe/ui :: pages/Designer/designerUtils.ts
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import JSON5 from "json5";

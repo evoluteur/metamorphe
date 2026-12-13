@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /ui/Panel.tsx
+// @metamorphe/ui :: /ui/Panel.tsx
 
 // Panel to group fields in views Edit and Browse (styled w/ Bootstrap).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useState, type HTMLAttributes, type ReactNode } from "react";

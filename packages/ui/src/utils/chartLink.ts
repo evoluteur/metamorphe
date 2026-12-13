@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/chartLink.ts
+// @metamorphe/ui :: utils/chartLink.ts
 // Drill-through of the charts: the records of a value of a chart (bar,
 // slice of a pie, row of a table), w/ the filters and search of the chart.
 // (c) 2026 Olivier Giulieri

@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/many/shared/FilterPopup/FilterPopup.tsx
+// @metamorphe/ui :: /views/many/shared/FilterPopup/FilterPopup.tsx
 
 // Popup to filter the List and Cards views, on 2 columns:
 // - the fields (as in the Stats view), w/ a mark on the ones filtered
@@ -8,7 +8,7 @@
 // and at the bottom of the fields: "Save filters as selection" (w/ filters)
 // The filters are in the url (see utils/advancedFilter.ts).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { Fragment, useEffect, useRef, useState } from "react";

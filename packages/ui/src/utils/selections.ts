@@ -1,5 +1,5 @@
 /*
-  Evolutility-UI-React :: utils/selections.ts
+  @metamorphe/ui :: utils/selections.ts
 
   Several selections (saved filters) applied to a list, w/ AND or OR:
   - AND: their filters together (a field in several: the last one wins)
@@ -8,7 +8,7 @@
   The selections applied are in the url ("_sel": their ids, "_selop": "and"
   or "or"), the API ignores them.
 
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
   (c) 2026 Olivier Giulieri
 */
 

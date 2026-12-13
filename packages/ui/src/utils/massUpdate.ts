@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: utils/massUpdate.ts
+// @metamorphe/ui :: utils/massUpdate.ts
 
 // Operations of the Mass update view, by field type (as supported by the
 // API end-point POST /:entity/massupdate).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { fieldTypes as ft, fieldIsArray } from "utils/dico";

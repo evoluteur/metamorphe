@@ -1,10 +1,10 @@
 /*
-  Evolutility-UI-React :: utils/width.ts
+  @metamorphe/ui :: utils/width.ts
 
   Width of the fields and panels (groups) of a model: columns of a grid of
   12, from 1 to 12 (default: 12, the whole width).
 
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
   (c) 2026 Olivier Giulieri
 */
 

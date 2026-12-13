@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /views/many/shared/FiltersBar/FilterForm.tsx
+// @metamorphe/ui :: /views/many/shared/FiltersBar/FilterForm.tsx
 
 // Form to add or edit one filter (field, condition, value). A few
 // conditions: option buttons, more: a dropdown.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { Fragment, useState, type FormEvent } from "react";

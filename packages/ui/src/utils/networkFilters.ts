@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/networkFilters.ts
+// @metamorphe/ui :: utils/networkFilters.ts
 
 // Filters of the Network page, kept in the url w/ the world:
 // - search: in all the objects

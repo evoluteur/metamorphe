@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: views/one/shared/TabbedGroups/TabbedGroups.tsx
+// @metamorphe/ui :: views/one/shared/TabbedGroups/TabbedGroups.tsx
 // Panels of the Edit and Browse views, in tabs when the model has groups of
 // type "tab" (see utils/tabs.ts). The panes of the tabs not shown are
 // hidden (not removed): the fields keep their values.

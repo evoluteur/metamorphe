@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: pages/Import/Import.tsx
+// @metamorphe/ui :: pages/Import/Import.tsx
 // Import a CSV or JSON file: creates an object (model + table) from its
 // columns (JSON: the keys of its records) and adds its rows as records
 // (admin role). The format is detected from the file (name or content).
 // w/ source "sheet": the same from a link (Google Sheet, CSV or JSON), read
 // by the server; "Keep in sync" saves the link in the model (model.source)
 // to refresh the records later ("Fetch from ...").
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useMemo, useState, type DragEvent } from "react";

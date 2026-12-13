@@ -4,7 +4,7 @@
 // list. For a record (Browse, Edit, a row of a list or of a collection) or
 // several (the rows checked in a list). The value added is the record, or
 // its field "from" (ex: the track of a playlist track).
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";

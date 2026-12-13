@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/analytics/Network/NetworkFilters.tsx
+// @metamorphe/ui :: /views/analytics/Network/NetworkFilters.tsx
 
 // Filters of the Network page (like the filters bar of List and Cards):
 // a search in all the objects, a chip per object to show or hide it, and
 // filters on the fields of the objects (same form as in the List view).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useMemo, useState, type FormEvent } from "react";

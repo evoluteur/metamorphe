@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: utils/moMa.ts
+// @metamorphe/ui :: utils/moMa.ts
 
 // Models manager: holds the models used by all views.
 // Models come from the server (stored in its database) at startup, and can be
 // edited in the app (see pages/Designer).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useSyncExternalStore } from "react";

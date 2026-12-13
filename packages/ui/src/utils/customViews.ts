@@ -1,5 +1,5 @@
 /*
-  Evolutility-UI-React :: utils/customViews.ts
+  @metamorphe/ui :: utils/customViews.ts
 
   Custom views (model "view", table "evol_view"): html, css and js
   generated for the records of an object, run in a sandboxed iframe (no

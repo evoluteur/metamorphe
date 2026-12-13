@@ -4,7 +4,7 @@
 > are built. Planned: streaming answers, chat history.
 
 Metamorphe — **your database, any AI, any shape** — is the next
-generation of [Evolutility](https://github.com/evoluteur): one monorepo where
+generation of [Evolutility](https://github.com/evolutility-ui-react): one monorepo where
 **models** (metadata) generate every interface — a REST API, an MCP server, a
 React UI, and a chat with Claude.
 
@@ -111,4 +111,3 @@ The same MCP server also works from Claude desktop, Claude Code, or any MCP clie
 - Monorepo tool: plain workspaces vs Turborepo / Nx.
 - MCP transport: stdio (local) and/or HTTP (remote, for the in-app chat).
 - Chat history: stored in DB per user, or not at all.
-- Migration path from the three Evolutility repos (git history kept or not).

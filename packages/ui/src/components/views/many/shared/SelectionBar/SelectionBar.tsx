@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/many/shared/SelectionBar.tsx
+// @metamorphe/ui :: /views/many/shared/SelectionBar.tsx
 
 // Floating bar at the bottom of the page when rows are checked (List view):
 // the number of rows, "Favorite" (star), "Handpick" (sub-menu of the handpicks), the "addTo"
@@ -6,7 +6,7 @@
 // (same actions as the menu of a row), "Compare" (2 to 5 rows), the custom
 // views of a few records (2 to 10 rows), and "x" to clear the selection.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import ActionMenu, {

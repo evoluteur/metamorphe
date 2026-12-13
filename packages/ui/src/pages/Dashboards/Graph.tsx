@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: pages/Dashboards/Graph.tsx
+// @metamorphe/ui :: pages/Dashboards/Graph.tsx
 // Page "Graph" of the Dashboards section (everyone): pick a world (app), an
 // object of it and a field to chart, and see the graph (its toggle switches
 // between Bars, Pie and Table), w/ filters and search like the List view.
@@ -6,7 +6,7 @@
 // /dashboards/graph/{world}/{object}/{field}?{filters} ("-": no world).
 // View "Graph" of an object (w/ "entity"): the same, for this object only
 // (no app and object choices): /{evoPath}/{object}/graph/{field}?{filters}.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useMemo, useState } from "react";

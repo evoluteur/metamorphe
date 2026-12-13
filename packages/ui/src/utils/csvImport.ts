@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/csvImport.ts
+// @metamorphe/ui :: utils/csvImport.ts
 
 // Builds a model (object and fields) from the content of a CSV (or JSON)
 // file and converts its rows into records of this model.

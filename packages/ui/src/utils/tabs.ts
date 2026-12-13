@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/tabs.ts
+// @metamorphe/ui :: utils/tabs.ts
 // Tabs of the groups of a model: a group of type "tab" starts a tab, the
 // panels after it (until the next tab) are in it; the panels before the
 // first tab are above the tabs. Tabs w/o panels are not shown.

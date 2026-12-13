@@ -1,12 +1,12 @@
 /*
-  Evolutility-UI-React :: utils/layout.ts
+  @metamorphe/ui :: utils/layout.ts
 
   Layout of the Browse and Edit views (panels and tabs, fields order in the
   panels, fields width), prepared from the model ("layout") and edited in
   "Edit layout" mode, then saved in the model.
   Fields and panels are on a grid of 12 columns (width: 1 to 12).
 
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
   (c) 2026 Olivier Giulieri
 */
 

@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/one/shared/FormGroups/FormGroups.tsx
+// @metamorphe/ui :: /views/one/shared/FormGroups/FormGroups.tsx
 
 // Panels of fields of the Browse and Edit views (layout of the model).
 // In "Edit layout" mode (url "?layout=1"), fields are shown on a grid of 12
@@ -6,7 +6,7 @@
 // resized (drag their right edge, by column), then the layout is saved in the
 // model (admins).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import {

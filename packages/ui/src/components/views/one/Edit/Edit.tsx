@@ -1,9 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-// Evolutility-UI-React :: /views/one/Edit.tsx
+// @metamorphe/ui :: /views/one/Edit.tsx
 
 // View to add or update one record at a time.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------

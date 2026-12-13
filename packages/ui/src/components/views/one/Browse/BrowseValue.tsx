@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/one/Browse/BrowseValue.tsx
+// @metamorphe/ui :: /views/one/Browse/BrowseValue.tsx
 
 // Value of a field in the Browse view: links show their domain, booleans
 // "Yes" or "No", long text as paragraphs; the others as in the other views.

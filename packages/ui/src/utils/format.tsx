@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: format.tsx
+// @metamorphe/ui :: format.tsx
 
 // Helpers for string, numbers, and date formats
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import dayjs from "dayjs";

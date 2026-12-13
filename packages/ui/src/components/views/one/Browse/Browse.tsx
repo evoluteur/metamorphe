@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: /views/one/Browse.tsx
+// @metamorphe/ui :: /views/one/Browse.tsx
 
 // Read-only view to browse one record. Same panels as the Edit view (layout,
 // widths, order of the fields); all fields are shown, even empty ones.
 // The editing actions are in the header (pencil and menu).
 // In "Edit layout" mode: the panels of the form.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------

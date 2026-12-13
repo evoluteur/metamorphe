@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/Charts/ChartDrill.tsx
+// @metamorphe/ui :: /views/Charts/ChartDrill.tsx
 // Drill-through of a chart: a floating panel at the bottom of the page w/
 // the records of the value clicked (bar or slice), w/ the filters and search
 // of the chart. Its header links to the List w/ the same filters.

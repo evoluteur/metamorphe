@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/handful/compare/CompareChart.tsx
+// @metamorphe/ui :: /views/handful/compare/CompareChart.tsx
 
 // Graph below the table of the Compare view: a field picked in a dropdown
 // (numbers, and the number of records of each collection, of comments), a

@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /field/edit/FieldJsonForm.tsx
+// @metamorphe/ui :: /field/edit/FieldJsonForm.tsx
 
 // Value of a field of type "json" w/ a JSON Schema: a form generated from the
 // properties of the schema (one field per property, nested forms for objects).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useMemo } from "react";

@@ -1,6 +1,6 @@
 /*
   Model for tests (the app gets its models from the server).
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
 */
 
 import type { ModelInput } from "types/model";

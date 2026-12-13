@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: pages/Designer/shared/ModelsPicker.tsx
+// @metamorphe/ui :: pages/Designer/shared/ModelsPicker.tsx
 
 // Checkboxes of the objects, by section (world), w/ a checkbox per section
 // and "All" / "None": the OpenAPI spec, and the exports of the Designer.

@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /views/one/Card.tsx
+// @metamorphe/ui :: /views/one/Card.tsx
 
 // Single card (usually part of a set of Cards)
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { memo, type ReactNode } from "react";

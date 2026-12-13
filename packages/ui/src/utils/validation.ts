@@ -1,6 +1,6 @@
-// Evolutility-UI-React :: utils/validation.ts
+// @metamorphe/ui :: utils/validation.ts
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 // TODO: use Yup instead of this code

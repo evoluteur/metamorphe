@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/googleSheet.ts
+// @metamorphe/ui :: utils/googleSheet.ts
 
 // Link of a Google Sheet -> url of its content as CSV (Google Visualization
 // API, which can be read from the browser). The sheet must be shared as

@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /field/FieldElemEdit.tsx
+// @metamorphe/ui :: /field/FieldElemEdit.tsx
 
 // Model-driven field (possible types specified in dico.fieldTypes).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { memo, type ReactNode } from "react";

@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /views/many/MassUpdate/ChangeRow.tsx
+// @metamorphe/ui :: /views/many/MassUpdate/ChangeRow.tsx
 
 // One change of the Mass update form: field, operation and value.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { i18n_massUpdate as i18n } from "i18n/i18n";

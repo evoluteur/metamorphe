@@ -1,4 +1,6 @@
-/* Evolutility config options */
+/*
+    @metamorphe/ui :: config options
+*/
 
 interface Config {
   // - Path to the REST API

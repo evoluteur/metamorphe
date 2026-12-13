@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /views/custom/useHandfulViews.ts
+// @metamorphe/ui :: /views/custom/useHandfulViews.ts
 
 // Custom views of a few records (Handful, model "view") for the rows checked
 // in a list: items of the menu "Views" of the selection bar (2 to 10 rows).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useCallback } from "react";

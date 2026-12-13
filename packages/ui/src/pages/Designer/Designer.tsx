@@ -119,7 +119,6 @@ const Designer = () => {
               <span>{i18n.importSheet}</span>
             </Link>
           </li>
-          <li className="mm-v-separator" />
           <li>
             <Link to="/designer/map-table">
               <img className="e-icon" src={pixPath + "db-table.svg"} alt="" />

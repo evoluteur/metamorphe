@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /views/many/Stats.tsx
+// @metamorphe/ui :: /views/many/Stats.tsx
 
 // Stats view to display records count, and other aggregations
 // like min, max, average... for numeric fields
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------

@@ -1,7 +1,7 @@
-// Evolutility-UI-React :: pages/Admin/Admin.tsx
+// @metamorphe/ui :: pages/Admin/Admin.tsx
 // Home page of the Admin section (admins): links to its pages, w/ the same
 // icons as in the left nav bar.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect } from "react";

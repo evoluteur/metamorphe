@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: utils/network.ts
+// @metamorphe/ui :: utils/network.ts
 
 // Builds the graph (objects and the relations between them) of a "world".
 // - nodes: the models of the world

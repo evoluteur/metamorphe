@@ -1,7 +1,7 @@
-// Evolutility-UI-React :: shell/AuthGate/AuthGate.tsx
+// @metamorphe/ui :: shell/AuthGate/AuthGate.tsx
 // Shows the login page when the server needs a login, otherwise loads the
 // models (for this user) and shows the app.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import type { ReactNode } from "react";

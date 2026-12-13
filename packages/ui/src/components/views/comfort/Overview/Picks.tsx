@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: views/comfort/Overview/Picks.tsx
+// @metamorphe/ui :: views/comfort/Overview/Picks.tsx
 
 // Selections (saved filters) and handpicked lists of an object, on its
 // Overview page. Nothing shown if it has none (or w/o those models).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { Link } from "react-router-dom";

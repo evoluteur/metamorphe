@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: /views/custom/CustomView.tsx
+// @metamorphe/ui :: /views/custom/CustomView.tsx
 
 // Custom view (model "view"): its html, css and js in a sandboxed iframe
 // (no same-origin: no session, no API, no network), w/ the design system and
 // the bridge "evol.js" (utils/customViews). The app sends the data, the view
 // sends what it asks for (open or update a record), and its height.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import {

@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /views/many/shared/SelectionBar/useSelection.ts
+// @metamorphe/ui :: /views/many/shared/SelectionBar/useSelection.ts
 
 // Records checked in the List and Cards views (ids): the actions on all of
 // them are in the SelectionBar. Only the records of the current page count.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useState } from "react";

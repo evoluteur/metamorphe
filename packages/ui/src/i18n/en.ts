@@ -483,7 +483,7 @@ export const i18n_errors: Record<string, string> = {
   notAllowed: "Not allowed",
   roleNeeded: "This page needs the {0} role.",
   modelsError:
-    "Could not get the models from the server. Check that evolutility-server-node is running and its database has the models.",
+    "Could not get the models from the server. Check that metamorphe/api is running and its database has the models.",
 };
 
 // --- "Handpick" (Browse and Edit views) ---

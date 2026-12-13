@@ -1,8 +1,8 @@
 /*
-  Evolutility-UI-React :: types/api.ts
+  @metamorphe/ui :: types/api.ts
 
   Types for the REST API and the DAO.
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
 */
 
 import type { RecordData, ChartDatum, LovListItem, ModelInput } from "./model";

@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: pages/Designer/ModelEdit/ModelEdit.tsx
+// @metamorphe/ui :: pages/Designer/ModelEdit/ModelEdit.tsx
 // Edit a model stored on the server (as JSON5), check the changes to the
 // database before saving, and load old versions.
 // The editor checks the model w/ the metamodel schema as you type, and the
 // server checks it (and lists the changes to the database) when you pause.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";

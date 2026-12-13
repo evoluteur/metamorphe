@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/many/MassUpdate.tsx
+// @metamorphe/ui :: /views/many/MassUpdate.tsx
 
 // Mass update view: change one or several fields of all the records matching
 // the filters (same filters bar as the List), w/ a transformation or a value
 // for each field. The first records are previewed w/ the new values.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";

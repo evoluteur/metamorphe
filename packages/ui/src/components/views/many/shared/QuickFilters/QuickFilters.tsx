@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/many/shared/QuickFilters/QuickFilters.tsx
+// @metamorphe/ui :: /views/many/shared/QuickFilters/QuickFilters.tsx
 
 // Quick filters of the List and Cards views: a multiselect dropdown for each
 // list field (lov) of the model (and the visibility). The selected values
 // go in the url like the other filters: "category=in.1,2".
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useMemo } from "react";

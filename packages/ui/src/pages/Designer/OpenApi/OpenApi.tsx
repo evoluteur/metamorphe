@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: pages/Designer/OpenApi/OpenApi.tsx
+// @metamorphe/ui :: pages/Designer/OpenApi/OpenApi.tsx
 
 // OpenAPI spec of the REST API, generated (by the API) from the models:
 // choose the objects, see the spec, copy or download it (openapi.json).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";

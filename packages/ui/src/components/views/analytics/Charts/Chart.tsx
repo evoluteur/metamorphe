@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /views/Charts/Chart.tsx
+// @metamorphe/ui :: /views/Charts/Chart.tsx
 
 // Parent Component for charts w/ a split button for Bars, Pie, or table
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 // #region ---------------- Imports ----------------

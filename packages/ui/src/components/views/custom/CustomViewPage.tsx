@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/custom/CustomViewPage.tsx
+// @metamorphe/ui :: /views/custom/CustomViewPage.tsx
 
 // Custom view of several records ("/{entity}/v/{viewId}"):
 // - Handful: the records checked in a list ("?ids=1,2,3", 2 to 10),
@@ -8,7 +8,7 @@
 //   (evol.setQuery, ex: another order).
 // Changes asked by the view (evol.update) are saved at once.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useCallback, useMemo, type MouseEvent } from "react";

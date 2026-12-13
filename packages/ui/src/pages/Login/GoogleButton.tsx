@@ -1,7 +1,7 @@
-// Evolutility-UI-React :: pages/Login/GoogleButton.tsx
+// @metamorphe/ui :: pages/Login/GoogleButton.tsx
 // "Sign in with Google" button (Google Identity Services). Google gives the
 // browser an ID token, sent to the server (auth/google) which checks it.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useRef } from "react";

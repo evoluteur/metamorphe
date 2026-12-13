@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: /ui/CodeEditor/CodeEditor.tsx
+// @metamorphe/ui :: /ui/CodeEditor/CodeEditor.tsx
 
 // Text editor for JSON5 (CodeMirror 6): syntax highlighting, line numbers,
 // errors underlined, and, w/ a JSON Schema: validation, autocomplete of
 // property names, and descriptions on hover.
 // Colors follow the light/dark theme (CSS variables "--evo-code-*").
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useRef, type CSSProperties } from "react";

@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /ui/Modal/Modal.tsx
+// @metamorphe/ui :: /ui/Modal/Modal.tsx
 
 // Modal dialog built on the native <dialog> element:
 // the browser provides the top layer (no portal), the backdrop,
 // the focus trap, and dismissal w/ the Escape key.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import {

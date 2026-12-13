@@ -2,7 +2,7 @@
 // a sub-menu of the handpicks of the object, and "New list" (a
 // right panel w/ its name and description). The record is added as an item
 // of the handpick (model "handpick_item"), at the end of the list.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useState, type FormEvent, type ReactNode } from "react";

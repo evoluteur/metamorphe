@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /ui/MultiSelect/MultiSelect.tsx
+// @metamorphe/ui :: /ui/MultiSelect/MultiSelect.tsx
 
 // Dropdown button w/ a list of checkboxes (several values can be selected).
 // The button shows the label and the selection ("Category: Work, Home").
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useId, useRef, useState } from "react";

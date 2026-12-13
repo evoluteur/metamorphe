@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: /views/analytics/Network/Network.tsx
+// @metamorphe/ui :: /views/analytics/Network/Network.tsx
 
 // Network page (Designer): graph of all the objects of a world and their
 // relations (lov fields and collections), w/ their first records.
 // The world is in the url ("/admin/network?world=organizer"), default:
 // the first one. Layout and interactions (drag, zoom) by d3.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { isHiddenWorld } from "components/shell/SideBar/appMenus";

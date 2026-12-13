@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/one/shared/FieldDrawer/FieldDrawer.tsx
+// @metamorphe/ui :: /views/one/shared/FieldDrawer/FieldDrawer.tsx
 
 // Side panel to edit the definition of a field (record of the Designer model
 // "field"): "Edit field" in the menu of Browse and Edit, and the "Edit
 // fields" mode (a click on a field).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import Drawer from "components/ui/Drawer/Drawer";

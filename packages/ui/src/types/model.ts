@@ -1,8 +1,8 @@
 /*
-  Evolutility-UI-React :: types/model.ts
+  @metamorphe/ui :: types/model.ts
 
   Types for the Evolutility metamodel (models, fields, layout, collections).
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
 */
 
 export type FieldType =

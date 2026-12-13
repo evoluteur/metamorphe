@@ -1,11 +1,11 @@
-// Evolutility-UI-React :: utils/session.ts
+// @metamorphe/ui :: utils/session.ts
 
 // Who is logged in, and w/ which role (from the server: "auth/me").
 // Components use it to hide what the role can't do (the server checks anyway).
 // Roles: viewer (read), editor (+ write records), designer (+ edit models),
 // admin (+ users, admin apps, mass update).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useSyncExternalStore } from "react";

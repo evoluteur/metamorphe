@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/one/shared/Comments.tsx
+// @metamorphe/ui :: /views/one/shared/Comments.tsx
 
 // Comments on a record (list, add, delete): panel of the Browse and Edit views.
 // Who can see the record can read and add comments; authors and admins can
 // delete them.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useState, type FormEvent } from "react";

@@ -1,9 +1,9 @@
-// Evolutility-UI-React :: /views/one/shared/JsonView/JsonView.tsx
+// @metamorphe/ui :: /views/one/shared/JsonView/JsonView.tsx
 
 // "JSON" mode of the Browse and Edit views (url "?json=1", from the menu ⋮):
 // the record as JSON in the code editor (read only), instead of the form.
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { lazy, Suspense, useMemo } from "react";

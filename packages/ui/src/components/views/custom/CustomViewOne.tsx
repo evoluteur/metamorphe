@@ -1,4 +1,4 @@
-// Evolutility-UI-React :: /views/custom/CustomViewOne.tsx
+// @metamorphe/ui :: /views/custom/CustomViewOne.tsx
 
 // Custom view of one record ("/{entity}/v/{viewId}/{id}"): gets the view
 // (model "view") and shows the record in it. Changes asked by the view
@@ -6,7 +6,7 @@
 // view (views w/ "saveMode" 2: the record being edited, as in Edit).
 // New and Delete stay in the app (menu of the record).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useCallback, useMemo, useState } from "react";

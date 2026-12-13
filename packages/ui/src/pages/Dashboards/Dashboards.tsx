@@ -1,7 +1,7 @@
-// Evolutility-UI-React :: pages/Dashboards/Dashboards.tsx
+// @metamorphe/ui :: pages/Dashboards/Dashboards.tsx
 // Home page of the Dashboards section (everyone): links to its objects
 // (dashboards and their graphs).
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect } from "react";

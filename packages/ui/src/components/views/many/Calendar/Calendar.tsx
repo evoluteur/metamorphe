@@ -1,10 +1,10 @@
-// Evolutility-UI-React :: /views/many/Calendar/Calendar.tsx
+// @metamorphe/ui :: /views/many/Calendar/Calendar.tsx
 // View Calendar (models w/ a date field): the records on a month grid, by
 // one of their date fields (a dropdown when there are several), w/ the
 // filters and search of the other views. In the url: "_month=2026-11" and
 // "_date={fieldId}" (not sent to the API). Editors: "+" on a day for a new
 // record on that day. Small screens: the days w/ records, as a list.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useMemo } from "react";

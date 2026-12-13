@@ -1,8 +1,8 @@
-// Evolutility-UI-React :: /views/Charts/Charts.tsx
+// @metamorphe/ui :: /views/Charts/Charts.tsx
 
 // Dashboard style set of charts (bars or pies).
 
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 //#region  ----- Imports ----------------------------

@@ -1,7 +1,7 @@
-// Evolutility-UI-React :: shell/TopBar/UserMenu.tsx
+// @metamorphe/ui :: shell/TopBar/UserMenu.tsx
 // User logged in: avatar (first letter of the name) w/ a menu (light / dark
 // theme, profile, preferences, log out). "Log in" link for anonymous visitors.
-// https://github.com/evoluteur/evolutility-ui-react
+// https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
 import { useEffect, useRef, useState } from "react";

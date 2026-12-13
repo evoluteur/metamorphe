@@ -89,7 +89,7 @@ export const todo = {
 | `world` | Application the object belongs to (e.g. `organizer`, `music`). | X | X |
 | `label` / `title` | Application name shown to users (e.g. "Address book"). | X | X |
 | `name` / `namePlural` | Record name, singular and plural (e.g. "contact", "contacts"). | X | |
-| `icon` | Icon file (e.g. `cube.png`). | X | |
+| `icon` | Icon file (e.g. `cube.svg`). | X | |
 | `active` | The object is enabled. | X | X |
 | `position` | Order in menus. | X | |
 | `fields` | Array of [fields](#field). | X | X |

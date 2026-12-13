@@ -1,11 +1,11 @@
 /*
-  Evolutility-UI-React :: utils/browse.ts
+  @metamorphe/ui :: utils/browse.ts
 
   Rules of the Browse view (generic, for every model). The view has the same
   panels as the Edit view (layout, widths, order of the fields); empty fields
   are hidden (they can be shown), and so are the panels w/o any value.
 
-  https://github.com/evoluteur/evolutility-ui-react
+  https://github.com/evoluteur/metamorphe
   (c) 2026 Olivier Giulieri
 */
 
