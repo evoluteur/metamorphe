@@ -45,6 +45,7 @@ model-schema.ts   JSON Schema of the metamodel (Designer)
 layout.ts         layout of the Browse and Edit views (panels, fields width), upgrade of older models (groups, fields width)
 ddl.ts            SQL to create / change the tables of a model (never drops)
 visibility.ts     who can see / change a record (private, managed, public)
+model-access.ts   who can see an app (owner + visibility of evol_model, in memory), sqlHiddenObjects
 pii.ts            anonymizes personal information
 soft-delete.ts    deleted records flagged, not removed
 sql-select.ts     SELECT / SET clause builders, namedValues(m, body, action, userId), ORDER BY, LOV joins

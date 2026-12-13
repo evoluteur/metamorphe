@@ -23,7 +23,7 @@ const svgProps = {
   "aria-hidden": true,
 };
 
-const icons: Record<VisibilityValue, ReactElement> = {
+export const visibilityIcons: Record<VisibilityValue, ReactElement> = {
   // padlock
   private: (
     <svg {...svgProps}>
@@ -57,7 +57,11 @@ export interface VisibilityProps {
   /** Only the owner (or admins) can change it */
   canChange?: boolean;
   onChange?: (value: VisibilityValue) => void;
+  /** Other help texts (ex: for apps): privateHelp, onlyOwner... */
+  texts?: Record<string, string>;
 }
+
+const icons = visibilityIcons;
 
 const caret = (
   <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
@@ -74,9 +78,11 @@ const caret = (
 const VisibilityPicker = ({
   value,
   onChange,
+  t,
 }: {
   value: VisibilityValue;
   onChange?: (value: VisibilityValue) => void;
+  t: Record<string, string>;
 }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -107,19 +113,19 @@ const VisibilityPicker = ({
       <button
         type="button"
         className="evo-visibility-main"
-        title={i18n[value + "Help"]}
+        title={t[value + "Help"]}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         {icons[value]}
-        {i18n[value]}
+        {t[value]}
       </button>
       <button
         type="button"
         className="evo-visibility-caret"
-        aria-label={i18n.change}
-        title={i18n.change}
+        aria-label={t.change}
+        title={t.change}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
@@ -127,11 +133,7 @@ const VisibilityPicker = ({
         {caret}
       </button>
       {open && (
-        <div
-          className="evo-visibility-menu"
-          role="menu"
-          aria-label={i18n.label}
-        >
+        <div className="evo-visibility-menu" role="menu" aria-label={t.label}>
           {visibilities
             .filter((x) => x !== value)
             .map((x) => (
@@ -147,9 +149,9 @@ const VisibilityPicker = ({
               >
                 <span className="evo-visibility-item">
                   {icons[x]}
-                  {i18n[x]}
+                  {t[x]}
                 </span>
-                <small>{i18n[x + "Help"]}</small>
+                <small>{t[x + "Help"]}</small>
               </button>
             ))}
         </div>
@@ -159,12 +161,13 @@ const VisibilityPicker = ({
 };
 
 const Visibility = memo(
-  ({ value, editable, canChange, onChange }: VisibilityProps) => {
+  ({ value, editable, canChange, onChange, texts }: VisibilityProps) => {
     const v = value || "private";
+    const t = texts ? { ...i18n, ...texts } : i18n;
     if (editable && canChange) {
       return (
         <div className="evo-visibility" data-testid="visibility">
-          <VisibilityPicker value={v} onChange={onChange} />
+          <VisibilityPicker value={v} onChange={onChange} t={t} />
         </div>
       );
     }
@@ -172,10 +175,10 @@ const Visibility = memo(
       <div className="evo-visibility" data-testid="visibility">
         <span
           className={classnames("evo-visibility-badge", v)}
-          title={editable ? i18n.onlyOwner : i18n[v + "Help"]}
+          title={editable ? t.onlyOwner : t[v + "Help"]}
         >
           {icons[v]}
-          {i18n[v]}
+          {t[v]}
         </span>
       </div>
     );

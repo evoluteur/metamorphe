@@ -65,6 +65,7 @@ import {
   insertOne,
   insertMany,
   saveModelDef,
+  setModelVisibility,
   updateOne,
   type MassUpdateRequest,
 } from "./dao";
@@ -76,11 +77,12 @@ import {
   setModels,
   setModelsError,
   removeModel,
+  setModelVisibility as setModelVisibilityMoMa,
 } from "utils/moMa";
 import { getSession as getSessionNow, setSession } from "utils/session";
 import { viewVisibleTo, type ViewDef } from "utils/customViews";
 import { staleTime } from "./queryClient";
-import type { RecordData } from "types/model";
+import type { RecordData, Visibility } from "types/model";
 import type {
   ManyQueryOptions,
   ManyResult,
@@ -649,6 +651,24 @@ export const useSaveModelDef = () => {
   });
 };
 
+// - who can see an app (private, managed, public): the sidebar and the
+//   Designer follow right away
+export const useSetModelVisibility = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, visibility }: { id: string; visibility: Visibility }) =>
+      setModelVisibility(id, visibility),
+    onSuccess: (r) => {
+      setModelVisibilityMoMa(r.id, r.visibility);
+      queryClient.setQueryData<ModelDef>(queryKeys.modelDef(r.id), (def) =>
+        def ? { ...def, _visibility: r.visibility } : def,
+      );
+      queryClient.invalidateQueries({ queryKey: queryKeys.modelDefs() });
+      queryClient.invalidateQueries({ queryKey: ["evol-meta", "counts"] });
+    },
+  });
+};
+
 export const useDeleteModelDef = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -1014,6 +1034,7 @@ const queries = {
   useInsertRecords,
   useAddLovValues,
   useDeleteModelDef,
+  useSetModelVisibility,
 };
 
 export default queries;

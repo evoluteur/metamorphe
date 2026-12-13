@@ -31,6 +31,8 @@ export const withoutMeta = (m: ModelDef): ModelDef => {
   const rest: ModelDef = { ...m };
   delete rest._version;
   delete rest._updatedAt;
+  delete rest._owner;
+  delete rest._visibility;
   return rest;
 };
 

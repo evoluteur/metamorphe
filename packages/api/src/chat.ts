@@ -29,6 +29,8 @@ import {
 } from "./chat-ui.ts";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
+import { canSeeModel } from "@metamorphe/core/model-access";
+import { viewerOf } from "@metamorphe/core/visibility";
 import { log } from "@metamorphe/core/logger";
 
 // - messages in the format of the Claude API
@@ -65,7 +67,10 @@ export const setChatClient = (c: ChatClient | null) => {
 
 export function systemPrompt(req: Request, context?: unknown): string {
   const apps = Object.values(mm.models)
-    .filter((m) => !m.dataSource && m.active !== false)
+    .filter(
+      (m) =>
+        !m.dataSource && m.active !== false && canSeeModel(viewerOf(req), m.id),
+    )
     .map((m) => `${m.id} (${m.label || m.title})`)
     .join(", ");
   const who = req.user

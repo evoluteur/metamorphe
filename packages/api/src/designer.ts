@@ -12,6 +12,8 @@ import logger from "./utils/logger.ts";
 import { badRequest } from "./utils/errors.ts";
 import store, { ModelError } from "@metamorphe/core/model-store";
 import { modelSchema } from "@metamorphe/core/model-schema";
+import { viewerOf } from "@metamorphe/core/visibility";
+import { accessProps } from "@metamorphe/core/model-access";
 
 const isDryRun = (req: Request) =>
   req.query.dryRun === "true" || req.query.dryRun === "1";
@@ -35,7 +37,7 @@ function sendError(res: Response, err: unknown) {
 }
 
 const saveResponse = (r: Awaited<ReturnType<typeof store.saveModel>>) => ({
-  model: { ...r.model, _version: r.version },
+  model: { ...r.model, _version: r.version, ...accessProps(r.model.id) },
   sql: r.sql,
   warnings: r.warnings,
   dryRun: r.dryRun,
@@ -51,7 +53,7 @@ export function getSchema(req: Request, res: Response) {
 export async function getModels(req: Request, res: Response) {
   logger.logReq("GET all MODELS", req);
   try {
-    return res.json(await store.listModels());
+    return res.json(await store.listModels(viewerOf(req)));
   } catch (err) {
     return sendError(res, err);
   }
@@ -61,7 +63,10 @@ export async function getModels(req: Request, res: Response) {
 export async function getModel(req: Request, res: Response) {
   logger.logReq("GET one MODEL", req);
   try {
-    const m = await store.getStoredModel(req.params.id as string);
+    const m = await store.getStoredModel(
+      req.params.id as string,
+      viewerOf(req),
+    );
     return m
       ? res.json(m)
       : badRequest(res, `Model not found: "${req.params.id}".`, 404);
@@ -74,7 +79,9 @@ export async function getModel(req: Request, res: Response) {
 export async function getHistory(req: Request, res: Response) {
   logger.logReq("GET MODEL history", req);
   try {
-    return res.json(await store.listHistory(req.params.id as string));
+    return res.json(
+      await store.listHistory(req.params.id as string, viewerOf(req)),
+    );
   } catch (err) {
     return sendError(res, err);
   }
@@ -88,7 +95,11 @@ export async function getHistoryVersion(req: Request, res: Response) {
     return badRequest(res, "Invalid version.");
   }
   try {
-    const m = await store.getHistoryVersion(req.params.id as string, version);
+    const m = await store.getHistoryVersion(
+      req.params.id as string,
+      version,
+      viewerOf(req),
+    );
     return m ? res.json(m) : badRequest(res, "Version not found.", 404);
   } catch (err) {
     return sendError(res, err);
@@ -102,6 +113,7 @@ export async function createModel(req: Request, res: Response) {
     const r = await store.saveModel(req.body, {
       create: true,
       dryRun: isDryRun(req),
+      viewer: viewerOf(req),
     });
     return res.status(r.dryRun ? 200 : 201).json(saveResponse(r));
   } catch (err) {
@@ -122,6 +134,7 @@ export async function updateModel(req: Request, res: Response) {
       id: req.params.id as string,
       version: Number(version),
       dryRun: isDryRun(req),
+      viewer: viewerOf(req),
     });
     return res.json(saveResponse(r));
   } catch (err) {
@@ -133,7 +146,27 @@ export async function updateModel(req: Request, res: Response) {
 export async function deleteModel(req: Request, res: Response) {
   logger.logReq("DELETE MODEL", req);
   try {
-    return res.json(await store.deleteModel(req.params.id as string));
+    return res.json(
+      await store.deleteModel(req.params.id as string, viewerOf(req)),
+    );
+  } catch (err) {
+    return sendError(res, err);
+  }
+}
+
+// - PUT meta/models/:id/visibility (body: { visibility }): who can see the
+// - app (private, managed, public), only its owner and admins
+export async function setVisibility(req: Request, res: Response) {
+  logger.logReq("PUT MODEL visibility", req);
+  try {
+    const body = (req.body || {}) as Record<string, unknown>;
+    return res.json(
+      await store.setModelVisibility(
+        req.params.id as string,
+        body.visibility,
+        viewerOf(req),
+      ),
+    );
   } catch (err) {
     return sendError(res, err);
   }
@@ -148,4 +181,5 @@ export default {
   createModel,
   updateModel,
   deleteModel,
+  setVisibility,
 };

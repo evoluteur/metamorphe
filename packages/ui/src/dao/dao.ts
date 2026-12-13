@@ -34,6 +34,7 @@ import type {
   Collection,
   LovListItem,
   RecordData,
+  Visibility,
 } from "types/model";
 import type { JSONSchema7 } from "json-schema";
 import type {
@@ -789,6 +790,13 @@ export const fetchFromSource = (entity: string) =>
     `${encodeURIComponent(entity)}/source/fetch`,
   );
 
+// - who can see an app: private, managed or public (owner and admins)
+export const setModelVisibility = (id: string, visibility: Visibility) =>
+  apiPut<{ id: string; owner: number | null; visibility: Visibility }>(
+    `meta/models/${encodeURIComponent(id)}/visibility`,
+    { body: { visibility } },
+  );
+
 // - delete a model (the server keeps its table and data)
 export const deleteModelDef = (id: string) =>
   apiDelete<{ id: string }>(`meta/models/${encodeURIComponent(id)}`);
@@ -829,6 +837,7 @@ const dao = {
   getModelHistory,
   getModelVersion,
   saveModelDef,
+  setModelVisibility,
   deleteModelDef,
   getUrlData,
   getCounts,

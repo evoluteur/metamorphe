@@ -16,6 +16,8 @@ import {
 } from "@metamorphe/core/dico";
 import config from "../config.ts";
 import logger from "./utils/logger.ts";
+import { canSeeModel } from "@metamorphe/core/model-access";
+import { viewerOf } from "@metamorphe/core/visibility";
 import type { Field, Model } from "@metamorphe/core/types";
 
 // ---- field type → OpenAPI schema ------------------------------------------------
@@ -537,7 +539,10 @@ export function generateSpec(req: Request) {
     .map((s) => s.trim())
     .filter(Boolean);
   const activeModels = Object.values(models).filter(
-    (m) => m.active && (!only.length || only.includes(m.id)),
+    (m) =>
+      m.active &&
+      (!only.length || only.includes(m.id)) &&
+      canSeeModel(viewerOf(req), m.id),
   );
   const apiBase = config.apiPath.replace(/^\//, ""); // strip leading slash for path keys
 

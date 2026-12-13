@@ -27,6 +27,18 @@ describe("Demos menu grouped by app", () => {
     expect(groups[1].items.map((i) => i.id)).toEqual(["artist", "album"]);
   });
 
+  it("has who can see each app (when the server sends it)", () => {
+    setModels([
+      { ...model("todo", "organizer", 1), _visibility: "private" },
+      model("contact", "organizer", 2),
+    ]);
+    const [group] = getDemosMenuByWorld();
+    expect(group.items.map((i) => i.visibility)).toEqual([
+      "private",
+      undefined,
+    ]);
+  });
+
   it("leaves out the system objects (worlds core and social)", () => {
     setModels([
       model("todo", "organizer", 1),

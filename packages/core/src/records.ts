@@ -22,6 +22,7 @@ import {
   type Viewer,
 } from "./visibility.ts";
 import { sqlNotDeleted, sqlSoftDelete } from "./soft-delete.ts";
+import { sqlHiddenObjects } from "./model-access.ts";
 import { deleteRecordComments } from "./comments.ts";
 import { deleteRecordFavorites } from "./favorites.ts";
 import { deleteRecordTags } from "./tags.ts";
@@ -80,6 +81,9 @@ function sqlWhereOne(
   // - only if the user can see it (and not deleted)
   const sqlVis = sqlVisibility(viewer, sqlParams);
   if (sqlVis) sql += " AND " + sqlVis;
+  // - not about the apps the user can't see (comments, tags...)
+  const sqlHid = sqlHiddenObjects(m, viewer, sqlParams);
+  if (sqlHid) sql += " AND " + sqlHid;
   const sqlDel = sqlNotDeleted(m);
   if (sqlDel) sql += " AND " + sqlDel;
   sql += sqlEnd;

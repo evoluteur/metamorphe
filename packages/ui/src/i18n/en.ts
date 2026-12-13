@@ -761,6 +761,16 @@ export const i18n_visibility: Record<string, string> = {
   change: "Change who can see it",
 };
 
+// --- visibility of the apps (models) ---
+export const i18n_appVisibility: Record<string, string> = {
+  label: "Who can see the app",
+  privateHelp: "Only you (and admins) can see this app.",
+  managedHelp: "You, designers and admins can see this app.",
+  publicHelp: "Everyone can see this app.",
+  onlyOwner: "Only the owner of the app (or an admin) can change who sees it.",
+  changed: "{0} is now {1}.",
+};
+
 // --- login ---
 export const i18n_login: Record<string, string> = {
   title: "Login",
@@ -1028,6 +1038,7 @@ const allStrings = {
   i18n_prefs,
   i18n_users,
   i18n_visibility,
+  i18n_appVisibility,
 };
 
 export default allStrings;

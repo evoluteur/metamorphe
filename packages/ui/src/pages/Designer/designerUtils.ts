@@ -65,6 +65,8 @@ export const modelToText = (m: ModelDef | null | undefined): string => {
   const copy: Obj = { ...m };
   delete copy._version;
   delete copy._updatedAt;
+  delete copy._owner;
+  delete copy._visibility;
   return JSON5.stringify(sortProps(copy), { space: 2, quote: '"' });
 };
 

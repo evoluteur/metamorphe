@@ -1,6 +1,8 @@
 /*!
  *  SQL scripts to store the models in the database (as JSON):
- *  - 003_create_models: tables "evol_model" and "evol_model_history"
+ *  - 003_create_models: tables "evol_model" (w/ the owner and visibility of
+ *    each app: public for the seed, private for the apps created later)
+ *    and "evol_model_history"
  *  - 004_seed_models: one row per model in "evol_model" (full model w/ UI
  *    and DB props), and its version in "evol_model_history".
  *
@@ -36,9 +38,13 @@ CREATE TABLE IF NOT EXISTS ${T} (
  model jsonb NOT NULL,
  version integer NOT NULL DEFAULT 1,
  created_at timestamp${noTZ} DEFAULT ${now},
- updated_at timestamp${noTZ} DEFAULT ${now}
+ updated_at timestamp${noTZ} DEFAULT ${now},
+ created_by integer,
+ visibility text NOT NULL DEFAULT 'public' CHECK (visibility IN ('private', 'managed', 'public'))
 );
 COMMENT ON TABLE ${T} IS 'Models (one JSON document per model)';
+COMMENT ON COLUMN ${T}.created_by IS 'Owner of the app';
+COMMENT ON COLUMN ${T}.visibility IS 'Who can see the app: private, managed or public';
 
 CREATE TABLE IF NOT EXISTS ${H} (
  id serial PRIMARY KEY,

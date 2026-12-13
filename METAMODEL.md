@@ -570,6 +570,24 @@ Only the owner or an admin changes the visibility itself. Lists, charts,
 stats, lists of values and collections all follow these rules. Seed data is
 `public`. Config flags: `wVisibility` (api, models) and `withVisibility` (ui).
 
+### Visibility of apps
+
+Apps (models) have an owner and a visibility too (columns `created_by` and
+`visibility` of `evol_model`, added by `npm run db:migrate`):
+
+| Value | Who sees the app |
+|---|---|
+| `private` (default for new apps) | owner, admins |
+| `managed` | owner, designers, admins |
+| `public` (seed apps) | everyone |
+
+Only the owner or an admin changes it: in the Designer (page of the model),
+`PUT meta/models/{id}/visibility` (body `{ "visibility": "public" }`), or the
+tool `model_visibility`. An app the user can't see is left out of the menus,
+`meta/models`, counts, OpenAPI and the tools of Claude, and its end-points
+answer 404. Comments, favorites, tags and dashboard graphs of hidden apps are
+left out too. Models are sent w/ `_owner` and `_visibility`.
+
 ## Soft delete
 
 With `softDelete: true` on an object, deleting a record does not remove it:

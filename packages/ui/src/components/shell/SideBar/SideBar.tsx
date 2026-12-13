@@ -6,6 +6,8 @@ import ActionMenu from "components/ui/ActionMenu/ActionMenu";
 import { onClickNew } from "utils/newRecord";
 import {
   i18n_nav,
+  i18n_appVisibility,
+  i18n_visibility,
   i18n_designer,
   i18n_import,
   i18n_network,
@@ -16,6 +18,7 @@ import {
   i18n_users,
   i18n_graph,
 } from "i18n/i18n";
+import { visibilityIcons } from "components/views/one/shared/Visibility/Visibility";
 import { useMany } from "dao/queries";
 import { getModel, useModelsVersion } from "utils/moMa";
 import { useCan, useSession } from "utils/session";
@@ -231,6 +234,17 @@ const SideBar = ({ collapsed = false, onClickToggle }: SideBarProps) => {
         pixPath + menu.icon,
         "e-icon",
         { active: menu.id === entity, collapsed },
+      )}
+      {/* - apps not shared w/ everyone: padlock (private) or people (team) */}
+      {!collapsed && menu.visibility && menu.visibility !== "public" && (
+        <span
+          className={classnames("evo-app-visibility", menu.visibility)}
+          title={i18n_appVisibility[menu.visibility + "Help"]}
+          aria-label={i18n_visibility[menu.visibility]}
+          role="img"
+        >
+          {visibilityIcons[menu.visibility]}
+        </span>
       )}
       <ShortCuts entity={menu.id} canAdd={canAdd} />
     </li>

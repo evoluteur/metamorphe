@@ -178,6 +178,9 @@ export interface ModelAction {
 export interface Model {
   id: string;
   title?: string;
+  // - who can see the app, and its owner (from the server, when on)
+  _visibility?: Visibility;
+  _owner?: number | null;
   world?: string;
   name: string;
   namePlural: string;

@@ -95,6 +95,7 @@ router.get(apiPath + "meta/models/:id", designer.getModel);
 if (config.apiDesigner) {
   router.post(apiPath + "meta/models", designer.createModel);
   router.put(apiPath + "meta/models/:id", designer.updateModel);
+  router.put(apiPath + "meta/models/:id/visibility", designer.setVisibility);
   router.delete(apiPath + "meta/models/:id", designer.deleteModel);
   // - tables of the database, and a model for one of them (admins)
   router.get(apiPath + "meta/db/tables", dbTables.getTables);

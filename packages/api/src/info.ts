@@ -9,6 +9,8 @@ import type { Request, Response } from "express";
 import { fieldInCharts, fieldTypes as ft } from "@metamorphe/core/dico";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
+import { canSeeModel } from "@metamorphe/core/model-access";
+import { viewerOf } from "@metamorphe/core/visibility";
 import pkg from "../package.json" with { type: "json" };
 import { models } from "@metamorphe/core/model-manager";
 import config from "../config.ts";
@@ -79,14 +81,14 @@ export function getAPIs(req: Request, res: Response) {
 
   if (mid) {
     const m = models[mid];
-    if (!m) {
+    if (!m || !canSeeModel(viewerOf(req), mid)) {
       return badRequest(res, `Model not found: "${mid}".`, 404);
     }
     return res.json(entityAPIs(m, protocol, baseUrl, true));
   }
 
   const ms = Object.values(models)
-    .filter((model) => model.active)
+    .filter((model) => model.active && canSeeModel(viewerOf(req), model.id))
     .map((model) => entityAPIs(model, protocol, baseUrl, false));
   return res.json(ms);
 }

@@ -9,7 +9,7 @@
 
 import { useSyncExternalStore } from "react";
 import prepModels from "./moMaPrep";
-import type { Model, ModelInput } from "types/model";
+import type { Model, ModelInput, Visibility } from "types/model";
 
 // - models as given (prep mutates models, so they are kept unprepared here)
 let rawModels: Record<string, ModelInput> = {};
@@ -79,6 +79,14 @@ export function setModel(m: ModelInput) {
   rebuild();
 }
 
+// - who can see an app changed (sidebar, Designer)
+export function setModelVisibility(id: string, visibility: Visibility) {
+  const raw = rawModels[id];
+  if (!raw) return;
+  rawModels[id] = { ...raw, _visibility: visibility };
+  rebuild();
+}
+
 export function removeModel(id: string) {
   delete rawModels[id];
   rebuild();
@@ -104,6 +112,7 @@ const moma = {
   setModels,
   setModelsError,
   setModel,
+  setModelVisibility,
   removeModel,
 };
 

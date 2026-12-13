@@ -8,6 +8,7 @@ import config from "./config.ts";
 import { models } from "./model-manager.ts";
 import { promiseQuery } from "./db.ts";
 import { sqlVisibility, viewerOf, type Viewer } from "./visibility.ts";
+import { canSeeModel } from "./model-access.ts";
 import { sqlNotDeleted } from "./soft-delete.ts";
 import type { Role } from "./roles.ts";
 import type { Model } from "./types.ts";
@@ -72,7 +73,11 @@ export async function getCounts(req: {
 }): Promise<ObjectCounts[]> {
   const viewer = viewerOf(req);
   const objects = Object.values(models).filter(
-    (m) => !m.dataSource && m.active !== false && m.schemaTable,
+    (m) =>
+      !m.dataSource &&
+      m.active !== false &&
+      m.schemaTable &&
+      canSeeModel(viewer, m.id),
   );
   return Promise.all(objects.map((m) => countsOf(m, viewer)));
 }

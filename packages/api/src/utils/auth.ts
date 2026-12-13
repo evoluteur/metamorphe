@@ -21,6 +21,8 @@ import config from "../../config.ts";
 import logger from "./logger.ts";
 import { db } from "@metamorphe/core/db";
 import { getModel } from "@metamorphe/core/model-manager";
+import { canSeeModel } from "@metamorphe/core/model-access";
+import { viewerOf } from "@metamorphe/core/visibility";
 
 const schema = '"' + (config.schema || "metamorphe") + '"';
 const T_USER = `${schema}.evol_user`;
@@ -312,11 +314,26 @@ export async function authenticate(
   }
 }
 
-// - refuse requests w/o the role needed (401: login needed, 403: not allowed)
+// - the object (app) of a request ("todo/12" → "todo"), if any
+export function entityOfPath(path: string): string | null {
+  const apiPath = config.apiPath;
+  const p = path.startsWith(apiPath) ? path.slice(apiPath.length) : path;
+  const id = p.split("/")[0];
+  return id && getModel(id) ? id : null;
+}
+
+// - refuse requests w/o the role needed (401: login needed, 403: not allowed),
+// - and the requests to apps the user can't see (404, as if not there)
 export function authorize(req: Request, res: Response, next: NextFunction) {
   if (req.method === "OPTIONS") return next();
   const needed = requiredRole(req.method, req.path);
-  if (!needed || hasRole(req.role, needed)) return next();
+  if (!needed || hasRole(req.role, needed)) {
+    const entity = entityOfPath(req.path);
+    if (entity && !canSeeModel(viewerOf(req), entity)) {
+      return res.status(404).json({ error: `Model not found: "${entity}".` });
+    }
+    return next();
+  }
   if (!req.user) {
     return res.status(401).json({ error: "Login required." });
   }
@@ -339,5 +356,6 @@ export default {
   authenticate,
   authorize,
   requiredRole,
+  entityOfPath,
   hasRole,
 };

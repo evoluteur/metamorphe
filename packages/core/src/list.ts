@@ -24,6 +24,7 @@ import {
 } from "./visibility.ts";
 import { anonymizeRecords } from "./pii.ts";
 import { sqlNotDeleted } from "./soft-delete.ts";
+import { sqlHiddenObjects } from "./model-access.ts";
 import { sqlTagFilter } from "./tags.ts";
 import { sysFilterField } from "./sys-filters.ts";
 import type { Field, Model } from "./types.ts";
@@ -566,6 +567,9 @@ function SQLgetMany(
   // - only the records the user can see
   const sqlVis = sqlVisibility(viewerOf(req), sqlParams);
   if (sqlVis) sqlWs.push(sqlVis);
+  // - not about the apps the user can't see (comments, tags...)
+  const sqlHid = sqlHiddenObjects(m, viewerOf(req), sqlParams);
+  if (sqlHid) sqlWs.push(sqlHid);
 
   // ---- NUMBER OF RECORDS IN THE FIRST COLLECTION (for the list view)
   // - only the child records the user can see
@@ -697,6 +701,8 @@ export async function countRecords(
   const ws = sqlFilters(m, query, params, viewerOf(req));
   const sqlVis = sqlVisibility(viewerOf(req), params);
   if (sqlVis) ws.push(sqlVis);
+  const sqlHid = sqlHiddenObjects(m, viewerOf(req), params);
+  if (sqlHid) ws.push(sqlHid);
   const sql =
     `SELECT count(*)::integer AS n FROM ${m.schemaTable} AS t1` +
     (ws.length ? " WHERE " + ws.join(" AND ") : "");

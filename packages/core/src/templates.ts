@@ -370,7 +370,7 @@ export async function installTemplates(
   for (const m of modelsOrder(toCreate)) {
     try {
       const { collections: _c, actions: _a, parent: _p, ...noCollecs } = m;
-      await store.saveModel(noCollecs, { create: true });
+      await store.saveModel(noCollecs, { create: true, owner: userId });
       created.push(m);
     } catch (err) {
       logger.logError(err);

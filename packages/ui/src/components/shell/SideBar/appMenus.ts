@@ -1,5 +1,5 @@
 import { models, modelsArray } from "utils/moMa";
-import type { Model } from "types/model";
+import type { Model, Visibility } from "types/model";
 
 export interface DemoMenuItem {
   id: string;
@@ -9,6 +9,8 @@ export interface DemoMenuItem {
   world: string;
   /** Second-class object (shown below its parent) */
   child?: boolean;
+  /** Who can see the app (when the server sends it) */
+  visibility?: Visibility;
 }
 
 export interface DemoMenuGroup {
@@ -154,6 +156,7 @@ export const getDemosMenu = (opts: DemosMenuOptions = {}): DemoMenuItem[] => {
       defaultViewMany: m.defaultViewMany || "list",
       world: m.world || "",
       child: !!parentObject(m),
+      ...(m._visibility ? { visibility: m._visibility } : {}),
     }));
   if (opts.all) return items;
   // - children right below their parent (in its section)

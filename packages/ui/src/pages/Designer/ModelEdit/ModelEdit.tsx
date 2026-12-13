@@ -16,9 +16,17 @@ import {
   useModelHistory,
   useModelSchema,
   useSaveModelDef,
+  useSetModelVisibility,
 } from "dao/queries";
 import { ApiError } from "dao/api";
-import { i18n_actions, i18n_designer as i18n } from "i18n/i18n";
+import {
+  i18n_actions,
+  i18n_appVisibility,
+  i18n_designer as i18n,
+  i18n_visibility,
+} from "i18n/i18n";
+import { useSession } from "utils/session";
+import Visibility from "components/views/one/shared/Visibility/Visibility";
 import { evoPath } from "utils/format";
 import Alert from "components/ui/Alert/Alert";
 import Button from "components/ui/Button/Button";
@@ -32,6 +40,7 @@ import {
   textToModel,
 } from "../designerUtils";
 import type { ModelDef, SaveModelResult } from "types/api";
+import type { Visibility as VisibilityValue } from "types/model";
 
 import "../Designer.scss";
 
@@ -63,6 +72,8 @@ const ModelEdit = () => {
   const saveModel = useSaveModelDef();
   const checkModel = useSaveModelDef(); // - live checks (dry runs)
   const deleteModel = useDeleteModelDef();
+  const setVisibility = useSetModelVisibility();
+  const session = useSession();
   const checkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // - number of the last request: answers to older checks are ignored
   const lastRequest = useRef(0);
@@ -212,6 +223,28 @@ const ModelEdit = () => {
     }, onError);
   };
 
+  // - who can see the app: only its owner and admins change it
+  const canChangeVisibility =
+    !session.authEnabled ||
+    session.role === "admin" ||
+    (!!session.user && data?._owner === session.user.id);
+
+  const onVisibility = (visibility: VisibilityValue) =>
+    setVisibility.mutate(
+      { id, visibility },
+      {
+        onSuccess: (r) =>
+          toast.success(
+            fill(
+              i18n_appVisibility.changed,
+              data?.title || id,
+              i18n_visibility[r.visibility],
+            ),
+          ),
+        onError: (err) => toast.error(err.message),
+      },
+    );
+
   if (isLoading) {
     return <Spinner />;
   }
@@ -237,6 +270,15 @@ const ModelEdit = () => {
             </span>
           )}
         </h1>
+        {!isNew && data?._visibility && (
+          <Visibility
+            value={data._visibility}
+            editable
+            canChange={canChangeVisibility}
+            onChange={onVisibility}
+            texts={i18n_appVisibility}
+          />
+        )}
       </div>
 
       <div className="evo-designer-toolbar">

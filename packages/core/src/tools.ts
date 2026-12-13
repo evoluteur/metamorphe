@@ -27,6 +27,8 @@ import sqls from "./sql-select.ts";
 import { CoreError } from "./errors.ts";
 import { fieldInCharts } from "./dico.ts";
 import { hasRole, writeRoleOf, type Role } from "./roles.ts";
+import { canChangeVisibility, canSeeModel } from "./model-access.ts";
+import { visibilities, viewerOf } from "./visibility.ts";
 import type { Model } from "./types.ts";
 
 // - who uses the tools (the user of the MCP server)
@@ -53,10 +55,10 @@ const need = (ctx: Ctx, role: Role) => {
   }
 };
 
-// - an object w/ data (not the Designer ones)
-const modelOf = (id: unknown): Model => {
+// - an object w/ data (not the Designer ones), that the user can see
+const modelOf = (ctx: Ctx, id: unknown): Model => {
   const m = getModel(String(id));
-  if (!m || m.dataSource) {
+  if (!m || m.dataSource || !canSeeModel(viewerOf(ctx), m.id)) {
     throw new CoreError(`Unknown object: "${id}". See models_list.`, 404);
   }
   return m;
@@ -123,9 +125,14 @@ export const tools: Tool[] = [
     description:
       "The objects (apps) w/ data: to-dos, contacts, restaurants... Their ids are used by the other tools.",
     input: {},
-    run: async () =>
+    run: async (ctx) =>
       Object.values(mm.models)
-        .filter((m) => !m.dataSource && m.active !== false)
+        .filter(
+          (m) =>
+            !m.dataSource &&
+            m.active !== false &&
+            canSeeModel(viewerOf(ctx), m.id),
+        )
         .map((m) => ({
           id: m.id,
           label: m.label || m.title,
@@ -140,8 +147,8 @@ export const tools: Tool[] = [
     description:
       "The fields of an object (id, label, type, list of values; chart: true for the fields that can be charted) and its collections. Use the field ids in filters and values.",
     input: { object: objectArg },
-    run: async (_ctx, a) => {
-      const m = modelOf(a.object);
+    run: async (ctx, a) => {
+      const m = modelOf(ctx, a.object);
       return {
         id: m.id,
         label: m.label || m.title,
@@ -189,7 +196,7 @@ export const tools: Tool[] = [
     },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      const m = modelOf(a.object);
+      const m = modelOf(ctx, a.object);
       const query: Record<string, unknown> = {
         ...((a.filters as object) || {}),
       };
@@ -217,7 +224,7 @@ export const tools: Tool[] = [
     input: { object: objectArg, id: idArg },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      const m = modelOf(a.object);
+      const m = modelOf(ctx, a.object);
       const r = await records.getOne({
         entity: m.id,
         id: String(a.id),
@@ -239,7 +246,7 @@ export const tools: Tool[] = [
     },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      const m = modelOf(a.object);
+      const m = modelOf(ctx, a.object);
       return lov.lovOne({
         entity: m.id,
         field: String(a.field),
@@ -268,7 +275,7 @@ export const tools: Tool[] = [
     },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      const m = modelOf(a.object);
+      const m = modelOf(ctx, a.object);
       const query: Record<string, unknown> = {
         ...((a.filters as object) || {}),
       };
@@ -290,7 +297,7 @@ export const tools: Tool[] = [
     input: { object: objectArg },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      return stats.getStats({ entity: modelOf(a.object).id, ...as(ctx) });
+      return stats.getStats({ entity: modelOf(ctx, a.object).id, ...as(ctx) });
     },
   },
 
@@ -307,7 +314,7 @@ export const tools: Tool[] = [
       confirm: confirmArg,
     },
     run: async (ctx, a) => {
-      const m = modelOf(a.object);
+      const m = modelOf(ctx, a.object);
       need(ctx, writeRoleOf(m.id));
       const values = (a.values || {}) as Record<string, unknown>;
       const q = sqls.namedValues(m, values, "insert", ctx.user?.id ?? null);
@@ -334,7 +341,7 @@ export const tools: Tool[] = [
       confirm: confirmArg,
     },
     run: async (ctx, a) => {
-      const m = modelOf(a.object);
+      const m = modelOf(ctx, a.object);
       need(ctx, writeRoleOf(m.id));
       const id = String(a.id);
       const values = (a.values || {}) as Record<string, unknown>;
@@ -371,7 +378,7 @@ export const tools: Tool[] = [
       confirm: confirmArg,
     },
     run: async (ctx, a) => {
-      const m = modelOf(a.object);
+      const m = modelOf(ctx, a.object);
       need(ctx, writeRoleOf(m.id));
       const ids = (a.ids as unknown[]).map(String);
       if (!a.confirm) {
@@ -408,7 +415,7 @@ export const tools: Tool[] = [
     run: async (ctx, a) => {
       need(ctx, "viewer");
       return comments.getComments({
-        entity: modelOf(a.object).id,
+        entity: modelOf(ctx, a.object).id,
         id: String(a.id),
         ...as(ctx),
       });
@@ -427,7 +434,7 @@ export const tools: Tool[] = [
     },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      const entity = modelOf(a.object).id;
+      const entity = modelOf(ctx, a.object).id;
       if (!a.confirm) {
         return proposal("comment", {
           object: entity,
@@ -451,7 +458,7 @@ export const tools: Tool[] = [
     input: { object: objectArg, id: idArg.optional() },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      const entity = modelOf(a.object).id;
+      const entity = modelOf(ctx, a.object).id;
       return a.id === undefined
         ? tags.getEntityTags({ entity, ...as(ctx) })
         : tags.getTags({ entity, id: String(a.id), ...as(ctx) });
@@ -471,7 +478,7 @@ export const tools: Tool[] = [
     },
     run: async (ctx, a) => {
       need(ctx, "editor");
-      const entity = modelOf(a.object).id;
+      const entity = modelOf(ctx, a.object).id;
       const req = {
         entity,
         id: String(a.id),
@@ -504,7 +511,7 @@ export const tools: Tool[] = [
     run: async (ctx, a) => {
       need(ctx, "viewer");
       const req = {
-        entity: modelOf(a.object).id,
+        entity: modelOf(ctx, a.object).id,
         id: String(a.id),
         ...as(ctx),
       };
@@ -529,7 +536,7 @@ export const tools: Tool[] = [
     input: { object: objectArg },
     run: async (ctx, a) => {
       need(ctx, "viewer");
-      const m = await store.getStoredModel(String(a.object));
+      const m = await store.getStoredModel(String(a.object), viewerOf(ctx));
       if (!m) throw new CoreError(`Model not found: "${a.object}".`, 404);
       return m;
     },
@@ -555,6 +562,7 @@ export const tools: Tool[] = [
         id: a.create ? undefined : String(model.id),
         version: model._version as number | undefined,
         dryRun: !a.confirm,
+        viewer: viewerOf(ctx),
       });
       const out = {
         id: r.model.id,
@@ -565,6 +573,40 @@ export const tools: Tool[] = [
       return a.confirm
         ? { saved: true, ...out }
         : proposal(a.create ? "create model" : "change model", out);
+    },
+  },
+  {
+    name: "model_visibility",
+    title: "Share an app or not",
+    description:
+      "Who can see an object (an app): private (its owner and admins), managed (+ designers) or public (everyone). Only its owner or an admin can change it. W/o confirm: checks and describes the change.",
+    write: true,
+    input: {
+      object: objectArg,
+      visibility: z.enum(visibilities).describe("Who can see the app"),
+      confirm: confirmArg,
+    },
+    run: async (ctx, a) => {
+      need(ctx, "designer");
+      const m = modelOf(ctx, a.object);
+      if (!canChangeVisibility(viewerOf(ctx), m.id)) {
+        throw new CoreError(
+          "Only the owner of the app or an admin can change its visibility.",
+          403,
+        );
+      }
+      if (!a.confirm) {
+        return proposal("change app visibility", {
+          object: m.id,
+          visibility: a.visibility,
+        });
+      }
+      const r = await store.setModelVisibility(
+        m.id,
+        a.visibility,
+        viewerOf(ctx),
+      );
+      return { saved: true, ...r };
     },
   },
 ];

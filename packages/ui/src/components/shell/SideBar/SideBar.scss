@@ -209,6 +209,25 @@ $topbar-height: 50px;
     opacity: 0.8;
   }
 
+  // - apps not shared w/ everyone (private, team): small icon at the right,
+  //   hidden while the shortcuts show (hover, active)
+  .evo-app-visibility {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    opacity: 0.55;
+    line-height: 0;
+    pointer-events: auto;
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+  li:hover > .evo-app-visibility,
+  li.active > .evo-app-visibility {
+    display: none;
+  }
+
   .x-icons {
     position: absolute;
     top: 6px;

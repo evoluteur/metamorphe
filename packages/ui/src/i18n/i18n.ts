@@ -47,3 +47,4 @@ export const i18n_login = allStrings.i18n_login;
 export const i18n_prefs = allStrings.i18n_prefs;
 export const i18n_users = allStrings.i18n_users;
 export const i18n_visibility = allStrings.i18n_visibility;
+export const i18n_appVisibility = allStrings.i18n_appVisibility;

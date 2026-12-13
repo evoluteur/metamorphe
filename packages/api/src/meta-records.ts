@@ -10,6 +10,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { getModel } from "@metamorphe/core/model-manager";
 import store, { ModelError } from "@metamorphe/core/model-store";
+import { viewerOf, type Viewer } from "@metamorphe/core/visibility";
 import { badRequest } from "./utils/errors.ts";
 import logger from "./utils/logger.ts";
 import type { Field, Model } from "@metamorphe/core/types";
@@ -62,10 +63,12 @@ function sendError(res: Response, err: unknown) {
   return badRequest(res, err instanceof Error ? err.message : String(err), 500);
 }
 
-const loadModels = async () => (await store.listModels()) as StoredModel[];
+// - the models the user can see
+const loadModels = async (v: Viewer) =>
+  (await store.listModels(v)) as StoredModel[];
 
-async function allRecords(meta: Model): Promise<Rec[]> {
-  const all = await loadModels();
+async function allRecords(meta: Model, v: Viewer): Promise<Rec[]> {
+  const all = await loadModels(v);
   const ms = userModels(all);
   if (meta.dataSource === "json")
     return ms.map((m) => toJsonRecord(m, meta, all));
@@ -85,7 +88,9 @@ export const getMany = async (req: Request, res: Response, meta: Model) => {
     if (!query.order) {
       query.order = meta.dataSource === "fields" ? "model,position" : "label";
     }
-    return res.json(queryRecords(await allRecords(meta), meta, query));
+    return res.json(
+      queryRecords(await allRecords(meta, viewerOf(req)), meta, query),
+    );
   } catch (err) {
     return sendError(res, err);
   }
@@ -100,7 +105,9 @@ export const getSome = async (req: Request, res: Response, meta: Model) => {
     .filter(Boolean);
   try {
     const recs = new Map(
-      (await allRecords(meta)).map((r) => [String(r.id), r] as const),
+      (await allRecords(meta, viewerOf(req))).map(
+        (r) => [String(r.id), r] as const,
+      ),
     );
     return res.json(ids.map((id) => recs.get(id)).filter(Boolean));
   } catch (err) {
@@ -113,7 +120,7 @@ export const getOne = async (req: Request, res: Response, meta: Model) => {
   logger.logReq("GET ONE (designer)", req);
   const id = req.params.id as string;
   try {
-    const all = await loadModels();
+    const all = await loadModels(viewerOf(req));
     const ms = userModels(all);
     if (meta.dataSource === "json") {
       const m = ms.find((x) => x.id === id);
@@ -154,7 +161,7 @@ export const getCollection = async (
     return badRequest(res, `Invalid collection "${req.params.collec}".`);
   }
   try {
-    const all = await loadModels();
+    const all = await loadModels(viewerOf(req));
     const m = userModels(all).find((x) => x.id === id);
     const fieldMeta = getModel("field");
     return res.json(m && fieldMeta ? fieldRecords(m, fieldMeta, all) : []);
@@ -173,7 +180,7 @@ export const lov = async (req: Request, res: Response, meta: Model) => {
   }
   try {
     const search = ((req.query.search as string) || "").toLowerCase();
-    const items = userModels(await loadModels())
+    const items = userModels(await loadModels(viewerOf(req)))
       .map((m) => ({ id: m.id, text: modelLabel(m) as string }))
       .filter((i) => !search || i.text.toLowerCase().includes(search))
       .sort((a, b) => a.text.localeCompare(b.text));
@@ -183,8 +190,8 @@ export const lov = async (req: Request, res: Response, meta: Model) => {
   }
 };
 
-async function findModel(id: string): Promise<StoredModel> {
-  const m = (await store.getStoredModel(id)) as StoredModel | null;
+async function findModel(id: string, v: Viewer): Promise<StoredModel> {
+  const m = (await store.getStoredModel(id, v)) as StoredModel | null;
   if (!m || m.dataSource) {
     throw new ModelError(`Object not found: "${id}".`, 404);
   }
@@ -196,7 +203,7 @@ async function saveAndAnswer(
   res: Response,
   meta: Model,
   model: Model,
-  opts: { create?: boolean; version?: number },
+  opts: { create?: boolean; version?: number; viewer: Viewer },
   recordOf: (saved: StoredModel, all: StoredModel[]) => Rec | undefined,
   status = 200,
 ) {
@@ -204,8 +211,9 @@ async function saveAndAnswer(
     create: opts.create,
     id: opts.create ? undefined : model.id,
     version: opts.version,
+    viewer: opts.viewer,
   });
-  const all = await loadModels();
+  const all = await loadModels(opts.viewer);
   const saved = { ...r.model, _version: r.version } as StoredModel;
   return res.status(status).json(recordOf(saved, all) || null);
 }
@@ -220,7 +228,7 @@ export const insertOne = async (req: Request, res: Response, meta: Model) => {
         res,
         meta,
         modelOfBody(body),
-        { create: true },
+        { create: true, viewer: viewerOf(req) },
         (m, all) => toJsonRecord(m, meta, all),
         201,
       );
@@ -231,7 +239,7 @@ export const insertOne = async (req: Request, res: Response, meta: Model) => {
         res,
         meta,
         newModel(body),
-        { create: true },
+        { create: true, viewer: viewerOf(req) },
         (m, all) => toObjectRecord(m, meta, all),
         201,
       );
@@ -239,7 +247,7 @@ export const insertOne = async (req: Request, res: Response, meta: Model) => {
     if (!body.model)
       throw new ModelError("The object of the field is required.");
     if (!body.fid) throw new ModelError("The field id is required.");
-    const stored = await findModel(String(body.model));
+    const stored = await findModel(String(body.model), viewerOf(req));
     const m = stripMeta(stored);
     if (m.fields.some((f) => f.id === body.fid)) {
       throw new ModelError(
@@ -254,7 +262,7 @@ export const insertOne = async (req: Request, res: Response, meta: Model) => {
       res,
       meta,
       m,
-      { version: stored._version },
+      { version: stored._version, viewer: viewerOf(req) },
       (sm, all) => {
         const idx = sm.fields.findIndex((x) => x.id === f.id);
         return toFieldRecord(sm, sm.fields[idx], idx, meta, all);
@@ -273,7 +281,7 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
   const body = (req.body || {}) as Rec;
   try {
     if (meta.dataSource === "json") {
-      const stored = await findModel(id);
+      const stored = await findModel(id, viewerOf(req));
       const m = modelOfBody(body);
       if (m.id !== id) {
         throw new ModelError(`The id of an object can't be changed ("${id}").`);
@@ -282,7 +290,7 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
         res,
         meta,
         m,
-        { version: stored._version },
+        { version: stored._version, viewer: viewerOf(req) },
         (sm, all) => toJsonRecord(sm, meta, all),
       );
     }
@@ -290,7 +298,7 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
       if (body.id && body.id !== id) {
         throw new ModelError(`The id of an object can't be changed ("${id}").`);
       }
-      const stored = await findModel(id);
+      const stored = await findModel(id, viewerOf(req));
       const m = stripMeta(stored);
       applyPatch(m as unknown as Rec, body, objectProps);
       if ("label" in body && m.title) m.title = m.label;
@@ -298,7 +306,7 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
         res,
         meta,
         m,
-        { version: stored._version },
+        { version: stored._version, viewer: viewerOf(req) },
         (sm, all) => toObjectRecord(sm, meta, all),
       );
     }
@@ -307,7 +315,7 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
     if (body.model && body.model !== ids[0]) {
       throw new ModelError("A field can't be moved to another object.");
     }
-    const stored = await findModel(ids[0]);
+    const stored = await findModel(ids[0], viewerOf(req));
     const m = stripMeta(stored);
     const f = m.fields.find((x) => x.id === ids[1]);
     if (!f) throw new ModelError(`Field not found: "${id}".`, 404);
@@ -329,7 +337,7 @@ export const updateOne = async (req: Request, res: Response, meta: Model) => {
       res,
       meta,
       m,
-      { version: stored._version },
+      { version: stored._version, viewer: viewerOf(req) },
       (sm, all) => {
         const idx = sm.fields.findIndex((x) => x.id === newId);
         return toFieldRecord(sm, sm.fields[idx], idx, meta, all);
@@ -346,12 +354,12 @@ export const deleteOne = async (req: Request, res: Response, meta: Model) => {
   const id = req.params.id as string;
   try {
     if (meta.dataSource === "models" || meta.dataSource === "json") {
-      await findModel(id);
-      return res.json(await store.deleteModel(id));
+      await findModel(id, viewerOf(req));
+      return res.json(await store.deleteModel(id, viewerOf(req)));
     }
     const ids = splitFieldRecordId(id);
     if (!ids) throw new ModelError(`Field not found: "${id}".`, 404);
-    const stored = await findModel(ids[0]);
+    const stored = await findModel(ids[0], viewerOf(req));
     const m = stripMeta(stored);
     if (!m.fields.some((f) => f.id === ids[1])) {
       throw new ModelError(`Field not found: "${id}".`, 404);
@@ -363,7 +371,11 @@ export const deleteOne = async (req: Request, res: Response, meta: Model) => {
     }
     m.fields = m.fields.filter((f) => f.id !== ids[1]);
     removeFieldRefs(m, ids[1]);
-    await store.saveModel(m, { id: m.id, version: stored._version });
+    await store.saveModel(m, {
+      id: m.id,
+      version: stored._version,
+      viewer: viewerOf(req),
+    });
     return res.json({ id });
   } catch (err) {
     return sendError(res, err);
