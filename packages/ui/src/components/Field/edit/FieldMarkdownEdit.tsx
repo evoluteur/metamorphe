@@ -1,4 +1,4 @@
-// Metamorphe :: /field/edit/FieldMarkdownEdit.tsx
+// @metamorphe/ui :: /field/edit/FieldMarkdownEdit.tsx
 
 // Edits a field of type "markdown" w/ the Markdown editor (MDXEditor,
 // loaded only when needed: a text area meanwhile).

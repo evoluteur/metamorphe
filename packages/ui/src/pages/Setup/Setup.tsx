@@ -1,4 +1,4 @@
-// Metamorphe :: pages/Setup/Setup.tsx
+// @metamorphe/ui :: pages/Setup/Setup.tsx
 // Setup page: creates apps from the library of app templates (Tasks,
 // Contacts, Music...). For each app picked, the server creates its objects
 // (models) and tables, and adds sample data (if asked).

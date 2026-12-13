@@ -1,4 +1,4 @@
-// Metamorphe :: pages/Designer/exportData.ts
+// @metamorphe/ui :: pages/Designer/exportData.ts
 // "Export data (JSON)": the records of all the objects, in one JSON file
 // ({ [model id]: records }). The models of the Designer are left out.
 // (c) 2026 Olivier Giulieri

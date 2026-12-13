@@ -1,4 +1,4 @@
-// Metamorphe :: /ui/MarkdownEditor/MarkdownEditor.tsx
+// @metamorphe/ui :: /ui/MarkdownEditor/MarkdownEditor.tsx
 
 // Markdown editor (MDXEditor): what you see is what you get, the value is
 // Markdown text. Also shows Markdown read-only (Browse view).

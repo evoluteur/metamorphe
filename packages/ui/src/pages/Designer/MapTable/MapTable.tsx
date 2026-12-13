@@ -1,4 +1,4 @@
-// Metamorphe :: pages/Designer/MapTable/MapTable.tsx
+// @metamorphe/ui :: pages/Designer/MapTable/MapTable.tsx
 // Designer page "Map a table": creates a model for a table that is already
 // in the database. The server proposes the model (columns → fields, foreign
 // keys → lists of values); the user picks the fields, their labels and

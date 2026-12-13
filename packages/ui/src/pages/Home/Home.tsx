@@ -1,5 +1,5 @@
 /*
-  Evolutility-UI-React
+  @metamorphe/ui :: Home page
   https://github.com/evoluteur/metamorphe
   (c) 2026 Olivier Giulieri
 */

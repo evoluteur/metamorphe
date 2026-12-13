@@ -1,4 +1,4 @@
-// Metamorphe :: /field/browse/FieldMarkdown.tsx
+// @metamorphe/ui :: /field/browse/FieldMarkdown.tsx
 
 // Value of a field of type "markdown", formatted (headings, lists, links...)
 // by the Markdown editor in read-only mode (loaded only when needed: the

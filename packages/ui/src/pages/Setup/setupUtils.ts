@@ -1,4 +1,4 @@
-// Metamorphe :: pages/Setup/setupUtils.ts
+// @metamorphe/ui :: pages/Setup/setupUtils.ts
 // Helpers of the Setup page: templates by category, messages of the results.
 // (c) 2026 Olivier Giulieri
 

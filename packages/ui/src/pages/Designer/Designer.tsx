@@ -1,4 +1,4 @@
-// Metamorphe :: pages/Designer/Designer.tsx
+// @metamorphe/ui :: pages/Designer/Designer.tsx
 // Home page of the Designer.
 // (c) 2026 Olivier Giulieri
 

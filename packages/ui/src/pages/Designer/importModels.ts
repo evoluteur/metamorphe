@@ -1,4 +1,4 @@
-// Metamorphe :: pages/Designer/importModels.ts
+// @metamorphe/ui :: pages/Designer/importModels.ts
 // "Import models (JSON)" of the Designer: a file w/ one model or a list of
 // models (as "Export models" makes them). New models are created, the others
 // updated (unchanged ones are skipped). The Designer models (objects,
