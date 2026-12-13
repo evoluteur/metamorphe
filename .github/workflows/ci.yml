@@ -19,5 +19,5 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
-      - run: npx vitest run
-      - run: npx vite build
+      - run: npm test
+      - run: npm run build -w @metamorphe/ui
