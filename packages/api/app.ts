@@ -6,8 +6,8 @@ import express, {
 import path from "path";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import routes from "./scripts/routes.ts";
-import logger from "./scripts/utils/logger.ts";
+import routes from "./src/routes.ts";
+import logger from "./src/utils/logger.ts";
 import config from "./config.ts";
 import { fileURLToPath } from "url";
 import { dirname } from "path";

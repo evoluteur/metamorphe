@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { csvFileName } from "../../scripts/utils/query.ts";
+import { csvFileName } from "../../src/utils/query.ts";
 
 describe("csvFileName", () => {
   it("names the file after the model", () => {

@@ -13,7 +13,7 @@ import {
   sessionCookie,
   requiredRole,
   hasRole,
-} from "../../scripts/utils/auth.ts";
+} from "../../src/utils/auth.ts";
 
 describe("passwords", () => {
   it("hashes w/ scrypt and a random salt", async () => {

@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import type { Request, Response } from "express";
 import "../../../core/test/fixtures/models/index.ts";
 import { db } from "@metamorphe/core/db";
-import { chat, setChatClient, systemPrompt } from "../../scripts/chat.ts";
-import { describeContext, runUiTool } from "../../scripts/chat-ui.ts";
+import { chat, setChatClient, systemPrompt } from "../../src/chat.ts";
+import { describeContext, runUiTool } from "../../src/chat-ui.ts";
 
 // - fake database: the record exists
 let rows: unknown[] = [{ id: 3, title: "a" }];

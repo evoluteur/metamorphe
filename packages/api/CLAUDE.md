@@ -33,8 +33,8 @@ stripping — no build step). Consequences:
 ```
 bin/www.ts        → http server
 app.ts            → express app: helmet, rate limit, CORS headers, routes, error handler
-scripts/routes.ts → the whole route table (start here)
-scripts/
+src/routes.ts     → the whole route table (start here)
+src/
   crud.ts    getOne / getCollectionsOne / insertOne / updateOne / deleteX (core/records.ts)
   mass-update.ts  POST :entity/massupdate (core/mass-update.ts)
   chat.ts    POST chat: Claude API w/ the tools of core/tools.ts (key in env ANTHROPIC_API_KEY)

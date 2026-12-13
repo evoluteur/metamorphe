@@ -12,7 +12,7 @@ import {
   safeFileName,
   dedupFileName,
   isAllowedFile,
-} from "../../scripts/utils/upload.ts";
+} from "../../src/utils/upload.ts";
 
 describe("safeFileName", () => {
   it("keeps normal names", () => {

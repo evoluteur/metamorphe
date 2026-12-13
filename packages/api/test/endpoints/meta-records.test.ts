@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import config from "../../config.ts";
 import "../../../core/test/fixtures/models/index.ts";
 import { getModel } from "@metamorphe/core/model-manager";
-import { requiredRole } from "../../scripts/utils/auth.ts";
+import { requiredRole } from "../../src/utils/auth.ts";
 import {
   applyFieldPatch,
   applyPatch,

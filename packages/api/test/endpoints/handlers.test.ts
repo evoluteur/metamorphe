@@ -5,14 +5,14 @@ import assert from "node:assert/strict";
 import type { Request, Response } from "express";
 import "../../../core/test/fixtures/models/index.ts";
 import { db } from "@metamorphe/core/db";
-import { getMany } from "../../scripts/list.ts";
-import { lovOne } from "../../scripts/lov.ts";
-import { getChart } from "../../scripts/charts.ts";
-import { getStats } from "../../scripts/stats.ts";
-import crud from "../../scripts/crud.ts";
-import comments from "../../scripts/comments.ts";
-import favorites from "../../scripts/favorites.ts";
-import tags from "../../scripts/tags.ts";
+import { getMany } from "../../src/list.ts";
+import { lovOne } from "../../src/lov.ts";
+import { getChart } from "../../src/charts.ts";
+import { getStats } from "../../src/stats.ts";
+import crud from "../../src/crud.ts";
+import comments from "../../src/comments.ts";
+import favorites from "../../src/favorites.ts";
+import tags from "../../src/tags.ts";
 
 // - fake database: answers each query w/ the next rows
 let answers: unknown[] = [];

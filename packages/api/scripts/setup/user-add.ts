@@ -10,13 +10,13 @@
  */
 
 import crypto from "crypto";
-import { closeDb } from "../utils/query.ts";
+import { closeDb } from "../../src/utils/query.ts";
 import {
   minPasswordLength,
   roles,
   upsertUser,
   type Role,
-} from "../utils/auth.ts";
+} from "../../src/utils/auth.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string) =>

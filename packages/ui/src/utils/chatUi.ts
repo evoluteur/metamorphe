@@ -1,5 +1,5 @@
 // What Claude asks the UI to do from the chat (tools ui_show and ui_form of
-// the API, see packages/api/scripts/chat-ui.ts): the server checks them and
+// the API, see packages/api/src/chat-ui.ts): the server checks them and
 // answers { ui: ... } in the tool result; the UI does it here.
 
 import type { ChatMessage, ChatUiAction } from "types/api";

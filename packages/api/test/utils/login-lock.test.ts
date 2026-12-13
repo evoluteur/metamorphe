@@ -8,7 +8,7 @@ import {
   maxFailures,
   firstLockMs,
   maxLockMs,
-} from "../../scripts/utils/login-lock.ts";
+} from "../../src/utils/login-lock.ts";
 
 const min = 60 * 1000;
 const fail = (login: string, n: number, now: number) => {

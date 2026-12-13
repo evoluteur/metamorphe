@@ -15,6 +15,7 @@
     "config.ts",
     "app.ts",
     "bin/**/*.ts",
+    "src/**/*.ts",
     "scripts/**/*.ts"
   ],
   "exclude": ["node_modules"]

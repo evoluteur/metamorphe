@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { makeShutdown } from "../../scripts/utils/shutdown.ts";
+import { makeShutdown } from "../../src/utils/shutdown.ts";
 
 const setup = (closeDelay = 0, timeoutMs = 1000) => {
   const steps: string[] = [];

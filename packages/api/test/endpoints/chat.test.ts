@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import type { Request, Response } from "express";
 import "../../../core/test/fixtures/models/index.ts";
 import { db } from "@metamorphe/core/db";
-import { requiredRole } from "../../scripts/utils/auth.ts";
+import { requiredRole } from "../../src/utils/auth.ts";
 import config from "../../config.ts";
-import { chat, checkMessages, setChatClient } from "../../scripts/chat.ts";
+import { chat, checkMessages, setChatClient } from "../../src/chat.ts";
 
 // - fake Claude: answers w/ the next contents (tool_use, then text)
 let replies: { content: unknown[]; stop_reason: string }[] = [];

@@ -64,7 +64,7 @@ const config: Config = Object.assign(coreConfig, {
   uploadPath: "../ui/public/pix/",
   // - Maximum size of uploaded files (in bytes)
   uploadMaxSize: 2 * 1024 * 1024,
-  // - Allowed file extensions for uploads (default list in scripts/utils/upload.ts)
+  // - Allowed file extensions for uploads (default list in src/utils/upload.ts)
   // uploadExtensions: [".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"],
 
   // - Logs (to file and console)
