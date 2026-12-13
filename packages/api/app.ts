@@ -77,7 +77,7 @@ app.use(
 // - bigger than the default (100kb) for the bulk inserts (import of a CSV)
 app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ extended: false }));
-app.use(express.static(path.join(__dirname, "./client", "public")));
+app.use(express.static(path.join(__dirname, "public")));
 
 // - REST server
 app.use("/", routes);
