@@ -31,7 +31,7 @@ stripping — no build step). Consequences:
 ## Architecture
 
 ```
-bin/www.ts        → http server
+src/server.ts     → http server
 app.ts            → express app: helmet, rate limit, CORS headers, routes, error handler
 src/routes.ts     → the whole route table (start here)
 src/
@@ -75,7 +75,7 @@ config.ts         connection string, schema, page sizes, feature flags
 
 Models are stored as JSON in table `evol_model` (versions in
 `evol_model_history`), loaded at startup by `core/model-store.ts` (`initModels`
-in `bin/www.ts`). They are written in evolutility-models, which generates the
+in `src/server.ts`). They are written in evolutility-models, which generates the
 SQL to store them. `designer.ts` serves `meta/models` (GET always; POST/PUT/DELETE
 with `config.apiDesigner`). Saving validates (`model-validate.ts`), updates the
 tables (`ddl.ts` diffModels, never drops), and hot-reloads the model

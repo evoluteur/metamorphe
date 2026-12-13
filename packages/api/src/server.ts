@@ -9,10 +9,10 @@ import config from "../config.ts";
 import http from "http";
 import Debug from "debug";
 import { initModels } from "@metamorphe/core/model-store";
-import { authConfig, countUsers } from "../src/utils/auth.ts";
-import { closeDb } from "../src/utils/query.ts";
-import { makeShutdown, handleShutdown } from "../src/utils/shutdown.ts";
-import logger from "../src/utils/logger.ts";
+import { authConfig, countUsers } from "./utils/auth.ts";
+import { closeDb } from "./utils/query.ts";
+import { makeShutdown, handleShutdown } from "./utils/shutdown.ts";
+import logger from "./utils/logger.ts";
 import { checkEnv } from "@metamorphe/core/env";
 
 // - stop now w/ a clear message if a setting is missing or wrong
