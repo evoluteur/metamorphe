@@ -44,6 +44,9 @@ const Drawer = ({
     if (!dialog) return;
     if (isOpen && !dialog.open) {
       dialog.showModal();
+      // - showModal() focuses the first button (close); focus the field
+      //   marked "data-autofocus" instead, if any
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     } else if (!isOpen && dialog.open) {
       dialog.close();
     }

@@ -86,7 +86,7 @@ const AddToSelections = ({
             className="form-control"
             value={name}
             maxLength={200}
-            autoFocus
+            data-autofocus
             onChange={(e) => setName(e.target.value)}
           />
         </div>
