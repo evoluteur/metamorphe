@@ -995,7 +995,6 @@ export const i18n_compare: Record<string, string> = {
   noModel: "Unknown object.",
   sortBy: "Sort by {0}",
   compareRows: "Compare the first {0}",
-  graphOf: "Graph of",
 };
 
 const allStrings = {

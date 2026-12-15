@@ -4,15 +4,14 @@
 // column per record and a row per field (and the favorite of the user, and
 // the number of records of each collection, ex: the tracks of a playlist).
 // The fields w/ different values are highlighted, and can be the only ones
-// shown. A click on a field sorts the records by it, on a record opens it
-// in a side panel. Short lists of values
-// show all their values (the one of the record in bold). Below the table, a
-// graph of the records for a number field picked in a dropdown.
+// shown. A click on a field sorts the records by it, on a record edits it
+// in a side panel (viewers: shows it). Short lists of values show all their
+// values (the one of the record in bold).
 
 // https://github.com/evoluteur/metamorphe
 // (c) 2026 Olivier Giulieri
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   Link,
   useLocation,
@@ -26,6 +25,7 @@ import { getModel } from "utils/moMa";
 import { fieldIsArray, fieldTypes as ft } from "utils/dico";
 import { capitalize, evoPath, pixPath } from "utils/format";
 import { compareIds } from "utils/compare";
+import { useCan } from "utils/session";
 import { useLOVs, useSome } from "dao/queries";
 import {
   i18n_actions,
@@ -41,7 +41,6 @@ import Drawer from "components/ui/Drawer/Drawer";
 import One from "components/views/one/One";
 import Spinner from "components/ui/Spinner/Spinner";
 import Alert from "components/ui/Alert/Alert";
-import CompareChart, { isChartNumber } from "./CompareChart";
 import type { Field, LovListItem, RecordData } from "types/model";
 
 import "./Compare.scss";
@@ -104,8 +103,13 @@ const Compare = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const canGoBack = location.key !== "default";
-  // - record shown in the side panel
-  const [openId, setOpenId] = useState<string | null>(null);
+  // - record in the side panel: Edit from its name (Browse for viewers),
+  //   Browse from its comments
+  const canEdit = useCan("editor") && !model?.readOnly;
+  const [opened, setOpened] = useState<{
+    id: string;
+    view: "browse" | "edit";
+  } | null>(null);
 
   // - the records w/ all their fields (as in Browse), in one request
   const {
@@ -122,8 +126,8 @@ const Compare = () => {
   // - favorites: when the API tells them (logged-in users)
   const withFavorite = !!data?.some((d) => d._favorite !== undefined);
 
-  // - rows: the fields w/ a value in a record at least (and the favorite),
-  //   flagged when the values are not all the same
+  // - rows: the fields (also w/o values) and the favorite, flagged when the
+  //   values are not all the same
   const rows = useMemo(() => {
     const recs = data || [];
     const flag = (
@@ -138,18 +142,16 @@ const Compare = () => {
         label,
         f,
         count,
-        empty: keys.every((k) => k === ""),
         diff: new Set(keys).size > 1,
       };
     };
     return [
       ...(withFavorite
-        ? [{ ...flag(favoriteId, i18n_favorites.favorite, null), empty: false }]
+        ? [flag(favoriteId, i18n_favorites.favorite, null)]
         : []),
       ...(model?.fields || [])
         .filter(comparable)
-        .map((f) => flag(f.id, f.labelShort || f.label || f.id, f))
-        .filter((r) => !r.empty),
+        .map((f) => flag(f.id, f.labelShort || f.label || f.id, f)),
       // - number of records of each collection (from the API)
       ...(model?.collections || [])
         .filter((c) => recs.some((d) => d["_count_" + c.id] !== undefined))
@@ -192,21 +194,6 @@ const Compare = () => {
     : "";
   const titleField =
     model?.fieldsH?.[model.titleField || ""] || model?.fields[0] || null;
-  // - name of a record (its title, as text) for the graph
-  const titleOf = useCallback(
-    (d: RecordData): string => {
-      const v = titleField ? d[titleField.id] : null;
-      if (v && typeof v === "object") {
-        return String((v as { name?: unknown }).name ?? "");
-      }
-      return v === null || v === undefined ? "" : String(v);
-    },
-    [titleField],
-  );
-  // - what the graph can show: the number fields w/ a value, the counts
-  const chartOptions = rows
-    .filter((r) => !r.empty && (r.count || (r.f && isChartNumber(r.f))))
-    .map((r) => ({ id: r.id, label: r.label }));
   const icon = model?.icon && (
     <img className="e-icon" src={pixPath + model.icon} alt="" />
   );
@@ -272,7 +259,12 @@ const Compare = () => {
                     <button
                       type="button"
                       className="evo-compare-open"
-                      onClick={() => setOpenId(String(d.id))}
+                      onClick={() =>
+                        setOpened({
+                          id: String(d.id),
+                          view: canEdit ? "edit" : "browse",
+                        })
+                      }
                     >
                       {icon}
                       {titleField && d[titleField.id] ? (
@@ -336,7 +328,9 @@ const Compare = () => {
                             <button
                               type="button"
                               className="evo-compare-open"
-                              onClick={() => setOpenId(String(d.id))}
+                              onClick={() =>
+                                setOpened({ id: String(d.id), view: "browse" })
+                              }
                             >
                               {Number(d[id])}
                             </button>
@@ -363,12 +357,6 @@ const Compare = () => {
             </tbody>
           </table>
         </div>
-        <CompareChart
-          options={chartOptions}
-          records={records}
-          titleOf={titleOf}
-          onOpen={setOpenId}
-        />
       </>
     );
   }
@@ -396,26 +384,29 @@ const Compare = () => {
       </div>
       {body}
       <Drawer
-        isOpen={!!openId}
-        onClose={() => setOpenId(null)}
+        isOpen={!!opened}
+        onClose={() => setOpened(null)}
         title={capitalize(model?.name || "")}
         link={
-          openId
+          opened
             ? {
-                to: `/${evoPath}/${entity}/browse/${openId}`,
+                to: `/${evoPath}/${entity}/${opened.view}/${opened.id}`,
                 label: i18n_actions.openPage.replace("{0}", model?.name || ""),
               }
             : null
         }
       >
-        {openId && (
+        {opened && (
           <One
-            key={entity + openId}
+            key={entity + opened.id}
             entity={entity}
-            id={openId}
-            view="browse"
-            onCancel={() => setOpenId(null)}
-            onSaved={() => refetch()}
+            id={opened.id}
+            view={opened.view}
+            onCancel={() => setOpened(null)}
+            onSaved={() => {
+              setOpened(null);
+              refetch();
+            }}
           />
         )}
       </Drawer>

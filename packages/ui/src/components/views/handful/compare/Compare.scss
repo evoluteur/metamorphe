@@ -56,9 +56,11 @@
     tbody th {
       width: 1%;
       text-align: left;
-      // - away from the blue line of the rows w/ differences
-      padding-left: 14px;
-      padding-right: 16px;
+      // - as tall as the cells w/ a value (8px, and 1px for their border),
+      //   so rows w/o values have the same height; on the left: away from
+      //   the blue line of the rows w/ differences
+      padding: 9px 16px 8px 14px;
+      line-height: 1.428571429;
       white-space: nowrap;
       color: $color-text-secondary;
       font-weight: normal;
@@ -139,23 +141,6 @@
       }
       > td {
         background-color: $bgcolor-menu-hover;
-      }
-    }
-  }
-  // - graph of the records, below the table
-  .evo-compare-chart {
-    margin-top: 24px;
-    .evo-compare-chart-bar {
-      margin-bottom: 10px;
-      label {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin: 0;
-        font-weight: normal;
-      }
-      select {
-        width: auto;
       }
     }
   }
