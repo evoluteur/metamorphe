@@ -52,7 +52,8 @@ export interface DbTableInfo {
   /** Foreign keys of one column, to a table of the same schema */
   foreignKeys: DbForeignKey[];
   /** Keys guessed from the names, w/o foreign keys ("grape_id" → table
-   *  "wine_grape" or "grape", w/ a column "id") */
+   *  "wine_grape" or "grape", w/ a column "id"; "category" → table of values
+   *  "wine_category") */
   guessedKeys?: DbForeignKey[];
   /** Columns of the tables the foreign keys point to */
   refColumns: Record<string, DbColumn[]>;
@@ -189,18 +190,25 @@ export async function describeTable(table: string): Promise<DbTableInfo> {
   }
 
   // - no foreign key: tables named after the column ("grape_id" → table
-  //   "wine_grape" or "grape"), w/ a column "id"
+  //   "wine_grape" or "grape"), w/ a column "id"; or tables of values made
+  //   by the app for its lov fields ("category" → table "wine_category")
   const guessedKeys: DbForeignKey[] = [];
   const names = new Set(tables.map((x) => x.table));
   for (const c of columns) {
-    const base = /^(.+)_id$/i.exec(c.column)?.[1];
-    if (!base || !ints.includes(c.udt) || pKey.includes(c.column)) continue;
+    if (!ints.includes(c.udt) || pKey.includes(c.column)) continue;
     if (foreignKeys.some((fk) => fk.column === c.column)) continue;
-    const refTable = guessTables(table, base).find((n) => names.has(n));
+    const columnsOf = async (t: string) =>
+      (refColumns[t] ||= await getColumns(t));
+    const base = /^(.+)_id$/i.exec(c.column)?.[1];
+    const lovTable = `${table}_${c.column}`;
+    let refTable: string | undefined;
+    if (names.has(lovTable) && isLovTable(await columnsOf(lovTable))) {
+      refTable = lovTable;
+    } else if (base) {
+      refTable = guessTables(table, base).find((n) => names.has(n));
+    }
     if (!refTable) continue;
-    if (!refColumns[refTable])
-      refColumns[refTable] = await getColumns(refTable);
-    if (refColumns[refTable].some((rc) => rc.column === "id")) {
+    if ((await columnsOf(refTable)).some((rc) => rc.column === "id")) {
       guessedKeys.push({ column: c.column, refTable, refColumn: "id" });
     }
   }
@@ -224,6 +232,14 @@ export const guessTables = (table: string, base: string) => [
   base,
   base + "s",
 ];
+
+/** Table of values made by the app for a lov field (see sqlCreatePopulateLOV
+ *  in ddl.ts): only "id", "name", and maybe "icon". Other tables w/ such a
+ *  name may be unrelated (ex: "order_item" for a number "item" of "order") */
+export const isLovTable = (cols: DbColumn[]) =>
+  cols.some((c) => c.column === "id" && ints.includes(c.udt)) &&
+  cols.some((c) => c.column === "name" && texts.includes(c.udt)) &&
+  cols.every((c) => ["id", "name", "icon"].includes(c.column));
 
 /** Model proposed for a table of the database */
 export async function tableModel(table: string): Promise<TableModel> {

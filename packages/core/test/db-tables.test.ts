@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   modelFromTable,
+  tableModel,
   humanize,
   toId,
   sqlTables,
@@ -14,6 +15,7 @@ import {
 import { diffModels, sqlAddSysColumns } from "../src/ddl.ts";
 import { normalizeModel, validateModel } from "../src/model-validate.ts";
 import config from "../src/config.ts";
+import { db } from "../src/db.ts";
 import type { Model } from "../src/types.ts";
 
 const col = (column: string, udt: string, more: Partial<DbColumn> = {}) => ({
@@ -203,6 +205,75 @@ describe("db-tables: model from a table", () => {
     const { model } = modelFromTable(customers());
     const { invalids } = validateModel(normalizeModel(model), {});
     assert.deepEqual(invalids, []);
+  });
+});
+
+describe("db-tables: tables made by the app (import of a CSV)", () => {
+  // - database w/ these tables (primary key "id", no foreign keys)
+  const withTables = async (
+    tables: Record<string, DbColumn[]>,
+    fn: () => Promise<void>,
+  ) => {
+    const conn = db.conn;
+    const many = async (sql: string, params: string[]) => {
+      if (sql.includes("information_schema.tables")) {
+        return Object.keys(tables).map((table) => ({
+          table,
+          type: "table",
+          readOnly: false,
+        }));
+      }
+      if (sql.includes("information_schema.columns")) return tables[params[1]];
+      return [{ name: "pk", kind: "p", column: "id" }];
+    };
+    db.conn = { many, one: async () => ({ comment: null }) } as any;
+    try {
+      await fn();
+    } finally {
+      db.conn = conn;
+    }
+  };
+  const expenses = [
+    col("id", "int4"),
+    col("name", "text"),
+    col("category", "int4"),
+    col("item", "int4"),
+  ];
+  const fieldOf = (m: Model, id: string) => m.fields.find((f) => f.id === id)!;
+
+  it("finds the lists of values of lov fields", async () => {
+    await withTables(
+      {
+        expenses,
+        expenses_category: [col("id", "int4"), col("name", "text")],
+      },
+      async () => {
+        const { model, warnings } = await tableModel("expenses");
+        const f = fieldOf(model, "category");
+        assert.equal(f.type, "lov");
+        assert.equal(f.lovTable, "expenses_category");
+        assert.equal(f.lovColumn, "name");
+        assert.equal(fieldOf(model, "item").type, "integer");
+        assert.ok(warnings.some((w) => w.includes("category → expenses_")));
+      },
+    );
+  });
+
+  it("ignores other tables w/ such a name", async () => {
+    await withTables(
+      {
+        expenses,
+        expenses_item: [
+          col("id", "int4"),
+          col("name", "text"),
+          col("price", "numeric"),
+        ],
+      },
+      async () => {
+        const { model } = await tableModel("expenses");
+        assert.equal(fieldOf(model, "item").type, "integer");
+      },
+    );
   });
 });
 
