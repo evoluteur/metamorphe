@@ -9,6 +9,19 @@
   color: $color-text-secondary;
 }
 
+// - link to show the form (no comments yet)
+.evo-comments-add {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: $color-link;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .evo-comments-count {
   display: flex;
   align-items: center;

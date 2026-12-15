@@ -128,7 +128,39 @@ describe("Comments", () => {
   it("shows an empty state", async () => {
     comments = [];
     renderComments();
+    expect(await screen.findByText(/No comments yet\./)).toBeInTheDocument();
+  });
+
+  it("w/o comments, shows the form only when asked for", async () => {
+    comments = [];
+    renderComments();
+    const link = await screen.findByRole("button", { name: "Add a comment." });
+    expect(screen.queryByLabelText("Add a comment...")).toBeNull();
+    fireEvent.click(link);
+    expect(screen.getByLabelText("Add a comment...")).toHaveFocus();
+    // - a toggle (pressing the link must not take the focus off the form,
+    //   which would shrink it and move the link before the click)
+    expect(fireEvent.mouseDown(link)).toBe(false);
+    fireEvent.click(link);
+    expect(screen.queryByLabelText("Add a comment...")).toBeNull();
+    fireEvent.click(link);
+    fireEvent.change(screen.getByLabelText("Add a comment..."), {
+      target: { value: "Hello" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Post Comment" }));
+    expect(await screen.findByText("Hello")).toBeInTheDocument();
+    // - w/ comments: the form is always there
+    expect(screen.getByLabelText("Add a comment...")).toHaveValue("");
+    expect(screen.queryByRole("button", { name: "Add a comment." })).toBeNull();
+  });
+
+  it("has no link to add a comment when a login is needed", async () => {
+    comments = [];
+    setSession({ authEnabled: true, user: null, role: "viewer" });
+    renderComments();
     expect(await screen.findByText("No comments yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add a comment." })).toBeNull();
+    expect(screen.getByText("Log in to comment.")).toBeInTheDocument();
   });
 
   it("adds a comment", async () => {

@@ -49,13 +49,21 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
     null,
   );
   const canComment = !authEnabled || !!user;
+  // - no comments: the form is hidden until asked for (on this record)
+  const [formFor, setFormFor] = useState<typeof id | null>(null);
+  const formOpen = formFor === id;
+  const isEmpty = !isLoading && !error && comments.length === 0;
+  const showForm = !isLoading && (!isEmpty || formOpen);
 
   const onSubmit = (evt: FormEvent) => {
     evt.preventDefault();
     const body = text.trim();
     if (!body) return;
     addComment.mutate(body, {
-      onSuccess: () => setText(""),
+      onSuccess: () => {
+        setText("");
+        setFormFor(null);
+      },
       onError: (err) => toast.error(err.message),
     });
   };
@@ -90,8 +98,26 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
     <Panel className="evo-comments">
       <div className="evo-comments-body">
         {error && <Alert message={error.message} />}
-        {!isLoading && !error && comments.length === 0 && (
-          <p className="evo-comments-empty">{i18n.empty}</p>
+        {isEmpty && (
+          <p className="evo-comments-empty">
+            {i18n.empty}
+            {canComment && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  className="evo-comments-add"
+                  aria-expanded={formOpen}
+                  // - keep the focus in the form: w/o it the form shrinks,
+                  //   the page may scroll, and the click misses the link
+                  onMouseDown={(evt) => evt.preventDefault()}
+                  onClick={() => setFormFor(formOpen ? null : id)}
+                >
+                  {i18n.addFirst}
+                </button>
+              </>
+            )}
+          </p>
         )}
         {comments.length > 0 && (
           <p className="evo-comments-empty evo-comments-count">
@@ -186,7 +212,7 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
             ))}
           </ul>
         )}
-        {canComment ? (
+        {canComment && showForm && (
           <form
             className="evo-comments-form evo-comments-form-new"
             onSubmit={onSubmit}
@@ -201,6 +227,7 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
               aria-label={i18n.placeholder}
               rows={1}
               maxLength={2000}
+              autoFocus={formOpen}
             />
             <button
               type="submit"
@@ -210,7 +237,8 @@ const Comments = ({ entity, id: idProp }: CommentsProps) => {
               {i18n.add}
             </button>
           </form>
-        ) : (
+        )}
+        {!canComment && (
           <p className="evo-comments-empty">{i18n.loginToComment}</p>
         )}
       </div>
