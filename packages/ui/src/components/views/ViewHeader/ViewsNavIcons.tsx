@@ -83,6 +83,12 @@ const ViewsNavIcons = ({
   const customViews = useCustomViews(entity, viewKinds.one, role);
   // - custom views of many records (with the other views of the list)
   const customMany = useCustomViews(entity, viewKinds.many, role);
+  // - views w/ the actions on the records of a list (New, Export, Designer):
+  //   List, Cards and the custom views of many records
+  const isRecordsView =
+    view === "list" ||
+    view === "cards" ||
+    customMany.some((cv) => "v/" + cv.id === view);
   const { viewId } = useParams<{ viewId: string }>();
   const navigate = useNavigate();
   const { search } = useLocation();
@@ -290,7 +296,7 @@ const ViewsNavIcons = ({
       });
     }
     // - exports: the records of the list (w/ its filters, search and sort)
-    if (view === "list" || view === "cards") {
+    if (isRecordsView) {
       const onExport = (format: "csv" | "json") => () => {
         const query = (url.parseQuery(search) || {}) as ManyQueryOptions;
         downloadMany(entity, query, format).catch((err: Error) =>
@@ -329,18 +335,28 @@ const ViewsNavIcons = ({
         items: exportItems,
       });
       // - "Designer" (designers, not for the Designer models): the fields of
-      //   the List and Cards (labels, shown or not) in a side panel
-      if (canDesign && model && !model.dataSource) {
+      //   the List and Cards (labels, shown or not) in a side panel; in a
+      //   custom view: only edit the view
+      const designItems: ActionMenuItem[] = [];
+      if (canDesign && viewId) {
+        designItems.push({
+          id: "edit-view",
+          label: i18n_actions.editView,
+          onClick: () => navigate(`../view/edit/${viewId}`),
+        });
+      }
+      if (canDesign && !viewId && model && !model.dataSource) {
+        designItems.push({
+          id: "many-fields",
+          label: i18n_actions.manyFields,
+          onClick: () => setManyFields(true),
+        });
+      }
+      if (designItems.length) {
         viewsMenu.push({
           id: "designer",
           label: i18n_actions.designer,
-          items: [
-            {
-              id: "many-fields",
-              label: i18n_actions.manyFields,
-              onClick: () => setManyFields(true),
-            },
-          ],
+          items: designItems,
         });
       }
     }
@@ -383,16 +399,14 @@ const ViewsNavIcons = ({
     iconViews.map(iconLink)
   );
 
-  // - new record (+), left of the views toggle (List and Cards)
+  // - new record (+), left of the views toggle (List, Cards and
+  //   custom views of many records)
   const newModel = getModel(entity);
   const newLabel = capitalize(
     i18n_actions.newEntity.replace("{0}", newModel?.name || ""),
   );
   const newButton =
-    (view === "list" || view === "cards") &&
-    canWrite &&
-    newModel &&
-    !newModel.readOnly ? (
+    isRecordsView && canWrite && newModel && !newModel.readOnly ? (
       <Link
         to={`../${entity}/edit/0`}
         className="new-record"

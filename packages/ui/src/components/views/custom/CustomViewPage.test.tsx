@@ -7,7 +7,13 @@ import {
   it,
   vi,
 } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setModel } from "utils/moMa";
@@ -42,7 +48,16 @@ beforeEach(() => {
           ? rows
           : options.method === "PATCH"
             ? { id: 1 }
-            : { rows, total: 2 };
+            : /\/view\?/.test(url)
+              ? // - custom views of many records (menu of the views)
+                {
+                  rows:
+                    url.includes("kind=eq.3") && kind === 3
+                      ? [{ id: 3, label: "Board", entity: "todo", kind: 3 }]
+                      : [],
+                  total: 1,
+                }
+              : { rows, total: 2 };
       return Promise.resolve({
         ok: true,
         status: 200,
@@ -54,9 +69,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const Where = () => {
+const Where = ({ testId = "where" }: { testId?: string }) => {
   const { pathname, search } = useLocation();
-  return <div data-testid="where">{pathname + search}</div>;
+  return <div data-testid={testId}>{pathname + search}</div>;
 };
 
 const renderPage = (path: string) =>
@@ -73,6 +88,7 @@ const renderPage = (path: string) =>
               </>
             }
           />
+          <Route path="/view/edit/:id" element={<Where testId="edit-page" />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -118,6 +134,45 @@ describe("CustomViewPage", () => {
     expect(screen.getByTestId("where").textContent).toBe(
       "/todo/v/3?search=eggs&page=2",
     );
+  });
+
+  it("has the actions of List and Cards in a Many view", async () => {
+    kind = 3;
+    renderPage("/todo/v/3?search=milk");
+    await screen.findByTestId("custom-view");
+    expect(await screen.findByRole("link", { name: "New task" })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.getByRole("menuitem", { name: /Designer/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Export/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "CSV data" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url.includes("format=csv"))?.url).toContain(
+        "search=milk",
+      ),
+    );
+  });
+
+  it("has Designer > Edit this view in a Many view", async () => {
+    kind = 3;
+    renderPage("/todo/v/3");
+    await screen.findByTestId("custom-view");
+    fireEvent.click(await screen.findByLabelText("More actions"));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Designer/ }));
+    expect(
+      screen.queryByRole("menuitem", { name: "List and Cards fields" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit this view" }));
+    expect((await screen.findByTestId("edit-page")).textContent).toBe(
+      "/view/edit/3",
+    );
+  });
+
+  it("does not have them in a Handful view", async () => {
+    kind = 2;
+    renderPage("/todo/v/3?ids=1,2");
+    await screen.findByTestId("custom-view");
+    expect(screen.queryByRole("link", { name: "New task" })).toBeNull();
+    expect(screen.queryByLabelText("More actions")).toBeNull();
   });
 
   it("changes the records it shows, not others", async () => {
