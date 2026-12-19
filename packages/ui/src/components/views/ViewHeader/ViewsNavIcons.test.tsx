@@ -118,6 +118,21 @@ describe("ViewsNavIcons: new record (+)", () => {
       plus.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+  it.each([
+    ["browse", "Edit"],
+    ["edit", "Browse"],
+  ])("is left of the other view icon in %s", (view, other) => {
+    render(
+      <MemoryRouter>
+        <ViewsNavIcons entity="todo" view={view} id="1" />
+      </MemoryRouter>,
+    );
+    const plus = screen.getByRole("link", { name: "New task" });
+    const link = screen.getByRole("link", { name: other });
+    expect(
+      plus.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
   it("is not there for viewers", () => {
     setSession({
       authEnabled: true,

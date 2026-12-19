@@ -100,6 +100,28 @@ const ViewsNavIcons = ({
   if (view === "activity") {
     return null;
   }
+  // - new record (+), first of the icons (List, Cards, custom views of many
+  //   records, Browse and Edit)
+  const newModel = getModel(entity);
+  const newLabel = capitalize(
+    i18n_actions.newEntity.replace("{0}", newModel?.name || ""),
+  );
+  const newButton =
+    (isRecordsView || view === "browse" || view === "edit") &&
+    canWrite &&
+    newModel &&
+    !newModel.readOnly ? (
+      <Link
+        to={`../${entity}/edit/0`}
+        className="new-record"
+        aria-label={newLabel}
+        title={newLabel}
+        onClick={onClickNew(entity)}
+      >
+        <Icon name="add" theme="light" />
+      </Link>
+    ) : null;
+
   if (view === "edit" || view === "browse" || view === "custom") {
     // - nothing for new records, or for roles w/o editing and custom views
     if (!id || id === "0" || (!canWrite && !customViews.length)) {
@@ -192,6 +214,7 @@ const ViewsNavIcons = ({
     }
     return (
       <div className="title-icons record-actions">
+        {newButton}
         {(view === "edit" || view === "custom") && (
           <Link
             to={`../${entity}/browse/${id}${params}`}
@@ -398,25 +421,6 @@ const ViewsNavIcons = ({
   ) : (
     iconViews.map(iconLink)
   );
-
-  // - new record (+), left of the views toggle (List, Cards and
-  //   custom views of many records)
-  const newModel = getModel(entity);
-  const newLabel = capitalize(
-    i18n_actions.newEntity.replace("{0}", newModel?.name || ""),
-  );
-  const newButton =
-    isRecordsView && canWrite && newModel && !newModel.readOnly ? (
-      <Link
-        to={`../${entity}/edit/0`}
-        className="new-record"
-        aria-label={newLabel}
-        title={newLabel}
-        onClick={onClickNew(entity)}
-      >
-        <Icon name="add" theme="light" />
-      </Link>
-    ) : null;
 
   return (
     <div className="title-icons record-actions">
