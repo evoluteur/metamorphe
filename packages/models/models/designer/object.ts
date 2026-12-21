@@ -42,6 +42,7 @@ export const object = {
         { id: "position", width: 6 },
         { id: "defaultViewMany", width: 6 },
         { id: "defaultViewOne", width: 6 },
+        { id: "recordUrl", width: 12 },
         { id: "noCharts", width: 6 },
         { id: "noStats", width: 6 },
         { id: "softDelete", width: 6 },
@@ -159,6 +160,13 @@ export const object = {
         { id: "browse", text: "Browse" },
         { id: "edit", text: "Edit" },
       ],
+    },
+    {
+      id: "recordUrl",
+      label: "Record page",
+      type: FieldType.text,
+      maxLength: 200,
+      help: 'Page a record opens from the List and Cards views, instead of Browse, w/ "{id}" for the record id (ex: "/dashboards/{id}").',
     },
     {
       id: "noCharts",

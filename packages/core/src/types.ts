@@ -200,6 +200,9 @@ export interface Model extends ModelBase {
   position?: number;
   defaultViewMany?: string;
   defaultViewOne?: string;
+  // - page a record opens from the List and Cards views, instead of its
+  //   Browse view (ex: "/dashboards/{id}")
+  recordUrl?: string;
   titleFunction?: string | null | ((d: any) => string);
   pKey?: string;
   table?: string;

@@ -190,6 +190,9 @@ export interface Model {
   readOnly?: boolean;
   defaultViewMany?: "list" | "cards";
   defaultViewOne?: "browse" | "edit";
+  // - page a record opens from the List and Cards views, instead of its
+  //   Browse view, w/ "{id}" for the record id (ex: "/dashboards/{id}")
+  recordUrl?: string;
   titleField?: string;
   titleFunction?: (data: RecordData) => string;
   fields: Field[];

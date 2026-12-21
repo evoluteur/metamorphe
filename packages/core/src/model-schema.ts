@@ -300,6 +300,9 @@ export const modelSchema = {
       enum: ["browse", "edit"],
       description: "Default view for one record.",
     },
+    recordUrl: str(
+      'Page a record opens from the List and Cards views, instead of its Browse view, w/ "{id}" for the record id (e.g. "/dashboards/{id}").',
+    ),
     readOnly: bool("Records can't be changed."),
     noCharts: bool("No charts for this model."),
     noStats: bool("No stats for this model."),

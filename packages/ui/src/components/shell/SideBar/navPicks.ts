@@ -56,11 +56,19 @@ export const selectionUrl = (entity: string, filters: unknown): string => {
 };
 
 // - page a record opens, when not its Browse view: a selection opens its
-//   filtered list (null: the usual page)
-export const pickUrl = (entity: string, d: RecordData): string | null =>
-  entity === "selection" && d.entity && getModel(String(d.entity))
-    ? selectionUrl(String(d.entity), d.filters)
+//   filtered list, a model w/ "recordUrl" its page (ex: a dashboard),
+//   null: the usual page
+export const pickUrl = (entity: string, d: RecordData): string | null => {
+  if (entity === "selection") {
+    return d.entity && getModel(String(d.entity))
+      ? selectionUrl(String(d.entity), d.filters)
+      : null;
+  }
+  const recordUrl = getModel(entity)?.recordUrl;
+  return recordUrl && d.id != null
+    ? recordUrl.replace("{id}", encodeURIComponent(String(d.id)))
     : null;
+};
 
 // - query string in a stable order (to compare 2 of them)
 export const sortedQuery = (qs: string): string =>

@@ -19,6 +19,8 @@ export const dashboard = {
   icon: "doc/object.svg",
   table: "evol_dashboard",
   titleField: "name",
+  // - a dashboard opens on its page (its graphs), not in Browse
+  recordUrl: "/dashboards/{id}",
   noCharts: true,
   noStats: true,
   layout: [

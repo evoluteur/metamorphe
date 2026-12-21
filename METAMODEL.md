@@ -102,6 +102,7 @@ export const todo = {
 | `pKey` | Primary key column (single serial column). Default: `id`. In the data the key is always `id`. | | X |
 | `defaultViewMany` | Default view for many records: `list`, `cards`, `charts`. | X | |
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
+| `recordUrl` | Page a record opens from the List and Cards views, instead of its Browse view, w/ `{id}` for the record id (ex: `"/dashboards/{id}"` for dashboards). | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
 | `softDelete` | Deleting a record only flags it as deleted (see [Soft delete](#soft-delete)). | | X |
 | `parent` | Second-class object: id of its lov field linking to the object it belongs to, or id of that object when it links to this one, directly or through a third object (see [parent](#first-and-second-class-objects-parent)). | X | X |

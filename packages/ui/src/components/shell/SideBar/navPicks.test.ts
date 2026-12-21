@@ -1,4 +1,5 @@
 import { pickUrl, selectionQuery, sortedQuery } from "./navPicks";
+import { getModel } from "utils/moMa";
 
 describe("selections in the menu", () => {
   it("turns the filters of a selection into the query of its list", () => {
@@ -28,6 +29,16 @@ describe("pickUrl", () => {
         filters: { search: "milk" },
       }),
     ).toBe("/apps/todo/list?search=milk");
+  });
+
+  it("opens the page of the model's recordUrl (ex: a dashboard)", () => {
+    const m = getModel("todo")!;
+    m.recordUrl = "/dashboards/{id}";
+    try {
+      expect(pickUrl("todo", { id: 7 })).toBe("/dashboards/7");
+    } finally {
+      delete m.recordUrl;
+    }
   });
 
   it("other records: the usual page", () => {

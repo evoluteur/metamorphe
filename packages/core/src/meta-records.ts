@@ -41,6 +41,7 @@ export const objectProps = [
   "position",
   "defaultViewMany",
   "defaultViewOne",
+  "recordUrl",
   "noCharts",
   "noStats",
   "softDelete",
