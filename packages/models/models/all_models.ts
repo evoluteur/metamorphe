@@ -77,9 +77,3 @@ export { dashboard_graph } from "./core/dashboard-graph.ts";
 // - Custom views: generated html, css and js for the records of an object
 // - (table "evol_view")
 export { view } from "./core/view.ts";
-
-// // - Tessera: knowledge base (kb) and data harmonization (dh)
-// export { kbtopic } from "./tessera/kb-topic.ts";
-// export { kbpackage } from "./tessera/kb-package.ts";
-// export { kbdocument } from "./tessera/kb-document.ts";
-// export { dhdashboard } from "./tessera/dh-dashboard.ts";

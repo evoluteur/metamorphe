@@ -51,3 +51,14 @@ describe("Many: number of records", () => {
     expect(await screen.findByTestId("badge")).toHaveTextContent(/^1$/);
   });
 });
+
+describe("Many: side panels of the List view", () => {
+  it("are outside the list (its styles don't apply to their tables)", async () => {
+    mockList({ rows: [{ id: 1, title: "a" }], total: 1 });
+    const { container } = renderList();
+    await screen.findByTestId("badge");
+    const drawers = container.querySelectorAll("dialog.evo-drawer");
+    expect(drawers.length).toBeGreaterThan(0);
+    drawers.forEach((d) => expect(d.closest(".evol-many-list")).toBeNull());
+  });
+});

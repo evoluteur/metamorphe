@@ -231,30 +231,34 @@ const List = ({
     );
   }
   return (
-    <div data-entity={entity} className="evol-many-list">
-      {body}
-      {picked.length > 0 && (
-        <SelectionBar
-          count={picked.length}
-          handpick={rowMenu.handpickItem(picked)}
-          addTo={rowMenu.addToItems(picked)}
-          onDelete={() => rowMenu.deleteMany(picked, clear)}
-          onClear={clear}
-          onCompare={() =>
-            navigate(
-              compareUrl(
-                entity,
-                picked.map((d) => d.id!),
-              ),
-            )
-          }
-          compareMax={compareMax}
-          favorite={favoriteSel}
-          views={handfulViews(picked.map((d) => d.id!))}
-        />
-      )}
+    <>
+      <div data-entity={entity} className="evol-many-list">
+        {body}
+        {picked.length > 0 && (
+          <SelectionBar
+            count={picked.length}
+            handpick={rowMenu.handpickItem(picked)}
+            addTo={rowMenu.addToItems(picked)}
+            onDelete={() => rowMenu.deleteMany(picked, clear)}
+            onClear={clear}
+            onCompare={() =>
+              navigate(
+                compareUrl(
+                  entity,
+                  picked.map((d) => d.id!),
+                ),
+              )
+            }
+            compareMax={compareMax}
+            favorite={favoriteSel}
+            views={handfulViews(picked.map((d) => d.id!))}
+          />
+        )}
+      </div>
+      {/* - side panels (Edit, New) and confirmations: outside the list, so
+          its styles (ex: sticky column headers) don't apply to their tables */}
       {rowMenu.dialogs}
-    </div>
+    </>
   );
 };
 

@@ -41,6 +41,9 @@ confirm.
   get its database, forms, charts and API. Nothing changes until you confirm.
 - **One model, every form.** Each app is a model that becomes a database, a
   REST API, an MCP server, a web UI and a chat. They never drift apart.
+- **Private, team or public.** Each record is private by default; share it
+  with your editors or with everyone. The chat and Claude follow the same
+  rules.
 
 Built on [Evolutility](#about-evolutility), a metadata-driven app framework
 started in 2008.
