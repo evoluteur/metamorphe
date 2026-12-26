@@ -552,9 +552,7 @@ of the theme, a base stylesheet w/ `evol-panel`, `evol-badge`, `evol-label`,
 Views only update the records they show, w/ the checks of the API (roles,
 validation, visibility); New and Delete stay in the app. Changing the views
 needs the **designer** role; reading them, any role.
-The demo data has three views for the To-Do List: "Task card" (One, w/ a
-button to mark the task as done), "Due dates" (Handful) and "Board by
-priority" (Many).
+The demo data has no custom views.
 
 ## Visibility
 
