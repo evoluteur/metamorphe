@@ -11,16 +11,14 @@ the sibling package `packages/api`.
 |---|---|
 | Dev server | `npm start` (Vite, default port 5173) |
 | Typecheck | `npm run typecheck` (`tsc -b --noEmit`) |
-| Lint | `npm run lint` — **note: the script ends with `exit 0`, so it never fails.** Use `npx eslint src` to see the real exit code |
+| Lint | `npm run lint` (`eslint src`) |
 | Format | `npx prettier --write "src/**/*.{ts,tsx,scss}"` |
 | Tests (watch) | `npm test` · single run: `npx vitest run` |
 | Build | `npm run build` (typecheck + Vite build) |
 
 Before calling any change done: `npx tsc -b --noEmit`, `npx eslint src`,
-`npx vitest run`. Two lint errors are **pre-existing** and not yours to fix
-unless asked: "Cannot create components during render" in
-`components/views/comfort/Overview/Overview.tsx`, and "Calling setState
-synchronously within an effect" in `components/views/many/Many.tsx`.
+`npx vitest run`. Lint has no errors, only unused variables warnings in
+`utils/selections.ts`.
 
 ## Imports use path aliases, not relative paths
 

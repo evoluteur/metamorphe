@@ -43,8 +43,9 @@ Configurations options are specified in the file [/src/config.ts](src/config.ts)
 | entityRoot | View shown at the object root url (ex: "/apps/todo/"): "list" (default) redirects to the List view, "overview" shows the Overview page. The Overview icon in the top bar is only shown with "overview". | "list" |
 | useCache   | Enable/disable data caching (TanStack Query staleTime). | true |
 | cacheDuration | Cache duration in seconds. | 120 (for 2 minutes) |
-| filesUrl   | Path to upload files to. | "/pix/" |
+| filesUrl   | Url of the uploaded files: the folder "public/img/", where the API saves them ("uploadPath" in its configuration). The icons are in the same folder. | "/img/" |
 | pageSize   | Page size in pagination.  | 50 |
+| cardMaxLength | List and Cards: most characters of a text, cut at a word (0: no limit). Fields can have their own. | 200 |
 | withActivity | Tracks and shows records activity (last visited and most visited). Currently implemented w/ the browser's localStorage, it will be moved to the server later. | true |
 | withTimestamp | Tracks and shows timestamp for creation date and last update for every record. The DB tables need timestamp columns "updated_at" and "created_at" for the feature to work. (partial implementation) | true |
 | withWhoIs | Shows who created and last updated records ("Updated 2 days ago by Ada"). Needs the option "wWhoIs" on the server. | true |
@@ -79,8 +80,6 @@ The UI provides different types of view:
 * Views for Many - a collection of records: [List](#List), [Cards](#Cards), [Charts](#Charts), [Stats](#Stats), [Mass update](#MassUpdate).
 
 The UI calls the REST API with [TanStack Query](https://tanstack.com/query).
-
-Notes: Views for actions (search, filter, export) will come later.
 
 
 <a name="ViewsOne"></a>
@@ -117,7 +116,7 @@ Route: "/{entity}/edit/{id}"
 In Browse and Edit, the menu (⋮) has "Handpick", "Designer" (designers: "Edit layout", and "Edit field" w/ the list of the fields, then "New field"), "JSON", and "Delete". In Edit, a click on a record of a collection opens it in a side panel (or on its page, see [Preferences](#preferences); Ctrl/Cmd-click always opens its page).
 
 #### Edit layout
-In Browse and Edit, the menu (⋮) has "Edit layout" (admins). In this mode, drag fields to move them (also to another panel) and drag their right edge to resize them (or use the arrow keys on it, by 1 column of 12). "Save" saves the fields order and widths in the model (its `layout`), "Cancel" drops the changes. Route: "/{entity}/browse/{id}?layout=1" (or edit).
+In Browse and Edit, the menu (⋮) has "Designer" > "Edit layout" (designers). In this mode, drag fields to move them (also to another panel) and drag their right edge to resize them (or use the arrow keys on it, by 1 column of 12). "Save" saves the fields order and widths in the model (its `layout`), "Cancel" drops the changes. Route: "/{entity}/browse/{id}?layout=1" (or edit).
 
 Code: [/src/components/views/one/shared/FormGroups/FormGroups.tsx](src/components/views/one/shared/FormGroups/FormGroups.tsx)
 
@@ -258,7 +257,7 @@ Editing models requires the option "apiDesigner" in the server configuration, an
 
 ### Sections of the menu
 
-The side bar groups the apps by section (the "world" of their model). For admins, each section has a menu (⋮) next to its caret:
+The side bar groups the apps by section (the "world" of their model). For designers, each section has a menu (⋮) next to its caret:
 
 - **Add Section**: a new, empty section (kept in the browser until an app is put in it, with the "world" of its model).
 - **Rename**: changes the "world" of all the models of the section.

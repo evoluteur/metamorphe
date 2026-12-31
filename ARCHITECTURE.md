@@ -4,7 +4,7 @@
 > are built. Planned: streaming answers, chat history.
 
 Metamorphe — **your database, any AI, any shape** — is the next
-generation of [Evolutility](https://github.com/evolutility-ui-react): one monorepo where
+generation of [Evolutility](https://github.com/evoluteur/evolutility-ui-react): one monorepo where
 **models** (metadata) generate every interface — a REST API, an MCP server, a
 React UI, and a chat with Claude.
 
@@ -43,9 +43,11 @@ metamorphe/
     api/      REST API (Express), auth, users, roles                     ← evolutility-server-node
     mcp/      MCP server: data tools + metadata tools
     ui/       React app: List, Cards, Edit, Charts, Stats, Designer, Chat ← evolutility-ui-react
+    shared/   database settings (db-config.ts), used by models and core
 ```
 
-Workspaces (npm or pnpm), TypeScript everywhere, shared `tsconfig` base.
+npm workspaces (`shared` is not one, it is imported by path), TypeScript
+everywhere, one `tsconfig` per package.
 
 ## Models
 
@@ -69,7 +71,8 @@ model: new objects work right away, and the list of tools stays short):
 `comment_add`, `tags_list`, `tag_set`, `favorite_set`.
 
 **Metadata tools:**
-`models_list`, `model_describe`, `model_get`, `model_save` (admins)
+`models_list`, `model_describe`, `model_get`, `model_save` and
+`model_visibility` (designers)
 — this is how a new application is created from chat.
 
 **Rules:**
@@ -87,7 +90,7 @@ Ask for any data, create applications, make graphs of any object.
    stays there. Nothing is stored: the conversation lives in the browser.
 2. `api` calls the Claude API with the MCP tools (`core/tools.ts`, in the
    same process, as the logged-in user).
-3. Claude calls the tools it needs (e.g. "restaurants by cuisine" → `restaurant_chart`).
+3. Claude calls the tools it needs (e.g. "restaurants by cuisine" → `chart`).
 4. Tools return **structured data**, not images. The UI renders charts with its
    existing Charts components and links to the matching List / Edit / Charts view.
 5. Proposed writes show as a confirmation card in the chat.
@@ -109,5 +112,5 @@ The same MCP server also works from Claude desktop, Claude Code, or any MCP clie
 
 - npm scope: `@metamorphe/*` (`@metamorphe/api`, `@metamorphe/ui`, …) (the bare `metamorphe` name is taken on npm).
 - Monorepo tool: plain workspaces vs Turborepo / Nx.
-- MCP transport: stdio (local) and/or HTTP (remote, for the in-app chat).
+- MCP transport: stdio (local) only, or also HTTP (remote).
 - Chat history: stored in DB per user, or not at all.

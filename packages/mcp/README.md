@@ -10,12 +10,13 @@ personal information, soft delete).
 ## Start
 
 ```bash
-METAMORPHE_USER=you@example.com npm start -w @metamorphe/mcp
+DATABASE_URL=postgres://evol:password@localhost:5434/metamorphe METAMORPHE_USER=you@example.com npm start -w @metamorphe/mcp
 ```
 
 The tools act as that user: its role (viewer, editor, designer, admin) and what it
-can see. The database is the shared one (`packages/shared/db-config.ts`, or
-`DATABASE_URL` and `DB_SCHEMA`). Logs go to a file with `METAMORPHE_LOG=1`
+can see. The database is the one of `DATABASE_URL` (required) and `DB_SCHEMA`
+(default "morphe"). They must be in the environment of the server: it does
+not read the file `.env`. Logs go to a file with `METAMORPHE_LOG=1`
 (never to stdout, which carries the MCP messages).
 
 Claude desktop (`claude_desktop_config.json`):
@@ -26,7 +27,10 @@ Claude desktop (`claude_desktop_config.json`):
     "metamorphe": {
       "command": "node",
       "args": ["/path/to/metamorphe/packages/mcp/src/server.ts"],
-      "env": { "METAMORPHE_USER": "you@example.com" }
+      "env": {
+        "METAMORPHE_USER": "you@example.com",
+        "DATABASE_URL": "postgres://evol:password@localhost:5434/metamorphe"
+      }
     }
   }
 }
@@ -35,7 +39,7 @@ Claude desktop (`claude_desktop_config.json`):
 Claude Code:
 
 ```bash
-claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -- node /path/to/metamorphe/packages/mcp/src/server.ts
+claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -e DATABASE_URL=postgres://evol:password@localhost:5434/metamorphe -- node /path/to/metamorphe/packages/mcp/src/server.ts
 ```
 
 Needs Node.js 22.18+ (TypeScript run directly).
@@ -44,6 +48,8 @@ Needs Node.js 22.18+ (TypeScript run directly).
 
 | Variable | |
 |---|---|
+| `DATABASE_URL` | database connection (required) |
+| `DB_SCHEMA` | schema of the tables (default "morphe") |
 | `METAMORPHE_USER` | email of the user the tools act as (required when logins are on) |
 | `METAMORPHE_LOG` | `1`: logs to a file (never to stdout) |
 
@@ -65,7 +71,8 @@ The other settings (page sizes, export sizes, logins) are the ones of
 | `comments_list` / `comment_add` | comments of a record | viewer |
 | `tags_list` / `tag_set` | tags of a record or an object | viewer / editor |
 | `favorite_set` | favorites of the user | viewer |
-| `model_get` / `model_save` | the whole model (JSON); create or change an app | viewer / admin |
+| `model_get` / `model_save` | the whole model (JSON); create or change an app | viewer / designer |
+| `model_visibility` | who can see an app (its owner or an admin) | designer |
 
 **Writes are proposed first:** without `confirm: true`, a write tool only
 checks the change and describes it (the values, the current and new values,

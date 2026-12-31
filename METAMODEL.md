@@ -85,7 +85,7 @@ export const todo = {
 
 | Property | Meaning | UI | API |
 |---|---|:-:|:-:|
-| `id` | Unique key of the object, used in API paths (`/api/v1/{id}`) and MCP tool names. | X | X |
+| `id` | Unique key of the object, used in API paths (`/api/v1/{id}`) and as the `object` of the MCP tools. | X | X |
 | `world` | Application the object belongs to (e.g. `organizer`, `music`). | X | X |
 | `label` / `title` | Application name shown to users (e.g. "Address book"). | X | X |
 | `name` / `namePlural` | Record name, singular and plural (e.g. "contact", "contacts"). | X | |
@@ -100,7 +100,7 @@ export const todo = {
 | `titleFunction` | Record title computed from the data. Stored as a template: `"{firstname} {lastname}"`. | X | X |
 | `table` | Main database table. Default: the object `id`. | | X |
 | `pKey` | Primary key column (single serial column). Default: `id`. In the data the key is always `id`. | | X |
-| `defaultViewMany` | Default view for many records: `list`, `cards`, `charts`. | X | |
+| `defaultViewMany` | Default view for many records: `list` or `cards`. | X | |
 | `defaultViewOne` | Default view for one record: `browse`, `edit`. | X | |
 | `recordUrl` | Page a record opens from the List and Cards views, instead of its Browse view, w/ `{id}` for the record id (ex: `"/dashboards/{id}"` for dashboards). | X | |
 | `noCharts` / `noStats` | No Charts / Stats view for this object. | X | X |
@@ -108,7 +108,11 @@ export const todo = {
 | `parent` | Second-class object: id of its lov field linking to the object it belongs to, or id of that object when it links to this one, directly or through a third object (see [parent](#first-and-second-class-objects-parent)). | X | X |
 | `onlyDB` | Only to generate the table: not stored w/ the other models, so no API and no app (ex: `user`, table `evol_user`). | | X |
 | `help` | Help text for the object. | X | |
-| `dataSource` | Records come from the stored models, not from a table: `models` (one record per model) or `fields` (one record per field). Used by the [Designer](#designer). | X | X |
+| `readOnly` | No New, Edit or Delete in the UI (not checked by the API). | X | |
+| `noActivity` | Records are not tracked in Activity. | X | |
+| `searchFields` | Ids of the fields used in text search. Default: the fields w/ `inSearch`, or the text fields w/ `inMany` when there are none. | | X |
+| `source` | Outside source to refresh the records from: `fetch` (`github-repos`, `npm-packages` or `url`), `params`, `label`, and `columns` (for `url`: field id → column of the source). | X | X |
+| `dataSource` | Records come from the stored models, not from a table: `models` (one record per model), `fields` (one record per field) or `json` (one record per model, w/ the whole model in a JSON field). Used by the [Designer](#designer). | X | X |
 
 ## Field
 
@@ -129,6 +133,7 @@ Edit view and a column in List view.
 | `label` | Field label (required fields get an asterisk). | X | |
 | `defaultValue` | Value for new records. | X | X |
 | `onlyDB` / `onlyUI` | Field exists only in the database / only in the UI. | X | X |
+| `schema` | JSON Schema of the value (`json` fields): Edit shows a form generated from it. | X | |
 | `pii` | Personally identifiable information: anonymized before it is sent to the UI (see [Personal information](#personal-information-pii)). | X | X |
 
 ### Validation
@@ -152,7 +157,7 @@ Edit view and a column in List view.
 | `inCharts` | A text field in the Charts view, grouped by its values: the 10 most frequent ones and the rest as "Other" (ex: a state, not a title). On the Graph page, all the text fields can be picked. | X | |
 | `noCharts` | Excluded from charts (see [chartable types](#field-types)). | X | X |
 | `noStats` | Excluded from stats. | X | X |
-| `chartType` | Default chart: `Bars`, `Pie` or `Table`. | X | |
+| `chartType` | Default chart: `bars`, `pie` or `table`. | X | |
 
 ### Lists of values (`lov`, `list`)
 
@@ -165,7 +170,6 @@ Edit view and a column in List view.
 | `lovKey` | Key column in `lovTable`. Default: `id`. | | X |
 | `lovIcon` | Values have icons. | X | X |
 | `deleteTrigger` | Deleting a value deletes the records using it (database creation only). | | X |
-| `dependantField` | Field whose list depends on this one (two lov fields). | X | X |
 
 The API returns a lov field as three flat columns (`category`,
 `category_txt`, `category_icon`); the UI turns them into `{ id, name, icon }`.
@@ -184,7 +188,6 @@ The API returns a lov field as three flat columns (`category`,
 | `widget` | Input in Edit: `slider` (integer and decimal fields w/ `min` and `max`; shown w/ a bar in Browse, List and Cards). | X | |
 | `placeholder` | Placeholder text in Edit. | X | |
 | `help` | Help text. | X | |
-| `hideIfEmpty` | Hidden in Browse when empty. | X | |
 | `css` | Extra CSS class. | X | |
 
 ## Field types
@@ -451,13 +454,13 @@ to it, or linked through a third object).
 | Designer | "Parent" in the Database panel of an object. |
 
 Second-class objects: `workout_set`, `exercise`, `playlist_track`, `recipe_ingredient`,
-`dream_interpretation`, `winetasting`, and the system objects
+`dream_interpretation`, `winetasting`, `actor`, `director`, `genre`, and the system objects
 `dashboard_graph`, `handpick_item`, `user_group_member`.
 
 ## System fields
 
-Added to every table by configuration (`config.ts` in `api` and `models`),
-not declared in models:
+Added to every table by configuration (`packages/shared/db-config.ts`), not
+declared in models:
 
 | Option | Columns |
 |---|---|
@@ -474,7 +477,7 @@ not declared in models:
    Stored models are full (UI + API properties), JSON only (no functions), with
    defaults made explicit (`table`, `pKey`, `column`, lov tables).
 3. **Runtime** — the API loads them at startup and serves them at
-   `meta/models`. The Designer (UI) and, later, Claude (MCP) edit them there:
+   `meta/models`. The Designer (UI) and Claude (chat and MCP) edit them there:
    saving validates, updates the tables (never drops), and hot-reloads.
 4. **Back to files** — `npm run models:pull -w @metamorphe/models` writes
    models changed in the database back into the files.
@@ -567,12 +570,13 @@ the user in `created_by`.
 
 Only the owner or an admin changes the visibility itself. Lists, charts,
 stats, lists of values and collections all follow these rules. Seed data is
-`public`. Config flags: `wVisibility` (api, models) and `withVisibility` (ui).
+`public`. Config flags: `wVisibility` (`packages/shared/db-config.ts`) and
+`withVisibility` (ui).
 
 ### Visibility of apps
 
 Apps (models) have an owner and a visibility too (columns `created_by` and
-`visibility` of `evol_model`, added by `npm run db:migrate`):
+`visibility` of `evol_model`):
 
 | Value | Who sees the app |
 |---|---|

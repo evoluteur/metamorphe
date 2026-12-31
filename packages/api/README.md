@@ -55,7 +55,7 @@ Configuration options are set in the file [config.ts](config.ts).
 | csvSize           | Maximum number of rows in CSV export (`10000` in config.ts, `1000` if not set).|
 | jsonSize          | Maximum number of rows in JSON export ("?format=json": all the fields, no pages). `10000` in config.ts, `1000` if not set. |
 | csvHeader         | Use field ids or labels as CSV column headers. |
-| uploadPath        | Path for pictures and document uploads (i.e.: "../ui/public/pix/"). |
+| uploadPath        | Folder for pictures and document uploads, as an absolute path. Default: `packages/ui/public/img/`, found from the place of config.ts (the same wherever the API is started from). The UI reads the files at its `filesUrl` ("/img/"). |
 | uploadMaxSize     | Maximum size of uploaded files in bytes (default: 2MB). |
 | uploadExtensions  | Allowed file extensions for uploads (default: common image and document types, no SVG or HTML). |
 | logToConsole      | Log SQL and errors to console.|
@@ -135,6 +135,16 @@ GET /{model.id}/{id}?shallow=1
 GET /todo/12?shallow=1
 ```
 
+#### Get Some
+
+Gets several records by id (100 at most).
+
+```
+GET /{model.id}/details?ids={id1},{id2},{id3}
+
+GET /todo/details?ids=1,4,7
+```
+
 #### Get Many
 
 Gets a list of records: a page of records and the totals.
@@ -210,7 +220,7 @@ GET /todo?_any=[{"category":"in.1","complete":"0"},{"priority":"in.3"}]
 
 #### Searching
 
-You can search for a specific string across multiple fields at once with the "search" parameter. The list of fields to be searched is specified with "searchFields" in the model (if unspecified, text fields flagged with "inMany" for list view will be used).
+You can search for a specific string across multiple fields at once with the "search" parameter. The list of fields to be searched is specified with "searchFields" in the model (if unspecified, the fields flagged with "inSearch" are used, or the text fields flagged with "inMany" when there are none).
 
 ```
 GET /{model.id}?search={value}
@@ -244,12 +254,13 @@ GET /todo?page=0&pageSize=50
 
 #### Formatting
 
-By default all APIs return data in JSON format. Add `format=csv` to export data as CSV (Excel-compatible).
+By default all APIs return data in JSON format. Add `format=csv` to export data as CSV (Excel-compatible), or `format=json` for all the fields of the records, without pages (up to `jsonSize`).
 
 ```
 GET /{model.id}?format=csv
 
 GET /todo?format=csv
+GET /todo?format=json
 ```
 
 <a name="API_Update"></a>
@@ -484,6 +495,12 @@ GET /todo/lov/category
 GET /todo/lov/category?search=pro
 ```
 
+Editors can add values to a list (ex: import of a CSV). The missing ones are added, and the ids of all of them are returned.
+
+```
+POST /{model.id}/lov/{field.id}   { "names": ["Home", "Garden"] }
+```
+
 #### File upload
 
 Uploads a file to the server filesystem, in a subfolder named after the model id inside the directory specified by `uploadPath` in config.ts.
@@ -494,9 +511,25 @@ POST /{model.id}/upload/{id}
 POST /comics/upload/5
 ```
 
-With query parameters: file and "field.id".
+The file is sent as `multipart/form-data` (one file per request). The answer has its name on the server: `{ duplicate, fileName, id, model }`. The record is not changed: save the name in its field.
 
 File names are sanitized (no directories or special characters) and never overwrite an existing file (a random suffix is added). Errors: 404 unknown model, 400 no file, 413 file too large, 415 file type not allowed.
+
+#### Counts
+
+Returns the number of records and comments of each object, as the user can see them.
+
+```
+GET /counts
+```
+
+#### Outside source
+
+Refreshes the records of a model from its `source` (ex: GitHub repos, a Google Sheet): new records are added, the others updated. Answers `{ added, updated, total }`.
+
+```
+POST /{model.id}/source/fetch
+```
 
 #### Nested collections
 
@@ -559,6 +592,12 @@ Delete a model. Its table and data are kept in the database. Models used by othe
 DELETE /meta/models/{modelid}
 ```
 
+Change who can see an app: `private`, `managed` or `public` (see [Visibility of apps](../../METAMODEL.md#visibility-of-apps)). Only its owner or an admin can.
+
+```
+PUT /meta/models/{modelid}/visibility   { "visibility": "public" }
+```
+
 Add `?dryRun=true` to POST or PUT to only check the model and list the changes to the database, without saving.
 
 Models are validated before they are saved (names of tables and columns, field types, references to other models...). Invalid models are refused with a 400 error and the list of invalid properties:
@@ -589,6 +628,18 @@ The answer to POST and PUT has the saved model, the SQL run, and warnings:
 ```
 
 Note: POST, PUT, and DELETE must be enabled in the configuration with `{ apiDesigner: true }`, and need the designer role (see [Users and Login](#Auth)).
+
+#### Templates, tables and imports
+
+Used by the pages "Install apps", "Map a table" and "Import" of the UI. They need the designer role and `{ apiDesigner: true }`.
+
+```
+GET  /meta/templates                    library of app templates
+POST /meta/templates/install            { "ids": ["tasks"], "sampleData": true }
+GET  /meta/db/tables                    tables of the database
+GET  /meta/db/tables/{table}/model      model proposed for a table (not saved)
+POST /meta/import/url                   { "url": "..." }: content of a Google Sheet, CSV or JSON link
+```
 
 #### Schema tables and columns
 
@@ -652,11 +703,25 @@ POST /auth/login
 { "email": "you@example.com", "password": "..." }
 ```
 
+Log in with Google (needs `auth.googleClientId`), with the ID token from "Sign in with Google":
+
+```
+POST /auth/google
+{ "credential": "..." }
+```
+
 Log out, or get the current user and role:
 
 ```
 POST /auth/logout
 GET /auth/me
+```
+
+Get or change your own profile (`avatarColor`, `profile`, `homepage`, `linkedin`, `github`):
+
+```
+GET   /auth/me/profile
+PATCH /auth/me   { "avatarColor": "#2563eb" }
 ```
 
 Manage users (admin role). A password is generated (and returned once) when none is given. Admins can't delete or deactivate themselves, or remove their own admin role. A new password, or deactivating a user, ends the user's sessions.

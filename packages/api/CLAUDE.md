@@ -15,7 +15,7 @@ is the sibling package `packages/ui`.
 | API docs | http://localhost:2000/api-docs.html · spec at `/api/v1/openapi.json` |
 
 Before calling a change done: `npm run typecheck` and `npm test`
-(111 tests, all should pass).
+(all should pass).
 
 ## Runtime shape
 
@@ -34,18 +34,25 @@ src/server.ts     → http server
 app.ts            → express app: helmet, rate limit, CORS headers, routes, error handler
 src/routes.ts     → the whole route table (start here)
 src/
-  crud.ts    getOne / getCollectionsOne / insertOne / updateOne / deleteX (core/records.ts)
+  crud.ts    getOne / getSome / getCollectionsOne / insertOne / insertMany / updateOne / deleteX (core/records.ts)
   mass-update.ts  POST :entity/massupdate (core/mass-update.ts)
   chat.ts    POST chat: Claude API w/ the tools of core/tools.ts (key in env ANTHROPIC_API_KEY)
+  chat-ui.ts the chat and the page beside it: context, tools ui_show and ui_form
   list.ts    getMany (core/list.ts), answers JSON or CSV
   lov.ts     lists of values (core/lov.ts)
   charts.ts  chart data (core/charts.ts)
   stats.ts   per-field aggregations (core/stats.ts)
+  counts.ts  number of records and comments of each object (core/counts.ts)
+  comments.ts / favorites.ts / tags.ts  on the records of any object
+  source.ts  refresh the records from an outside source, read a link (imports)
+  templates.ts  library of app templates, create apps from them
+  db-tables.ts  tables of the database, and a model for one of them
   info.ts    API discovery + version
   openapi.ts OpenAPI 3.1 spec generated from the models
   designer.ts models stored in DB (enabled by config.apiDesigner)
   meta-records.ts end-points of the records of the Designer models "object" and "field" (dataSource); mapping in core/meta-records.ts
-  auth-api.ts auth/login, auth/logout, auth/me
+  auth-api.ts auth/login, auth/google, auth/logout, auth/me (and the profile)
+  users-api.ts auth/users (admins)
   utils/
     query.ts          sendRows / sendQueryError (answers w/ the data of core), runQuery, CSV
     errors.ts         badRequest(), sendError() (answers a CoreError of core)
@@ -53,6 +60,9 @@ src/
     upload.ts         file upload (formidable)
     shutdown.ts       clean stop (SIGINT/SIGTERM/crash): server.close, then closeDb
     auth.ts           cookie sessions, login, roles needed per route (authenticate/authorize in routes.ts); users and passwords in core/users.ts
+    google.ts         checks the ID token of "Sign in with Google"
+    login-lock.ts     locks the password login of an account after failed logins
+    db-structure.ts   db/tables, db/:table/columns (config.schemaQueries)
 ```
 
 **Moved to `packages/core`** (imported as `@metamorphe/core/<file>`, see its
@@ -63,7 +73,7 @@ message), `db` (connection, `promiseQuery`). The test models are in
 `packages/core/test/fixtures/`.
 
 ```
-config.ts         connection string, schema, page sizes, feature flags
+config.ts         port, page sizes, uploads, login, feature flags
 ```
 
 ### Models
@@ -120,16 +130,21 @@ Never use one where the other belongs.
 
 ## Config (`config.ts`)
 
-`connectionString`, `schema`, `apiPath`, `apiPort`, `pageSize`, `lovSize`,
-`csvSize`, `uploadPath`, `wTimestamp` / `wWhoIs` / `wVisibility`,
-`createdDateColumn` / `updatedDateColumn`, `apiInfo`, `apiDesigner`,
-`schemaQueries`, `rateLimit` / `trustProxy`, logging.
+`apiPath`, `apiPort`, `corsOrigins`, `pageSize` / `maxPageSize`, `lovSize`,
+`csvSize` / `jsonSize`, `uploadPath` / `uploadMaxSize` / `uploadExtensions`,
+`apiInfo`, `apiDesigner`, `schemaQueries`, `chat`, `auth`, `rateLimit` /
+`trustProxy`, logging. The database ones are in `packages/shared/db-config.ts`:
+`connectionString`, `schema`, `wTimestamp` / `wWhoIs` / `wVisibility`,
+`createdDateColumn` / `updatedDateColumn`.
 
 `wTimestamp` and `wWhoIs` change `dico.systemFields`, which changes the columns
 every query selects — flipping them requires matching DB columns.
 
-`uploadPath` defaults to `../ui/public/pix/`: uploads are
-written into the **ui package** public folder.
+`uploadPath` is the folder `packages/ui/public/img/`: uploads are written into
+the **ui package** public folder, which the UI serves at `/img/` (`filesUrl` in
+`packages/ui/src/config.ts`): change both together. It is an absolute path made
+from the place of `config.ts` (`import.meta.url`), so it does not depend on the
+folder the API is started from. Keep it absolute: a relative path would.
 
 ## Notes
 

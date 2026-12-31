@@ -183,28 +183,38 @@ If `npm install` crashes with `Cannot read properties of null (reading
 
 ### 2. Create the database
 
-Create a PostgreSQL database `metamorphe`, owned by your database user (the
-default connection is `postgres://evol:love@localhost:5434/metamorphe`, set in
-`packages/shared/db-config.ts`, or with the environment variable `DATABASE_URL`):
+Create a PostgreSQL database `metamorphe`, owned by your database user (here
+`evol`, on port 5434):
 
 ```bash
 createdb -h localhost -p 5434 -U evol metamorphe
 ```
 
-Then generate the SQL and run it in order, on the database of
-`packages/shared/db-config.ts` (or `DATABASE_URL` and `DB_SCHEMA`):
+Set its connection in the environment variable `DATABASE_URL` (required), in a
+file `.env` at the root of the repo (not committed):
 
 ```bash
+DATABASE_URL=postgres://evol:password@localhost:5434/metamorphe
+```
+
+`npm run start:api` and `npm run user:add` read `.env`. The scripts of the
+database (`db:create`, `db:migrate`, `db:run`) and the MCP server don't: they
+need `DATABASE_URL` in their environment.
+
+Then generate the SQL and run it in order:
+
+```bash
+export DATABASE_URL=postgres://evol:password@localhost:5434/metamorphe
 npm run codegen      # SQL in packages/models/dist/sql/
 npm run db:create    # runs it (the latest file of each step), stops at the first error
 ```
 
 What each script does: see [packages/models](packages/models/README.md#database).
 
-**Existing database:** to update it, run `npm run db:migrate` (the scripts of
-`packages/models/sql/`, `006_…` and after, in order; they can be run again),
-then the codegen and `004_seed_models` again so the stored models are the new
-ones: `npm run db:run -w @metamorphe/models -- dist/sql/004_seed_models_….sql`.
+**Existing database:** run the codegen and `004_seed_models` again so the
+stored models are the new ones: `npm run db:run -w @metamorphe/models -- dist/sql/004_seed_models_….sql`.
+When a version comes w/ update scripts (in `packages/models/sql/`, none at the
+moment), run them first w/ `npm run db:migrate`.
 
 ### 3. Create your user
 
@@ -268,7 +278,7 @@ and what it can see), and changes are only proposed until you agree.
 For Claude Code:
 
 ```bash
-claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -- node /path/to/metamorphe/packages/mcp/src/server.ts
+claude mcp add metamorphe -e METAMORPHE_USER=you@example.com -e DATABASE_URL=postgres://evol:password@localhost:5434/metamorphe -- node /path/to/metamorphe/packages/mcp/src/server.ts
 ```
 
 For Claude desktop and the list of tools, see
@@ -299,10 +309,10 @@ records only, as a CSV file.
 
 | File | Main settings |
 |---|---|
-| `packages/shared/db-config.ts` | Database settings shared by `models` and `api`: `connectionString` (or env `DATABASE_URL`), `schema` (or env `DB_SCHEMA`), system columns (`wTimestamp`, `wWhoIs`, `wVisibility`) and the names of the created and updated date columns |
-| `packages/api/config.ts` | `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth` (incl. `googleClientId`), `apiDesigner`, `apiInfo`, `chat`, page sizes, export sizes (`csvSize`, `jsonSize`), `uploadPath` / `uploadMaxSize`, `rateLimit` / `trustProxy` |
+| `packages/shared/db-config.ts` | Database settings shared by `models` and `api`: `connectionString` (env `DATABASE_URL`, required), `schema` (or env `DB_SCHEMA`), system columns (`wTimestamp`, `wWhoIs`, `wVisibility`) and the names of the created and updated date columns |
+| `packages/api/config.ts` | `apiPort` (or env `PORT`), `corsOrigins` (the UI's url), `auth` (incl. `googleClientId`), `apiDesigner`, `apiInfo`, `chat`, page sizes, export sizes (`csvSize`, `jsonSize`), `uploadPath` / `uploadMaxSize` / `uploadExtensions`, `rateLimit` / `trustProxy` |
 | `packages/models/config.ts` | Settings to generate the SQL: logs and `customFields` |
-| `packages/ui/src/config.ts` | `apiPath` (the API's url), `entityRoot`, `pageSize`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs`, `withVisibility`, `withComments`, `withActivity`, `withCalendar`, `networkMaxRecords`, `importMaxRows` |
+| `packages/ui/src/config.ts` | `apiPath` (the API's url), `baseName`, `filesUrl` (url of the uploaded files), `entityRoot`, `pageSize`, `cardMaxLength`, `useCache` / `cacheDuration`, `locale`, `withTimestamp`, `withWhoIs`, `withVisibility`, `withComments`, `withActivity`, `withCalendar`, `networkMaxRecords`, `importMaxRows` |
 
 `models` and `api` both import `packages/shared/db-config.ts`, so the database
 and the system columns are set once: they decide which columns the tables have
@@ -342,14 +352,14 @@ From the root:
 |---|---|
 | `npm install` | installs all packages (npm workspaces) |
 | `npm run codegen` | generates the database SQL (`packages/models`) |
-| `npm run db:create` | runs that SQL on the database of `db-config.ts` |
-| `npm run db:migrate` | runs the update scripts (`packages/models/sql/`) |
+| `npm run db:create` | runs that SQL on the database of `DATABASE_URL` |
+| `npm run db:migrate` | runs the update scripts of `packages/models/sql/`, if any |
 | `npm run user:add -- <email> <role>` | creates or updates a user |
 | `npm run start:api` | starts the REST API (watch mode) |
 | `npm run start:ui` | starts the UI (Vite dev server) |
 | `npm run start:mcp` | starts the MCP server (stdio), see "Claude (MCP)" above |
 | `npm run typecheck` | typechecks all packages |
-| `npm test` | runs the api and ui tests |
+| `npm test` | runs the core, api, mcp and ui tests |
 | `npm run lint` | lints the ui |
 
 A script of one package: `npm run <script> -w @metamorphe/<package>`

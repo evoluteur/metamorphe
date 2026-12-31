@@ -16,20 +16,26 @@ described in [METAMODEL.md](../../METAMODEL.md). The types are in
 
 ## Sample models
 
-Models are in `models/{world}/{id}.ts`, listed in
-[models/all_models.ts](models/all_models.ts).
+Models are in `models/{world}/{id}.ts`. The ones of the database created by
+`npm run codegen` are listed in [models/all_models.ts](models/all_models.ts)
+(music, the system objects and the test model; the others are commented out).
+The ones of the library of app templates ("Install apps" in the UI) are in
+[models/all_apps.ts](models/all_apps.ts): run
+`npm run codegen:templates -w @metamorphe/models` after changing them.
 
 ### Organizer
 
 - [To-do list](models/organizer/todo.ts)
 - [Address book](models/organizer/contact.ts)
 - [Restaurants list](models/organizer/restaurant.ts)
+- [Dives](models/organizer/dive.ts)
+- Fitness: [workouts](models/organizer/fitness/workout.ts), their [sets](models/organizer/fitness/workout-set.ts), and [exercises](models/organizer/fitness/exercise.ts)
 
 ### Collections
 
 - [Graphic novels](models/collections/comics.ts)
 - [Wine cellar](models/collections/winecellar.ts)
-- [Movies](models/collections/movie.ts)
+- [Movies](models/collections/movie.ts), w/ their [actors](models/collections/movie-actor.ts), [directors](models/collections/movie-director.ts) and [genres](models/collections/movie-genre.ts)
 
 ### Music
 
@@ -37,6 +43,16 @@ Models are in `models/{world}/{id}.ts`, listed in
 - [Albums](models/music/album.ts)
 - [Tracks](models/music/track.ts)
 - [Playlists](models/music/playlist.ts)
+
+### Cooking
+
+- [Recipes](models/cooking/recipe.ts) and [ingredients](models/cooking/ingredient.ts)
+
+### Spirituality
+
+- [Dreams](models/spirituality/dream.ts) and their [interpretations](models/spirituality/dream-interpretation.ts)
+- [Tarot](models/spirituality/tarot.ts)
+- [Chakras](models/spirituality/chakra.ts)
 
 ### Records of any object
 
@@ -63,7 +79,7 @@ From the root of the repo (see the main README):
 
 ```bash
 npm run codegen      # SQL in packages/models/dist/sql/
-npm run db:create    # runs it on the database
+npm run db:create    # runs it on the database of DATABASE_URL
 ```
 
 The SQL scripts are generated in "dist/sql/":

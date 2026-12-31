@@ -1,12 +1,12 @@
 # CLAUDE.md — metamorphe/core
 
 The logic shared by the REST API (`packages/api`) and the MCP server
-(`packages/mcp`, planned): models, SQL, rules (visibility, pii, soft delete)
+(`packages/mcp`): models, SQL, rules (visibility, pii, soft delete)
 and data operations. **No Express here**: no `req` / `res`. Functions take
 what they need (a `viewer` = `{ id, role }`, a body, a query) and return data
 or throw.
 
-Being moved from `packages/api` step by step (plan: whiteboard
+Moved here from `packages/api` (plan: whiteboard
 https://claude.ai/artifact/MnQq5CKpXAwVcyYCSTfdvH). The API's answers must
 not change: the UI depends on them (`ui/src/dao/mapping.ts`).
 
@@ -34,8 +34,9 @@ set there. Never copy it.
 
 ```
 config.ts         settings (one object, see above)
+env.ts            checks the environment variables (zod) when the API and the MCP server start
 types.ts          metamodel types (Model, Field, Collection)
-roles.ts          viewer < editor < admin, hasRole()
+roles.ts          viewer < editor < designer < admin, hasRole()
 db.ts             database connection (pg-promise), promiseQuery
 logger.ts         logs (pino), created at the first log
 dico.ts           field types + field predicates + systemFields
@@ -58,12 +59,20 @@ users.ts          users (evol_user): scrypt passwords, upsertUser, findUserByEma
 user-store.ts     list, create, update, delete users (admin screen)
 tools.ts          the tools of Claude (MCP server and chat): zod input, run(ctx, args), proposed writes
 list.ts           getMany: filters, search, tag, sort, pagination (+ csvHeader)
+sys-filters.ts    filters on the system columns ("_created_at", "_created_by"...)
+collec-link.ts    link of the rows of a collection to their parent (an id, or a list of ids)
+counts.ts         number of records and comments of each object
 lov.ts            lists of values
 charts.ts         chart data (count grouped by field value)
 stats.ts          per-field aggregations
 comments.ts       comments on records (shared table evol_comment)
 favorites.ts      favorites of each user (evol_favorite)
 tags.ts           tags on records (evol_tag), lists filtered by tag
+db-tables.ts      tables of the database, and a model proposed for one of them ("Map a table")
+templates.ts      library of app templates (JSON), create apps from them
+template-fetch.ts data fetched for a template (GitHub repos, npm packages, a link)
+url-source.ts     records from a link: Google Sheet, CSV or JSON
+source-refresh.ts refresh the records of a model from its outside source (model.source)
 ```
 
 Tests (`test/`) use the models in `test/fixtures/models/` (the API's tests
