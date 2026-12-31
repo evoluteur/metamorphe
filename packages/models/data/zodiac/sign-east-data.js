@@ -153,7 +153,7 @@ export const signEast = [
 ];
 
 eastern_signs.forEach((c) => {
-  c.icon = `pix/astro/${c.code?.toLowerCase()}.png`;
+  c.icon = `img/astro/${c.code?.toLowerCase()}.png`;
   c.years = c.years.join(", ");
 });
 

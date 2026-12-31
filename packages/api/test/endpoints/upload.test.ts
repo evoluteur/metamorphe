@@ -14,6 +14,16 @@ import {
   isAllowedFile,
 } from "../../src/utils/upload.ts";
 
+describe("uploadPath", () => {
+  it("does not depend on the folder the API is started from", () => {
+    assert.ok(path.isAbsolute(config.uploadPath));
+    assert.equal(
+      path.resolve(config.uploadPath),
+      path.resolve(import.meta.dirname, "../../../ui/public/img"),
+    );
+  });
+});
+
 describe("safeFileName", () => {
   it("keeps normal names", () => {
     assert.equal(safeFileName("photo.png"), "photo.png");

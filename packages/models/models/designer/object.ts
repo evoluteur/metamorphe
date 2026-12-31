@@ -126,7 +126,7 @@ export const object = {
       label: "Icon",
       type: FieldType.text,
       maxLength: 100,
-      help: 'Icon file in "pix/", e.g. "todo.svg".',
+      help: 'Icon file in "img/", e.g. "todo.svg".',
     },
     {
       id: "active",

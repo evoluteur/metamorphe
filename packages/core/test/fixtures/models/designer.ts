@@ -127,7 +127,7 @@ export const object = {
       "label": "Icon",
       "type": "text",
       "maxLength": 100,
-      "help": "Icon file in \"pix/\", e.g. \"todo.svg\".",
+      "help": "Icon file in \"img/\", e.g. \"todo.svg\".",
       "column": "icon"
     },
     {

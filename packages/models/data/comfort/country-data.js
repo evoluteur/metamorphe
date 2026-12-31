@@ -1211,4 +1211,4 @@ export const country = [
   },
 ];
 
-country.forEach((c) => (c.flag = `pix/flags/${c.code?.toLowerCase()}.png`));
+country.forEach((c) => (c.flag = `img/flags/${c.code?.toLowerCase()}.png`));

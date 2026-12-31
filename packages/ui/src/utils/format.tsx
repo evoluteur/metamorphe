@@ -35,7 +35,7 @@ if (!baseName.endsWith("/")) {
 }
 export { baseName };
 
-export const pixPath = baseName + "pix/";
+export const pixPath = baseName + "img/";
 
 export const evoPath = "apps";
 

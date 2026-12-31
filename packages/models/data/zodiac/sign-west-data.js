@@ -153,6 +153,6 @@ export const signWest = [
 ];
 
 // western_signs.forEach(
-//   (c) => (c.icon = `pix/astro/${c.code?.toLowerCase()}.png`)
+//   (c) => (c.icon = `img/astro/${c.code?.toLowerCase()}.png`)
 // );
 

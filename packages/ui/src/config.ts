@@ -62,7 +62,7 @@ const config: Config = {
   // baseName: "/evodemo/",
 
   // - Path to uploaded files
-  filesUrl: "/pix/",
+  filesUrl: "/img/",
 
   // - View shown at the object root url (ex: "/apps/todo/"): "list" or "overview"
   entityRoot: "list",

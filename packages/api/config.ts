@@ -2,6 +2,7 @@
   @metamorphe/api :: configuration file
 */
 
+import { fileURLToPath } from "url";
 import { config as coreConfig, type CoreConfig } from "@metamorphe/core/config";
 
 // - the settings of core (database, page sizes, logs, logins) w/ the ones of
@@ -60,8 +61,9 @@ const config: Config = Object.assign(coreConfig, {
   // - JSON Export (?format=json: all the fields, no pages)
   jsonSize: 10000,
 
-  // - Directory for uploaded files
-  uploadPath: "../ui/public/pix/",
+  // - Directory for uploaded files: an absolute path (from the place of this
+  // - file), so it is the same wherever the API is started from
+  uploadPath: fileURLToPath(new URL("../ui/public/img/", import.meta.url)),
   // - Maximum size of uploaded files (in bytes)
   uploadMaxSize: 2 * 1024 * 1024,
   // - Allowed file extensions for uploads (default list in src/utils/upload.ts)

@@ -19,7 +19,7 @@ describe("TableBody tests", () => {
       name: "abc",
       num: 5,
       bool: true,
-      img: "/pix/abc.png",
+      img: "/img/abc.png",
       color: "blue",
       url: "http://evolutility.com",
     },
